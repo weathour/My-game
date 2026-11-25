@@ -46,7 +46,19 @@ static func impact_outline(g: Dictionary) -> PackedVector2Array:
 static func visible(g: Dictionary) -> bool:
 	return warning_policy(g) != "none"
 
-static func draw(painter: CanvasItem, g: Dictionary, active: bool = false, world_scale: float = 1.0) -> void:
+## Conservative bounds of the exact outline. Sectors and gaps use their full
+## enclosing disc so clipped edges and off-screen origins remain visible.
+static func outline_bounds(g: Dictionary) -> Rect2:
+	var center: Vector2 = g.get("origin", Vector2.ZERO)
+	if g.get("shape", "disc") == "line":
+		var direction: Vector2 = g.get("direction", Vector2.RIGHT)
+		var end := center + direction * float(g.get("length", 240))
+		return Rect2(center, Vector2.ZERO).expand(end).grow(absf(float(g.get("half_width", 18))))
+	var radius := absf(float(g.get("radius", 60)))
+	if g.get("shape", "disc") == "ring_gap": radius = maxf(radius, float(g.get("inner_radius", 0)))
+	return Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2)
+
+static func draw(painter: CanvasItem, g: Dictionary, active: bool, world_scale: float, visible_world: Rect2) -> void:
 	var policy := warning_policy(g)
 	if policy == "none": return
 	var phase := str(g.get("phase", "active" if active else "tell"))
@@ -60,11 +72,15 @@ static func draw(painter: CanvasItem, g: Dictionary, active: bool = false, world
 		var direction: Vector2 = g.get("direction", Vector2.RIGHT)
 		var reach := float(g.get("length", 0)) if str(g.get("shape", "")) == "line" else float(g.get("radius", 400))
 		var end := center + direction * reach
+		if not visible_world.intersects(Rect2(center, Vector2.ZERO).expand(end).grow(direction.length() * 11.0 + 3.0 * stroke)): return
 		painter.draw_line(center, end, Color("1c1313", .75), stroke * 2.4, true)
 		painter.draw_line(center, end, Color(color, .72), stroke, true)
 		var tip := center + direction * minf(reach, 34.0)
 		painter.draw_polyline(PackedVector2Array([tip - direction.rotated(-.55) * 11, tip, tip - direction.rotated(.55) * 11]), color, stroke, true)
 		return
+	var bounds := outline_bounds(g)
+	if phase == "tell": bounds = bounds.merge(Rect2(center - Vector2.ONE * 9, Vector2.ONE * 18))
+	if not visible_world.intersects(bounds.grow(3.0 * stroke)): return
 	var points := outline(g)
 	if points.size() < 3: return
 	# Danger edges outrank decoration. Low-opacity interiors leave overlapping

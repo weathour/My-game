@@ -2,6 +2,7 @@ extends SceneTree
 ## Sustained, rendered combat benchmark. Uses the same per-frame view pipeline as
 ## BattleView._physics_process while timing each stage independently.
 const VIEW := preload("res://scripts/ui/chronicle/battle_view.gd")
+const THEME := preload("res://scripts/ui/chronicle/chronicle_theme.gd")
 const COMBAT := preload("res://scripts/content/combat_catalog.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
 const STEP := 1.0 / 60.0
@@ -13,7 +14,7 @@ const SCENARIOS := [
 	{"id":"B12", "frames":1500, "seed":2026110512, "enemy_hp_factor":8.0, "members":["JIA","F11","N16"]},
 	{"id":"B18", "frames":720, "seed":2026110518, "enemy_hp_factor":1.0, "members":["JIA","M01","N16"]},
 ]
-var out_dir := "design/performance-20261105/baseline"
+var out_dir := "artifacts/test-captures/live-performance-bench"
 var viewport: SubViewport
 var container: SubViewportContainer
 var view: Control
@@ -54,6 +55,9 @@ func _prepare_view(stage_id: String, seed: int, members: Array) -> Dictionary:
 	var setup_start := Time.get_ticks_usec()
 	var request := _request(stage_id, seed, members)
 	view = VIEW.new()
+	# The campaign shell normally supplies this theme. Standalone views would
+	# otherwise use the engine font and fall back for Chinese HUD labels.
+	view.theme = THEME.make_theme()
 	view.setup(request, definitions)
 	var setup_ms := float(Time.get_ticks_usec() - setup_start) / 1000.0
 	var stage_config: Dictionary = view.battle.director.config.duplicate(true)
@@ -194,6 +198,9 @@ func _bench_frame(frame: int, report: Dictionary, boosted: Dictionary) -> void:
 	view._publish_music_context()
 	report.samples.publish_music_context_ms.append(float(Time.get_ticks_usec() - start) / 1000.0)
 	start = Time.get_ticks_usec()
+	view.hud.consume_support_events(batch)
+	report.samples.hud_consume_events_ms.append(float(Time.get_ticks_usec() - start) / 1000.0)
+	start = Time.get_ticks_usec()
 	view.canvas.consume_events(batch)
 	report.samples.canvas_consume_events_ms.append(float(Time.get_ticks_usec() - start) / 1000.0)
 	battle.events.clear()
@@ -234,8 +241,7 @@ func _bench_frame(frame: int, report: Dictionary, boosted: Dictionary) -> void:
 		report.last_spriteframes_id_by_actor = last_ids
 		report.actor_spriteframes_resource_ids.append({"frame":frame,"actor":current_actor,"spriteframes_id":spriteframes_id})
 	if current_actor in ["M01","M02","M03","M04","M05","M06"]:
-		# battle_canvas.refresh calls ART.fit_actor once per frame; for these
-		# six IDs that function rereads/parses a human-form manifest each time.
+		# Track frames that fit the human-form sheets shared with boss art.
 		report.human_actor_fit_actor_frames += 1
 		report.human_actor_fit_actor_canvas_ms.append(canvas_refresh_ms)
 	if frame == 0: report.first_tick_canvas_refresh_ms = canvas_refresh_ms
@@ -300,6 +306,7 @@ func _bench_frame(frame: int, report: Dictionary, boosted: Dictionary) -> void:
 		report.warm_samples.battle_tick_ms.append(report.samples.battle_tick_ms[-1])
 		report.warm_samples.present_messages_ms.append(report.samples.present_messages_ms[-1])
 		report.warm_samples.publish_music_context_ms.append(report.samples.publish_music_context_ms[-1])
+		report.warm_samples.hud_consume_events_ms.append(report.samples.hud_consume_events_ms[-1])
 		report.warm_samples.canvas_consume_events_ms.append(report.samples.canvas_consume_events_ms[-1])
 		report.warm_samples.sync_camera_obstacles_ms.append(report.samples.sync_camera_obstacles_ms[-1])
 		report.warm_samples.advance_presentation_ms.append(report.samples.advance_presentation_ms[-1])
@@ -364,11 +371,9 @@ func _one_frame_per_sample_after_bootstrap(values: Array) -> bool:
 	return values.size() == 0 or int(values[0]) <= 1
 
 func _capture(name: String) -> String:
-	var directory := ProjectSettings.globalize_path("res://" + out_dir.trim_prefix("res://"))
-	DirAccess.make_dir_recursive_absolute(directory)
-	var path := directory.path_join(name + ".png")
+	var path := out_dir.path_join(name + ".png")
 	var image := viewport.get_texture().get_image()
-	image.save_png(path)
+	_expect(image.save_png(path) == OK, "save frame capture " + path)
 	image = null
 	return path.trim_prefix(root_dir() + "/")
 
@@ -387,7 +392,7 @@ func _scenario(stage_id: String, frame_count: int, seed: int, enemy_hp_factor: f
 		"human_actor_fit_actor_frame_wall_ms":[],"wave_population_samples":[],"process_frame_deltas":[],"physics_frame_deltas":[],"frames_drawn_deltas":[],"engine_monitors":{},"canvas_trace_samples":[],
 		"active_frames":0,"terminal_frames":0,
 		"first_tick_canvas_refresh_ms":0.0,"first_manual_skill_frame":-1,"outcome_frame":-1}
-	var keys := ["input_trace_ms","battle_tick_ms","present_messages_ms","publish_music_context_ms","canvas_consume_events_ms",
+	var keys := ["input_trace_ms","battle_tick_ms","present_messages_ms","publish_music_context_ms","hud_consume_events_ms","canvas_consume_events_ms",
 		"sync_camera_obstacles_ms","advance_presentation_ms","canvas_refresh_ms","hud_view_refresh_ms","frame_wall_ms"]
 	for key in keys: report.samples[key] = []
 	for key in keys: report.warm_samples[key] = []
@@ -454,14 +459,20 @@ func _scenario(stage_id: String, frame_count: int, seed: int, enemy_hp_factor: f
 		"tick":report["warm_summaries"]["battle_tick_ms"],"canvas":report["warm_summaries"]["canvas_refresh_ms"],"population_max":report.population_max}))
 
 func run() -> void:
-	SETTINGS.save_comfort("reduced_motion", false)
-	SETTINGS.save_comfort("reduced_flash", false)
-	SETTINGS.save_audio_volume("master",1.0)
-	SETTINGS.save_audio_volume("music",0.7)
-	SETTINGS.save_audio_volume("sfx",0.65)
-	for category in SETTINGS.AUDIO_CATEGORIES: SETTINGS.save_audio_volume(str(category),1.0)
-	SETTINGS.save_audio_muted(false)
-	SETTINGS.save_music_muted(false)
+	if out_dir.is_empty():
+		push_error("--out requires a directory")
+		quit(1)
+		return
+	if out_dir.is_relative_path():
+		out_dir = "res://".path_join(out_dir)
+	out_dir = ProjectSettings.globalize_path(out_dir).simplify_path()
+	if DirAccess.make_dir_recursive_absolute(out_dir) != OK:
+		push_error("Cannot create benchmark output directory " + out_dir)
+		quit(1)
+		return
+	# This standalone process measures the default presentation. Reading defaults
+	# from an empty configuration leaves the player's settings file untouched.
+	SETTINGS.cached_config = ConfigFile.new()
 	for person in JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chronicle/characters.json")):
 		definitions[str(person.id)] = person
 	viewport = SubViewport.new()
@@ -484,14 +495,20 @@ func run() -> void:
 		"adapter":RenderingServer.get_video_adapter_name(),"method":_rendering_method_label(),"audio_driver":"Dummy",
 		"window_position":DisplayServer.window_get_position(),"window_no_focus":DisplayServer.window_get_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS)},
 		"fixture":{"resolution":[WIDTH,HEIGHT],"step_seconds":STEP,"party_by_stage":{"B01":["JIA","F11","N16"],"B12":["JIA","F11","N16"],"B18":["JIA","M01","N16"]},"level":10,"equipment":{"weapon":"plain_blade","armor":"cloth_armor","accessory":"ember_seal"},
+			"campaign_theme_font":THEME.FONT.get_reading_font().get_font_name(),
 			"input_trace":"8-way deterministic movement direction changes every 45 frames; switch every 210; manual skill requests every 84/132 frames; standard battle auto-attack and enemy AI remain enabled",
-			"settings":{"reduced_motion":false,"reduced_flash":false,"master":1.0,"music":0.7,"sfx":0.65,"category_volumes":1.0,"master_muted":false,"music_muted":false},
+			"settings":{"hud_layout":SETTINGS.load_hud_layout(),"reduced_motion":SETTINGS.comfort_enabled("reduced_motion"),
+				"reduced_flash":SETTINGS.comfort_enabled("reduced_flash"),"master":SETTINGS.load_audio_volume("master"),
+				"music":SETTINGS.load_audio_volume("music"),"sfx":SETTINGS.load_audio_volume("sfx"),"category_volumes":1.0,
+				"master_muted":SETTINGS.load_audio_muted(),"music_muted":SETTINGS.load_music_muted()},
 			"measurement":"per-frame manual equivalent of BattleView._physics_process with timed battle/UI segments, then wait for RenderingServer.frame_post_draw; view physics process disabled to prevent double stepping"},
 		"first_stage_scenario_wall_ms":first_scenario_ms,"scenario_count":reports.size(),"scenarios":reports,"failures":failures}
-	var absolute_dir := ProjectSettings.globalize_path("res://" + out_dir.trim_prefix("res://"))
-	DirAccess.make_dir_recursive_absolute(absolute_dir)
-	var output_path := absolute_dir.path_join("results.json")
+	var output_path := out_dir.path_join("results.json")
 	var file := FileAccess.open(output_path,FileAccess.WRITE)
+	if file == null:
+		push_error("Cannot write benchmark report " + output_path)
+		quit(1)
+		return
 	file.store_string(JSON.stringify(report,"\t"))
 	file.close()
 	print("LIVE_PERF_BENCH_REPORT ",output_path)

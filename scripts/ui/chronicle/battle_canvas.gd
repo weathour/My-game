@@ -461,15 +461,18 @@ func draw_foreground(painter: Node2D) -> void:
 	# commands whose full artwork cannot touch the viewport are omitted. 96 world
 	# pixels cover the -32 height offset, longest 68px strip and 27px trail; the
 	# extra screen-space allowance covers outlined hostile collision cores.
-	var projectile_view := Rect2(-origin / world_scale, size / world_scale).grow(96.0 + 8.0 / world_scale)
-	zhang_liao_summons.draw(painter,battle,Rect2(-origin/world_scale,size/world_scale))
-	enemy_effects.draw(painter, battle)
+	var visible_world := Rect2(-origin / world_scale, size / world_scale)
+	var projectile_view := visible_world.grow(96.0 + 8.0 / world_scale)
+	zhang_liao_summons.draw(painter,battle,visible_world)
+	enemy_effects.draw(painter, battle, visible_world)
 	for enemy in battle.enemies:
 		if not enemy.targetable: continue
 		if not _health_bar_visible(enemy): continue
 		var owner: RefCounted = enemy.damage_owner()
 		var pos: Vector2 = enemy.position + Vector2(-22, enemy.radius + 10)
-		painter.draw_rect(Rect2(pos, Vector2(44, 4)), Color("30352d"))
+		var bar := Rect2(pos, Vector2(44, 4))
+		if not visible_world.intersects(bar): continue
+		painter.draw_rect(bar, Color("30352d"))
 		painter.draw_rect(Rect2(pos, Vector2(44 * owner.hp / maxf(1, owner.max_hp), 4)), Color("bc7563"))
 	for p in battle.projectiles:
 		if p.get("hostile", false): continue
@@ -490,16 +493,13 @@ func draw_foreground(painter: Node2D) -> void:
 	# Persistent threats render over every body, so even the final Boss cannot conceal them.
 	if battle.outcome.is_empty():
 		for descriptor in battle.hazards:
-			if str(descriptor.get("phase", "active")) != "tell": THREATS.draw(painter, descriptor, true, world_scale)
-		for descriptor in battle.telegraphs: THREATS.draw(painter, descriptor, false, world_scale)
-		for descriptor in released_threats: THREATS.draw(painter, descriptor, true, world_scale)
-		for enemy in battle.enemies: _draw_enemy_state(painter, enemy)
+			if str(descriptor.get("phase", "active")) != "tell": THREATS.draw(painter, descriptor, true, world_scale, visible_world)
+		for descriptor in battle.telegraphs: THREATS.draw(painter, descriptor, false, world_scale, visible_world)
+		for descriptor in released_threats: THREATS.draw(painter, descriptor, true, world_scale, visible_world)
+		for enemy in battle.enemies: _draw_enemy_state(painter, enemy, visible_world)
 		# Hostile cores stay above friendly effects and translucent warning interiors.
 		# Their real positions and radii remain visible in overlapping attack patterns.
-		for projectile in battle.projectiles:
-			if not projectile.get("hostile", false): continue
-			if not projectile_view.grow(float(projectile.get("hit_radius", 5.0))).has_point(projectile.position): continue
-			enemy_effects.draw_projectile(painter, projectile, battle.director.elapsed, origin, world_scale)
+		enemy_effects.draw_projectiles(painter, battle, origin, world_scale, visible_world)
 	_draw_minimap(painter)
 	_draw_controlled_hurtbox(painter)
 	if performance_trace_enabled:
@@ -525,16 +525,17 @@ func _health_bar_visible(enemy: RefCounted) -> bool:
 	if enemy.hp >= enemy.max_hp: return false
 	return enemy.id == battle.target_id or combat_feedback.focused_targets.has(enemy.id)
 
-func _draw_enemy_state(painter: Node2D, enemy: RefCounted) -> void:
+func _draw_enemy_state(painter: Node2D, enemy: RefCounted, visible_world: Rect2) -> void:
 	var point: Vector2 = enemy.position
-	if enemy.behavior_id == "E04":
+	if enemy.behavior_id == "E04" and visible_world.grow(enemy.radius + 12).has_point(point):
 		var guarding: bool = enemy.guard_active and enemy.state != "recovery"
 		var angle: float = enemy.aim.angle()
 		painter.draw_arc(point, enemy.radius + 7, angle - PI * .45, angle + PI * .45, 20, Color("b4dae2") if guarding else Color("7a796b", .45), 4 if guarding else 1, true)
 	if enemy.command_remaining > 0:
 		var flag := point + Vector2(0, -enemy.body_height - 8)
-		painter.draw_line(flag, flag + Vector2(0, -11), Color("f5cb71"), 2, true)
-		painter.draw_colored_polygon(PackedVector2Array([flag + Vector2(0,-11), flag + Vector2(9,-8), flag + Vector2(0,-5)]), Color("f5cb71"))
+		if visible_world.grow(14).has_point(flag):
+			painter.draw_line(flag, flag + Vector2(0, -11), Color("f5cb71"), 2, true)
+			painter.draw_colored_polygon(PackedVector2Array([flag + Vector2(0,-11), flag + Vector2(9,-8), flag + Vector2(0,-5)]), Color("f5cb71"))
 	if enemy.protection_remaining > 0:
 		for child in battle.enemies:
 			if child.parent_id == enemy.id and child.definition_id == "D01" and not child.dead and child.position.distance_to(point) <= 220:

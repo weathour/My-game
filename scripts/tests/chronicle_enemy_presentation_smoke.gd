@@ -152,6 +152,13 @@ func check_geometry() -> void:
 	for shape in ["disc", "marker", "sector", "fan", "line", "ring_gap"]:
 		var desc := {"shape":shape, "origin":Vector2(80,90), "direction":Vector2.from_angle(.7), "radius":110.0, "inner_radius":35.0, "spread":1.8, "length":220.0, "half_width":18.0, "gap_angle":.4, "gap_width":1.3}
 		var polygon := THREATS.outline(desc)
+		var draw_bounds := THREATS.outline_bounds(desc).grow(.01)
+		var contains_outline := true
+		for vertex in polygon:
+			if not draw_bounds.has_point(vertex): contains_outline = false; break
+		expect(contains_outline, shape + " draw bounds retain every outline vertex")
+		var right_edge := Rect2(Vector2(160, 96), Vector2(320, 180))
+		expect(not right_edge.has_point(desc.origin) and draw_bounds.intersects(right_edge), shape + " offscreen origin can still draw into the viewport")
 		var mismatch := 0
 		var samples := 0
 		for x in range(-50, 350, 13):
