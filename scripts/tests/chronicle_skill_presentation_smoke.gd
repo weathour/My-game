@@ -739,13 +739,17 @@ func _finish() -> void:
 		"ability_rows_checked":ability_rows_checked, "actors_checked":actors_checked,
 		"captures":captures, "performance_samples":performance_samples, "failure_details":failures_by_test, "audio_teardown":audio_teardown,
 		"user_data_isolated":ProjectSettings.globalize_path("user://").begins_with("/tmp/")}
-	var destination := report_path if not report_path.is_empty() else "design/skill-presentation-20261105/qa/skill-presentation-results.json"
-	var absolute := ProjectSettings.globalize_path(destination) if destination.begins_with("user://") or destination.begins_with("res://") else ProjectSettings.globalize_path("res://" + destination.trim_prefix("./"))
+	var destination := report_path if not report_path.is_empty() else "artifacts/test-captures/skill-presentation-results.json"
+	if destination.is_relative_path():
+		destination = "res://".path_join(destination)
+	var absolute := ProjectSettings.globalize_path(destination).simplify_path()
 	DirAccess.make_dir_recursive_absolute(absolute.get_base_dir())
 	var file := FileAccess.open(absolute, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(report, "  "))
 		file.close()
+	else:
+		expect(false, "write skill presentation report " + absolute)
 	file = null
 	print("CHRONICLE_SKILL_PRESENTATION_SMOKE ", "PASS" if failures == 0 else "FAIL", " checks=", checks, " failures=", failures, " abilities=", ability_rows_checked, " actors=", actors_checked, " captures=", captures.size())
 	# This callback must return as well: neither the run coroutine nor its report
