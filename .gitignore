@@ -1,8 +1,10 @@
 # Godot/editor caches and local exports
 .godot/
 /android/
-/builds/
-/artifacts/
+/builds/*
+!/builds/.gdignore
+/artifacts/*
+!/artifacts/.gdignore
 /graphify-out/
 /scripts/graphify-out/
 
@@ -10,6 +12,7 @@
 /.omx/
 /.kimi-code/
 __pycache__/
+.ruff_cache/
 *.pyc
 /tools/rhythm_tester/.venv/
 /tools/rhythm_tester/.native/

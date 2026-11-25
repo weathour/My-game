@@ -7,16 +7,7 @@ import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DOC_PATHS = [
-    ROOT / "README.md",
-    ROOT / "CHANGELOG.md",
-    ROOT / "CONTRIBUTING.md",
-    ROOT / "SECURITY.md",
-    ROOT / "ROADMAP.md",
-    ROOT / "LICENSE.md",
-    ROOT / "THIRD_PARTY_NOTICES.md",
-    ROOT / "AGENTS.md",
-]
+DOC_PATHS = sorted(ROOT.glob("*.md"))
 DOC_PATHS.extend(sorted((ROOT / "docs").rglob("*.md")))
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:\\")

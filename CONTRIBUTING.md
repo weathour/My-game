@@ -15,3 +15,7 @@ python3 -m pip install -r scripts/requirements-checks.txt
 After code changes, run the headless Godot startup, relevant focused checks and `./scripts/check_project.sh`. Set `GODOT_BIN` when necessary. For documentation changes, run `python3 scripts/tests/check_docs_links.py` and `git diff --check`. Automated results do not substitute for playtesting or audio review.
 
 Use reviewable changes and record meaningful checks and limitations. Do not create a Graphify index unless explicitly requested.
+
+## Local archive
+
+On 2026-11-25, 17 untracked and ignored items were moved to `~/.local/share/my-game/repository-archive/2026-11-25/`, preserving their repository-relative paths: five historical Linux test packages and their test data, eight historical `artifacts` directories, one old MIDI trials directory, and three `movie-frames` directories. The archive contains 5,575 files totaling 8,523,468,642 bytes; `manifest.json` records their original paths. It is local and is not included in Git. Existing player saves and settings remain protected.
