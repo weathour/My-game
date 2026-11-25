@@ -138,6 +138,7 @@ func _physics_process(delta: float) -> void:
 	battle.tick(delta, direction)
 	_present_messages(battle.events)
 	_publish_music_context()
+	hud.consume_support_events(battle.events)
 	canvas.consume_events(battle.events)
 	battle.events.clear()
 	_sync_camera_obstacles()

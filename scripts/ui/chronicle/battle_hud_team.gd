@@ -14,6 +14,7 @@ const INFO := preload("res://scripts/content/skill_information.gd")
 var jia_appearance := JIA_APPEARANCE.COMMON
 var battle: RefCounted
 var definitions: Dictionary
+var support_text: Dictionary
 var band: Control
 var rows: Array = []
 var experience: ProgressBar
@@ -38,6 +39,10 @@ func _ready() -> void:
 		band.add_child(empty)
 		var mechanic := T.label("", 12, T.GOLD)
 		row.add_child(mechanic)
+		var support := T.label("", 11, T.LIGHT)
+		support.position = Vector2(530, 1)
+		support.add_theme_constant_override("line_spacing", -2)
+		row.add_child(support)
 		var slots: Array = []
 		for j in 4:
 			var icon := ICON.new()
@@ -60,7 +65,7 @@ func _ready() -> void:
 				hit.mouse_exited.connect(func(): skill_unhovered.emit(hit))
 				row.add_child(hit)
 			slots.append({"icon":icon, "glyph":glyph, "label":text, "hit":hit})
-		rows.append({"row":row, "portrait":portrait, "slots":slots, "empty":empty, "mechanic":mechanic})
+		rows.append({"row":row, "portrait":portrait, "slots":slots, "empty":empty, "mechanic":mechanic, "support":support})
 	experience = T.bar(band, 0, 100, Color("b6a16a"))
 	experience.position = Vector2(0, 134)
 	experience.size = Vector2(700, 8)
@@ -106,6 +111,10 @@ func refresh() -> void:
 		entry.mechanic.text = model.text
 		entry.mechanic.visible = has_status
 		entry.mechanic.position = Vector2(365, base_height - 2)
+		var support_name := "member_support_" + id
+		if str(entry.support.name) != support_name: entry.support.name = support_name
+		entry.support.text = str(support_text.get(id, "")).replace("支援累计 ", "支援累计\n")
+		entry.support.visible = not active and not entry.support.text.is_empty()
 		var status_color: Color = T.GOLD if model.active else T.MUTED
 		if entry.mechanic.get_theme_color("font_color") != status_color:
 			entry.mechanic.add_theme_color_override("font_color", status_color)
@@ -127,7 +136,13 @@ func refresh() -> void:
 		var skills: Array = [C.basic(id, battle.equipment), routine[0] if active and not routine.is_empty() else definition.get("support") if not active else null]
 		var manuals: Array = definition.manual
 		for j in 2: skills.append(manuals[j] if j < manuals.size() else null)
-		for j in 4: _skill(entry.slots[j], skills[j], actor, active, j, base_height)
+		# Reuse the standby basic-attack space when support has landed.
+		entry.slots[0].label.visible = not entry.support.visible
+		if entry.support.visible:
+			entry.slots[0].icon.hide()
+		else:
+			_skill(entry.slots[0], skills[0], actor, active, 0, base_height)
+		for j in range(1, 4): _skill(entry.slots[j], skills[j], actor, active, j, base_height)
 	experience.position.y = y
 	experience_label.position.y = y + 10
 	switch_label.position.y = y - 2

@@ -13,11 +13,14 @@ const INFO := preload("res://scripts/content/skill_information.gd")
 const WIDTH := 780.0
 const HEIGHT := 168.0
 const STATUS_BOTTOM_PADDING := 12.0
+const OFFFIELD_CENTER_Y := 100.0
+const SUPPORT_CENTER_LIFT := 26.0
 var active_layout := -1
 var layout_tween: Tween
 var jia_appearance := JIA_APPEARANCE.COMMON
 var battle: RefCounted
 var definitions: Dictionary
+var support_text: Dictionary
 var band: Control
 var members: Array = []
 var skills: Array = []
@@ -56,6 +59,12 @@ func _ready() -> void:
 		label.add_theme_color_override("font_shadow_color", Color.BLACK)
 		label.add_theme_constant_override("shadow_offset_y", 1)
 		root.add_child(label)
+		var support := T.label("", 12, T.LIGHT)
+		support.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		support.size.x = 136
+		support.add_theme_color_override("font_outline_color", Color("111a13"))
+		support.add_theme_constant_override("outline_size", 4)
+		root.add_child(support)
 		var mechanic := T.label("", 11, T.GOLD)
 		mechanic.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		mechanic.size.x = 136
@@ -64,7 +73,7 @@ func _ready() -> void:
 		root.add_child(mechanic)
 		var hp := _bar(root, Vector2.ZERO, Vector2(54, 4), Color("bc725e"))
 		var mp := _bar(root, Vector2.ZERO, Vector2(54, 3), Color("7aadc1"))
-		members.append({"root":root, "portrait":portrait, "label":label, "mechanic":mechanic, "hp":hp, "mp":mp})
+		members.append({"root":root, "portrait":portrait, "label":label, "mechanic":mechanic, "support":support, "hp":hp, "mp":mp})
 	actor_name = _label("", Vector2(260, 35), 18)
 	health = _bar(band, Vector2(260, 66), Vector2(210, 16), Color("a85643"))
 	mana = _bar(band, Vector2(260, 91), Vector2(210, 14), Color("527b89"))
@@ -115,14 +124,16 @@ func _place_members() -> void:
 		var entry: Dictionary = members[i]
 		var active: bool = i == battle.active
 		var right: bool = battle.members.size() == 2 or posmod(i - battle.active, battle.members.size()) == 1
-		var center := Vector2(118, 45) if active else Vector2(188 if right else 48, 100)
+		var lift := SUPPORT_CENTER_LIFT if not active and support_text.has(battle.members[i]) else 0.0
+		var center := Vector2(118, 45) if active else Vector2(188 if right else 48, OFFFIELD_CENTER_Y - lift)
 		var side := 180.0 if active else 135.0
 		var at := center - Vector2.ONE * side * .5
 		entry.root.z_index = 1 if active else 0
 		entry.label.position = Vector2(side * .5 - 56, side * .67 + 9)
 		entry.hp.position = Vector2(side * .5 - 27, side * .67 + 29)
 		entry.mp.position = entry.hp.position + Vector2(0, 7)
-		entry.mechanic.position = Vector2(side * .5 - 68, side * .67 + 45)
+		entry.support.position = Vector2(side * .5 - 68, side * .67 + 45)
+		entry.mechanic.position = entry.support.position + Vector2(0, lift)
 		if animate:
 			layout_tween.tween_property(entry.root, "position", at, .18)
 			layout_tween.tween_property(entry.portrait, "size", Vector2.ONE * side, .18)
@@ -158,6 +169,10 @@ func refresh() -> void:
 		entry.hp.value = actor.hp
 		entry.mp.max_value = actor.stats.mp
 		entry.mp.value = 0 if actor.dead else actor.mp
+		var support_name := "member_support_" + id
+		if str(entry.support.name) != support_name: entry.support.name = support_name
+		entry.support.text = str(support_text.get(id, ""))
+		entry.support.visible = not active and not entry.support.text.is_empty()
 		var model: Dictionary = MECHANIC.build(battle, id, definitions)
 		var mechanic_name := "member_mechanic_" + id
 		if str(entry.mechanic.name) != mechanic_name: entry.mechanic.name = mechanic_name
@@ -169,7 +184,8 @@ func refresh() -> void:
 		if entry.mechanic.get_theme_color("font_color") != status_color:
 			entry.mechanic.add_theme_color_override("font_color", status_color)
 		if entry.mechanic.visible:
-			var target_y: float = 100.0 - 135.0 * .5 + entry.mechanic.position.y
+			var lift := SUPPORT_CENTER_LIFT if support_text.has(id) else 0.0
+			var target_y: float = OFFFIELD_CENTER_Y - lift - 135.0 * .5 + entry.mechanic.position.y
 			var content_bottom: float = band.position.y + target_y + entry.mechanic.get_minimum_size().y
 			extra = maxf(extra, content_bottom + STATUS_BOTTOM_PADDING - HEIGHT)
 	if not is_equal_approx(extra, mechanic_extra):
