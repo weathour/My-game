@@ -14,7 +14,8 @@ const WIDTH := 780.0
 const HEIGHT := 168.0
 const STATUS_BOTTOM_PADDING := 12.0
 const OFFFIELD_CENTER_Y := 100.0
-const SUPPORT_CENTER_LIFT := 26.0
+const SUPPORT_PORTRAIT_LIFT := 20.0
+const SUPPORT_STATUS_LIFT := 26.0
 const SUPPORT_WIDTH := 128.0
 var active_layout := -1
 var layout_tween: Tween
@@ -125,16 +126,18 @@ func _place_members() -> void:
 		var entry: Dictionary = members[i]
 		var active: bool = i == battle.active
 		var right: bool = battle.members.size() == 2 or posmod(i - battle.active, battle.members.size()) == 1
-		var lift := SUPPORT_CENTER_LIFT if not active and support_text.has(battle.members[i]) else 0.0
-		var center := Vector2(118, 45) if active else Vector2(188 if right else 48, OFFFIELD_CENTER_Y - lift)
+		var has_support := not active and support_text.has(battle.members[i])
+		var portrait_lift := SUPPORT_PORTRAIT_LIFT if has_support else 0.0
+		var center := Vector2(118, 45) if active else Vector2(188 if right else 48, OFFFIELD_CENTER_Y - portrait_lift)
 		var side := 180.0 if active else 135.0
 		var at := center - Vector2.ONE * side * .5
+		var status_top := side * .67 + portrait_lift - (SUPPORT_STATUS_LIFT if has_support else 0.0)
 		entry.root.z_index = 1 if active else 0
-		entry.label.position = Vector2(side * .5 - 56, side * .67 + 9)
-		entry.hp.position = Vector2(side * .5 - 27, side * .67 + 29)
+		entry.label.position = Vector2(side * .5 - 56, status_top + 9)
+		entry.hp.position = Vector2(side * .5 - 27, status_top + 29)
 		entry.mp.position = entry.hp.position + Vector2(0, 7)
-		entry.support.position = Vector2(side * .5 - SUPPORT_WIDTH * .5 - (12 if right else 0), side * .67 + 45)
-		entry.mechanic.position = Vector2(side * .5 - 68, entry.support.position.y + lift)
+		entry.support.position = Vector2(side * .5 - SUPPORT_WIDTH * .5 - (12 if right else 0), status_top + 45)
+		entry.mechanic.position = Vector2(side * .5 - 68, side * .67 + 45 + portrait_lift)
 		if animate:
 			layout_tween.tween_property(entry.root, "position", at, .18)
 			layout_tween.tween_property(entry.portrait, "size", Vector2.ONE * side, .18)
@@ -185,7 +188,7 @@ func refresh() -> void:
 		if entry.mechanic.get_theme_color("font_color") != status_color:
 			entry.mechanic.add_theme_color_override("font_color", status_color)
 		if entry.mechanic.visible:
-			var lift := SUPPORT_CENTER_LIFT if support_text.has(id) else 0.0
+			var lift := SUPPORT_PORTRAIT_LIFT if support_text.has(id) else 0.0
 			var target_y: float = OFFFIELD_CENTER_Y - lift - 135.0 * .5 + entry.mechanic.position.y
 			var content_bottom: float = band.position.y + target_y + entry.mechanic.get_minimum_size().y
 			extra = maxf(extra, content_bottom + STATUS_BOTTOM_PADDING - HEIGHT)
