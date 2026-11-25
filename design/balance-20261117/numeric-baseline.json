@@ -1,0 +1,34 @@
+{
+  "tuning_date": "2026-11-17",
+  "baseline_parameters": "baseline.json",
+  "comparison_parameters": "after.json",
+  "source_sha256": {
+    "scripts/content/combat_catalog.gd": "2e5fb608d9a6300183ee27fd25e7409f923818b6c9dac0b8ae2d92914a81d665",
+    "scripts/content/roster_kit_data.gd": "ce0f8a731b56f96bbc3c73eaf4cf8dec4df2638e4b497da79f0eb255f3db84cd",
+    "scripts/content/enemy_catalog.gd": "fa3b8c5d23304052aa6234be5880c6a57f8885988d2c26121d352d36d9c58a51",
+    "scripts/content/stage_catalog.gd": "49102a403aa180fca8fa162c67950538b0d1199fddf28b8073b800f0fa70d400"
+  },
+  "pre_tuning_source_sha256": {
+    "scripts/content/combat_catalog.gd": "77b7c91cf8366efe4469eb2a90d86e9bdd4e8610e23b15c6e4898f86a2df0bfc",
+    "scripts/content/roster_kit_data.gd": "bdb57613d8ae34f845c272869ef37bc590966fdccc9410d5518f27dd3790f737",
+    "scripts/content/enemy_catalog.gd": "b899d117783d949a0499d6848381b26a0b787ee1ad588869db1a21456e8da8b1",
+    "scripts/content/stage_catalog.gd": "f37242fecea5cdaa0e23d038789ae2a0d7de04bdd44c9caae9a9e09f54eb4c40"
+  },
+  "legacy_resource_growth": {
+    "hp": 16,
+    "mp": 5
+  },
+  "preserved_rules": [
+    "free_automatic_support",
+    "level_up_full_recovery",
+    "independent_hp_mp",
+    "B18_two_forms_no_mobs",
+    "paid_mana_transfer_lossy_even_with_refund_or_relay"
+  ],
+  "measurement_input_sha256": {
+    "design/balance-20261117/balance_probe.gd": "3e7a25350253dcecc7d90324161f34b5da9f46a0fbf0afdc693608905a640211",
+    "scripts/tests/reference_walk_driver.gd": "6f96b053aa0150c4e399bba2e3771376d3ce3a0d68b796a8f6be0d6a98666cd0",
+    "scripts/tests/chronicle_enemy_sessions_smoke.gd": "789ede1af5e195fd6445b95c265310691bd9cb5bbf9548d4b677f5d6e41db06c",
+    "scripts/tests/chronicle_enemy_campaign_smoke.gd": "b0caa8a0a4c508ba092b5899d8469b15595c7e2fe1eeaceca6762fa4573166ee"
+  }
+}

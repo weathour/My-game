@@ -58,7 +58,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.12
+          "multiplier": 0.24
         },
         "target_scope": "active",
         "slow": 0,
@@ -70,7 +70,8 @@ const DATA := {
     "support": {},
     "owned": {},
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.5
   },
   "M01": {
     "name": "吕布",
@@ -113,7 +114,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.16
+          "multiplier": 0.32
         },
         "target_scope": "active",
         "slow": 0,
@@ -131,9 +132,9 @@ const DATA := {
         "unlock_level": 9,
         "mechanic": "rally",
         "params": {
-          "duration": 6,
-          "attack_multiplier": 0.3,
-          "speed_multiplier": 0.08
+          "duration": 9.0,
+          "attack_multiplier": 0.75,
+          "speed_multiplier": 0.16
         },
         "target_scope": "self",
         "slow": 0,
@@ -146,7 +147,7 @@ const DATA := {
       "id": "M01_support",
       "title": "掠阵横戟",
       "kind": "SWEEP",
-      "power": 2,
+      "power": 3.2,
       "reach": 225,
       "cooldown": 8,
       "mana_cost": 0,
@@ -162,7 +163,8 @@ const DATA := {
       "attack": 0.3
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "M02": {
     "name": "张辽",
@@ -223,7 +225,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.15
+          "multiplier": 0.3
         },
         "target_scope": "active",
         "slow": 0,
@@ -236,7 +238,7 @@ const DATA := {
       "id": "M02_support",
       "title": "追锋",
       "kind": "THRUST",
-      "power": 1.5,
+      "power": 2.4,
       "reach": 240,
       "cooldown": 5,
       "mana_cost": 0,
@@ -252,7 +254,8 @@ const DATA := {
       "move": 0.3
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "M03": {
     "name": "高顺",
@@ -287,7 +290,7 @@ const DATA := {
         "id": "M03_guard",
         "title": "陷阵守御",
         "kind": "WARD",
-        "power": 55,
+        "power": 82.5,
         "reach": 0,
         "cooldown": 14,
         "mana_cost": 36,
@@ -313,7 +316,7 @@ const DATA := {
           "duration": 6,
           "interval": 1,
           "radius": 195,
-          "heal": 5,
+          "heal": 10,
           "mana": 0,
           "follow": false
         },
@@ -328,7 +331,7 @@ const DATA := {
       "id": "M03_support",
       "title": "陷阵护盾",
       "kind": "WARD",
-      "power": 26,
+      "power": 44.2,
       "reach": 0,
       "cooldown": 9,
       "mana_cost": 0,
@@ -344,7 +347,8 @@ const DATA := {
       "armor": 0.16
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 2.2
   },
   "M04": {
     "name": "陈宫",
@@ -420,7 +424,7 @@ const DATA := {
       "id": "M04_support",
       "title": "阵中令",
       "kind": "PROJECTILE",
-      "power": 0.8,
+      "power": 1.28,
       "reach": 520,
       "cooldown": 6,
       "mana_cost": 0,
@@ -428,7 +432,7 @@ const DATA := {
       "mechanic": "expose",
       "params": {
         "duration": 3,
-        "multiplier": 0.1
+        "multiplier": 0.2
       },
       "target_scope": "active",
       "slow": 0,
@@ -439,7 +443,8 @@ const DATA := {
       "regen": 0.12
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.0
   },
   "M05": {
     "name": "曹纯",
@@ -499,9 +504,9 @@ const DATA := {
         "unlock_level": 8,
         "mechanic": "rally",
         "params": {
-          "duration": 5,
-          "attack_multiplier": 0.15,
-          "speed_multiplier": 0.2
+          "duration": 7.5,
+          "attack_multiplier": 0.375,
+          "speed_multiplier": 0.4
         },
         "target_scope": "party",
         "slow": 0,
@@ -514,7 +519,7 @@ const DATA := {
       "id": "M05_support",
       "title": "骑军掠阵",
       "kind": "THRUST",
-      "power": 1.6,
+      "power": 2.56,
       "reach": 255,
       "cooldown": 6,
       "mana_cost": 0,
@@ -530,7 +535,8 @@ const DATA := {
       "hp": 0.8
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "M06": {
     "name": "曹休",
@@ -573,7 +579,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.12
+          "multiplier": 0.24
         },
         "target_scope": "active",
         "slow": 0,
@@ -604,7 +610,7 @@ const DATA := {
       "id": "M06_support",
       "title": "定射",
       "kind": "PROJECTILE",
-      "power": 1.8,
+      "power": 2.88,
       "reach": 630,
       "cooldown": 7,
       "mana_cost": 0,
@@ -620,7 +626,8 @@ const DATA := {
       "mp": 0.6
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "M07": {
     "name": "臧霸",
@@ -678,9 +685,9 @@ const DATA := {
         "unlock_level": 5,
         "mechanic": "rally",
         "params": {
-          "duration": 5,
-          "attack_multiplier": 0.2,
-          "speed_multiplier": 0.08
+          "duration": 7.5,
+          "attack_multiplier": 0.5,
+          "speed_multiplier": 0.16
         },
         "target_scope": "self",
         "slow": 0,
@@ -693,7 +700,7 @@ const DATA := {
       "id": "M07_support",
       "title": "清围",
       "kind": "NOVA",
-      "power": 1.25,
+      "power": 2.0,
       "reach": 190,
       "cooldown": 5.5,
       "mana_cost": 0,
@@ -709,7 +716,8 @@ const DATA := {
       "hp": 0.7
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "M08": {
     "name": "侯成",
@@ -752,7 +760,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 5,
-          "multiplier": 0.18
+          "multiplier": 0.36
         },
         "target_scope": "active",
         "slow": 0,
@@ -781,7 +789,7 @@ const DATA := {
       "id": "M08_support",
       "title": "破甲援刺",
       "kind": "THRUST",
-      "power": 1,
+      "power": 1.6,
       "reach": 205,
       "cooldown": 6,
       "mana_cost": 0,
@@ -789,7 +797,7 @@ const DATA := {
       "mechanic": "expose",
       "params": {
         "duration": 3,
-        "multiplier": 0.1
+        "multiplier": 0.2
       },
       "target_scope": "active",
       "slow": 0,
@@ -800,7 +808,8 @@ const DATA := {
       "armor": 0.12
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "F01": {
     "name": "吕玲绮",
@@ -861,7 +870,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.15
+          "multiplier": 0.3
         },
         "target_scope": "active",
         "slow": 0,
@@ -874,7 +883,7 @@ const DATA := {
       "id": "F01_support",
       "title": "飞锋援击",
       "kind": "THRUST",
-      "power": 1.4,
+      "power": 2.24,
       "reach": 225,
       "cooldown": 4.5,
       "mana_cost": 0,
@@ -890,7 +899,8 @@ const DATA := {
       "speed": 0.01
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "F02": {
     "name": "蕾娜",
@@ -932,10 +942,10 @@ const DATA := {
         "unlock_level": 1,
         "mechanic": "guard",
         "params": {
-          "duration": 2.5,
-          "reduction": 0.6,
+          "duration": 6,
+          "reduction": 0.8,
           "counter_scale": 2.2,
-          "charges": 1,
+          "charges": 3,
           "radius": 185
         },
         "target_scope": "self",
@@ -955,7 +965,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 3,
-          "multiplier": 0.1
+          "multiplier": 0.2
         },
         "target_scope": "active",
         "slow": 0,
@@ -975,10 +985,10 @@ const DATA := {
       "unlock_level": 1,
       "mechanic": "guard",
       "params": {
-        "duration": 1.2,
-        "reduction": 0.35,
+        "duration": 6,
+        "reduction": 0.6,
         "counter_scale": 0.8,
-        "charges": 1,
+        "charges": 3,
         "radius": 155
       },
       "target_scope": "active",
@@ -990,7 +1000,8 @@ const DATA := {
       "armor": 0.14
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "F03": {
     "name": "田秀",
@@ -1025,7 +1036,7 @@ const DATA := {
         "id": "physician_heal",
         "title": "回春",
         "kind": "HEAL",
-        "power": 48,
+        "power": 90,
         "reach": 0,
         "cooldown": 10,
         "mana_cost": 34,
@@ -1043,7 +1054,7 @@ const DATA := {
         "id": "physician_ward",
         "title": "护命",
         "kind": "WARD",
-        "power": 55,
+        "power": 95,
         "reach": 0,
         "cooldown": 16,
         "mana_cost": 42,
@@ -1061,9 +1072,9 @@ const DATA := {
       "id": "physician_support",
       "title": "敷药",
       "kind": "HEAL",
-      "power": 12,
+      "power": 36,
       "reach": 0,
-      "cooldown": 6,
+      "cooldown": 5,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
@@ -1077,7 +1088,8 @@ const DATA := {
       "armor": 0.12
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 1.0
   },
   "F04": {
     "name": "钱绮罗",
@@ -1128,10 +1140,10 @@ const DATA := {
         "id": "F04_supply",
         "title": "应急补给",
         "kind": "MANA",
-        "power": 22,
+        "power": 40,
         "reach": 0,
         "cooldown": 15,
-        "mana_cost": 28,
+        "mana_cost": 70,
         "unlock_level": 5,
         "mechanic": "",
         "params": {},
@@ -1146,7 +1158,7 @@ const DATA := {
       "id": "F04_support",
       "title": "护身碎银",
       "kind": "PROJECTILE",
-      "power": 0.55,
+      "power": 0.88,
       "reach": 410,
       "cooldown": 5,
       "mana_cost": 0,
@@ -1163,10 +1175,11 @@ const DATA := {
     },
     "trait": "refund",
     "trait_params": {
-      "fraction": 0.2,
+      "fraction": 0.4,
       "duration": 6,
       "ticks": 3
-    }
+    },
+    "attack_growth": 1.5
   },
   "F05": {
     "name": "祝青蘅",
@@ -1247,7 +1260,7 @@ const DATA := {
       "id": "F05_support",
       "title": "缠咒",
       "kind": "PROJECTILE",
-      "power": 0.45,
+      "power": 0.72,
       "reach": 480,
       "cooldown": 5,
       "mana_cost": 0,
@@ -1270,7 +1283,8 @@ const DATA := {
       "duration": 6,
       "dot_scale": 0.96,
       "interval": 2
-    }
+    },
+    "attack_growth": 3.0
   },
   "F06": {
     "name": "秦雁",
@@ -1342,7 +1356,7 @@ const DATA := {
       "id": "F06_support",
       "title": "特制箭追射",
       "kind": "PROJECTILE",
-      "power": 1.15,
+      "power": 1.84,
       "reach": 560,
       "cooldown": 2,
       "mana_cost": 0,
@@ -1367,7 +1381,8 @@ const DATA := {
       "refill_amount": 2,
       "cast_refill": 1,
       "followup_interval": 2
-    }
+    },
+    "attack_growth": 3.6
   },
   "F07": {
     "name": "马三娘",
@@ -1440,7 +1455,7 @@ const DATA := {
       "id": "bandit_support",
       "title": "援斩",
       "kind": "SWEEP",
-      "power": 1.1,
+      "power": 1.76,
       "reach": 150,
       "cooldown": 4,
       "mana_cost": 0,
@@ -1456,7 +1471,8 @@ const DATA := {
       "attack": 0.4
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "F08": {
     "name": "陶小满",
@@ -1498,9 +1514,9 @@ const DATA := {
         "unlock_level": 1,
         "mechanic": "temper",
         "params": {
-          "duration": 6,
+          "duration": 9.0,
           "reach_bonus": 50,
-          "spark_scale": 0.15,
+          "spark_scale": 0.375,
           "splash_radius": 45
         },
         "target_scope": "active",
@@ -1520,7 +1536,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.12
+          "multiplier": 0.24
         },
         "target_scope": "active",
         "slow": 0,
@@ -1540,9 +1556,9 @@ const DATA := {
       "unlock_level": 1,
       "mechanic": "temper",
       "params": {
-        "duration": 3,
+        "duration": 4.5,
         "reach_bonus": 30,
-        "spark_scale": 0.1,
+        "spark_scale": 0.25,
         "splash_radius": 45
       },
       "target_scope": "active",
@@ -1554,7 +1570,8 @@ const DATA := {
       "attack": 0.25
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.0
   },
   "F09": {
     "name": "柳晚晴",
@@ -1619,9 +1636,9 @@ const DATA := {
         "unlock_level": 5,
         "mechanic": "rally",
         "params": {
-          "duration": 5,
-          "attack_multiplier": 0.16,
-          "speed_multiplier": 0.12
+          "duration": 7.5,
+          "attack_multiplier": 0.4,
+          "speed_multiplier": 0.24
         },
         "target_scope": "party",
         "slow": 0,
@@ -1657,7 +1674,8 @@ const DATA := {
       "mp": 0.5
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 1.5
   },
   "F10": {
     "name": "陆知微",
@@ -1692,7 +1710,7 @@ const DATA := {
         "id": "F10_ward",
         "title": "整册护身",
         "kind": "WARD",
-        "power": 38,
+        "power": 57.0,
         "reach": 0,
         "cooldown": 12,
         "mana_cost": 24,
@@ -1716,7 +1734,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 5,
-          "multiplier": 0.14
+          "multiplier": 0.28
         },
         "target_scope": "active",
         "slow": 0,
@@ -1729,7 +1747,7 @@ const DATA := {
       "id": "F10_support",
       "title": "护行符",
       "kind": "WARD",
-      "power": 9,
+      "power": 15.3,
       "reach": 0,
       "cooldown": 7,
       "mana_cost": 0,
@@ -1746,9 +1764,10 @@ const DATA := {
     },
     "trait": "relay",
     "trait_params": {
-      "fraction": 0.2,
+      "fraction": 0.35,
       "min_cost": 1
-    }
+    },
+    "attack_growth": 1.8
   },
   "F11": {
     "name": "艾玛",
@@ -1844,7 +1863,7 @@ const DATA := {
       "id": "emma_support",
       "title": "术法支援",
       "kind": "PROJECTILE",
-      "power": 0.8,
+      "power": 1.28,
       "reach": 500,
       "cooldown": 3.5,
       "mana_cost": 0,
@@ -1865,7 +1884,8 @@ const DATA := {
       "duration": 12,
       "damage_multiplier": 0.45,
       "slow_multiplier": 0.5
-    }
+    },
+    "attack_growth": 3.2
   },
   "N01": {
     "name": "乡勇刀手",
@@ -1918,7 +1938,7 @@ const DATA := {
       "id": "militia_support",
       "title": "援斩",
       "kind": "SWEEP",
-      "power": 0.8,
+      "power": 1.28,
       "reach": 135,
       "cooldown": 4,
       "mana_cost": 0,
@@ -1937,7 +1957,8 @@ const DATA := {
     "trait_params": {
       "hits": 3,
       "interval": 1
-    }
+    },
+    "attack_growth": 3.0
   },
   "N02": {
     "name": "白门盾卒",
@@ -1972,7 +1993,7 @@ const DATA := {
         "id": "N02_ward",
         "title": "举盾",
         "kind": "WARD",
-        "power": 38,
+        "power": 57.0,
         "reach": 0,
         "cooldown": 10,
         "mana_cost": 24,
@@ -1990,7 +2011,7 @@ const DATA := {
       "id": "N02_support",
       "title": "薄盾",
       "kind": "WARD",
-      "power": 12,
+      "power": 20.4,
       "reach": 0,
       "cooldown": 4,
       "mana_cost": 0,
@@ -2006,7 +2027,8 @@ const DATA := {
       "armor": 0.12
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 2.2
   },
   "N03": {
     "name": "陷阵盾卫",
@@ -2041,7 +2063,7 @@ const DATA := {
         "id": "N03_guard",
         "title": "陷阵重盾",
         "kind": "WARD",
-        "power": 70,
+        "power": 105.0,
         "reach": 0,
         "cooldown": 17,
         "mana_cost": 34,
@@ -2059,7 +2081,7 @@ const DATA := {
       "id": "N03_support",
       "title": "重盾援护",
       "kind": "WARD",
-      "power": 32,
+      "power": 54.4,
       "reach": 0,
       "cooldown": 11,
       "mana_cost": 0,
@@ -2075,7 +2097,8 @@ const DATA := {
       "hp": 1
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 2.0
   },
   "N04": {
     "name": "乡勇枪手",
@@ -2128,7 +2151,7 @@ const DATA := {
       "id": "spear_support",
       "title": "援刺",
       "kind": "THRUST",
-      "power": 1.2,
+      "power": 1.92,
       "reach": 210,
       "cooldown": 4.5,
       "mana_cost": 0,
@@ -2144,7 +2167,8 @@ const DATA := {
       "attack": 0.35
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.0
   },
   "N05": {
     "name": "城门戟卒",
@@ -2197,7 +2221,7 @@ const DATA := {
       "id": "N05_support",
       "title": "援戟",
       "kind": "SWEEP",
-      "power": 1,
+      "power": 1.6,
       "reach": 190,
       "cooldown": 5,
       "mana_cost": 0,
@@ -2213,7 +2237,8 @@ const DATA := {
       "armor": 0.1
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.0
   },
   "N06": {
     "name": "陷阵锐卒",
@@ -2256,7 +2281,7 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.16
+          "multiplier": 0.32
         },
         "target_scope": "active",
         "slow": 0,
@@ -2269,7 +2294,7 @@ const DATA := {
       "id": "N06_support",
       "title": "破坚援刺",
       "kind": "THRUST",
-      "power": 0.9,
+      "power": 1.44,
       "reach": 235,
       "cooldown": 6,
       "mana_cost": 0,
@@ -2277,7 +2302,7 @@ const DATA := {
       "mechanic": "expose",
       "params": {
         "duration": 3,
-        "multiplier": 0.1
+        "multiplier": 0.2
       },
       "target_scope": "active",
       "slow": 0,
@@ -2288,7 +2313,8 @@ const DATA := {
       "attack": 0.3
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "N07": {
     "name": "猎户弓手",
@@ -2341,7 +2367,7 @@ const DATA := {
       "id": "bow_support",
       "title": "援射",
       "kind": "PROJECTILE",
-      "power": 1,
+      "power": 1.6,
       "reach": 520,
       "cooldown": 3,
       "mana_cost": 0,
@@ -2360,7 +2386,8 @@ const DATA := {
     "trait_params": {
       "hits": 3,
       "interval": 1
-    }
+    },
+    "attack_growth": 3.0
   },
   "N08": {
     "name": "白门弩手",
@@ -2413,7 +2440,7 @@ const DATA := {
       "id": "N08_support",
       "title": "贯穿援射",
       "kind": "THRUST",
-      "power": 1.5,
+      "power": 2.4,
       "reach": 570,
       "cooldown": 7,
       "mana_cost": 0,
@@ -2429,7 +2456,8 @@ const DATA := {
       "attack": 0.3
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "N09": {
     "name": "曹军劲弩手",
@@ -2482,7 +2510,7 @@ const DATA := {
       "id": "N09_support",
       "title": "连弩援射",
       "kind": "PROJECTILE",
-      "power": 1.2,
+      "power": 1.92,
       "reach": 610,
       "cooldown": 5,
       "mana_cost": 0,
@@ -2501,7 +2529,8 @@ const DATA := {
     "trait_params": {
       "hits": 4,
       "interval": 2
-    }
+    },
+    "attack_growth": 3.6
   },
   "N10": {
     "name": "并州游骑",
@@ -2556,7 +2585,7 @@ const DATA := {
       "id": "N10_support",
       "title": "冲阵",
       "kind": "THRUST",
-      "power": 1.2,
+      "power": 1.92,
       "reach": 225,
       "cooldown": 5.5,
       "mana_cost": 0,
@@ -2572,7 +2601,8 @@ const DATA := {
       "move": 0.45
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.0
   },
   "N11": {
     "name": "虎豹轻骑",
@@ -2627,7 +2657,7 @@ const DATA := {
       "id": "N11_support",
       "title": "掠锋",
       "kind": "THRUST",
-      "power": 0.9,
+      "power": 1.44,
       "reach": 265,
       "cooldown": 4,
       "mana_cost": 0,
@@ -2643,7 +2673,8 @@ const DATA := {
       "move": 0.35
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.0
   },
   "N12": {
     "name": "虎豹重骑",
@@ -2698,7 +2729,7 @@ const DATA := {
       "id": "N12_support",
       "title": "重冲",
       "kind": "THRUST",
-      "power": 1.8,
+      "power": 2.88,
       "reach": 275,
       "cooldown": 8,
       "mana_cost": 0,
@@ -2714,7 +2745,8 @@ const DATA := {
       "armor": 0.12
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.6
   },
   "N13": {
     "name": "游方符师",
@@ -2765,10 +2797,10 @@ const DATA := {
         "id": "N13_mana",
         "title": "回元符",
         "kind": "MANA",
-        "power": 24,
+        "power": 48,
         "reach": 0,
         "cooldown": 14,
-        "mana_cost": 34,
+        "mana_cost": 85,
         "unlock_level": 4,
         "mechanic": "",
         "params": {},
@@ -2783,7 +2815,7 @@ const DATA := {
       "id": "talisman_support",
       "title": "回元",
       "kind": "MANA",
-      "power": 6,
+      "power": 16,
       "reach": 0,
       "cooldown": 5,
       "mana_cost": 0,
@@ -2799,7 +2831,8 @@ const DATA := {
       "regen": 0.25
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 1.5
   },
   "N14": {
     "name": "荒祠咒师",
@@ -2855,7 +2888,7 @@ const DATA := {
       "id": "curse_support",
       "title": "缚行咒",
       "kind": "PROJECTILE",
-      "power": 0.65,
+      "power": 1.04,
       "reach": 480,
       "cooldown": 4.5,
       "mana_cost": 0,
@@ -2878,7 +2911,8 @@ const DATA := {
       "duration": 5,
       "dot_scale": 0.5,
       "interval": 2
-    }
+    },
+    "attack_growth": 3.0
   },
   "N15": {
     "name": "曹军祭师",
@@ -2952,7 +2986,7 @@ const DATA := {
       "id": "N15_support",
       "title": "弱敌咒",
       "kind": "PROJECTILE",
-      "power": 0.65,
+      "power": 1.04,
       "reach": 520,
       "cooldown": 6,
       "mana_cost": 0,
@@ -2960,7 +2994,7 @@ const DATA := {
       "mechanic": "expose",
       "params": {
         "duration": 3,
-        "multiplier": 0.1
+        "multiplier": 0.2
       },
       "target_scope": "active",
       "slow": 0,
@@ -2971,7 +3005,8 @@ const DATA := {
       "mp": 0.6
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 3.0
   },
   "N16": {
     "name": "行脚郎中",
@@ -3006,7 +3041,7 @@ const DATA := {
         "id": "healer_aid",
         "title": "急救",
         "kind": "HEAL",
-        "power": 45,
+        "power": 75,
         "reach": 0,
         "cooldown": 12,
         "mana_cost": 32,
@@ -3024,9 +3059,9 @@ const DATA := {
       "id": "healer_support",
       "title": "敷药",
       "kind": "HEAL",
-      "power": 7,
+      "power": 28,
       "reach": 0,
-      "cooldown": 7,
+      "cooldown": 5,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
@@ -3040,7 +3075,8 @@ const DATA := {
       "supply_hp": 0.025
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 1.2
   },
   "N17": {
     "name": "随军伙夫",
@@ -3075,7 +3111,7 @@ const DATA := {
         "id": "cook_guard",
         "title": "护身",
         "kind": "WARD",
-        "power": 45,
+        "power": 75,
         "reach": 0,
         "cooldown": 12,
         "mana_cost": 30,
@@ -3093,7 +3129,7 @@ const DATA := {
       "id": "cook_support",
       "title": "热汤",
       "kind": "HEAL",
-      "power": 4,
+      "power": 20,
       "reach": 0,
       "cooldown": 5,
       "mana_cost": 0,
@@ -3109,7 +3145,8 @@ const DATA := {
       "supply_mp": 0.04
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 1.5
   },
   "N18": {
     "name": "军需小吏",
@@ -3167,9 +3204,9 @@ const DATA := {
         "unlock_level": 5,
         "mechanic": "rally",
         "params": {
-          "duration": 4,
-          "attack_multiplier": 0.1,
-          "speed_multiplier": 0.1
+          "duration": 6.0,
+          "attack_multiplier": 0.25,
+          "speed_multiplier": 0.2
         },
         "target_scope": "party",
         "slow": 0,
@@ -3189,9 +3226,9 @@ const DATA := {
       "unlock_level": 1,
       "mechanic": "rally",
       "params": {
-        "duration": 2,
-        "attack_multiplier": 0.06,
-        "speed_multiplier": 0.04
+        "duration": 3.0,
+        "attack_multiplier": 0.15,
+        "speed_multiplier": 0.08
       },
       "target_scope": "active",
       "slow": 0,
@@ -3202,6 +3239,7 @@ const DATA := {
       "supply_mp": 0.03
     },
     "trait": "",
-    "trait_params": {}
+    "trait_params": {},
+    "attack_growth": 1.2
   }
 }

@@ -131,12 +131,12 @@ func payments_and_refunds() -> void:
 	var initial: float = actor.mp
 	paid(b, "JIA", sweep)
 	near(initial - actor.mp, 22, "first cast receives no relay discount")
-	near(b.mechanic_status("F04").value, 4.4, "refund ledger uses first actual debit")
+	near(b.mechanic_status("F04").value, 8.8, "refund ledger uses first actual debit")
 	var commander: RefCounted = b.characters.F10
 	var before: float = commander.mp
 	paid(b, "F10", command)
-	near(before - commander.mp, command.mana_cost * 0.8, "different actual caster pays discounted MP")
-	near(b.mechanic_status("F04").value, (22 + command.mana_cost * 0.8) * 0.2, "refund uses discounted debit, not nominal price")
+	near(before - commander.mp, command.mana_cost * 0.65, "different actual caster pays discounted MP")
+	near(b.mechanic_status("F04").value, (22 + command.mana_cost * 0.65) * 0.4, "refund uses discounted debit, not nominal price")
 	commander.cooldowns.erase(str(command.id))
 	before = commander.mp
 	paid(b, "F10", command)
@@ -147,8 +147,8 @@ func payments_and_refunds() -> void:
 	var settle: Resource = C.definition("F04").manual[0]
 	var merchant_mp: float = b.characters.F04.mp
 	paid(b, "F04", settle)
-	near(actor.mp - jia_before, 4.4, "settle advances original payer's remaining balance")
-	near(commander.mp - command_before, balance - 4.4, "settle never retargets ally refund to currently controlled merchant")
+	near(actor.mp - jia_before, 8.8, "settle advances original payer's remaining balance")
+	near(commander.mp - command_before, balance - 8.8, "settle never retargets ally refund to currently controlled merchant")
 	near(b.mechanic_status("F04").value, 0, "settled accounts have no unpaid duplicate")
 	expect(b.characters.F04.mp < merchant_mp, "settle still pays its own MP")
 	var after_settle: float = actor.mp
@@ -214,7 +214,7 @@ func personal_shields_and_guard() -> void:
 	var hp: float = actor.hp
 	near(guard.mechanics.receive_hit(actor, 20, guard.equipment), 0, "guard plus personal shield absorbs real incoming hit")
 	near(actor.hp, hp, "guard does not move HP between bodies")
-	expect(guard.mechanics.states.F02.windows.guard.charges == 0 and guard._hits.size() == 1, "actual shield absorption spends one guard and queues one counter")
+	expect(guard.mechanics.states.F02.windows.guard.charges == 2 and guard._hits.size() == 1, "actual shield absorption spends one guard and queues one counter")
 	guard.mechanics.receive_hit(actor, 20, guard.equipment)
 	expect(guard._hits.size() == 1, "hurt-lock reject emits no recursive or repeated counter")
 	var health: float = enemy.hp
@@ -486,7 +486,7 @@ func ties_and_timed_loops() -> void:
 	expect(paid_rows.size() == 3, "three scheduled real paid skills execute with their actual cooldowns")
 	if paid_rows.size() == 3:
 		near(paid_rows[0].paid, 28, "real scheduler original Emma cost")
-		near(paid_rows[1].paid, 17.6, "real scheduler different payer discount")
+		near(paid_rows[1].paid, 14.3, "real scheduler different payer discount")
 		near(paid_rows[2].paid, 22, "real scheduler same payer does not discount again")
 
 	var spend := timed_fixture(["JIA", "F03", "F07"])

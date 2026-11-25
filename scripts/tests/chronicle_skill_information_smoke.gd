@@ -85,9 +85,9 @@ func check_coverage() -> void:
 
 func check_facts() -> void:
 	var jia := C.character_details("JIA",10)
-	expect(jia.manual[1].params.multiplier==.12 and jia.manual[1].params.duration==4 and jia.manual[1].damage_scale==4.5,"independent Jia expose data4s/12%/450%")
+	expect(jia.manual[1].params.multiplier==.24 and jia.manual[1].params.duration==4 and jia.manual[1].damage_scale==4.5,"independent Jia expose data4s/24%/450%")
 	var text := prose(INFO.describe(jia.manual[1],"manual_k","JIA"))
-	expect(text.contains("12%") and text.contains("4秒") and text.contains("取最强") and text.contains("不加强本次命中"),"expose displayed timing and strongest/not-retroactive boundaries")
+	expect(text.contains("24%") and text.contains("4秒") and text.contains("取最强") and text.contains("不加强本次命中"),"expose displayed timing and strongest/not-retroactive boundaries")
 	var frost: Dictionary = C.character_details("F11",10).manual[0]
 	var frost_info := INFO.describe(frost,"manual_j","F11")
 	text=prose(frost_info)
@@ -101,14 +101,14 @@ func check_facts() -> void:
 	expect(C.definition("N07").trait_params.interval==1 and C.definition("N07").support.cooldown==3,"unused mark interval differs from actual support cooldown")
 	expect(text.contains("3次") and text.contains("3秒") and not text.contains("1秒") and text.contains("冷却中计满会保留") and text.contains("再次命中"),"mark description follows real3s and retained counter")
 	text=prose(INFO.describe(C.character_details("N16",10).manual[0],"manual_j","N16"))
-	expect(text.contains("恢复60生命") and text.contains("生命比例最低"),"healing includes actual level bonus and chosen receiver")
+	expect(text.contains("恢复90生命") and text.contains("生命比例最低"),"healing includes actual level bonus and chosen receiver")
 	text=prose(INFO.describe(C.character_details("N17",10).manual[0],"manual_j","N17"))
-	expect(text.contains("45护盾") and text.contains("35%") and text.contains("本人"),"shield quantity/cap/self receiver")
+	expect(text.contains("75护盾") and text.contains("35%") and text.contains("本人"),"shield quantity/cap/self receiver")
 	text=prose(INFO.describe(C.character_details("F04",10).manual[1],"manual_k","F04"))
-	expect(text.contains("恢复22魔法") and text.contains("魔法比例最低"),"mana restoration amount and relative receiver")
+	expect(text.contains("恢复40魔法") and text.contains("魔法比例最低"),"mana restoration amount and relative receiver")
 	text=prose(INFO.describe(C.character_details("N18",10).manual[1],"manual_k","N18"))
-	expect(text.contains("10%") and text.contains("4秒") and not text.contains("提供0护盾"),"rally window is not advertised as a zero shield")
-	for pair in [["F04","20%","6秒"],["F06","6","8秒"],["F10","20%","1"],["F05","6秒","2秒"]]:
+	expect(text.contains("25%") and text.contains("6秒") and not text.contains("提供0护盾"),"rally window is not advertised as a zero shield")
+	for pair in [["F04","40%","6秒"],["F06","6","8秒"],["F10","35%","1"],["F05","6秒","2秒"]]:
 		text=prose(INFO.describe({},"trait",pair[0]));expect(text.contains(pair[1]) and text.contains(pair[2]),"other trait numeric/condition coverage "+pair[0])
 
 func check_availability_and_readonly() -> void:
@@ -137,7 +137,7 @@ func check_availability_and_readonly() -> void:
 	b.current().dead=false;b.current().level=10
 	b.mechanics.last_payer="F11"
 	var discounted := INFO.manual_model(b,"JIA",0)
-	expect(is_equal_approx(discounted.cost,17.6) and discounted.nominal_cost==22,"actual20percent relay discount17.6 separate from nominal22")
+	expect(is_equal_approx(discounted.cost,14.3) and discounted.nominal_cost==22,"actual35percent relay discount14.3 separate from nominal22")
 	b.characters.F10.dead=true;expect(INFO.manual_model(b,"JIA",0).cost==22,"dead provider cannot grant discount")
 	b.characters.F10.dead=false
 	b.equipment.weapon="long_spear";expect(INFO.runtime_view(b,"JIA","basic").kind=="THRUST","equipment changes real basic projection")

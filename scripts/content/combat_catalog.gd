@@ -5,7 +5,7 @@ const STAGES := preload("res://scripts/content/stage_catalog.gd")
 const KITS := preload("res://scripts/content/roster_kit_data.gd")
 const IDS := ["JIA", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F10", "F11", "N01", "N02", "N03", "N04", "N05", "N06", "N07", "N08", "N09", "N10", "N11", "N12", "N13", "N14", "N15", "N16", "N17", "N18"]
 const INITIAL_POOL := ["N01", "N04", "N07", "N13", "N16", "N17"]
-const OWNED_CAPS := {"hp":180.0, "mp":100.0, "attack":40.0, "armor":20.0, "speed":0.35, "move":35.0, "regen":3.0, "supply_hp":0.3, "supply_mp":0.3}
+const OWNED_CAPS := {"hp":180.0, "mp":100.0, "attack":15.0, "armor":20.0, "speed":0.35, "move":35.0, "regen":1.2, "supply_hp":0.3, "supply_mp":0.3}
 const GROWTH := {"hp":16.0, "mp":5.0, "attack":3.0, "armor":0.5}
 const STAT_LABELS := {"hp":"生命上限", "mp":"魔法上限", "attack":"攻击", "armor":"防御", "speed":"每秒普攻次数", "move":"移速", "regen":"每秒回魔", "supply_hp":"补给回血比例", "supply_mp":"补给回魔比例"}
 const EQUIPMENT := [
@@ -65,11 +65,17 @@ static func owned_bonuses(records: Dictionary) -> Dictionary:
 	for stat in result: result[stat] = minf(float(result[stat]), float(OWNED_CAPS.get(stat, result[stat])))
 	return result
 
+static func growth(id: String) -> Dictionary:
+	var result := GROWTH.duplicate()
+	result.attack = float(KITS.DATA.get(id, {}).get("attack_growth", GROWTH.attack))
+	return result
+
 static func attributes(id: String, level: int, bonuses: Dictionary = {}, equipment: Dictionary = {}) -> Dictionary:
 	var def: Dictionary = definition(id)
 	if def.is_empty(): return {}
 	var stats: Dictionary = def.base.duplicate()
-	for key in GROWTH: stats[key] += (maxi(level, 1) - 1) * float(GROWTH[key])
+	var rates := growth(id)
+	for key in rates: stats[key] += (maxi(level, 1) - 1) * float(rates[key])
 	for key in stats: stats[key] += float(bonuses.get(key, 0.0))
 	if equipment.get("armor", "") == "iron_armor": stats.armor += 4.0
 	return stats
@@ -181,4 +187,4 @@ static func character_details(id: String, level: int, bonuses: Dictionary = {}, 
 	var automatic: Array = []
 	for ability in def.manual: manuals.append(_ability_view(ability,level,stats.attack))
 	for ability in def.automatic: automatic.append(_ability_view(ability,level,stats.attack))
-	return {"id":id,"name":def.name,"entry_level":entry_level(id),"level":level,"stats":stats,"base_stats":def.base.duplicate(true),"growth":GROWTH.duplicate(),"basic":_ability_view(basic(id,equipment),level,stats.attack,stats.speed),"automatic":automatic,"manual":manuals,"support":_ability_view(def.support,level,stats.attack),"trait":def.trait,"trait_params":def.trait_params.duplicate(true),"trait_description":trait_description(id),"back_text":def.back_text,"owned_text":def.owned_text,"owned":def.owned.duplicate(true)}
+	return {"id":id,"name":def.name,"entry_level":entry_level(id),"level":level,"stats":stats,"base_stats":def.base.duplicate(true),"growth":growth(id),"basic":_ability_view(basic(id,equipment),level,stats.attack,stats.speed),"automatic":automatic,"manual":manuals,"support":_ability_view(def.support,level,stats.attack),"trait":def.trait,"trait_params":def.trait_params.duplicate(true),"trait_description":trait_description(id),"back_text":def.back_text,"owned_text":def.owned_text,"owned":def.owned.duplicate(true)}

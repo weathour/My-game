@@ -90,7 +90,7 @@ func run() -> void:
 	expect(expected.attribute_rows.size() == 7,"seven structured attribute rows")
 	for row in expected.attribute_rows:
 		expect(is_equal_approx(row.current,row.base + row.growth + row.owned + row.equipment),"exact decomposition " + row.key)
-		expect(is_equal_approx(row.growth,float(C.GROWTH.get(row.key,0)) * 4),"actual cumulative growth " + row.key)
+		expect(is_equal_approx(row.growth,float(C.growth("F03").get(row.key,0)) * 4),"actual cumulative growth " + row.key)
 		if row.key == "regen": expect(is_equal_approx(row.owned,float(C.OWNED_CAPS.regen)),"fallen reserve contributes capped actual held bonus")
 		if row.key == "armor": expect(row.equipment == 4,"actual shared armor contribution")
 	expect(expected.experience.value == 23.75 and expected.experience.required == C.xp_required(5),"actual experience threshold and record")

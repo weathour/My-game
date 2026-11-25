@@ -157,7 +157,7 @@ func run() -> void:
 		view.hud.set_layout(key)
 		await refresh()
 		var words: String = view.hud.presentation.skills[0].state.text if key == SETTINGS.HUD_LAYOUT_SIMPLE else view.hud.presentation.rows[0].slots[2].label.text
-		expect(words.contains("17.6") and not words.contains("缺") and not words.contains("不足"), "HUD uses actual affordable relay price in " + key)
+		expect(words.contains("14.3") and not words.contains("缺") and not words.contains("不足"), "HUD uses actual affordable relay price in " + key)
 	b.characters.F04.dead = true
 	b.characters.F04.hp = 0
 	await layouts("fallen-refund", {"F04":"待返"})

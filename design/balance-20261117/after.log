@@ -1,0 +1,16 @@
+Godot Engine v4.6.2.stable.official.71f334935 - https://godotengine.org
+
+BALANCE_SAMPLE B01 solo stationary failed seconds=42.0 hurt={"JIA":352.260439120996} support_damage=0.0
+BALANCE_SAMPLE B01 solo reactive victory seconds=40.9 hurt={"JIA":89.4760126605477} support_damage=0.0
+BALANCE_SAMPLE B07 solo reactive victory seconds=67.5 hurt={"JIA":235.459794728457} support_damage=0.0
+BALANCE_SAMPLE B07 sample_jia stationary failed seconds=19.8 hurt={"JIA":446.988130563798} support_damage=161.5625
+BALANCE_SAMPLE B07 sample_jia reactive victory seconds=60.4 hurt={"JIA":438.866261127596} support_damage=731.113
+BALANCE_SAMPLE B07 sample_emma reactive victory seconds=65.0 hurt={"F11":566.854400643604,"JIA":152.53865048831} support_damage=0.0
+BALANCE_SAMPLE B12 solo reactive victory seconds=72.0 hurt={"JIA":124.256823529412} support_damage=0.0
+BALANCE_SAMPLE B12 combat reactive victory seconds=74.2 hurt={"JIA":281.9685} support_damage=2728.963625
+BALANCE_SAMPLE B12 function reactive victory seconds=71.5 hurt={"JIA":94.0005760368664} support_damage=0.0
+BALANCE_SAMPLE B18 solo reactive failed seconds=27.0 hurt={"JIA":530.988591549296} support_damage=0.0
+BALANCE_SAMPLE B18 combat reactive victory seconds=30.1 hurt={} support_damage=1861.1872
+BALANCE_SAMPLE B18 function stationary failed seconds=21.4 hurt={"JIA":667.436337209302} support_damage=104.96
+BALANCE_SAMPLE B18 function reactive victory seconds=53.3 hurt={"JIA":151.65} support_damage=235.1104
+BALANCE_PROBE_COMPLETE samples=13 path=res://design/balance-20261117/after.json

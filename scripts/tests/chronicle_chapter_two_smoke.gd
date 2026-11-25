@@ -1,5 +1,6 @@
 extends SceneTree
 ## Both forks are played with production damage, resources, AI and saved campaign state.
+const LOCAL_DRIVER := preload("res://scripts/tests/reference_walk_driver.gd")
 const CAMPAIGN := preload("res://scripts/campaign/campaign_service.gd")
 const BATTLE := preload("res://scripts/battle/battle_session.gd")
 const VIEW := preload("res://scripts/ui/chronicle/battle_view.gd")
@@ -209,19 +210,11 @@ func play(state: RefCounted, branch: String, field: int) -> bool:
 	var kinds := {}
 	for frame in 18000:
 		if not b.outcome.is_empty(): break
-		var target := TARGET.nearest(b.enemies,b.position,4000)
-		var movement := Vector2.ZERO
+		# This progression test uses the same visible-warning input policy as the
+		# combat/UI integration tests; deliberate stationary failure is measured
+		# separately by the frozen balance probe.
+		var movement: Vector2 = LOCAL_DRIVER.drive(b)
 		if b.director.field == -1: movement = (SPACE.FIELD_POSITIONS[field]-b.position).normalized()
-		elif target != null:
-			var ranged: bool = C.definition(b.current().id).basic.reach > 300
-			var distance: float = b.position.distance_to(target.position)
-			if distance > (280 if ranged else 75): movement = (target.position-b.position).normalized()
-			elif ranged and distance < 200: movement = (b.position-target.position).normalized()
-		elif not b.gems.is_empty(): movement = (b.gems[0].position-b.position).normalized()
-		for enemy in b.enemies:
-			if enemy.windup <= 0: continue
-			if enemy.attack == "charge" and Geometry2D.get_closest_point_to_segment(b.position, enemy.position, enemy.position+enemy.aim*240).distance_to(b.position) < enemy.radius+36:
-				movement = enemy.aim.orthogonal()
 		if b.current().hp < b.current().stats.hp * .3:
 			var next: int = posmod(b.active+1,b.members.size())
 			if not b.characters[b.members[next]].dead and b.characters[b.members[next]].hp > b.characters[b.members[next]].stats.hp * .5: b.request_switch(1)

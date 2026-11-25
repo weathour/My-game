@@ -90,12 +90,12 @@ def audit() -> dict:
         result["characters"].append(row)
     baseline = ROOT / "design/skill-presentation-20261105/implementation-baseline.json"
     original = json.loads(baseline.read_text())["source_sha256"]
-    # The 2026-11-06 skill-information projection adds raw display fields and
-    # reports N07's existing support cooldown. Its independently audited two-hunk
-    # diff is recorded in design/skill-information-20261106/verification/;
-    # roster/ability numerical definitions retain the original strict hashes.
+    # Art provenance keeps its original baseline. The authorized 2026-11-17
+    # balance pass owns subsequent numeric definitions; ability structure remains
+    # frozen to the original art delivery. Do not weaken source/asset hash checks.
     expected = dict(original)
-    expected["scripts/content/combat_catalog.gd"] = "77b7c91cf8366efe4469eb2a90d86e9bdd4e8610e23b15c6e4898f86a2df0bfc"
+    balance = json.loads((ROOT / "design/balance-20261117/numeric-baseline.json").read_text())
+    expected.update(balance["source_sha256"])
     result["frozen_definition_hashes"] = {}
     for name in ["scripts/content/roster_kit_data.gd", "scripts/content/combat_catalog.gd", "scripts/battle/ability_definition.gd"]:
         value = digest(ROOT / name)

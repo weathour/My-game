@@ -40,7 +40,7 @@ func run() -> void:
 			expect(skill.cooldown > 0 and skill.reach >= 0, "valid timing/reach " + str(skill.id))
 			expect(skill.mechanic in mechanics, "implemented mechanic " + str(skill.id))
 			expect(not C.ability_description(skill, C.entry_level(id), 20).is_empty(), "numeric description " + str(skill.id))
-			if skill in def.manual and skill.kind == A.Kind.MANA and skill.mechanic != "refund_settle": expect(skill.damage_scale < skill.mana_cost * .8, "paid MP restoration stays lossy even with one eligible refund/relay auxiliary " + str(skill.id))
+			if skill in def.manual and skill.kind == A.Kind.MANA and skill.mechanic != "refund_settle": expect(skill.damage_scale < skill.mana_cost * .6, "paid MP restoration stays lossy even with one eligible refund/relay auxiliary " + str(skill.id))
 			if skill not in def.manual: expect(skill.mana_cost == 0, "automatic/support never charge MP " + str(skill.id))
 		var detail: Dictionary = C.character_details(id,C.entry_level(id))
 		expect(detail.manual.size() == def.manual.size(), "projection manual slots " + id)
@@ -58,7 +58,8 @@ func run() -> void:
 	expect(C.owned_bonuses(records) == before, "death does not remove owned bonuses")
 	var base: Dictionary = C.attributes("JIA",1)
 	var grown: Dictionary = C.attributes("JIA",2)
-	expect(grown.hp == base.hp + 16 and grown.mp == base.mp + 5 and grown.attack == base.attack + 3, "shared linear level growth")
+	expect(grown.hp == base.hp + 16 and grown.mp == base.mp + 5 and grown.attack == base.attack + 3.5, "stable resource growth and protagonist attack growth")
+	expect(C.attributes("F03",10).attack == 20 and C.attributes("F07",10).attack > 60,"functional and damage roles retain distinct attack growth")
 	var equipped: Dictionary = C.attributes("JIA",1,{}, {"armor":"iron_armor"})
 	expect(equipped.armor == base.armor + 4, "iron armor adds exactly four defense")
 	expect(C.basic("JIA",{"weapon":"long_spear"}).kind == A.Kind.THRUST, "main weapon changes protagonist form")
@@ -67,7 +68,7 @@ func run() -> void:
 	expect(C.definition("F11").manual[0].params.charges == 2 and C.definition("F11").manual[0].params.duration == 12, "early echo uses approved window")
 	expect(C.definition("F06").manual[0].mana_cost == 30 and C.definition("F06").manual[0].cooldown == 10, "volley uses agreed cost and cooldown")
 	var ward_view: Dictionary = C.character_details("F03",5).manual[1]
-	expect(ward_view.description.contains("55护盾") and ward_view.description.contains("35%"), "ordinary WARD projection includes grant and personal total shield cap")
+	expect(ward_view.description.contains("95护盾") and ward_view.description.contains("35%"), "ordinary WARD projection includes grant and personal total shield cap")
 	var override_ward: Resource = A.make("test_ward_cap","cap fixture",A.Kind.WARD,20,0,10)
 	override_ward.params = {"shield_cap_ratio":.25}
 	expect(C.ability_description(override_ward).contains("25%"), "WARD description reads per-ability cap instead of hardcoding default")

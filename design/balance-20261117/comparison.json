@@ -1,0 +1,1217 @@
+{
+  "fixture_version": 1,
+  "human_playtest": false,
+  "same_inputs_verified": true,
+  "samples": [
+    {
+      "fixture": {
+        "levels": {
+          "JIA": 1
+        },
+        "policy": "stationary",
+        "stage": "B01",
+        "team": "solo"
+      },
+      "before": {
+        "outcome": "failed",
+        "seconds": 45.2666666666654,
+        "kills": 144,
+        "max_hit": 18.2661290322581,
+        "hurt_total": {
+          "JIA": 349.516890733899
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 3338.775
+        },
+        "paid_mp": {
+          "JIA": 248.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 121.24
+        },
+        "level_hp_recovery": {
+          "JIA": 113.936245572609
+        },
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      },
+      "after": {
+        "outcome": "failed",
+        "seconds": 41.9833333333322,
+        "kills": 144,
+        "max_hit": 24.6596774193548,
+        "hurt_total": {
+          "JIA": 352.260439120996
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 3343.95
+        },
+        "paid_mp": {
+          "JIA": 248.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 112.046666666667
+        },
+        "level_hp_recovery": {
+          "JIA": 113.936245572609
+        },
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "JIA": 1
+        },
+        "policy": "reactive",
+        "stage": "B01",
+        "team": "solo"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 41.5666666666656,
+        "kills": 144,
+        "max_hit": 18.0478087649402,
+        "hurt_total": {
+          "JIA": 83.1588811864442
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 3718.0
+        },
+        "paid_mp": {
+          "JIA": 248.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 94.5933333333337
+        },
+        "level_hp_recovery": {
+          "JIA": 147.158881186444
+        },
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 40.8666666666656,
+        "kills": 144,
+        "max_hit": 24.3649402390438,
+        "hurt_total": {
+          "JIA": 89.4760126605477
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 3718.0
+        },
+        "paid_mp": {
+          "JIA": 248.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 92.6333333333337
+        },
+        "level_hp_recovery": {
+          "JIA": 153.476012660548
+        },
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "JIA": 9
+        },
+        "policy": "reactive",
+        "stage": "B07",
+        "team": "solo"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 64.0666666666643,
+        "kills": 204,
+        "max_hit": 25.3063940520446,
+        "hurt_total": {
+          "JIA": 343.706575733013
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 10720.4000000001
+        },
+        "paid_mp": {
+          "JIA": 408.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 178.919999999985
+        },
+        "level_hp_recovery": {
+          "JIA": 375.706575733013
+        },
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 67.5166666666641,
+        "kills": 189,
+        "max_hit": 55.6740669144981,
+        "hurt_total": {
+          "JIA": 235.459794728457
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 10720.4
+        },
+        "paid_mp": {
+          "JIA": 444.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 187.739999999983
+        },
+        "level_hp_recovery": {
+          "JIA": 267.459794728457
+        },
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "F03": 5,
+          "F04": 3,
+          "F11": 10,
+          "JIA": 9,
+          "N01": 1,
+          "N07": 7,
+          "N13": 2,
+          "N14": 4,
+          "N16": 1,
+          "N18": 3
+        },
+        "policy": "stationary",
+        "stage": "B07",
+        "team": "sample_jia"
+      },
+      "before": {
+        "outcome": "failed",
+        "seconds": 22.9666666666666,
+        "kills": 99,
+        "max_hit": 11.4124629080119,
+        "hurt_total": {
+          "JIA": 395.632047477745
+        },
+        "support_damage": 219.7625,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "F11": 219.7625,
+          "JIA": 3794.73749999999
+        },
+        "paid_mp": {
+          "F03": 0.0,
+          "F11": 0.0,
+          "JIA": 182.0
+        },
+        "natural_mp_recovery": {
+          "F03": 1.79999999999995,
+          "F11": 1.79999999999999,
+          "JIA": 121.215999999998
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 39.0,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 39.0,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      },
+      "after": {
+        "outcome": "failed",
+        "seconds": 19.8000000000002,
+        "kills": 66,
+        "max_hit": 17.1186943620178,
+        "hurt_total": {
+          "JIA": 446.988130563798
+        },
+        "support_damage": 161.5625,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "F11": 161.5625,
+          "JIA": 2650.1375
+        },
+        "paid_mp": {
+          "F03": 0.0,
+          "F11": 0.0,
+          "JIA": 160.0
+        },
+        "natural_mp_recovery": {
+          "F03": 1.79999999999988,
+          "F11": 1.79999999999995,
+          "JIA": 79.2000000000006
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 87.0,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 87.0,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "F03": 5,
+          "F04": 3,
+          "F11": 10,
+          "JIA": 9,
+          "N01": 1,
+          "N07": 7,
+          "N13": 2,
+          "N14": 4,
+          "N16": 1,
+          "N18": 3
+        },
+        "policy": "reactive",
+        "stage": "B07",
+        "team": "sample_jia"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 61.4499999999978,
+        "kills": 205,
+        "max_hit": 25.2500741839763,
+        "hurt_total": {
+          "JIA": 279.6216375273
+        },
+        "support_damage": 574.0625,
+        "boss_support_damage": 210.0,
+        "damage_by_source": {
+          "F11": 574.0625,
+          "JIA": 10220.7375
+        },
+        "paid_mp": {
+          "F03": 0.0,
+          "F11": 0.0,
+          "JIA": 422.0
+        },
+        "natural_mp_recovery": {
+          "F03": 1.79999999999995,
+          "F11": 1.79999999999999,
+          "JIA": 324.456000000004
+        },
+        "level_hp_recovery": {
+          "F03": 16.0
+        },
+        "skill_hp_recovery": 160.5,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 160.5,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 60.4333333333312,
+        "kills": 184,
+        "max_hit": 55.5501632047478,
+        "hurt_total": {
+          "JIA": 438.866261127596
+        },
+        "support_damage": 731.113,
+        "boss_support_damage": 319.305,
+        "damage_by_source": {
+          "F11": 731.113,
+          "JIA": 9803.28700000003
+        },
+        "paid_mp": {
+          "F03": 0.0,
+          "F11": 0.0,
+          "JIA": 350.0
+        },
+        "natural_mp_recovery": {
+          "F03": 1.79999999999988,
+          "F11": 1.79999999999995,
+          "JIA": 241.733333333325
+        },
+        "level_hp_recovery": {
+          "F03": 16.0
+        },
+        "skill_hp_recovery": 294.53412462908,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 294.53412462908,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "F03": 5,
+          "F04": 3,
+          "F11": 10,
+          "JIA": 9,
+          "N01": 1,
+          "N07": 7,
+          "N13": 2,
+          "N14": 4,
+          "N16": 1,
+          "N18": 3
+        },
+        "policy": "reactive",
+        "stage": "B07",
+        "team": "sample_emma"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 60.0333333333312,
+        "kills": 196,
+        "max_hit": 25.2500741839763,
+        "hurt_total": {
+          "F11": 378.514883346742,
+          "JIA": 110.376174846736
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "F11": 5775.40500000001,
+          "JIA": 4622.595
+        },
+        "paid_mp": {
+          "F03": 0.0,
+          "F11": 308.0,
+          "JIA": 218.0
+        },
+        "natural_mp_recovery": {
+          "F03": 1.79999999999995,
+          "F11": 238.253333333335,
+          "JIA": 128.607999999996
+        },
+        "level_hp_recovery": {
+          "F03": 16.0
+        },
+        "skill_hp_recovery": 133.7604599406528,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:F11": {
+            "hp": 78.0,
+            "mp": 0.0,
+            "shield": 0.0
+          },
+          "F03:physician_support:JIA": {
+            "hp": 55.7604599406528,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 65.0166666666643,
+        "kills": 204,
+        "max_hit": 60.2426548672566,
+        "hurt_total": {
+          "F11": 566.854400643604,
+          "JIA": 152.53865048831
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "F11": 7658.62280000002,
+          "JIA": 4376.1772
+        },
+        "paid_mp": {
+          "F03": 0.0,
+          "F11": 336.0,
+          "JIA": 218.0
+        },
+        "natural_mp_recovery": {
+          "F03": 1.79999999999988,
+          "F11": 231.300000000007,
+          "JIA": 89.8000000000001
+        },
+        "level_hp_recovery": {
+          "F03": 16.0
+        },
+        "skill_hp_recovery": 347.73424089967443,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:F11": {
+            "hp": 261.0,
+            "mp": 0.0,
+            "shield": 0.0
+          },
+          "F03:physician_support:JIA": {
+            "hp": 86.7342408996744,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "JIA": 11
+        },
+        "policy": "reactive",
+        "stage": "B12",
+        "team": "solo"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 74.7666666666637,
+        "kills": 251,
+        "max_hit": 16.56,
+        "hurt_total": {
+          "JIA": 169.764352941176
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 16852.5
+        },
+        "paid_mp": {
+          "JIA": 480.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 200.386666666645
+        },
+        "level_hp_recovery": {
+          "JIA": 201.764352941177
+        },
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 71.9666666666639,
+        "kills": 227,
+        "max_hit": 19.872,
+        "hurt_total": {
+          "JIA": 124.256823529412
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 16524.095
+        },
+        "paid_mp": {
+          "JIA": 480.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 200.713333333312
+        },
+        "level_hp_recovery": {
+          "JIA": 71.8088235294119
+        },
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "JIA": 11,
+          "N04": 9,
+          "N07": 9
+        },
+        "policy": "reactive",
+        "stage": "B12",
+        "team": "combat"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 70.2833333333306,
+        "kills": 251,
+        "max_hit": 15.6264705882353,
+        "hurt_total": {
+          "JIA": 138.405882352941
+        },
+        "support_damage": 2313.50995,
+        "boss_support_damage": 615.206625000002,
+        "damage_by_source": {
+          "JIA": 14725.74005,
+          "N04": 1493.330075,
+          "N07": 820.179875000001
+        },
+        "paid_mp": {
+          "JIA": 328.0,
+          "N04": 0.0,
+          "N07": 0.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 196.746666666647,
+          "N04": 0.0,
+          "N07": 0.0
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 74.1833333333304,
+        "kills": 224,
+        "max_hit": 73.1765294117647,
+        "hurt_total": {
+          "JIA": 281.9685
+        },
+        "support_damage": 2728.963625,
+        "boss_support_damage": 835.872,
+        "damage_by_source": {
+          "JIA": 13488.936375,
+          "N04": 1705.856,
+          "N07": 1023.107625
+        },
+        "paid_mp": {
+          "JIA": 328.0,
+          "N04": 0.0,
+          "N07": 0.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 207.666666666643,
+          "N04": 0.0,
+          "N07": 0.0
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "F03": 8,
+          "JIA": 11,
+          "N13": 8
+        },
+        "policy": "reactive",
+        "stage": "B12",
+        "team": "function"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 75.4833333333303,
+        "kills": 254,
+        "max_hit": 10.9302995391705,
+        "hurt_total": {
+          "JIA": 98.3726958525346
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 17127.9999999999
+        },
+        "paid_mp": {
+          "F03": 0.0,
+          "JIA": 560.0,
+          "N13": 0.0
+        },
+        "natural_mp_recovery": {
+          "F03": 0.0,
+          "JIA": 362.239999999996,
+          "N13": 0.0
+        },
+        "level_hp_recovery": {
+          "F03": 16.0,
+          "N13": 16.0
+        },
+        "skill_hp_recovery": 98.3726958525345,
+        "skill_mp_recovery": 96.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 98.3726958525345,
+            "mp": 0.0,
+            "shield": 0.0
+          },
+          "N13:talisman_support:JIA": {
+            "hp": 0.0,
+            "mp": 96.0,
+            "shield": 0.0
+          }
+        }
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 71.5166666666639,
+        "kills": 221,
+        "max_hit": 19.6745391705069,
+        "hurt_total": {
+          "JIA": 94.0005760368664
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 16499.395
+        },
+        "paid_mp": {
+          "F03": 0.0,
+          "JIA": 596.0,
+          "N13": 0.0
+        },
+        "natural_mp_recovery": {
+          "F03": 0.0,
+          "JIA": 282.133333333322,
+          "N13": 0.0
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 94.0005760368664,
+        "skill_mp_recovery": 231.866666666669,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 94.0005760368664,
+            "mp": 0.0,
+            "shield": 0.0
+          },
+          "N13:talisman_support:JIA": {
+            "hp": 0.0,
+            "mp": 231.866666666669,
+            "shield": 0.0
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "JIA": 15
+        },
+        "policy": "reactive",
+        "stage": "B18",
+        "team": "solo"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 58.449999999998,
+        "kills": 0,
+        "max_hit": 57.6697183098592,
+        "hurt_total": {
+          "JIA": 343.882394366197
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 7600.00000000001
+        },
+        "paid_mp": {
+          "JIA": 306.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 163.613333333323
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      },
+      "after": {
+        "outcome": "failed",
+        "seconds": 27.0166666666664,
+        "kills": 0,
+        "max_hit": 126.87338028169,
+        "hurt_total": {
+          "JIA": 530.988591549296
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 5323.8836
+        },
+        "paid_mp": {
+          "JIA": 218.0
+        },
+        "natural_mp_recovery": {
+          "JIA": 75.6000000000003
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "F06": 12,
+          "F08": 12,
+          "JIA": 15
+        },
+        "policy": "reactive",
+        "stage": "B18",
+        "team": "combat"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 43.2833333333322,
+        "kills": 0,
+        "max_hit": 49.1260563380282,
+        "hurt_total": {
+          "JIA": 98.2521126760563
+        },
+        "support_damage": 1123.96,
+        "boss_support_damage": 1123.96,
+        "damage_by_source": {
+          "F06": 954.040000000002,
+          "F08": 169.919999999996,
+          "JIA": 6476.04
+        },
+        "paid_mp": {
+          "F06": 0.0,
+          "F08": 0.0,
+          "JIA": 262.0
+        },
+        "natural_mp_recovery": {
+          "F06": 0.0,
+          "F08": 0.0,
+          "JIA": 121.146666666667
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 30.0833333333329,
+        "kills": 0,
+        "max_hit": 0.0,
+        "hurt_total": {},
+        "support_damage": 1861.1872,
+        "boss_support_damage": 1861.1872,
+        "damage_by_source": {
+          "F06": 1422.95296,
+          "F08": 438.234240000003,
+          "JIA": 5738.8128
+        },
+        "paid_mp": {
+          "F06": 0.0,
+          "F08": 0.0,
+          "JIA": 240.0
+        },
+        "natural_mp_recovery": {
+          "F06": 0.0,
+          "F08": 0.0,
+          "JIA": 84.186666666667
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 0,
+        "skill_mp_recovery": 0,
+        "skill_shield_grants": 0,
+        "skill_recovery_by_source": {}
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "F02": 12,
+          "F03": 12,
+          "JIA": 15
+        },
+        "policy": "stationary",
+        "stage": "B18",
+        "team": "function"
+      },
+      "before": {
+        "outcome": "failed",
+        "seconds": 26.5666666666664,
+        "kills": 0,
+        "max_hit": 48.0919661733615,
+        "hurt_total": {
+          "JIA": 608.363372093023
+        },
+        "support_damage": 0.0,
+        "boss_support_damage": 0.0,
+        "damage_by_source": {
+          "JIA": 896.655
+        },
+        "paid_mp": {
+          "F02": 0.0,
+          "F03": 0.0,
+          "JIA": 182.0
+        },
+        "natural_mp_recovery": {
+          "F02": 0.0,
+          "F03": 0.0,
+          "JIA": 74.3400000000003
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 120.0,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 120.0,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      },
+      "after": {
+        "outcome": "failed",
+        "seconds": 21.4166666666667,
+        "kills": 0,
+        "max_hit": 105.802325581395,
+        "hurt_total": {
+          "JIA": 667.436337209302
+        },
+        "support_damage": 104.96,
+        "boss_support_damage": 104.96,
+        "damage_by_source": {
+          "F02": 104.96,
+          "JIA": 987.62
+        },
+        "paid_mp": {
+          "F02": 0.0,
+          "F03": 0.0,
+          "JIA": 160.0
+        },
+        "natural_mp_recovery": {
+          "F02": 0.0,
+          "F03": 0.0,
+          "JIA": 59.9200000000002
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 216.0,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 216.0,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      }
+    },
+    {
+      "fixture": {
+        "levels": {
+          "F02": 12,
+          "F03": 12,
+          "JIA": 15
+        },
+        "policy": "reactive",
+        "stage": "B18",
+        "team": "function"
+      },
+      "before": {
+        "outcome": "victory",
+        "seconds": 57.749999999998,
+        "kills": 0,
+        "max_hit": 54.1034619450317,
+        "hurt_total": {
+          "JIA": 305.784751585624
+        },
+        "support_damage": 47.2,
+        "boss_support_damage": 47.2,
+        "damage_by_source": {
+          "F02": 47.2,
+          "JIA": 7552.80000000001
+        },
+        "paid_mp": {
+          "F02": 0.0,
+          "F03": 0.0,
+          "JIA": 306.0
+        },
+        "natural_mp_recovery": {
+          "F02": 0.0,
+          "F03": 0.0,
+          "JIA": 161.653333333324
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 200.153276955603,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 200.153276955603,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      },
+      "after": {
+        "outcome": "victory",
+        "seconds": 53.3333333333316,
+        "kills": 0,
+        "max_hit": 40.5575581395349,
+        "hurt_total": {
+          "JIA": 151.65
+        },
+        "support_damage": 235.1104,
+        "boss_support_damage": 235.1104,
+        "damage_by_source": {
+          "F02": 235.1104,
+          "JIA": 7364.88960000001
+        },
+        "paid_mp": {
+          "F02": 0.0,
+          "F03": 0.0,
+          "JIA": 306.0
+        },
+        "natural_mp_recovery": {
+          "F02": 0.0,
+          "F03": 0.0,
+          "JIA": 149.286666666661
+        },
+        "level_hp_recovery": {},
+        "skill_hp_recovery": 151.65,
+        "skill_mp_recovery": 0.0,
+        "skill_shield_grants": 0.0,
+        "skill_recovery_by_source": {
+          "F03:physician_support:JIA": {
+            "hp": 151.65,
+            "mp": 0.0,
+            "shield": 0.0
+          }
+        }
+      }
+    }
+  ],
+  "controlled_hits_before": [
+    {
+      "boss_actions": [
+        {
+          "action": "swipe",
+          "hp_fraction": 0.0850864012021037,
+          "loss": 18.7190082644628,
+          "raw": 22.65,
+          "windup": 1.35
+        }
+      ],
+      "hp": 220.0,
+      "level": 1,
+      "stage": "B01"
+    },
+    {
+      "boss_actions": [
+        {
+          "action": "command",
+          "hp_fraction": 0.0735396681358569,
+          "loss": 25.5918045112782,
+          "raw": 34.0371,
+          "windup": 1.0
+        },
+        {
+          "action": "swipe",
+          "hp_fraction": 0.0735396681358569,
+          "loss": 25.5918045112782,
+          "raw": 34.0371,
+          "windup": 1.621
+        }
+      ],
+      "hp": 348.0,
+      "level": 9,
+      "stage": "B07"
+    },
+    {
+      "boss_actions": [
+        {
+          "action": "anchor",
+          "hp_fraction": 0.08753173374613,
+          "loss": 33.2620588235294,
+          "raw": 45.2364,
+          "windup": 1.7
+        },
+        {
+          "action": "pulse",
+          "hp_fraction": 0.08753173374613,
+          "loss": 33.2620588235294,
+          "raw": 45.2364,
+          "windup": 1.7
+        }
+      ],
+      "hp": 380.0,
+      "level": 11,
+      "stage": "B12"
+    },
+    {
+      "boss_actions": [
+        {
+          "action": "halberd_sweep",
+          "hp_fraction": 0.0962124095926913,
+          "loss": 42.7183098591549,
+          "raw": 60.66,
+          "windup": 1.294
+        },
+        {
+          "action": "halberd_charge",
+          "hp_fraction": 0.110644271031595,
+          "loss": 49.1260563380282,
+          "raw": 69.759,
+          "windup": 1.15
+        },
+        {
+          "action": "halberd_fall",
+          "hp_fraction": 0.10583365055196,
+          "loss": 46.9901408450704,
+          "raw": 66.726,
+          "windup": 1.2
+        },
+        {
+          "action": "halberd_finish",
+          "hp_fraction": 0.11545489151123,
+          "loss": 51.2619718309859,
+          "raw": 72.792,
+          "windup": 1.509
+        }
+      ],
+      "hp": 444.0,
+      "level": 15,
+      "stage": "B18"
+    }
+  ],
+  "controlled_hits_after": [
+    {
+      "boss_actions": [
+        {
+          "action": "swipe",
+          "hp_fraction": 0.114868519909842,
+          "loss": 25.2710743801653,
+          "raw": 30.578,
+          "windup": 1.35
+        }
+      ],
+      "hp": 220.0,
+      "level": 1,
+      "stage": "B01"
+    },
+    {
+      "boss_actions": [
+        {
+          "action": "command",
+          "hp_fraction": 0.161787269898885,
+          "loss": 56.301969924812,
+          "raw": 74.88162,
+          "windup": 1.0
+        },
+        {
+          "action": "swipe",
+          "hp_fraction": 0.161787269898885,
+          "loss": 56.301969924812,
+          "raw": 74.88162,
+          "windup": 1.621
+        }
+      ],
+      "hp": 348.0,
+      "level": 9,
+      "stage": "B07"
+    },
+    {
+      "boss_actions": [
+        {
+          "action": "anchor",
+          "hp_fraction": 0.192569814241486,
+          "loss": 73.1765294117647,
+          "raw": 99.52008,
+          "windup": 1.7
+        },
+        {
+          "action": "pulse",
+          "hp_fraction": 0.192569814241486,
+          "loss": 73.1765294117647,
+          "raw": 99.52008,
+          "windup": 1.7
+        }
+      ],
+      "hp": 380.0,
+      "level": 11,
+      "stage": "B12"
+    },
+    {
+      "boss_actions": [
+        {
+          "action": "halberd_sweep",
+          "hp_fraction": 0.211667301103921,
+          "loss": 93.9802816901409,
+          "raw": 133.452,
+          "windup": 1.294
+        },
+        {
+          "action": "halberd_charge",
+          "hp_fraction": 0.243417396269509,
+          "loss": 108.077323943662,
+          "raw": 153.4698,
+          "windup": 1.15
+        },
+        {
+          "action": "halberd_fall",
+          "hp_fraction": 0.232834031214313,
+          "loss": 103.378309859155,
+          "raw": 146.7972,
+          "windup": 1.2
+        },
+        {
+          "action": "halberd_finish",
+          "hp_fraction": 0.254000761324705,
+          "loss": 112.776338028169,
+          "raw": 160.1424,
+          "windup": 1.509
+        }
+      ],
+      "hp": 444.0,
+      "level": 15,
+      "stage": "B18"
+    }
+  ],
+  "measurement_limits": [
+    "hurt_total/max_hit report post-armor/shield potential damage and may include lethal overkill; actual healing uses ability_effect recipient deltas",
+    "level_hp_recovery is the residual HP change on an actual level event after skill heals and hits",
+    "natural_mp_recovery sums real per-tick rate limited by pre-tick free mana capacity",
+    "no playability or aesthetic acceptance inferred from scripted input",
+    "B18 fixed-level combat composition kills quickly without hits under ideal visible-warning input; not a human difficulty claim"
+  ]
+}

@@ -1,0 +1,1993 @@
+{
+  "character_attack_growth": {
+    "JIA": 3.5,
+    "M01": 3.6,
+    "M02": 3.6,
+    "M03": 2.2,
+    "M04": 3.0,
+    "M05": 3.6,
+    "M06": 3.6,
+    "M07": 3.6,
+    "M08": 3.6,
+    "F01": 3.6,
+    "F02": 3.6,
+    "F03": 1.0,
+    "F04": 1.5,
+    "F05": 3.0,
+    "F06": 3.6,
+    "F07": 3.6,
+    "F08": 3.0,
+    "F09": 1.5,
+    "F10": 1.8,
+    "F11": 3.2,
+    "N01": 3.0,
+    "N02": 2.2,
+    "N03": 2.0,
+    "N04": 3.0,
+    "N05": 3.0,
+    "N06": 3.6,
+    "N07": 3.0,
+    "N08": 3.6,
+    "N09": 3.6,
+    "N10": 3.0,
+    "N11": 3.0,
+    "N12": 3.6,
+    "N13": 1.5,
+    "N14": 3.0,
+    "N15": 3.0,
+    "N16": 1.2,
+    "N17": 1.5,
+    "N18": 1.2
+  },
+  "enemy_changed_numeric_fields": {
+    "E02": {
+      "damage": {
+        "before": 12,
+        "after": 18.0
+      }
+    },
+    "E03": {
+      "hp": {
+        "before": 38,
+        "after": 48
+      },
+      "damage": {
+        "before": 16,
+        "after": 27.2
+      }
+    },
+    "E04": {
+      "hp": {
+        "before": 62,
+        "after": 78
+      },
+      "damage": {
+        "before": 15,
+        "after": 25.5
+      }
+    },
+    "E05": {
+      "damage": {
+        "before": 12,
+        "after": 18.0
+      }
+    },
+    "E06": {
+      "damage": {
+        "before": 14,
+        "after": 21.0
+      }
+    },
+    "E07": {
+      "xp": {
+        "before": 3,
+        "after": 2
+      }
+    },
+    "E08": {
+      "xp": {
+        "before": 3,
+        "after": 2
+      }
+    },
+    "E09": {
+      "hp": {
+        "before": 144,
+        "after": 180
+      },
+      "damage": {
+        "before": 22,
+        "after": 44
+      },
+      "xp": {
+        "before": 8,
+        "after": 4
+      }
+    },
+    "E10": {
+      "hp": {
+        "before": 116,
+        "after": 145
+      },
+      "damage": {
+        "before": 18,
+        "after": 36
+      },
+      "xp": {
+        "before": 7,
+        "after": 4
+      }
+    },
+    "E11": {
+      "hp": {
+        "before": 132,
+        "after": 165
+      },
+      "damage": {
+        "before": 14,
+        "after": 28
+      },
+      "xp": {
+        "before": 8,
+        "after": 4
+      }
+    },
+    "E12": {
+      "hp": {
+        "before": 164,
+        "after": 205
+      },
+      "damage": {
+        "before": 22,
+        "after": 44
+      },
+      "xp": {
+        "before": 9,
+        "after": 4
+      }
+    },
+    "L00": {
+      "damage": {
+        "before": 20,
+        "after": 44.0
+      }
+    },
+    "L01": {
+      "damage": {
+        "before": 22,
+        "after": 48.4
+      }
+    },
+    "L02": {
+      "damage": {
+        "before": 20,
+        "after": 44.0
+      }
+    },
+    "L03": {
+      "damage": {
+        "before": 22,
+        "after": 48.4
+      }
+    },
+    "L04": {
+      "damage": {
+        "before": 22,
+        "after": 48.4
+      }
+    },
+    "L05": {
+      "damage": {
+        "before": 22,
+        "after": 48.4
+      }
+    },
+    "L06": {
+      "damage": {
+        "before": 24,
+        "after": 52.8
+      }
+    },
+    "B01": {
+      "damage": {
+        "before": 22.65,
+        "after": 30.578
+      }
+    },
+    "B02": {
+      "damage": {
+        "before": 23.3,
+        "after": 37.28
+      }
+    },
+    "B03": {
+      "damage": {
+        "before": 23.95,
+        "after": 50.295
+      }
+    },
+    "B04": {
+      "damage": {
+        "before": 24.6,
+        "after": 51.66
+      }
+    },
+    "B05": {
+      "damage": {
+        "before": 25.25,
+        "after": 53.025
+      }
+    },
+    "B06": {
+      "damage": {
+        "before": 25.9,
+        "after": 54.39
+      }
+    },
+    "B07": {
+      "damage": {
+        "before": 26.55,
+        "after": 58.41
+      }
+    },
+    "B08": {
+      "damage": {
+        "before": 27.2,
+        "after": 59.84
+      }
+    },
+    "B09": {
+      "damage": {
+        "before": 27.85,
+        "after": 61.27
+      }
+    },
+    "B10": {
+      "damage": {
+        "before": 28.5,
+        "after": 62.7
+      }
+    },
+    "B11": {
+      "damage": {
+        "before": 29.15,
+        "after": 64.13
+      }
+    },
+    "B12": {
+      "damage": {
+        "before": 29.8,
+        "after": 65.56
+      }
+    },
+    "B13": {
+      "damage": {
+        "before": 30.450000000000003,
+        "after": 66.99
+      }
+    },
+    "B14": {
+      "damage": {
+        "before": 31.1,
+        "after": 68.42
+      }
+    },
+    "B15": {
+      "damage": {
+        "before": 31.75,
+        "after": 69.85
+      }
+    },
+    "B16": {
+      "damage": {
+        "before": 32.4,
+        "after": 71.28
+      }
+    },
+    "B17": {
+      "damage": {
+        "before": 33.05,
+        "after": 72.71
+      }
+    },
+    "B18": {
+      "damage": {
+        "before": 33.7,
+        "after": 74.14
+      }
+    }
+  },
+  "wave_expected_xp": {
+    "B01": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.0,
+        "mean_xp_per_cycle_enemy_after": 1.0,
+        "ratio": 1.0
+      },
+      {
+        "at": 28.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.0,
+        "mean_xp_per_cycle_enemy_after": 1.0,
+        "ratio": 1.0
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.0,
+        "mean_xp_per_cycle_enemy_after": 1.0,
+        "ratio": 1.0
+      }
+    ],
+    "B02": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.1111111111111112,
+        "mean_xp_per_cycle_enemy_after": 1.1111111111111112,
+        "ratio": 1.0
+      },
+      {
+        "at": 28.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.0833333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.0833333333333333,
+        "ratio": 1.0
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.0833333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.0833333333333333,
+        "ratio": 1.0
+      }
+    ],
+    "B04": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.1111111111111112,
+        "mean_xp_per_cycle_enemy_after": 1.2222222222222223,
+        "ratio": 1.1
+      },
+      {
+        "at": 28.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E04",
+          "E04",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.3333333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.5,
+        "ratio": 1.125
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E04",
+          "E04",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.3333333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.5,
+        "ratio": 1.125
+      }
+    ],
+    "B05": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E05"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E05"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.3333333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.5555555555555556,
+        "ratio": 1.1666666666666667
+      },
+      {
+        "at": 28.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E05",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.5,
+        "ratio": 1.0588235294117647
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E05",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.5,
+        "ratio": 1.0588235294117647
+      }
+    ],
+    "B03": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.3333333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.4166666666666667,
+        "ratio": 1.0625000000000002
+      },
+      {
+        "at": 28.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E06",
+          "E06",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.5833333333333333,
+        "ratio": 1.1176470588235292
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E06",
+          "E06",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.5833333333333333,
+        "ratio": 1.1176470588235292
+      }
+    ],
+    "B06": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E04",
+          "E04",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4444444444444444,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 1.153846153846154
+      },
+      {
+        "at": 28.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E05",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.5,
+        "ratio": 1.0588235294117647
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E05",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.5,
+        "ratio": 1.0588235294117647
+      }
+    ],
+    "B07": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.4166666666666667,
+        "ratio": 1.0
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E07"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E07"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.8333333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9090909090909092
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E07"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E07"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.8333333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9090909090909092
+      }
+    ],
+    "B08": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E03",
+          "E03",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4444444444444444,
+        "mean_xp_per_cycle_enemy_after": 1.5555555555555556,
+        "ratio": 1.0769230769230769
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9523809523809524
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9523809523809524
+      }
+    ],
+    "B09": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.0,
+        "mean_xp_per_cycle_enemy_after": 1.8888888888888888,
+        "ratio": 0.9444444444444444
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9523809523809524
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9523809523809524
+      }
+    ],
+    "B10": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.111111111111111,
+        "mean_xp_per_cycle_enemy_after": 2.0,
+        "ratio": 0.9473684210526315
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9523809523809524
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E03"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9523809523809524
+      }
+    ],
+    "B11": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.4166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.4166666666666667,
+        "ratio": 1.0
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9523809523809524
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.9523809523809524
+      }
+    ],
+    "B12": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E11",
+          "E01",
+          "E01",
+          "E05"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E11",
+          "E01",
+          "E01",
+          "E11",
+          "E01",
+          "E01",
+          "E05"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.8888888888888888,
+        "mean_xp_per_cycle_enemy_after": 1.7777777777777777,
+        "ratio": 0.9411764705882353
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E11"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E08",
+          "E08",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E11"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.0833333333333335,
+        "mean_xp_per_cycle_enemy_after": 1.75,
+        "ratio": 0.84
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E11"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E08",
+          "E08",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E06",
+          "E01",
+          "E01",
+          "E11"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.0833333333333335,
+        "mean_xp_per_cycle_enemy_after": 1.75,
+        "ratio": 0.84
+      }
+    ],
+    "B13": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E03",
+          "E03",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.5,
+        "mean_xp_per_cycle_enemy_after": 1.5,
+        "ratio": 1.0
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E10"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E10"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.1666666666666665,
+        "mean_xp_per_cycle_enemy_after": 1.8333333333333333,
+        "ratio": 0.8461538461538461
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E10"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E10"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.1666666666666665,
+        "mean_xp_per_cycle_enemy_after": 1.8333333333333333,
+        "ratio": 0.8461538461538461
+      }
+    ],
+    "B14": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E01",
+          "E12",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E12",
+          "E01",
+          "E01",
+          "E12",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.9166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.8695652173913043
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.75,
+        "ratio": 1.0
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E10",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E10",
+          "E10",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.75,
+        "mean_xp_per_cycle_enemy_after": 1.75,
+        "ratio": 1.0
+      }
+    ],
+    "B15": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E12",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E12",
+          "E12",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.9166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.6666666666666667,
+        "ratio": 0.8695652173913043
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.9166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.8333333333333333,
+        "ratio": 0.9565217391304347
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E04"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.9166666666666667,
+        "mean_xp_per_cycle_enemy_after": 1.8333333333333333,
+        "ratio": 0.9565217391304347
+      }
+    ],
+    "B16": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E11",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E11",
+          "E11",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 1.8333333333333333,
+        "mean_xp_per_cycle_enemy_after": 1.75,
+        "ratio": 0.9545454545454546
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E12",
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E05"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E12",
+          "E12",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E05"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.0,
+        "mean_xp_per_cycle_enemy_after": 1.75,
+        "ratio": 0.875
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E12",
+          "E01",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E05"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E12",
+          "E12",
+          "E01",
+          "E08",
+          "E01",
+          "E01",
+          "E03",
+          "E01",
+          "E01",
+          "E05"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.0,
+        "mean_xp_per_cycle_enemy_after": 1.75,
+        "ratio": 0.875
+      }
+    ],
+    "B17": [
+      {
+        "at": 0.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E09",
+          "E01",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E09",
+          "E09",
+          "E01",
+          "E07",
+          "E01",
+          "E01",
+          "E04",
+          "E01",
+          "E01",
+          "E02"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.0,
+        "mean_xp_per_cycle_enemy_after": 1.8333333333333333,
+        "ratio": 0.9166666666666666
+      },
+      {
+        "at": 34.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E12",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E11",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E12",
+          "E12",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E11",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.3333333333333335,
+        "mean_xp_per_cycle_enemy_after": 1.8333333333333333,
+        "ratio": 0.7857142857142856
+      },
+      {
+        "at": 58.0,
+        "cycle_before": [
+          "E01",
+          "E01",
+          "E12",
+          "E01",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E11",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "cycle_after": [
+          "E01",
+          "E01",
+          "E12",
+          "E12",
+          "E01",
+          "E05",
+          "E01",
+          "E01",
+          "E11",
+          "E01",
+          "E01",
+          "E01"
+        ],
+        "mean_xp_per_cycle_enemy_before": 2.3333333333333335,
+        "mean_xp_per_cycle_enemy_after": 1.8333333333333333,
+        "ratio": 0.7857142857142856
+      }
+    ],
+    "B18": []
+  }
+}
