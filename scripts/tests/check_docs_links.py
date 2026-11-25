@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DOC_PATHS = sorted(ROOT.glob("*.md"))
 DOC_PATHS.extend(sorted((ROOT / "docs").rglob("*.md")))
+DOC_PATHS.append(ROOT / "design" / "README.md")
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 WINDOWS_PATH_RE = re.compile(r"^[A-Za-z]:\\")
 STALE_PATH_MARKERS = ["C:\\Users\\Aron", "Desktop\\git", "Documents\\survivor-like"]

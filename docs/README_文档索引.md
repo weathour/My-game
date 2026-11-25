@@ -10,7 +10,7 @@
 
 ## 工程、制作与来源
 
-- [工程架构](02_工程架构与代码入口.md)；[关键数据流](09_脚本职责树与关键数据流.md)；[工程风险](11_技术债_风险点_重构建议.md)；[开发说明](../CONTRIBUTING.md)。
+- [工程架构](02_工程架构与代码入口.md)；[关键数据流](09_脚本职责树与关键数据流.md)；[工程风险](11_技术债_风险点_重构建议.md)；[开发说明](../CONTRIBUTING.md)；[生产资料与保留依据](../design/README.md)。
 - [资源、美术与特效](07_资源_美术_特效规范.md)；[角色战斗美术流程](art/角色战斗美术制作流程.md)；[ImageGen 2.6 动画能力核查](design-reviews/2026-11-06_ImageGen2.6动画生成能力核查.md)。
 - [现用配乐目录](../assets/data/audio/music_catalog.json)：曲目、场景、来源和哈希；[已知问题](KNOWN_ISSUES.md)；[发布检查](RELEASE_CHECKLIST.md)；[许可](../LICENSE.md)与[第三方许可和来源](../THIRD_PARTY_NOTICES.md)。
 
