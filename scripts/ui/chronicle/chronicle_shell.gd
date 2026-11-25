@@ -15,7 +15,7 @@ const PAGES := preload("res://scripts/ui/chronicle/chronicle_pages.gd")
 const BATTLE := preload("res://scripts/ui/chronicle/battle_view.gd")
 const TERRAIN := preload("res://assets/ui/chronicle/baimen-terrain.png")
 const EMMA := preload("res://assets/ui/chronicle/emma.png")
-const SETTINGS := preload("res://scripts/shared/settings.gd")
+const MUSIC_PREVIEW := preload("res://scripts/ui/chronicle/music_room_preview.gd")
 const BGM := preload("res://scripts/audio/music_player.gd")
 const MUSIC_CONTEXT := preload("res://scripts/audio/chronicle_music.gd")
 const MUSIC := preload("res://scripts/audio/music_catalog.gd")
@@ -64,10 +64,8 @@ var replay_event := ""
 var replay_line := ""
 var replay_return := "route"
 var bgm: AudioStreamPlayer
-var music_preview: AudioStreamPlayer
+var music_preview: MUSIC_PREVIEW
 var music_index := 0
-var music_return := "home"
-var music_seeking := false
 var scroll_memory := {}
 var focus_memory := {}
 var rendered_page := ""
@@ -647,12 +645,11 @@ func open_music() -> void:
 	music_tracks = MUSIC.chapter_cues()
 	if music_tracks.is_empty(): return
 	_capture_navigation("music")
-	music_return = page
 	previous_page = page
 	_preview_snapshot = _music_snapshot(page)
 	bgm.cancel_stinger()
 	bgm.pause_music()
-	music_preview = AudioStreamPlayer.new()
+	music_preview = MUSIC_PREVIEW.new()
 	add_child(music_preview)
 	music_preview.finished.connect(render)
 	page = "music"
@@ -661,20 +658,10 @@ func open_music() -> void:
 func play_track(index: int) -> void:
 	if not is_instance_valid(music_preview) or music_tracks.is_empty(): return
 	var next_index := posmod(index, music_tracks.size())
-	var resource_path := MUSIC.path(music_tracks[next_index])
-	var stream := load(resource_path) as AudioStream if ResourceLoader.exists(resource_path) else null
-	if stream == null:
+	if not music_preview.play_recording(MUSIC.path(music_tracks[next_index])):
 		show_notice("这首配乐暂时无法读取。")
 		return
-	music_seeking = false
 	music_index = next_index
-	music_preview.volume_linear = SETTINGS.load_music_gain()
-	# Play the whole recording once without changing the bed's loop setting.
-	stream = stream.duplicate()
-	if stream is AudioStreamOggVorbis: stream.loop = false
-	music_preview.stream = stream
-	music_preview.stream_paused = false
-	music_preview.play()
 	render()
 
 func close_music() -> void:
@@ -684,16 +671,6 @@ func close_music() -> void:
 		music_preview = null
 	_return_music_snapshot = _preview_snapshot
 	_preview_snapshot = {}
-
-func _process(_delta: float) -> void:
-	if page != "music" or not is_instance_valid(music_preview): return
-	music_preview.volume_linear = SETTINGS.load_music_gain()
-	var seek := frame.find_child("music_seek", true, false) as HSlider
-	var clock := frame.find_child("music_clock", true, false) as Label
-	if seek == null or music_preview.stream == null: return
-	var position := music_preview.get_playback_position()
-	if not music_seeking: seek.set_value_no_signal(position)
-	clock.text = "%02d:%02d / %02d:%02d" % [int(position) / 60, int(position) % 60, int(seek.max_value) / 60, int(seek.max_value) % 60]
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return

@@ -105,19 +105,19 @@ func run() -> void:
 	await settle(0.15)
 	expect(not shell.music_preview.stream_paused and shell.music_preview.get_playback_position() > preview_paused + 0.05, "music room resumes its preview from paused position (%.3f -> %.3f; paused=%s playing=%s)" % [preview_paused, shell.music_preview.get_playback_position(), shell.music_preview.stream_paused, shell.music_preview.playing])
 	BGM.save_music_muted(true)
-	shell._process(0.016)
+	await settle(0.04)
 	expect(is_zero_approx(shell.music_preview.volume_linear), "preview responds to music mute")
 	BGM.save_music_muted(false)
-	shell._process(0.016)
+	await settle(0.04)
 
 	var seek := shell.frame.find_child("music_seek", true, false) as HSlider
 	seek.drag_started.emit()
 	seek.value = 18.0
-	shell._process(0.016)
+	await settle(0.04)
 	expect(is_equal_approx(seek.value, 18.0), "playback refresh does not pull the thumb while dragging")
 	seek.drag_ended.emit(true)
 	await settle(0.15)
-	expect(absf(shell.music_preview.get_playback_position() - 18.15) < 0.2, "music room progress slider seeks the actual Ogg")
+	expect(absf(shell.music_preview.get_playback_position() - 18.19) < 0.2, "music room progress slider seeks the actual Ogg")
 	await capture(viewport, "music-room-1280")
 	viewport.size = Vector2i(960, 600)
 	await settle(0.2)

@@ -271,14 +271,11 @@ static func music(shell: Control) -> void:
 	T.space(player)
 	var seek := HSlider.new()
 	seek.name = "music_seek"
-	seek.max_value = shell.music_preview.stream.get_length() if shell.music_preview.stream != null else 1
-	seek.drag_started.connect(func(): shell.music_seeking = true)
-	seek.drag_ended.connect(func(_changed: bool): shell.music_seeking = false)
-	seek.value_changed.connect(func(value: float): shell.music_preview.seek(value))
 	player.add_child(seek)
 	var clock := T.label("00:00", 15, T.LIGHT)
 	clock.name = "music_clock"
 	player.add_child(clock)
+	shell.music_preview.bind_transport(seek, clock)
 	var controls := T.row(player)
 	shell.action(controls, "上一首", func(): shell.play_track(shell.music_index-1), "music_previous")
 	var pause: Button = shell.action(controls, "播放" if shell.music_preview.stream_paused or not shell.music_preview.playing else "暂停", func():
