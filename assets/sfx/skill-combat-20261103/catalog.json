@@ -287,7 +287,10 @@
         "max_distance": 1200.0,
         "panning_strength": 0.55
       },
-      "duck": {}
+      "duck": {
+        "gain_db": -3.0,
+        "hold_sec": 0.24
+      }
     },
     "earth.cast": {
       "variants": [
@@ -327,7 +330,7 @@
         "res://assets/sfx/skill-combat-20261103/earth_tell_02.wav",
         "res://assets/sfx/skill-combat-20261103/earth_tell_03.wav"
       ],
-      "gain_db": -3.0,
+      "gain_db": 5.0,
       "cooldown_sec": 0.08,
       "max_instances": 2,
       "priority": 4,
@@ -335,7 +338,10 @@
         "max_distance": 1200.0,
         "panning_strength": 0.55
       },
-      "duck": {}
+      "duck": {
+        "gain_db": -5.5,
+        "hold_sec": 0.30
+      }
     },
     "fire.cast": {
       "variants": [

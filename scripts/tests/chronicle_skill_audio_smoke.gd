@@ -194,9 +194,20 @@ func verify_music_duck(audio: Node) -> void:
 	BGM.save_music_muted(true); audio.clear()
 	expect(is_equal_approx(music.combat_mix_gain,1.0) and music._active.volume_db<=-80,"duck release restores multiplier without overriding player mute")
 	BGM.save_music_muted(muted)
+	audio.advance(0.0,false)
 	SETTINGS.save_sfx_volume(0)
 	expect(not audio.play_cue("boss_demon.phase",Vector2.ZERO,{"priority":6,"stage":"phase"}) and is_equal_approx(music.combat_mix_gain,1.0),"muted SFX cannot cause silent music duck")
 	SETTINGS.save_sfx_volume(.65)
+	var enemy_warning := {"priority":5, "stage":"tell", "category":"enemy_attack"}
+	expect(audio.play_cue("dash.tell",Vector2.ZERO,enemy_warning) and is_equal_approx(music.combat_mix_gain,db_to_linear(-3.0)),"charge warning briefly ducks music without a boss-critical flag")
+	audio.advance(.55,false)
+	expect(is_equal_approx(music.combat_mix_gain,1.0),"transient charge warning releases its bed attenuation")
+	var boss_warning := {"priority":5, "stage":"tell", "category":"boss"}
+	expect(audio.play_cue("earth.tell",Vector2.ZERO,boss_warning) and is_equal_approx(music.combat_mix_gain,db_to_linear(-5.5)),"impact-zone warning uses its authored bed attenuation")
+	SETTINGS.save_audio_volume("boss",0.0)
+	audio.advance(0.0,false)
+	expect(is_equal_approx(music.combat_mix_gain,1.0),"muting only boss audio drops its warning attenuation")
+	SETTINGS.save_audio_volume("boss",1.0)
 	audio.clear(); music.queue_free(); await process_frame
 func finish() -> void:
 	print("CHRONICLE_SKILL_AUDIO_SMOKE ","PASS" if failures==0 else "FAIL"," checks=",checks," failures=",failures)
