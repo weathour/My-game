@@ -37,7 +37,7 @@ static func for_node(node: Dictionary) -> Dictionary:
 	if not event.is_empty(): return event
 	# Unproduced route previews still have a safe, read-only presentation.
 	return {"id":id, "title":str(node.get("name", "")), "location":"白门楼", "background":BACKGROUNDS.camp,
-		"music":"midi_test_11", "lines":[{"id":id + "_summary", "speaker":"", "text":str(node.get("summary", "")), "actors":[]}]}
+		"music":"campaign_road", "lines":[{"id":id + "_summary", "speaker":"", "text":str(node.get("summary", "")), "actors":[]}]}
 
 static func has_event(id: String) -> bool:
 	return events().has(id)

@@ -9,7 +9,7 @@ const MUSIC_MUTED_KEY := "music_muted"
 const DEFAULT_VOLUME_LINEAR := 0.7
 const MUTED_VOLUME_DB := -80.0
 
-@export var initial_cue: String = "midi_test_01"
+@export var initial_cue: String = "title_theme"
 
 var current_cue: String = ""
 var stored_playback_position: float = 0.0
@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
 		_fade_duration = 0.0
 
 func set_cue(cue: String, fade_seconds: float = 1.4) -> void:
-	if not CATALOG.has_cue(cue): cue = "midi_test_11"
+	if not CATALOG.has_cue(cue): cue = "campaign_road"
 	if cue == current_cue: return
 	var resource_path := CATALOG.path(cue)
 	if resource_path.is_empty() or not ResourceLoader.exists(resource_path):

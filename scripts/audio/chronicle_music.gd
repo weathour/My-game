@@ -2,47 +2,47 @@ extends RefCounted
 ## Presentation-only routing. Node identities never depend on the hovered map node.
 const NODE_CUES := {
 	"S01": "hero_daily",
-	"B01": "midi_test_03",
-	"S02": "midi_test_05",
-	"B02": "midi_test_09",
-	"S03": "midi_test_10",
-	"B04": "midi_test_04",
-	"B05": "midi_test_10",
-	"B03": "midi_test_02",
-	"S04": "midi_test_11",
+	"B01": "gate_battle",
+	"S02": "preparation",
+	"B02": "old_streets",
+	"S03": "haunted_market",
+	"B04": "supply_road",
+	"B05": "haunted_market",
+	"B03": "stronghold_assault",
+	"S04": "campaign_road",
 	"F01": "rest_spring",
-	"B06": "midi_test_06",
+	"B06": "haunted_skirmish",
 	"S05": "story_warmth",
-	"B07": "midi_test_09",
-	"B08": "midi_test_03",
-	"B09": "midi_test_02",
-	"B10": "midi_test_05",
-	"S06": "midi_test_05",
+	"B07": "old_streets",
+	"B08": "gate_battle",
+	"B09": "stronghold_assault",
+	"B10": "preparation",
+	"S06": "preparation",
 	"F02": "rest_spring",
-	"S07": "midi_test_05",
-	"S08": "midi_test_08",
-	"S09": "midi_test_08",
-	"B11": "midi_test_10",
-	"B12": "midi_test_06",
-	"S10": "midi_test_06",
-	"S11": "midi_test_03",
-	"B13": "midi_test_03",
-	"B14": "midi_test_09",
-	"B15": "midi_test_04",
-	"S12": "midi_test_05",
+	"S07": "preparation",
+	"S08": "aftermath",
+	"S09": "aftermath",
+	"B11": "haunted_market",
+	"B12": "haunted_skirmish",
+	"S10": "haunted_skirmish",
+	"S11": "gate_battle",
+	"B13": "gate_battle",
+	"B14": "old_streets",
+	"B15": "supply_road",
+	"S12": "preparation",
 	"F03": "rest_spring",
-	"B16": "midi_test_07",
-	"S13": "midi_test_08",
+	"B16": "enemy_commander",
+	"S13": "aftermath",
 	"F04": "rest_spring",
-	"B17": "midi_test_12",
-	"B18": "midi_test_01",
-	"S14": "midi_test_11"
+	"B17": "tower_approach",
+	"B18": "final_battle",
+	"S14": "campaign_road"
 }
-const ROUTE_SEGMENT_CUES := ["midi_test_11", "midi_test_10", "midi_test_09", "midi_test_10", "midi_test_06", "midi_test_05"]
+const ROUTE_SEGMENT_CUES := ["campaign_road", "haunted_market", "old_streets", "haunted_market", "haunted_skirmish", "preparation"]
 static var _node_segments := {}
 
 static func node_cue(id: String) -> String:
-	return str(NODE_CUES.get(id, "midi_test_11"))
+	return str(NODE_CUES.get(id, "campaign_road"))
 
 static func route_cue(current_node: String) -> String:
 	if _node_segments.is_empty():
@@ -50,20 +50,20 @@ static func route_cue(current_node: String) -> String:
 		if nodes is Array:
 			for node: Dictionary in nodes: _node_segments[str(node.id)] = int(node.segment)
 	var segment := int(_node_segments.get(current_node, -1))
-	return str(ROUTE_SEGMENT_CUES[segment]) if segment >= 0 and segment < ROUTE_SEGMENT_CUES.size() else "midi_test_11"
+	return str(ROUTE_SEGMENT_CUES[segment]) if segment >= 0 and segment < ROUTE_SEGMENT_CUES.size() else "campaign_road"
 
 static func page_cue(page: String, current_node: String, previous: String = "") -> String:
 	match page:
-		"home": return "midi_test_01"
-		"world", "journal": return "midi_test_11"
+		"home": return "title_theme"
+		"world", "journal": return "campaign_road"
 		"route": return route_cue(current_node)
-		"preparation": return "midi_test_05"
+		"preparation": return "preparation"
 		"reward": return node_cue(current_node) # Same battle bed continues; reload starts the same full song.
-		"failure": return "midi_test_08"
+		"failure": return "aftermath"
 		"camp": return "camp_home"
-		"roster", "equipment": return "midi_test_05" if previous == "preparation" else "camp_home"
+		"roster", "equipment": return "preparation" if previous == "preparation" else "camp_home"
 		"menu", "settings", "saves", "help", "about", "music": return ""
-	return "midi_test_11"
+	return "campaign_road"
 
 static func battle_cue(id: String, _form_index: int) -> String:
 	return node_cue(id)

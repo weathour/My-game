@@ -21,37 +21,36 @@ func run() -> void:
 		quit(1)
 		return
 	var catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	expect(catalog is Dictionary and catalog.get("cues", []).size() == 16, "export contains the complete 16-cue roster")
+	expect(catalog is Dictionary and catalog.get("soundtrack", "") == "touhou_project" and catalog.get("cues", []).size() == 17, "export contains all 17 Touhou tracks")
 	if not failures.is_empty():
 		quit(1)
 		return
 	var ids: Dictionary = {}
+	var paths: Dictionary = {}
 	for row: Dictionary in catalog.cues:
 		var id := str(row.id)
+		var resource_path := str(row.path)
 		expect(not ids.has(id), "unique exported cue: " + id)
 		ids[id] = true
-		var stream: AudioStream = load(str(row.path)) as AudioStream
+		expect(resource_path.begins_with("res://assets/music/touhou/") and not paths.has(resource_path), "unique Touhou audio resource: " + id)
+		paths[resource_path] = true
+		var stream: AudioStream = load(resource_path) as AudioStream
 		expect(stream is AudioStreamOggVorbis, "exported Vorbis actually decodes: " + id)
 		if stream == null: continue
 		expect(bool(row.loop) and stream.get_length() > 1.0, "full-song asset remains complete and loopable: " + id)
-		if id.begins_with("midi_test_"):
-			expect(row.has("duration_seconds") and absf(stream.get_length() - float(row.get("duration_seconds", 0.0))) < 0.001, "export retains full published render duration: " + id)
-			expect(str(row.path) == "res://assets/music/midi_test/" + id + ".ogg" and str(row.get("source_midi_sha256", "")).length() == 64, "new render retains frozen-source provenance: " + id)
-			expect(row.get("arrangement_variant", "") == "D2" and row.get("source_audio_variant", "") == "D2", "export identifies approved D2 arrangement: " + id)
-			for field in ["arrangement_midi_sha256", "arrangement_plan_sha256", "source_audio_sha256", "render_sha256"]:
-				expect(str(row.get(field, "")).length() == 64, "export retains D2 provenance " + field + ": " + id)
-			expect(row.has("integrated_lufs") and row.has("true_peak_dbtp"), "export retains game-level loudness metadata: " + id)
-		else:
-			expect(id in ["camp_home", "rest_spring", "hero_daily", "story_warmth"], "only approved warm original remains: " + id)
-			var written_seconds := float(row.beats) * 60.0 / float(row.bpm)
-			expect(absf(stream.get_length() - written_seconds) < 0.001, "retained old loop remains sample aligned: " + id)
-	for index in range(1, 13): expect(ids.has("midi_test_%02d" % index), "export includes every new full song: %02d" % index)
-	var directory := DirAccess.open("res://assets/music/chronicle")
+		expect(absf(stream.get_length() - float(row.duration_seconds)) < 0.001, "export retains full render duration: " + id)
+		expect(str(row.source.sha256).length() == 64 and str(row.render_sha256).length() == 64, "export retains recording provenance: " + id)
+		expect(str(row.work).begins_with("东方") and not str(row.composer).is_empty(), "export retains credits: " + id)
+		expect(row.has("integrated_lufs") and row.has("true_peak_dbtp"), "export retains game-level loudness metadata: " + id)
+	var directory := DirAccess.open("res://assets/music")
+	expect(directory != null, "export contains music resources")
 	if directory != null:
-		for file: String in directory.get_files():
-			if file.ends_with(".ogg") or file.ends_with(".ogg.remap"):
-				expect(file.trim_suffix(".remap").trim_suffix(".ogg") in ["camp_home", "rest_spring", "hero_daily", "story_warmth"], "export has no retired old music: " + file)
-	var routing: Script = load("res://scripts/audio/music_catalog.gd")
-	expect(routing != null and routing.chapter_cues().size() == 16, "exported runtime resolves the same catalog")
+		expect(directory.get_directories() == PackedStringArray(["touhou"]), "export contains only the Touhou soundtrack")
+		var tracks := DirAccess.open("res://assets/music/touhou")
+		for file: String in tracks.get_files():
+			var audio_path := "res://assets/music/touhou/" + file.trim_suffix(".remap").trim_suffix(".import")
+			expect(paths.has(audio_path), "every packaged audio resource is cataloged: " + file)
+	var runtime_catalog: Script = load("res://scripts/audio/music_catalog.gd")
+	expect(runtime_catalog != null and runtime_catalog.chapter_cues().size() == 17, "exported runtime resolves the same catalog")
 	print("CHRONICLE_MUSIC_PACK_SMOKE ", "PASS" if failures.is_empty() else "FAIL", " cues=", ids.size(), " checks=", checked, " failures=", failures.size())
 	quit(0 if failures.is_empty() else 1)

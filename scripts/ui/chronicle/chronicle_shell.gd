@@ -86,7 +86,7 @@ func _ready() -> void:
 	session.problem.connect(_on_session_problem)
 	bgm = BGM.new()
 	bgm.name = "ChronicleMusic"
-	bgm.initial_cue = "midi_test_01"
+	bgm.initial_cue = MUSIC_CONTEXT.page_cue("home", "")
 	bgm.context_id = "page:home"
 	add_child(bgm)
 	resized.connect(queue_render)
@@ -669,7 +669,7 @@ func play_track(index: int) -> void:
 	music_seeking = false
 	music_index = next_index
 	music_preview.volume_linear = SETTINGS.load_music_gain()
-	# Preview plays the published original mix once; duplicate to keep bed loop settings private.
+	# Play the whole recording once without changing the bed's loop setting.
 	stream = stream.duplicate()
 	if stream is AudioStreamOggVorbis: stream.loop = false
 	music_preview.stream = stream
@@ -761,7 +761,7 @@ func _on_battle_music_context(id: String, form_index: int, paused: bool, outcome
 		_battle_music_outcome = outcome
 		bgm.context_id = "result:" + id
 		bgm.cancel_stinger()
-		if outcome == "failed": bgm.set_cue("midi_test_08")
+		if outcome == "failed": bgm.set_cue("aftermath")
 		return
 	# Full-song battle playback is independent of Boss form changes.
 	var cue := MUSIC_CONTEXT.battle_cue(id, form_index)

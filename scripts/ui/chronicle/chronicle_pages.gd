@@ -254,7 +254,11 @@ static func music(shell: Control) -> void:
 		if group != last_group:
 			list.add_child(T.label(group, 20, T.INK, true))
 			last_group = group
-		shell.action(list, "%02d   %s" % [i+1, str(info.get("title", cue))], func(): shell.play_track(index), "music_track_%d" % i, shell.music_index == i)
+		var title := str(info.get("title", cue))
+		var button: Button = shell.action(list, "%02d   %s" % [i+1, title], func(): shell.play_track(index), "music_track_%d" % i, shell.music_index == i)
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.tooltip_text = title
 	var panel := T.panel(row, true, 22)
 	panel.custom_minimum_size.x = 380
 	var player := T.column(panel)
@@ -262,7 +266,7 @@ static func music(shell: Control) -> void:
 	var info: Dictionary = shell.MUSIC.info(cue)
 	player.add_child(T.label("已暂停" if shell.music_preview.stream_paused else "正在播放" if shell.music_preview.playing else "播放结束", 15, Color("bfc7b1")))
 	player.add_child(T.paragraph(str(info.get("title", cue)), T.LIGHT, 28))
-	player.add_child(T.paragraph(str(info.get("kind", "场景配乐")), Color("bfc7b1"), 16))
+	player.add_child(T.paragraph("《%s》 · %s" % [info.work, info.composer], Color("bfc7b1"), 16))
 	player.add_child(T.paragraph(str(info.get("scene", "")), Color("bfc7b1"), 16))
 	T.space(player)
 	var seek := HSlider.new()

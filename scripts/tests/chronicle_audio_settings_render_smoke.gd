@@ -238,7 +238,7 @@ func verify_title_settings() -> void:
 	shell.open_music()
 	await frames(3)
 	if shell.music_preview != null:
-		shell.play_track(shell.music_tracks.find("midi_test_01"))
+		shell.play_track(shell.music_tracks.find("final_battle"))
 		await frames(8)
 		expect(shell.music_preview.playing and absf(shell.music_preview.volume_linear - SETTINGS.load_music_gain()) < 0.02, "music room preview follows master/music gain")
 		var before: float = shell.music_preview.get_playback_position()

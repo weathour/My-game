@@ -107,7 +107,7 @@
     "title": "艾玛随行",
     "location": "白门楼山道",
     "background": "res://assets/story/chronicle/road.png",
-    "music": "midi_test_05",
+    "music": "preparation",
     "lines": [
       {
         "id": "s02_01",
@@ -454,7 +454,7 @@
     "title": "鬼市落脚",
     "location": "鬼市",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_10",
+    "music": "haunted_market",
     "lines": [
       {
         "id": "s03_01",
@@ -572,7 +572,7 @@
             "expression": "neutral"
           }
         ],
-        "music": "midi_test_10"
+        "music": "haunted_market"
       },
       {
         "id": "s03_new02",
@@ -947,7 +947,7 @@
             "expression": "neutral"
           }
         ],
-        "music": "midi_test_10"
+        "music": "haunted_market"
       }
     ],
     "source_refs": [
@@ -959,7 +959,7 @@
     "title": "第一批追随者",
     "location": "匪寨寨门",
     "background": "res://assets/story/chronicle/camp.png",
-    "music": "midi_test_11",
+    "music": "campaign_road",
     "lines": [
       {
         "id": "s04_01",
@@ -1001,7 +1001,7 @@
             "expression": "neutral"
           }
         ],
-        "music": "midi_test_11"
+        "music": "campaign_road"
       },
       {
         "id": "s04_t02",
@@ -1462,7 +1462,7 @@
     "title": "荒祠战后",
     "location": "荒祠",
     "background": "res://assets/story/chronicle/camp.png",
-    "music": "midi_test_11",
+    "music": "campaign_road",
     "lines": [
       {
         "id": "b06_01",
@@ -1723,7 +1723,7 @@
             "expression": "neutral"
           }
         ],
-        "music": "midi_test_08"
+        "music": "aftermath"
       },
       {
         "id": "s05_02",
@@ -2050,7 +2050,7 @@
     "title": "官印易主",
     "location": "官署外院",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_05",
+    "music": "preparation",
     "lines": [
       {
         "id": "s06_01",
@@ -2098,7 +2098,7 @@
             "expression": "neutral"
           }
         ],
-        "music": "midi_test_05"
+        "music": "preparation"
       },
       {
         "id": "s06_new14",
@@ -2226,7 +2226,7 @@
             "expression": "neutral"
           }
         ],
-        "music": "midi_test_05"
+        "music": "preparation"
       },
       {
         "id": "s06_new03",
@@ -2551,7 +2551,7 @@
     "title": "吕玲绮正式登场",
     "location": "官署与旧城之间",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_05",
+    "music": "preparation",
     "source_refs": [
       "《三国演义》第十五回神亭岭初遇：太史慈寻孙策、相问姓名、自报前来捉人、两人彼此不惧并交手，双方援人到后分开；本作以吕玲绮因官署被夺来拿贾为前提，保留缉拿未成而暂时分开的结果，删去骑马与大队混战；守门人取药及她先安排伤者是本作桥接。https://zh.wikisource.org/wiki/三國演義/第015回"
     ],
@@ -2780,7 +2780,7 @@
     "title": "吕家风波",
     "location": "旧城宅院",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_08",
+    "music": "aftermath",
     "source_refs": [
       "原创必要桥接；逐场来源和差异见后半剧情来源与审读。"
     ],
@@ -2882,7 +2882,7 @@
     "title": "事后对立",
     "location": "旧城宅院",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_08",
+    "music": "aftermath",
     "source_refs": [
       "原创必要桥接；逐场来源和差异见后半剧情来源与审读。"
     ],
@@ -3063,7 +3063,7 @@
     "title": "鬼曹军临城",
     "location": "旧城街口",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_06",
+    "music": "haunted_skirmish",
     "source_refs": [
       "《三国演义》第四十一回，军民缓行至哨马传讯、众将建议弃民先走、刘备拒绝并分派人手；保留来报、争议、拒弃与分派的先后，位置由江陵路改为旧城。https://zh.wikisource.org/wiki/三國演義/第041回"
     ],
@@ -3206,7 +3206,7 @@
     "title": "暂时协力守城",
     "location": "白门楼外门",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_03",
+    "music": "gate_battle",
     "source_refs": [
       "《三国演义》第四十三回孙权与孔明商议抗曹：问新败之后能否抗敌、说明尚有兵力及曹军远来疲敝和水战不熟、提出协力并达成起兵共识的完整对答；本作将谋士会谈改为守门人与贾商量城内外兵力，旧怨及伤者放行为必要桥接。https://zh.wikisource.org/wiki/三國演義/第043回"
     ],
@@ -3457,7 +3457,7 @@
     "title": "城门重开",
     "location": "白门楼外门",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_05",
+    "music": "preparation",
     "source_refs": [
       "《老乞大》卷上官店安置单元：确认人数车马、看房、商量自炊器具、接同伴、先铺席再搬入；本作改为伤者安置并另写医护判断。https://zh.wikisource.org/wiki/老乞大/卷上"
     ],
@@ -3869,7 +3869,7 @@
     "title": "救城之后，旧仇仍在",
     "location": "白门楼外",
     "background": "res://assets/story/chronicle/market.png",
-    "music": "midi_test_08",
+    "music": "aftermath",
     "source_refs": [
       "原创必要桥接；逐场来源和差异见后半剧情来源与审读。"
     ],
@@ -4186,7 +4186,7 @@
     "title": "军阵战后",
     "location": "城外军阵",
     "background": "res://assets/story/chronicle/camp.png",
-    "music": "midi_test_05",
+    "music": "preparation",
     "lines": [
       {
         "id": "b15_01",
@@ -4378,7 +4378,7 @@
     "title": "主将战后",
     "location": "鬼曹军阵",
     "background": "res://assets/story/chronicle/camp.png",
-    "music": "midi_test_05",
+    "music": "preparation",
     "lines": [
       {
         "id": "b16_01",
@@ -4533,7 +4533,7 @@
     "title": "楼前战后",
     "location": "白门楼前",
     "background": "res://assets/story/chronicle/camp.png",
-    "music": "midi_test_08",
+    "music": "aftermath",
     "lines": [
       {
         "id": "b17_01",
@@ -4783,7 +4783,7 @@
     "title": "一方之主",
     "location": "白门楼",
     "background": "res://assets/story/chronicle/camp.png",
-    "music": "midi_test_11",
+    "music": "campaign_road",
     "lines": [
       {
         "id": "s14_01",
@@ -4838,7 +4838,7 @@
             "expression": "neutral"
           }
         ],
-        "music": "midi_test_08"
+        "music": "aftermath"
       },
       {
         "id": "s14_05",
@@ -5048,7 +5048,7 @@
         "speaker": "",
         "text": "吕玲绮回城，贾苇索去外署清点人马。城门关上，守兵仍站在两边。",
         "actors": [],
-        "music": "midi_test_11"
+        "music": "campaign_road"
       },
       {
         "id": "s14_lord_01",

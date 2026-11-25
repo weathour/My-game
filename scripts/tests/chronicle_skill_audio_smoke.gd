@@ -240,16 +240,12 @@ func verify_boss_results(feedback: Node) -> void:
 	feedback.clear()
 
 func verify_mix_capture(audio: Node) -> void:
-	var windows: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://design/music-20261104-chinese-12/runtime/dense-music-test-windows.json"))
 	var music_catalog: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/audio/music_catalog.json"))
-	var cues_by_id: Dictionary={}
-	var window_items: Array=windows.get("items",[])
-	for cue: Dictionary in music_catalog.get("cues",[]): cues_by_id[cue.id]=cue
-	expect(windows.get("status","")=="PASS" and window_items.size()==12,"dense mix fixtures cover all twelve D2 game renders")
-	for index in range(1,13):
-		var cue_id: String="midi_test_%02d" % index
-		var window: Dictionary=window_items[index-1] if window_items.size()>=index else {}
-		expect(window.get("cue_id","")==cue_id and str(window.get("sha256",""))==str(cues_by_id.get(cue_id,{}).get("render_sha256","")),"dense mix fixture matches current D2 render hash: "+cue_id)
+	var tracks: Array = music_catalog.get("cues", [])
+	expect(tracks.size() == 17, "dense mix covers every Touhou recording")
+	for track: Dictionary in tracks:
+		var start := float(track.get("dense_mix_start_seconds", -1.0))
+		expect(start >= 0.0 and start + 0.8 < float(track.duration_seconds), "dense mix window lies within the recording: " + str(track.id))
 	if DisplayServer.get_name()=="headless": return
 	var old_volume:=BGM.load_music_volume(); var old_mute:=BGM.load_music_muted()
 	BGM.save_music_volume(.7);BGM.save_music_muted(false)
@@ -259,12 +255,15 @@ func verify_mix_capture(audio: Node) -> void:
 	var effect_index:=AudioServer.get_bus_effect_count(0)
 	AudioServer.add_bus_effect(0,capture)
 	var measurements: Array=[]
-	for index in range(0,13):
+	var mixes: Array = [{"id":"none", "dense_mix_start_seconds":0.0}] + tracks
+	for track: Dictionary in mixes:
+		var cue := str(track.id)
+		var start := float(track.dense_mix_start_seconds)
 		audio.clear()
-		if index==0: music.pause_music()
+		if cue == "none": music.pause_music()
 		else:
-			music.restart_cue("midi_test_%02d" % index)
-			music._active.seek(float(windows.items[index-1].start_seconds)+2.0)
+			music.restart_cue(cue)
+			music._active.seek(start)
 		await create_timer(.1).timeout
 		capture.clear_buffer()
 		var peak:=0.0;var energy:=0.0;var samples:=0;var finite:=true
@@ -281,8 +280,8 @@ func verify_mix_capture(audio: Node) -> void:
 				finite=finite and is_finite(frame.x) and is_finite(frame.y)
 				peak=maxf(peak,maxf(absf(frame.x),absf(frame.y)))
 				energy+=frame.x*frame.x+frame.y*frame.y
-		expect(finite and samples>4000 and peak>0.001 and peak<1.0 and capture.get_discarded_frames()==0,"dense shared mix remains real, finite, unclipped and lossless: BGM %02d" % index)
-		measurements.append({"music":"none" if index==0 else "midi_test_%02d" % index,"start_seconds":0.0 if index==0 else float(windows.items[index-1].start_seconds)+2.0,"peak":peak,"rms":sqrt(energy/maxf(1,samples*2)),"frames":samples,"finite":finite})
+		expect(finite and samples>4000 and peak>0.001 and peak<1.0 and capture.get_discarded_frames()==0,"dense shared mix remains real, finite and unclipped: " + cue)
+		measurements.append({"music":cue,"start_seconds":start,"peak":peak,"rms":sqrt(energy/maxf(1,samples*2)),"frames":samples,"finite":finite})
 	print("SKILL_AUDIO_MIX ",JSON.stringify(measurements))
 	audio.clear();AudioServer.remove_bus_effect(0,effect_index)
 	music.queue_free();await process_frame

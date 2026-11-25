@@ -73,7 +73,7 @@
     "sections": [
       {
         "heading": "制作与资源",
-        "body": "本作包含为项目制作的剧情、角色、地图与音乐，也使用部分第三方资源。以下列出游戏内的主要来源与许可。"
+        "body": "本作包含为项目制作的剧情、角色和地图，也使用东方 Project 音乐及其他第三方资源。以下列出游戏内的主要来源与许可。"
       },
       {
         "heading": "当前内容",
@@ -90,8 +90,8 @@
         "body": "部分音效经剪辑，原始素材依 CC0 1.0 公开：\nartisticdude — Swishes Sound Pack / RPG Sound Pack\nStarNinjas — 10 Impact/Shield Blocks\nrubberduck — 80 CC0 RPG SFX\nKenney — Interface Sounds\nhttps://creativecommons.org/publicdomain/zero/1.0/"
       },
       {
-        "name": "配乐音源 · CC0",
-        "body": "项目配乐使用 CC0 音源及自制合成音色；音源包括 VSCO 2 Community Edition、VCSL、FreePats Classical Guitar、Karoryfer Fashion Bass 和 Emilyguitar。"
+        "name": "配乐 · 东方 Project",
+        "body": "本作采用 17 首《东方 Project》原曲转制配乐，曲目出自《东方红魔乡》《东方妖妖梦》《东方萃梦想》和《东方永夜抄》，作曲为 ZUN、U2（あきやまうに）及 NKZ。各曲名称、原作和作曲见音乐鉴赏。录音来源记录于项目资料。随游戏分发的许可尚未确认。"
       },
       {
         "name": "地图数据 · MIT",
