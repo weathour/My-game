@@ -24,7 +24,7 @@ func _ready() -> void:
 		var ability: Resource = C.definition(id).support
 		if ability == null: continue
 		_support_abilities[id] = str(ability.id)
-		support_text[id] = ""
+		support_text[id] = {"inline":"", "stacked":""}
 	set_layout(SETTINGS.load_hud_layout())
 
 func set_layout(value: String) -> void:
@@ -81,8 +81,15 @@ func consume_support_events(events: Array) -> void:
 	for source in changed:
 		var amounts: Vector4 = _support_totals[source]
 		var parts: Array[String] = []
+		var compact: Array[String] = []
 		for index in 4:
 			if amounts[index] > 0:
 				var rounded := roundi(amounts[index])
-				parts.append(SUPPORT_LABELS[index] + ("<1" if rounded == 0 else " %d" % rounded))
-		support_text[source] = "支援累计 " + " ".join(parts)
+				var value := str(rounded)
+				if rounded >= 10000: value = String.num(float(rounded) / 10000, 1).trim_suffix(".0") + "万"
+				if rounded == 0: value = "<1"
+				parts.append(SUPPORT_LABELS[index] + ("" if rounded == 0 else " ") + value)
+				compact.append(SUPPORT_LABELS[index] + value)
+		var details: String = parts[0] if parts.size() == 1 else " ".join(compact)
+		support_text[source] = {"inline":("支援累计 " if parts.size() == 1 else "累计 ") + details,
+			"stacked":"支援累计\n" + details}

@@ -3,6 +3,7 @@ extends SceneTree
 const VIEW := preload("res://scripts/ui/chronicle/battle_view.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
+const THEME := preload("res://scripts/ui/chronicle/chronicle_theme.gd")
 var checks := 0
 var failures := 0
 var viewport: SubViewport
@@ -42,6 +43,7 @@ func fixture(ids: Array, armor: String = "cloth_armor") -> RefCounted:
 	stage.boss_kills = 10000
 	stage.spawn_interval = 10000.0
 	view = VIEW.new()
+	view.theme = THEME.make_theme()
 	view.setup({"attempt_id":"mechanic-hud", "members":ids, "characters":records, "equipment":{"weapon":"plain_blade","armor":armor,"accessory":"ember_seal"},"stage":stage,"seed":927,"node":{"id":"B01","name":"人物机制显示检查"}}, definitions)
 	viewport.add_child(view)
 	view.set_physics_process(false)
@@ -90,6 +92,14 @@ func check_layout(dimensions: Vector2i) -> void:
 			var full_rect: Rect2 = words.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, Vector2(maxf(words.size.x, minimum.x), minimum.y))
 			expect(words.size.y + .1 >= minimum.y and bounds.encloses(full_rect), "complete font-derived state height fits " + words.name + str(dimensions))
 			expect(full_rect.end.y <= dimensions.y - 12, "state retains twelve-pixel bottom margin " + words.name + str(dimensions))
+			if str(words.name).begins_with("member_support_"):
+				if view.hud.layout_key == SETTINGS.HUD_LAYOUT_SIMPLE:
+					var offset := (words.size.x - minimum.x) * .5
+					var ink: Rect2 = words.get_global_transform_with_canvas() * Rect2(Vector2(offset, 0), minimum)
+					var plate: Control = view.hud.presentation.band.get_child(0)
+					expect(ink.end.x + 4 <= plate.get_global_rect().position.x, "compact support text leaves the main plate clear " + words.name)
+				else:
+					expect(minimum.x + 2 <= 105, "team support text fits inside the standby action slot " + words.name)
 			if words.text.count("\n") > 0:
 				var font: Font = words.get_theme_font("font")
 				var required: float = font.get_height(words.get_theme_font_size("font_size")) * words.get_line_count() + words.get_theme_constant("line_spacing") * (words.get_line_count() - 1)
@@ -109,13 +119,14 @@ func layouts(name: String, required: Dictionary, support: Dictionary = {}) -> vo
 				expect(words != null and words.visible and words.text.contains(required[id]), "actual state displayed " + name + "/" + id)
 			for id in support:
 				var words := view.hud.presentation.find_child("member_support_" + id, true, false) as Label
-				expect(words != null and words.is_visible_in_tree() and words.text.replace("\n", " ") == support[id], "actual support displayed " + name + "/" + id)
+				var expected: String = support[id][key] if support[id] is Dictionary else support[id]
+				expect(words != null and words.is_visible_in_tree() and words.text.replace("\n", " ") == expected, "actual support displayed " + name + "/" + id)
 			if focus_capture:
 				if name == "offfield-windows" and key == SETTINGS.HUD_LAYOUT_SIMPLE and dimensions.x in [960, 1280]:
 					var words: Label = status("F02")
 					focus_metrics.append({"viewport":str(dimensions), "control_height":words.size.y, "font_minimum_height":words.get_minimum_size().y, "line_count":words.get_line_count(), "global_rect":str(words.get_global_rect()), "bottom_margin":dimensions.y - words.get_global_rect().end.y})
 					await capture(name + "-" + key + "-" + str(dimensions.x))
-				if name.begins_with("actual-") and dimensions.x == 960:
+				if name.begins_with("actual-") and dimensions.x in [960, 1280]:
 					await capture(name + "-" + key + "-" + str(dimensions.x))
 			elif dimensions.x == 1280 or name in ["echo-arrows", "refund-relay", "guard-temper-shield"]:
 				await capture(name + "-" + key + "-" + str(dimensions.x))
@@ -136,7 +147,7 @@ func check_actual_support() -> void:
 	b.characters.F03.cooldowns.erase(heal)
 	b.characters.N13.cooldowns.erase(mana)
 	view._physics_process(1.0 / 60)
-	expect(view.hud.support_text.F03.is_empty() and view.hud.support_text.N13.is_empty(), "casts into full resources do not claim support")
+	expect(view.hud.support_text.F03.inline.is_empty() and view.hud.support_text.N13.inline.is_empty(), "casts into full resources do not claim support")
 	jia.hp -= 37
 	jia.mp -= 10
 	b.characters.F03.cooldowns.erase(heal)
@@ -149,7 +160,7 @@ func check_actual_support() -> void:
 	b.active = 1
 	b.request_skill(0)
 	view._physics_process(1.0 / 60)
-	expect(jia.hp == jia.stats.hp and view.hud.support_text.F03 == "支援累计 回血 37", "foreground heal does not count as backline support")
+	expect(jia.hp == jia.stats.hp and view.hud.support_text.F03.inline == "支援累计 回血 37", "foreground heal does not count as backline support")
 	b = await fixture(["JIA", "N07", "N04"])
 	var enemy: RefCounted = b.enemies[0]
 	var bow: Resource = C.definition("N07").support
@@ -159,7 +170,7 @@ func check_actual_support() -> void:
 	b.active = 1
 	view._physics_process(.3)
 	var bow_loss := roundi(previous - float(enemy.hp))
-	expect(bow_loss > 0 and view.hud.support_text.N07 == "支援累计 伤害 %d" % bow_loss, "projectile retains its support source after switching")
+	expect(bow_loss > 0 and view.hud.support_text.N07.inline == "支援累计 伤害 %d" % bow_loss, "projectile retains its support source after switching")
 	b.active = 0
 	b.characters.N04.cooldowns.erase(str(C.definition("N04").support.id))
 	previous = enemy.hp
@@ -179,10 +190,14 @@ func check_actual_support() -> void:
 	view._physics_process(2.1)
 	var blocked := {}
 	b.mechanics.receive_hit(jia, 20, b.equipment, blocked)
-	expect(float(blocked.shield_absorbed) > 3 and view.hud.support_text.F10 == "支援累计 加盾 3", "shield total is the amount actually granted, independent of absorption")
-	var refund: String = view.hud.support_text.F04
-	expect(refund.contains("回魔") and refund.contains("伤害"), "refund owner and its projectile both contribute to the same row")
-	await layouts("actual-refund-and-shield", {}, {"F04":refund, "F10":"支援累计 加盾 3"})
+	expect(float(blocked.shield_absorbed) > 3 and view.hud.support_text.F10.inline == "支援累计 加盾 3", "shield total is the amount actually granted, independent of absorption")
+	await layouts("actual-refund-and-shield", {}, {"F04":{SETTINGS.HUD_LAYOUT_SIMPLE:"累计 回魔3 伤害25", SETTINGS.HUD_LAYOUT_TEAM_BAND:"支援累计 回魔3 伤害25"}, "F10":"支援累计 加盾 3"})
+	jia.stats.mp = 30000.0
+	b.mechanics.refunds.append({"owner":"F04", "payer":"JIA", "cast":1, "ability":"JIA_sweep", "balance":14000.0, "portion":14000.0, "interval":1.0, "until":0.1, "life":1.0})
+	b.characters.F04.stats.attack = 20000.0
+	b.characters.F04.cooldowns.erase(str(silver.id))
+	view._physics_process(.3)
+	await layouts("actual-large-support", {}, {"F04":{SETTINGS.HUD_LAYOUT_SIMPLE:"累计 回魔1.4万 伤害1.8万", SETTINGS.HUD_LAYOUT_TEAM_BAND:"支援累计 回魔1.4万 伤害1.8万"}})
 
 func run() -> void:
 	expect(ProjectSettings.globalize_path("user://").begins_with("/tmp/"), "isolated storage")

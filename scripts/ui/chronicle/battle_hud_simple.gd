@@ -15,6 +15,7 @@ const HEIGHT := 168.0
 const STATUS_BOTTOM_PADDING := 12.0
 const OFFFIELD_CENTER_Y := 100.0
 const SUPPORT_CENTER_LIFT := 26.0
+const SUPPORT_WIDTH := 128.0
 var active_layout := -1
 var layout_tween: Tween
 var jia_appearance := JIA_APPEARANCE.COMMON
@@ -59,9 +60,9 @@ func _ready() -> void:
 		label.add_theme_color_override("font_shadow_color", Color.BLACK)
 		label.add_theme_constant_override("shadow_offset_y", 1)
 		root.add_child(label)
-		var support := T.label("", 12, T.LIGHT)
+		var support := T.label("", 11, T.LIGHT)
 		support.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		support.size.x = 136
+		support.size.x = SUPPORT_WIDTH
 		support.add_theme_color_override("font_outline_color", Color("111a13"))
 		support.add_theme_constant_override("outline_size", 4)
 		root.add_child(support)
@@ -132,8 +133,8 @@ func _place_members() -> void:
 		entry.label.position = Vector2(side * .5 - 56, side * .67 + 9)
 		entry.hp.position = Vector2(side * .5 - 27, side * .67 + 29)
 		entry.mp.position = entry.hp.position + Vector2(0, 7)
-		entry.support.position = Vector2(side * .5 - 68, side * .67 + 45)
-		entry.mechanic.position = entry.support.position + Vector2(0, lift)
+		entry.support.position = Vector2(side * .5 - SUPPORT_WIDTH * .5 - (12 if right else 0), side * .67 + 45)
+		entry.mechanic.position = Vector2(side * .5 - 68, entry.support.position.y + lift)
 		if animate:
 			layout_tween.tween_property(entry.root, "position", at, .18)
 			layout_tween.tween_property(entry.portrait, "size", Vector2.ONE * side, .18)
@@ -171,7 +172,7 @@ func refresh() -> void:
 		entry.mp.value = 0 if actor.dead else actor.mp
 		var support_name := "member_support_" + id
 		if str(entry.support.name) != support_name: entry.support.name = support_name
-		entry.support.text = str(support_text.get(id, ""))
+		entry.support.text = support_text.get(id, {}).get("inline", "")
 		entry.support.visible = not active and not entry.support.text.is_empty()
 		var model: Dictionary = MECHANIC.build(battle, id, definitions)
 		var mechanic_name := "member_mechanic_" + id

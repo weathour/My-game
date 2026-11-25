@@ -42,6 +42,8 @@ func _ready() -> void:
 		var support := T.label("", 11, T.LIGHT)
 		support.position = Vector2(530, 1)
 		support.add_theme_constant_override("line_spacing", -2)
+		support.add_theme_color_override("font_outline_color", Color("30171d"))
+		support.add_theme_constant_override("outline_size", 2)
 		row.add_child(support)
 		var slots: Array = []
 		for j in 4:
@@ -113,7 +115,7 @@ func refresh() -> void:
 		entry.mechanic.position = Vector2(365, base_height - 2)
 		var support_name := "member_support_" + id
 		if str(entry.support.name) != support_name: entry.support.name = support_name
-		entry.support.text = str(support_text.get(id, "")).replace("支援累计 ", "支援累计\n")
+		entry.support.text = support_text.get(id, {}).get("stacked", "")
 		entry.support.visible = not active and not entry.support.text.is_empty()
 		var status_color: Color = T.GOLD if model.active else T.MUTED
 		if entry.mechanic.get_theme_color("font_color") != status_color:
