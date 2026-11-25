@@ -102,8 +102,6 @@ func run() -> void:
 		for page in ["roster", "preparation"]:
 			shell.open_page(page)
 			await frames()
-			(shell.find_child("party_summary_scroll", true, false) as ScrollContainer).scroll_vertical = 0
-			await frames()
 			var previous: Control
 			for i in 3:
 				var member := shell.find_child("prep_member_%d" % i, true, false) as Control
@@ -113,16 +111,20 @@ func run() -> void:
 			var panel := shell.find_child("party_summary", true, false) as Control
 			expect(panel.global_position.x > previous.get_global_rect().end.x, "summary occupies freed space on right")
 			expect(Rect2(Vector2.ZERO, Vector2(dimensions)).encloses(panel.get_global_rect()), "summary fits viewport")
-			var scroll := shell.find_child("party_summary_scroll", true, false) as ScrollContainer
-			expect(scroll.size.y >= 90, "summary has usable scroll area")
-			expect(shell.find_child("party_bonus_regen", true, false) != null, "actual modifiers rendered")
-			expect(shell.find_child("party_support_N17", true, false) != null, "actual auxiliary rendered")
+			var bonus := shell.find_child("party_bonus_regen", true, false) as Label
+			expect(bonus.text == "+1.19 /秒" and bonus.get_theme_font_size("font_size") >= 15, "actual modifiers are legible")
+			expect(panel.get_global_rect().encloses(bonus.get_global_rect()), "actual modifier fits summary")
+			for hidden in ["party_summary_scroll", "party_support_N17", "party_mechanic_F11", "party_equipment_accessory"]:
+				expect(shell.find_child(hidden, true, false) == null, "repeated explanation absent: " + hidden)
 			await capture(page + "-" + str(dimensions.x))
-			scroll.scroll_vertical = 10000
-			await frames()
-			var gear := shell.find_child("party_equipment_accessory", true, false) as Control
-			expect(gear.get_global_rect().end.y <= scroll.get_global_rect().end.y + 1, "last equipment effect reachable by scrolling")
-			if page == "roster": await capture("effects-" + str(dimensions.x))
+			var sources := shell.find_child("party_bonus_sources", true, false) as Button
+			expect(sources != null and sources.is_visible_in_tree(), "single source action is discoverable")
+			if sources != null:
+				sources.pressed.emit()
+				await frames()
+				expect(is_instance_valid(shell.modal), "source action opens details")
+				shell.close_modal()
+
 		state.data.pending = {"node":"B02", "candidates":["N01","F11","M01","N17","M03"], "picks":2, "selected":[], "extra":false}
 		shell.open_page("reward")
 		await frames()

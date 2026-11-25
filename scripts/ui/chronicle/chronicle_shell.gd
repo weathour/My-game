@@ -47,8 +47,6 @@ var character_sheet_opener_name := ""
 var character_sheet_origin := ""
 var menu_return := "route"
 var search_text := ""
-var equipment_slot := "weapon"
-var selected_equipment := "plain_blade"
 var body: Control
 var frame: Control
 var modal: Control
@@ -105,12 +103,12 @@ func open_page(value: String) -> void:
 	if page == "replay" and value != "replay":
 		if value == replay_return: _return_music_snapshot = _replay_snapshot
 		_clear_story_replay()
-	if value in ["roster", "equipment", "preparation"] and page not in ["roster", "equipment", "preparation"]:
+	if value in ["roster", "preparation"] and page not in ["roster", "preparation"]:
 		party_return = "route" if value == "preparation" else page
 		party_preparation = value == "preparation"
 	if value == "preparation": party_preparation = true
 	if value in ["event", "preparation"]: previous_page = "route"
-	if value in ["roster", "equipment", "saves", "settings", "journal"] and page in ["world", "route", "home", "reward", "preparation", "event", "menu"]:
+	if value in ["roster", "saves", "settings", "journal"] and page in ["world", "route", "home", "reward", "preparation", "event", "menu"]:
 		previous_page = page
 	page = value
 	_sync_page_music()
@@ -385,12 +383,6 @@ func quiet_action(parent: Node, title: String, callback: Callable, id: String, s
 	button.name = id
 	parent.add_child(button)
 	return button
-
-func party_tabs(parent: Node) -> void:
-	var row := STYLE.row(parent)
-	row.name = "party_tabs"
-	quiet_action(row, "编队", func(): open_page("preparation" if party_preparation else "roster"), "party_tab_roster", page in ["roster", "preparation"])
-	quiet_action(row, "行装", func(): open_page("equipment"), "party_tab_equipment", page == "equipment")
 
 func inspect_character(id: String, tab: String = "abilities") -> void:
 	if page == "battle" or not session.characters.has(id): return
@@ -681,7 +673,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			close_modal()
 		elif page != "battle":
 			if page == "home": request_quit()
-			elif page in ["roster", "equipment"]: open_page(party_return)
+			elif page == "roster": open_page(party_return)
 			elif page in UTILITY_PAGES: return_from_utility()
 			elif page == "journal": open_page(previous_page)
 			elif page == "reward": show_notice("请完成本关选卡；也可以保存行军档，稍后继续同一组候选。")

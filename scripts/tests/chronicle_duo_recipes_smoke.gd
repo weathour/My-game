@@ -2,7 +2,28 @@ extends SceneTree
 ## Pair mechanics use production casts, damage resolution and resource rules.
 const B := preload("res://scripts/battle/battle_session.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
-const GUIDES := preload("res://scripts/content/duo_catalog.gd")
+const EXPECTED_PAIRS := {
+	"furnace": ["M07","F08"],
+	"crossfire": ["M06","N08"],
+	"guard_charge": ["M02","F02"],
+	"rupture": ["M08","M05"],
+	"expanding_fields": ["M03","M04"],
+	"curse_chain": ["F05","N15"],
+	"shield_lance": ["F03","F07"],
+	"echo_song": ["F11","F09"],
+	"arrow_chain": ["F06","N07"],
+	"medicine_wave": ["F03","N13"],
+	"hero_pierce": ["N07","N04"],
+	"hero_furnace": ["F08","F09"],
+	"hero_counter": ["N03","F02"],
+	"hero_snipe": ["M08","M06"],
+	"hero_charge": ["N10","F07"],
+	"hero_curse": ["F05","N14"],
+	"hero_echo": ["F11","F10"],
+	"hero_field": ["M03","M04"],
+	"hero_mana": ["F04","N13"],
+	"hero_gate": ["M01","F01"],
+}
 const CASES := [
 	"res://scripts/tests/duo_rotation_first_cases.gd",
 	"res://scripts/tests/duo_rotation_second_cases.gd",
@@ -73,18 +94,17 @@ func advance_projectiles(battle: RefCounted, seconds: float) -> void:
 
 func check_registration() -> void:
 	var seen := {}
-	expect(GUIDES.GUIDES.size() == 20, "guide lists twenty recipes")
-	for index in GUIDES.GUIDES.size():
-		var guide := GUIDES.guide(index)
-		var pair: Array = guide.members.duplicate()
+	expect(EXPECTED_PAIRS.size() == 20, "all twenty approved recipes are covered")
+	for id in EXPECTED_PAIRS:
+		var pair: Array = EXPECTED_PAIRS[id].duplicate()
 		pair.reverse()
 		var battle := fixture(pair)
 		var ids: Array = battle.duos.recipes.map(func(recipe): return recipe.kind)
-		expect(guide.id in ids and not seen.has(guide.id), "guide maps to one runtime recipe: " + str(guide.id))
-		seen[guide.id] = true
+		expect(id in ids and not seen.has(id), "approved pair maps to one runtime recipe: " + str(id))
+		seen[id] = true
 		battle.characters[pair[0]].dead = true
-		expect(battle.duos.recipes.all(func(recipe): return not recipe.alive()), "death disables both links for " + str(guide.id))
-		expect(fixture([pair[0]]).duos.recipes.is_empty(), "single support cannot activate " + str(guide.id))
+		expect(battle.duos.recipes.all(func(recipe): return not recipe.alive()), "death disables both links for " + str(id))
+		expect(fixture([pair[0]]).duos.recipes.is_empty(), "single support cannot activate " + str(id))
 	expect(fixture([]).duos.recipes.is_empty(), "solo starts with no pair recipe")
 
 func check_frontline_inputs() -> void:

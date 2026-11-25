@@ -36,6 +36,22 @@ func key(code: int) -> void:
 	viewport.push_input(event)
 	await frames()
 
+func open_gear() -> PopupMenu:
+	var picker := shell.find_child("prep_gear_weapon", true, false) as OptionButton
+	picker.grab_focus()
+	await key(KEY_ENTER)
+	var popup := picker.get_popup()
+	# Native popups own their input window, even under a test SubViewport.
+	if not popup.visible: picker.show_popup()
+	await frames()
+	expect(popup.visible, "inline equipment popup opens")
+	return popup
+
+func close_gear(popup: PopupMenu) -> void:
+	popup.hide()
+	await frames()
+	expect(not popup.visible, "dismisses the inline picker")
+
 func pointer_click(position: Vector2) -> void:
 	var event := InputEventMouseButton.new()
 	event.position = position
@@ -148,12 +164,14 @@ func run() -> void:
 		await click("world_resume")
 		expect(shell.page == "route" and snapshot() == baseline, "world inspection and return preserve full expedition/resources/files")
 		await click("nav_party")
-		fits(["party_tab_roster", "party_tab_equipment", "page_back"], dimensions)
+		fits(["prep_gear_weapon", "prep_gear_armor", "prep_gear_accessory", "page_back"], dimensions)
 		expect(shell.find_child("nav_world", true, false) == null, "management page owns title and return")
 		await capture("03-party-" + str(dimensions.x))
-		await click("party_tab_equipment")
-		fits(["party_tab_roster", "party_tab_equipment", "page_back"], dimensions)
+		var gear := await open_gear()
+		fits(["prep_gear_weapon", "prep_gear_armor", "prep_gear_accessory", "page_back"], dimensions)
 		await capture("04-equipment-" + str(dimensions.x))
+		await close_gear(gear)
+		expect(shell.page == "roster", "closing the equipment picker stays on the same page")
 		await key(KEY_ESCAPE)
 		expect(shell.page == "route" and snapshot() == baseline, "gear Escape returns to real route origin without state changes")
 	# Resizing the page beneath an open sheet keeps the same character and tab,
@@ -176,17 +194,16 @@ func run() -> void:
 	await frames(14)
 	await click("nav_world")
 	await click("nav_party")
-	await click("party_tab_equipment")
-	await click("party_tab_roster")
+	await close_gear(await open_gear())
 	await click("page_back")
 	expect(shell.page == "world", "party and gear preserve world origin across repeated switching")
 	await click("world_resume")
 	await click("route_forward")
 	expect(shell.page == "preparation", "explicit forward alone enters preparation")
 	baseline = snapshot()
-	await click("party_tab_equipment")
+	var preparation_gear := await open_gear()
 	await capture("05-preparation-equipment-1280")
-	await click("party_tab_roster")
+	await close_gear(preparation_gear)
 	expect(shell.page == "preparation" and shell.find_child("prep_start", true, false) != null, "gear tab returns to battle preparation and retains start action")
 	await capture("06-preparation-1280")
 	await click("page_back")
@@ -261,6 +278,11 @@ func run() -> void:
 	expect(shell.find_child("route_reward", true, false) != null and shell.find_child("route_replay", true, false) == null and shell.find_child("route_forward", true, false) == null, "pending reward overrides replay and forward with one completion action")
 	fits(["nav_world", "route_current", "nav_party", "nav_settings", "route_reward"], viewport.size)
 	await capture("07-pending-reward-route-1280")
+	await click("nav_party")
+	for slot in ["weapon", "armor", "accessory"]:
+		var picker := shell.find_child("prep_gear_" + slot, true, false) as OptionButton
+		expect(picker != null and picker.disabled, "pending reward locks equipment slot " + slot)
+	await click("page_back")
 	await click("route_reward")
 	expect(shell.page == "reward" and state.data.pending.selected.size() == 1 and snapshot() == baseline, "reward remains reachable with same candidates/partial selection")
 	shell.open_page("route")

@@ -11,6 +11,17 @@ var failures := 0
 var capture_dir := ""
 var viewport: SubViewport
 
+func choose_weapon(id: String) -> void:
+	var picker := shell.find_child("prep_gear_weapon", true, false) as OptionButton
+	picker.show_popup()
+	await frames()
+	for index in picker.item_count:
+		if picker.get_item_metadata(index) == id:
+			picker.item_selected.emit(index)
+			picker.get_popup().hide()
+			break
+	await frames()
+
 func _init() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="): capture_dir = arg.trim_prefix("--capture=")
@@ -177,12 +188,15 @@ func run() -> void:
 	await drag_character("F11", 0)
 	await drag_character(auxiliary, 1)
 	await capture("05-roster")
-	await click("party_tab_equipment")
-	await click("equip_slot_weapon")
-	await click("equip_long_spear")
+	await choose_weapon("long_spear")
+	expect(shell.page == "roster", "equipment selection stays in roster")
 	expect(shell.session.data.equipped.weapon == "long_spear", "between-stage equipment change")
 	await click("page_back")
 	await click("route_forward")
+	await choose_weapon("plain_blade")
+	expect(shell.page == "preparation" and shell.session.data.equipped.weapon == "plain_blade", "preparation can switch equipment without leaving the start action")
+	await choose_weapon("long_spear")
+	expect(shell.session.data.equipped.weapon == "long_spear", "preparation can switch back to an owned weapon")
 	await capture("06-preparation")
 	(shell.find_child("prep_member_1", true, false) as Control).grab_focus()
 	await key(KEY_SPACE)

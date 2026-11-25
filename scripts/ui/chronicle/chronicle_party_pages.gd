@@ -7,7 +7,6 @@ const DROP_ZONE := preload("res://scripts/ui/chronicle/chronicle_party_drop_zone
 const SUMMARY := preload("res://scripts/ui/chronicle/chronicle_party_summary.gd")
 const PROFILES := preload("res://scripts/content/character_profiles.gd")
 const SHEET := preload("res://scripts/ui/chronicle/chronicle_character_sheet.gd")
-const DUO_HELP := preload("res://scripts/ui/chronicle/duo_help.gd")
 
 static func build(shell: Control, preparation: bool = false) -> void:
 	var state: RefCounted = shell.session
@@ -22,7 +21,6 @@ static func build(shell: Control, preparation: bool = false) -> void:
 	T.space(heading)
 	shell.quiet_action(heading, "返回路线" if preparation else "返回", func(): shell.open_page(shell.party_return), "page_back")
 	if preparation: shell.action(heading, "进入战斗", shell.start_battle, "prep_start", true)
-	shell.party_tabs(column)
 	party_strip(shell, column)
 	var controls := T.row(column)
 	controls.add_theme_constant_override("separation", 6)
@@ -34,8 +32,6 @@ static func build(shell: Control, preparation: bool = false) -> void:
 	else: controls.add_child(T.label("人物卡库", 16, T.GOLD))
 	var search := LineEdit.new()
 	search.name = "roster_search"
-	var duo_button: Button = shell.quiet_action(controls, "双辅助连携", func(): DUO_HELP.show_catalog(shell), "party_duo_guide")
-	T.compact_button(duo_button)
 	search.placeholder_text = "查找人物"
 	search.text = shell.search_text
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -125,17 +121,38 @@ static func party_strip(shell: Control, parent: Node) -> void:
 			slot.add_child(T.label(" ", 11 if compact else 12, T.MUTED))
 			slot.add_child(T.label(" ", 11 if compact else 12, T.MUTED))
 	var gear := T.row(left)
-	gear.add_theme_constant_override("separation", 4)
+	gear.add_theme_constant_override("separation", 6)
 	for entry in [["weapon", "武器"], ["armor", "护甲"], ["accessory", "饰品"]]:
-		var key: String = entry[0]
-		var equipment_name := ""
-		for item in state.EQUIPMENT:
-			if item.id == state.data.equipped[key]: equipment_name = item.name
-		var button: Button = shell.quiet_action(gear, equipment_name, func(): shell.equipment_slot = key; shell.open_page("equipment"), "prep_gear_" + key)
-		button.tooltip_text = entry[1] + " · " + equipment_name
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		T.compact_button(button)
+		_equipment_picker(shell, gear, entry[0], entry[1])
 	SUMMARY.build(shell, row)
+
+static func _equipment_picker(shell: Control, parent: Node, slot: String, caption: String) -> void:
+	var state: RefCounted = shell.session
+	var column := T.column(parent)
+	column.add_theme_constant_override("separation", 2)
+	column.add_child(T.label(caption, 14, T.MUTED))
+	var picker := OptionButton.new()
+	picker.name = "prep_gear_" + slot
+	picker.custom_minimum_size.y = 32
+	picker.add_theme_font_size_override("font_size", 14)
+	picker.fit_to_longest_item = false
+	picker.disabled = not state.data.pending.is_empty()
+	column.add_child(picker)
+	var popup := picker.get_popup()
+	for item in state.EQUIPMENT:
+		if item.slot != slot or item.id not in state.data.inventory: continue
+		var index := picker.item_count
+		picker.add_item(item.name)
+		picker.set_item_metadata(index, item.id)
+		var description: String = item.effect + "\n" + item.detail
+		popup.set_item_tooltip(index, description)
+		if item.id == state.data.equipped[slot]:
+			picker.select(index)
+			picker.tooltip_text = description
+	picker.item_selected.connect(func(index: int):
+		if state.equip(str(picker.get_item_metadata(index))):
+			# OptionButton finishes closing its popup before we rebuild and restore focus.
+			shell.render.call_deferred())
 
 static func make_card(shell: Control, id: String, target_slot: int) -> Button:
 	var card := DRAG_CARD.new()

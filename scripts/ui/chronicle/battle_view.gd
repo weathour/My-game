@@ -18,9 +18,6 @@ const AUDIO_SETTINGS := preload("res://scripts/ui/chronicle/audio_settings_panel
 const SKILL_TOOLTIP := preload("res://scripts/ui/chronicle/battle_skill_tooltip.gd")
 const SKILL_INSPECTOR := preload("res://scripts/ui/chronicle/battle_skill_inspector.gd")
 const INFO := preload("res://scripts/content/skill_information.gd")
-const DUO_CATALOG := preload("res://scripts/content/duo_catalog.gd")
-var duo_label: Label
-var duo_guides: Array
 var battle: RefCounted
 var request: Dictionary
 var definitions: Dictionary
@@ -65,8 +62,7 @@ func _ready() -> void:
 	add_child(layout)
 	layout.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	layout.add_theme_constant_override("separation", 0)
-	duo_guides = DUO_CATALOG.for_party(battle.members)
-	var top := T.column(T.panel(layout, true, 9 if not duo_guides.is_empty() else 6))
+	var top := T.column(T.panel(layout, true, 6))
 	top.add_theme_constant_override("separation", 3)
 	var title_row := T.row(top)
 	title_row.add_child(T.label(request.node.name, 22, T.LIGHT, true))
@@ -82,11 +78,6 @@ func _ready() -> void:
 	boss_bar = T.bar(boss_row, 0, 100, T.RED)
 	boss_bar.custom_minimum_size = Vector2(150, 8)
 	boss_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not duo_guides.is_empty():
-		duo_label = T.label("", 13, T.GOLD)
-		duo_label.name = "battle_duo_status"
-		duo_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		top.add_child(duo_label)
 	feedback = T.label("", 15, T.LIGHT)
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	feedback.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -121,7 +112,7 @@ func _layout_hud() -> void:
 	feedback.offset_top = hud.offset_top - maxf(32, 24 * feedback.get_line_count() + 8)
 	feedback.offset_bottom = hud.offset_top - 8
 	canvas.safe_bottom = maxf(90, -hud.offset_top + 12)
-	canvas.safe_top = 94 if duo_label != null else 72
+	canvas.safe_top = 72
 	_sync_camera_obstacles()
 
 func _sync_camera_obstacles() -> void:
@@ -193,36 +184,7 @@ func refresh() -> void:
 				boss_text = "%s · %s  %d/%d%s" % [battle.director.config.boss_name, "人形" if enemy.form_index == 0 else enemy.form_name, enemy.form_index + 1, enemy.form_count, state_text]
 			break
 	boss_label.text = boss_text
-	_refresh_duo()
 	hud.refresh()
-
-func _refresh_duo() -> void:
-	if duo_label == null: return
-	if not battle.outcome.is_empty():
-		duo_label.hide()
-		return
-	var rows: Array = battle.duo_status()
-	var labels: PackedStringArray = []
-	for guide in duo_guides:
-		var active: bool = true
-		for id in guide.members:
-			if battle.characters[id].dead: active = false
-		if not active: continue
-		if guide.frontline and battle.current().id != "JIA": continue
-		var detail := "待触发"
-		for row in rows:
-			if row.get("id") == guide.id:
-				detail = str(row.get("text", ""))
-				var value_count: int = int(row.get("value", 0))
-				if value_count > 0: detail += " [%d]" % value_count
-				var remaining: float = float(row.get("remaining", 0.0))
-				if remaining >= 0.5:
-					detail += " %d秒" % ceili(remaining)
-				break
-		labels.append(detail if detail.begins_with(guide.title) else "%s · %s" % [guide.title, detail])
-	duo_label.visible = not labels.is_empty()
-	var value := "连携  " + "  /  ".join(labels)
-	if duo_label.text != value: duo_label.text = value
 
 func toggle_pause() -> void:
 	if not battle.outcome.is_empty(): return

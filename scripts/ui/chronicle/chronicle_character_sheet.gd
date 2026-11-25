@@ -441,7 +441,6 @@ func _unhandled_key_input(_event: InputEvent) -> void:
 
 static func build_preview(shell: Control, parent: Node) -> void:
 	var id: String = shell.selected_character
-	var value := DETAILS.build(shell.session.data,shell.session.characters,id)
 	var person: Dictionary = shell.session.characters[id]
 	var profile := PROFILES.find(id)
 	var panel := T.panel(parent,false,12)
@@ -450,7 +449,7 @@ static func build_preview(shell: Control, parent: Node) -> void:
 	panel.size_flags_horizontal = Control.SIZE_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var column := T.column(panel)
-	column.add_theme_constant_override("separation",5)
+	column.add_theme_constant_override("separation",8)
 	var heading := T.row(column)
 	heading.name = "character_preview_heading"
 	var name_label := T.label(str(person.name),24,T.LIGHT,true)
@@ -458,26 +457,9 @@ static func build_preview(shell: Control, parent: Node) -> void:
 	name_label.name = "character_preview_name";heading.add_child(name_label)
 	var details := T.quiet_button("详情",func(): shell.inspect_character(id,"abilities"))
 	details.name = "character_preview_expand";heading.add_child(details)
-	var title_label := T.paragraph(_identity_text(person,profile),T.GOLD,13)
+	var title_label := T.paragraph(_identity_text(person,profile),T.GOLD,15)
 	title_label.name = "character_preview_title";column.add_child(title_label)
-	column.add_child(T.label("Lv.%d" % value.level if value.owned else "能力预览 · 入手等级 Lv.%d" % value.level,12,T.MUTED))
-	var middle := ScrollContainer.new()
-	middle.name = "character_preview_summary_scroll"
-	middle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	middle.mouse_force_pass_scroll_events = false
-	column.add_child(middle)
-	var summaries := T.column(middle)
-	summaries.add_theme_constant_override("separation",6)
-	var overview := T.paragraph(str(value.overview),T.LIGHT,14)
+	var overview := T.paragraph(str(INFO.character(id).get("overview", "")),T.LIGHT,16)
 	overview.name = "character_preview_playstyle"
-	overview.add_theme_constant_override("line_spacing",3)
-	summaries.add_child(overview)
-	_tags(summaries,value.tags,"character_preview_tags")
-	var support_state := T.paragraph(str(value.support_state),T.GOLD,12)
-	support_state.name = "character_preview_support_state"
-	summaries.add_child(support_state)
-	for entry in [["后台支援",str(value.support_info.get("summary", value.support_state))],["持有加成",str(value.owned_text)]]:
-		var summary := T.paragraph(str(entry[0]) + "  " + str(entry[1]),T.INK,13)
-		summary.name = "character_preview_support" if entry[0] == "后台支援" else "character_preview_owned"
-		summaries.add_child(summary)
+	overview.add_theme_constant_override("line_spacing",4)
+	column.add_child(overview)

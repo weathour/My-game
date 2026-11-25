@@ -12,7 +12,6 @@ const AUDIO_SETTINGS := preload("res://scripts/ui/chronicle/audio_settings_panel
 static func build(shell: Control, page: String) -> void:
 	match page:
 		"roster": roster(shell)
-		"equipment": equipment(shell)
 		"reward": reward(shell)
 		"event": event_page(shell)
 		"replay": shell.build_story_replay()
@@ -34,7 +33,7 @@ static func scaffold(shell: Control, title: String, subtitle: String) -> VBoxCon
 	T.space(row)
 	shell.quiet_action(row, "返回", func():
 		if shell.page in shell.UTILITY_PAGES: shell.return_from_utility()
-		else: shell.open_page("journal" if shell.page == "lore" else shell.party_return if shell.page == "equipment" else shell.previous_page), "page_back")
+		else: shell.open_page("journal" if shell.page == "lore" else shell.previous_page), "page_back")
 	if not subtitle.is_empty(): column.add_child(T.paragraph(subtitle, T.MUTED, 13 if shell.size.y < 650 else 14))
 	column.add_theme_constant_override("separation", 6 if shell.size.y < 650 else 10)
 	column.add_child(HSeparator.new())
@@ -52,57 +51,6 @@ static func scroll_column(parent: Node, id: String = "content_scroll") -> VBoxCo
 
 static func roster(shell: Control) -> void:
 	PARTY.build(shell)
-
-static func equipment(shell: Control) -> void:
-	var state: RefCounted = shell.session
-	var compact: bool = shell.size.y < 650
-	var column := scaffold(shell, "整备", "全队共享")
-	shell.party_tabs(column)
-	var slots := T.row(column)
-	for entry in [["weapon", "武器"], ["armor", "护甲"], ["accessory", "饰品"]]:
-		var key: String = entry[0]
-		var current := ""
-		for item in state.EQUIPMENT:
-			if item.id == state.data.equipped[key]: current = item.name
-		var button: Button = shell.action(slots, "%s   %s" % [entry[1], current], func(): shell.equipment_slot = key; shell.selected_equipment = state.data.equipped[key]; shell.render(), "equip_slot_" + key, shell.equipment_slot == key)
-		button.custom_minimum_size.y = 48 if compact else 60
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var inventory := scroll_column(column, "equipment_scroll")
-	for item in state.EQUIPMENT:
-		if item.slot != shell.equipment_slot: continue
-		var id: String = item.id
-		var equipped: bool = state.data.equipped[item.slot] == id
-		var owned: bool = id in state.data.inventory
-		var panel := T.panel(inventory, true, 15 if compact else 22, false)
-		var row := T.row(panel)
-		row.add_theme_constant_override("separation", 20)
-		var emblem := T.label(item.mark, 36 if compact else 48, T.GOLD, true)
-		emblem.custom_minimum_size = Vector2(65 if compact else 90, 70 if compact else 100)
-		emblem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		emblem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		row.add_child(emblem)
-		var content := T.column(row)
-		content.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		content.add_theme_constant_override("separation", 5)
-		content.add_child(T.label(item.name, 22 if compact else 27, T.LIGHT, true))
-		content.add_child(T.paragraph(item.effect, T.LIGHT, 15 if compact else 17))
-		content.add_child(T.paragraph(item.detail, T.MUTED, 13 if compact else 14))
-		if equipped:
-			var status := T.label("已装备", 16, T.GOLD)
-			status.custom_minimum_size.x = 100
-			status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			row.add_child(status)
-		elif owned:
-			var button: Button = shell.action(row, "换上", func():
-				if state.equip(id): shell.render(), "equip_" + id, true)
-			button.custom_minimum_size.x = 100
-			button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			button.disabled = not state.data.pending.is_empty()
-		else:
-			var status := T.label("尚未获得", 14, T.MUTED)
-			status.custom_minimum_size.x = 100
-			row.add_child(status)
-	if not state.data.pending.is_empty(): column.add_child(T.label("完成选卡后可更换行装。", 13, T.GOLD))
 
 static func reward(shell: Control) -> void:
 	REWARD.build(shell)
