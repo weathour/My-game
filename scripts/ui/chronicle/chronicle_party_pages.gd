@@ -7,6 +7,7 @@ const DROP_ZONE := preload("res://scripts/ui/chronicle/chronicle_party_drop_zone
 const SUMMARY := preload("res://scripts/ui/chronicle/chronicle_party_summary.gd")
 const PROFILES := preload("res://scripts/content/character_profiles.gd")
 const SHEET := preload("res://scripts/ui/chronicle/chronicle_character_sheet.gd")
+const DUO_HELP := preload("res://scripts/ui/chronicle/duo_help.gd")
 
 static func build(shell: Control, preparation: bool = false) -> void:
 	var state: RefCounted = shell.session
@@ -33,6 +34,8 @@ static func build(shell: Control, preparation: bool = false) -> void:
 	else: controls.add_child(T.label("人物卡库", 16, T.GOLD))
 	var search := LineEdit.new()
 	search.name = "roster_search"
+	var duo_button: Button = shell.quiet_action(controls, "双辅助连携", func(): DUO_HELP.show_catalog(shell), "party_duo_guide")
+	T.compact_button(duo_button)
 	search.placeholder_text = "查找人物"
 	search.text = shell.search_text
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL

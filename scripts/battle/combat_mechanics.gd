@@ -190,6 +190,7 @@ func on_paid(cast: Dictionary) -> void:
 		var p: Dictionary = states[payer].params.duplicate(true)
 		p.merge(cast.ability.params, true)
 		var context_copy: Dictionary = secondary(context)
+		context_copy.echo = true
 		context_copy.damage *= float(p.get("damage_multiplier", 0.45))
 		context_copy.slow *= float(p.get("slow_multiplier", 0.5))
 		context_copy.duration *= float(p.get("slow_multiplier", 0.5))
@@ -442,6 +443,8 @@ func _refund_payment(account: Dictionary, amount: float) -> void:
 	if actor != null and not actor.dead:
 		var previous: float = actor.mp
 		actor.mp = minf(actor.stats.mp, actor.mp + amount)
+		if actor.mp > previous:
+			b.duos.refund(account, actor.mp - previous)
 		if amount > 0:
 			b.add_presentation_fact({"kind":"mechanic", "mechanic":"refund", "id":str(account.owner), "cast":int(account.get("cast",0)), "ability":str(account.get("ability","")), "payer":str(account.payer), "amount":actor.mp - previous, "balance":float(account.balance)})
 

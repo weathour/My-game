@@ -1,4 +1,5 @@
 extends RefCounted
+const DUOS := preload("res://scripts/battle/battle_duos.gd")
 ## One disposable attempt. No UI, disk access, role talents, or global scene lookups.
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const SPATIAL := preload("res://scripts/battle/enemy_spatial_grid.gd")
@@ -49,6 +50,7 @@ var _hits: Array = []
 # Only presentation provenance; never consulted by damage or reward calculations.
 var _last_damage_feedback: Dictionary = {}
 var mechanics: RefCounted
+var duos: RefCounted
 
 func _init(request: Dictionary) -> void:
 	attempt_id = request.attempt_id
@@ -59,6 +61,7 @@ func _init(request: Dictionary) -> void:
 	var bonuses := C.owned_bonuses(roster)
 	for id in members: characters[id] = CHARACTER.new(id, roster[id], C.attributes(id, int(roster[id].level), bonuses, equipment))
 	mechanics = MECHANICS.new(self)
+	duos = DUOS.new(self)
 	if _fail_configuration(): return
 	if str(director.config.get("encounter_mode", "")) == "boss_duel":
 		enemies.append_array(director.tick(0, 0, position, enemies))
@@ -93,6 +96,7 @@ func tick(delta: float, movement: Vector2) -> void:
 	var actor_movement_speed: float = (1 - enemy_slow) * actor.stats.move * (1.25 if actor.haste > 0 else 1.0)
 	position += movement.limit_length(1) * actor_movement_speed * delta
 	position = SPACE.clamp_point(position, SPACE.PLAYER_MARGIN)
+	duos.step(delta)
 	var ordinary_count := 0
 	for enemy in enemies:
 		if not enemy.dead and enemy.parent_id == 0 and enemy.rank in ["ordinary", "heavy"]: ordinary_count += 1
@@ -146,6 +150,7 @@ func tick(delta: float, movement: Vector2) -> void:
 		var hit_result := {}
 		var loss: float = mechanics.receive_hit(actor, float(incoming[incoming_index]), equipment, hit_result)
 		if bool(hit_result.get("processed", false)):
+			duos.player_hit(actor, hit_result)
 			var player_event: Dictionary = incoming_sources[incoming_index].duplicate() if incoming_index < incoming_sources.size() else {}
 			player_event.source_position = player_event.get("position", position)
 			player_event.direction = (position - Vector2(player_event.source_position)).normalized()
@@ -249,6 +254,7 @@ func _resolve_hits() -> void:
 		var previous_budget: float = receiver.remaining_health_budget()
 		var previous_phase: int = receiver.form_index
 		var feedback := _enemy_feedback(hit.target)
+		var prior: Dictionary = duos.before_hit(hit.target, mechanics)
 		mechanics.resolve_hit(hit.target, hit.context)
 		var applied := maxf(0, previous_budget - receiver.remaining_health_budget())
 		if applied > 0:
@@ -260,6 +266,7 @@ func _resolve_hits() -> void:
 				"direction":hit.context.get("impact_direction", Vector2.ZERO), "slow":float(hit.context.get("slow",0)), "duration":float(hit.context.get("duration",0))}, true)
 			events.append(feedback)
 			_last_damage_feedback[receiver.id] = feedback.duplicate()
+		duos.hit_done(hit.target, hit.context, applied, prior)
 	_hits.clear()
 
 func _enemy_feedback(enemy: RefCounted) -> Dictionary:
@@ -274,6 +281,7 @@ func _cast(ability: Resource, source: RefCounted, direct: bool, manual: bool = f
 	if not manual and source.cooldowns.get(ability.id, 0.0) > 0: return false
 	if not mechanics.can_cast(ability, source): return false
 	var query_reach: float = mechanics.query_reach(ability, source, direct)
+	query_reach = duos.reach(ability, source, direct, query_reach)
 	# Melee impacts already include each receiver's radius. Use that same
 	# eligibility before aiming, without borrowing a larger neighbor's radius.
 	var melee_shape: bool = ability.kind in [A.Kind.SWEEP, A.Kind.THRUST]
@@ -285,16 +293,18 @@ func _cast(ability: Resource, source: RefCounted, direct: bool, manual: bool = f
 		if manual: events.append({"kind":"message", "text":cast.error})
 		return false
 	cast = mechanics.prepare(cast)
+	duos.prepare(cast)
 	events.append({"kind":"cast", "id":source.id, "ability":str(ability.id), "paid":float(cast.context.paid), "manual":manual, "direct":direct,
 		"shield_spent":float(cast.context.get("shield_spent", 0)), "ammo_spent":int(cast.context.get("ammo_spent", 0)), "time":director.elapsed,
 		"position":cast.origin, "origin":cast.origin, "direction":cast.direction, "cast":int(cast.context.cast), "cast_id":int(cast.context.cast),
 		"damage_type":ability.damage_type, "ability_kind":ability.kind})
 	if manual: events.append({"kind":"message", "text":ability.title})
-	_execute_payload(cast)
+	var changes := _execute_payload(cast)
 	mechanics.on_paid(cast)
+	duos.cast_done(cast, changes)
 	return true
 
-func _execute_payload(cast: Dictionary) -> void:
+func _execute_payload(cast: Dictionary) -> Dictionary:
 	var sound_before := {}
 	for id in members:
 		var actor: RefCounted = characters[id]
@@ -307,6 +317,7 @@ func _execute_payload(cast: Dictionary) -> void:
 	cast.context = context
 	var source: RefCounted = characters[context.source]
 	var targets: Array = mechanics.receivers(source, ability.target_scope)
+	var changes := {}
 	if not mechanics.special(cast):
 		match ability.kind:
 			A.Kind.HEAL:
@@ -318,13 +329,18 @@ func _execute_payload(cast: Dictionary) -> void:
 			A.Kind.PROJECTILE:
 				projectiles.append({"position":cast.origin, "velocity":cast.direction * 420, "life":cast.reach / 420 + 0.2, "hostile":false, "context":context})
 			_:
-				for enemy in TARGETS.in_shape(enemies, cast.origin, cast.direction, cast.reach, ability.kind == A.Kind.THRUST, ability.kind == A.Kind.NOVA):
+				var shape := str(cast.get("shape", ""))
+				var narrow: bool = shape == "thrust" if not shape.is_empty() else ability.kind == A.Kind.THRUST
+				var circle: bool = shape == "ring" if not shape.is_empty() else ability.kind == A.Kind.NOVA
+				for enemy in TARGETS.in_shape(enemies, cast.origin, cast.direction, cast.reach, narrow, circle):
 					_hits.append({"target":enemy, "context":context})
 	for id in sound_before:
 		var actor: RefCounted = characters[id]
 		var hp_delta: float = actor.hp-float(sound_before[id].hp)
 		var mp_delta: float = actor.mp-float(sound_before[id].mp)
 		var shield_delta: float = actor.shield-float(sound_before[id].shield)
+		if not duos.recipes.is_empty():
+			changes[id] = {"hp":hp_delta, "mp":mp_delta, "shield":shield_delta}
 		if hp_delta>0 or mp_delta>0 or shield_delta>0:
 			add_presentation_fact({"kind":"ability_effect","source":source.id,"ability":str(ability.id),"cast":context.cast,"cast_id":context.cast,"delivery":int(context.get("delivery",0)),"secondary":bool(context.get("secondary",false)),"recipient":id,"position":cast.origin,"hp_delta":maxf(0,hp_delta),"mp_delta":maxf(0,mp_delta),"shield_delta":maxf(0,shield_delta),"direct":bool(context.direct)})
 	var direct: bool = context.direct
@@ -342,6 +358,8 @@ func _execute_payload(cast: Dictionary) -> void:
 		"ability_kind":ability.kind, "mechanic":ability.mechanic, "manual":manual, "secondary":bool(context.get("secondary",false)),
 		"shield_spent":float(context.get("shield_spent",0)), "ammo_spent":int(context.get("ammo_spent",0)), "position_after":position,
 		"footprint_radius":float(ability.params.get("radius",cast.reach)) if ability.mechanic == "field" else cast.reach})
+
+	return changes
 
 func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array = []) -> void:
 	for i in range(projectiles.size() - 1, -1, -1):
@@ -528,6 +546,12 @@ func add_presentation_effect(effect: Dictionary) -> void:
 func presentation_states() -> Array[Dictionary]:
 	if not outcome.is_empty(): return []
 	return mechanics.presentation_states()
+
+func duo_status() -> Array:
+	return duos.statuses() if outcome.is_empty() else []
+
+func duo_indicators() -> Array:
+	return duos.indicators() if outcome.is_empty() else []
 
 func add_presentation_fact(fact: Dictionary) -> void:
 	presentation_serial += 1

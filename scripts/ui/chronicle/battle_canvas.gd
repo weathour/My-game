@@ -391,6 +391,33 @@ func _jia_contact_texture(effect: Dictionary) -> Texture2D:
 	var index := mini(3, 1 + int(clampf(1.0 - float(effect.life) / .22, 0.0, 1.0) * 4))
 	return jia_effects.frames[key][index]
 
+func _draw_duo_effect(painter: Node2D, effect: Dictionary, visible_world: Rect2) -> void:
+	var point: Vector2 = effect.get("position", effect.get("origin", Vector2.ZERO))
+	var radius: float = float(effect.get("radius", 0))
+	if radius <= 0 or not visible_world.grow(radius + 12).has_point(point): return
+	var direction: Vector2 = effect.get("direction", Vector2.RIGHT)
+	var shape: String = str(effect.get("shape", "ring"))
+	var reduced_flash := SETTINGS.comfort_enabled("reduced_flash")
+	var opacity := clampf(float(effect.life) * 4.0, 0.0, 1.0)
+	if effect.get("indicator", false): opacity *= .40
+	var color := Color("ffdd90", opacity * (.45 if reduced_flash else .92))
+	var edge := Color("39291d", opacity * .8)
+	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
+	match shape:
+		"thrust", "line":
+			var tip := point + direction * radius
+			painter.draw_line(point, tip, edge, 9, true)
+			painter.draw_line(point, tip, color, 3, true)
+			var wing := direction.orthogonal() * 9
+			painter.draw_polyline(PackedVector2Array([tip - direction * 18 + wing, tip, tip - direction * 18 - wing]), color, 3, true)
+		"sweep":
+			var angle := direction.angle()
+			painter.draw_arc(point, radius, angle - 1.2, angle + 1.2, 32, edge, 8, true)
+			painter.draw_arc(point, radius, angle - 1.2, angle + 1.2, 32, color, 3, true)
+		_:
+			painter.draw_arc(point, radius, 0, TAU, 56, edge, 7, true)
+			painter.draw_arc(point, radius, 0, TAU, 56, color, 3, true)
+
 func _draw_authored_effect(painter: Node2D, effect: Dictionary) -> void:
 	# New enemy releases use their actual descriptor, rather than a misleading generic full disc.
 	if effect.get("hostile", false) and not str(effect.get("visual_id", "")).is_empty(): return
@@ -482,7 +509,12 @@ func draw_foreground(painter: Node2D) -> void:
 		var texture: Texture2D = ART.BOLTS[int(battle.director.elapsed * 14) % ART.BOLTS.size()]
 		painter.draw_set_transform(origin + p.position * world_scale, p.velocity.angle(), Vector2.ONE * world_scale)
 		painter.draw_texture_rect(texture, Rect2(-16, -8, 32, 16), false, color)
+	for indicator in battle.duo_indicators():
+		_draw_duo_effect(painter, indicator, visible_world)
 	for effect in battle.effects:
+		if effect.kind == "duo":
+			_draw_duo_effect(painter, effect, visible_world)
+			continue
 		if not AUTHORED_EFFECTS.style(effect).is_empty(): continue
 		# Keep Jia's dedicated contact strips. All roster effects have explicit profiles.
 		if str(effect.get("source","")) == "JIA" or str(effect.get("source","")) == "": _draw_authored_effect(painter, effect)
