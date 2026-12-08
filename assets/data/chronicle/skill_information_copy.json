@@ -2,10 +2,11 @@
   "schema_version": 1,
   "characters": {
     "JIA": {
-      "overview": "近身横扫清群，破阵命中后让敌人更易受伤。",
+      "overview": "普攻轻推近敌，横扫把敌群打散；用破阵刺穿重敌的架势，再追击易伤目标。",
       "tags": [
         "近战",
-        "易伤"
+        "击退",
+        "破势"
       ]
     },
     "M01": {
@@ -25,19 +26,19 @@
       ]
     },
     "M03": {
-      "overview": "前台为队伍施盾并布阵，阵内持续伤敌、回血；后台为出场者加盾。",
+      "overview": "后台架起铁壁，挡住敌弹并推回冲来的小怪；切至前台可持盾冲锋破势。",
       "tags": [
-        "护盾",
-        "场域",
-        "治疗"
+        "铁壁",
+        "截弹",
+        "破势"
       ]
     },
     "M04": {
-      "overview": "前台布阵伤敌并以锁魂阵减速；后台命中可使敌人易伤。",
+      "overview": "后台在敌群中布下八卦牵阵，聚拢小怪并施加易伤；切至前台可扩阵、引爆。",
       "tags": [
-        "场域",
-        "减速",
-        "易伤"
+        "聚敌",
+        "易伤",
+        "场域"
       ]
     },
     "M05": {
@@ -77,18 +78,19 @@
       ]
     },
     "F02": {
-      "overview": "前台可守势减伤反击或施加易伤；后台为出场者提供守势。",
+      "overview": "后台在敌弹逼近时出剑拦截，反斩并护住前台；亲自上场可穿弹突进。",
       "tags": [
-        "守势",
+        "截弹",
         "反击",
-        "易伤"
+        "突进"
       ]
     },
     "F03": {
-      "overview": "前台治疗和护盾支援队伍，溢出治疗转盾；后台治疗生命比例最低者。",
+      "overview": "后台用药波为前台回血添盾，危急时另给救急盾；前台可群体治疗并驱散减速。",
       "tags": [
         "治疗",
-        "护盾"
+        "护盾",
+        "驱散"
       ]
     },
     "F04": {
@@ -122,10 +124,11 @@
       ]
     },
     "F08": {
-      "overview": "前台淬刃强化直接攻击并以落锤施加易伤；后台也能为出场者淬刃。",
+      "overview": "前台以重锤击飞敌人；后台为队友淬刃，让直接攻击带着火花推开一片敌群。",
       "tags": [
-        "淬刃",
-        "易伤"
+        "重锤",
+        "击退",
+        "火花"
       ]
     },
     "F09": {
@@ -298,13 +301,13 @@
   },
   "abilities": {
     "JIA_basic": {
-      "summary": "自动横扫前方敌人。"
+      "summary": "轻推前方近敌。"
     },
     "jia_sweep": {
-      "summary": "攻击周围的敌人。"
+      "summary": "大范围横扫，将周围敌群击退，靠墙的敌人可被撞晕。"
     },
     "jia_break": {
-      "summary": "贯穿直线上的敌人，使命中后存活的目标易伤。"
+      "summary": "贯穿直线，高量削减架势，并使命中后存活的目标易伤。"
     },
     "M01_basic": {
       "summary": "自动横扫前方敌人。"
@@ -334,25 +337,25 @@
       "summary": "自动攻击前方直线上的敌人。"
     },
     "M03_guard": {
-      "summary": "为存活编队成员提供护盾。"
+      "summary": "在身前架设能挡弹、推敌的铁壁，并为存活编队成员施盾。"
     },
     "M03_field": {
-      "summary": "布阵持续伤敌；出场角色在阵内时为存活编队成员回血。"
+      "summary": "持盾沿直线冲锋，强力击退并削减架势，靠墙可撞晕。"
     },
     "M03_support": {
-      "summary": "为出场角色提供护盾。"
+      "summary": "在前台人物身前架起铁壁，推回冲来的小怪并拦下敌弹。"
     },
     "M04_basic": {
       "summary": "自动发射弹体攻击目标。"
     },
     "M04_field": {
-      "summary": "布下阵地，持续攻击范围内敌人。"
+      "summary": "扩展已布下的牵阵；无阵时在敌群中布阵，持续聚拢小怪并标记易伤。"
     },
     "M04_bind": {
-      "summary": "攻击周围敌人并减速。"
+      "summary": "引爆自己的牵阵并减速敌人；无阵时在身边起爆。"
     },
     "M04_support": {
-      "summary": "发射弹体，使命中后存活的目标易伤。"
+      "summary": "在敌群中布下八卦牵阵，持续聚拢小怪并使阵内敌人易伤。"
     },
     "M05_basic": {
       "summary": "自动攻击前方直线上的敌人。"
@@ -418,25 +421,25 @@
       "summary": "自动横扫前方敌人。"
     },
     "F02_guard": {
-      "summary": "架起守势，受到敌人攻击时减伤并反击。"
+      "summary": "挥剑截弹并进入守势，遭受敌击时减伤反斩。"
     },
     "F02_riposte": {
-      "summary": "直线攻击，使命中后存活的目标易伤。"
+      "summary": "快速突进，斩掉沿途敌弹并击中直线上的敌人。"
     },
     "F02_support": {
-      "summary": "为出场角色提供守势，受击时减伤并反击。"
+      "summary": "敌弹逼近时出剑拦截，反斩敌人并为出场人物加短效护盾。"
     },
     "F03_basic": {
       "summary": "自动发射弹体攻击目标。"
     },
     "physician_heal": {
-      "summary": "治疗存活编队成员，溢出治疗转为各自的护盾。"
+      "summary": "治疗存活编队成员，将溢出治疗各自转为护盾，并解除前台减速。"
     },
     "physician_ward": {
       "summary": "为存活编队成员提供护盾。"
     },
     "physician_support": {
-      "summary": "治疗生命比例最低的存活编队成员。"
+      "summary": "药波为出场人物恢复生命，溢出治疗转为护盾。"
     },
     "F04_basic": {
       "summary": "自动发射弹体攻击目标。"
@@ -487,16 +490,16 @@
       "summary": "横扫前方敌人并减速。"
     },
     "F08_basic": {
-      "summary": "自动横扫前方敌人。"
+      "summary": "自动挥锤击退前敌。"
     },
     "F08_temper": {
-      "summary": "为出场角色淬刃，强化直接攻击并附带次级火花。"
+      "summary": "淬炼手中武器，拓宽直接攻击的范围并强化击退，命中会溅出火花。"
     },
     "F08_break": {
-      "summary": "攻击周围敌人，使命中后存活的目标易伤。"
+      "summary": "落重锤震退周围敌人，溅出灼热火花，削减架势并留下易伤。"
     },
     "F08_support": {
-      "summary": "为出场角色淬刃，强化直接攻击并附带次级火花。"
+      "summary": "为前台淬刃，直接攻击命中时溅出大片火花并强化击退。"
     },
     "F09_basic": {
       "summary": "自动发射弹体攻击目标。"
@@ -709,7 +712,7 @@
       "summary": "强化出场角色的直接攻击伤害与普攻速度。"
     },
     "JIA_basic:THRUST": {
-      "summary": "自动突刺，攻击前方直线上的敌人。"
+      "summary": "装备长枪时改用直线突刺，轻推命中的近敌。"
     }
   },
   "templates": {
@@ -839,6 +842,23 @@
     "trait.refund.summary": "后台为队友返还部分耗魔。",
     "trait.relay.summary": "不同人物接续耗魔施法可节省魔法。",
     "trait.curse.summary": "直接普攻或自动技能命中可附加咒伤。",
-    "detail.echo_record_strength": "回响伤害为记录伤害的 {damage_percent}%；若原技能含减速，回响的减速强度与时长均为原来的 {slow_percent}%。"
+    "detail.echo_record_strength": "回响伤害为记录伤害的 {damage_percent}%；若原技能含减速，回响的减速强度与时长均为原来的 {slow_percent}%。",
+    "fact.knockback": "命中击退，重型敌人抵抗更强。",
+    "detail.poise_damage": "对有架势的目标削减 {amount} 点架势。",
+    "fact.cleanse": "解除当前人物已受的减速。",
+    "fact.clear_radius": "斩掉 {radius} 范围内可拦截的敌弹。",
+    "fact.fire_burst": "溅出 {radius} 范围火花，造成 {percent}% 攻击伤害并击退。",
+    "trigger.projectile_guard": "敌弹逼近时自动截弹，间隔至少 {seconds} 秒。",
+    "fact.projectile_guard": "开启 {seconds} 秒截弹，可拦 {radius} 范围内至多 {charges} 发。",
+    "detail.projectile_counter": "首次截弹时朝来弹方向反斩 {radius} 范围，给前台 {percent}% 生命上限的护盾，维持 {seconds} 秒。",
+    "fact.barrier": "身前架起宽 {width} 的铁壁，持续 {seconds} 秒，可推敌和挡弹。",
+    "fact.vortex": "半径 {radius} 的牵阵聚拢小怪，阵内敌人易伤 {percent}%。",
+    "detail.vortex": "牵引对较重的敌人减弱，首领免疫牵引。",
+    "detail.vortex_detonate": "从已布下的牵阵中心引爆；无阵时以自身为中心。",
+    "detail.temper_impact": "直接攻击击退增强，火花波及 {radius} 范围。",
+    "trait.rescue.summary": "救急护盾",
+    "trait.rescue.fact": "前台生命在 {threshold}% 或以下时，给其 {percent}% 生命上限的护盾。",
+    "trait.rescue.condition": "田秀须在后台且存活。",
+    "trait.rescue.detail": "与药波分开计算，每 {seconds} 秒最多发动一次。"
   }
 }

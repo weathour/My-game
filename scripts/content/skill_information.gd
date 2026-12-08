@@ -3,7 +3,7 @@ extends RefCounted
 const C := preload("res://scripts/content/combat_catalog.gd")
 const A := preload("res://scripts/content/ability_definition.gd")
 const COPY_PATH := "res://assets/data/chronicle/skill_information_copy.json"
-const WINDOW_MECHANICS := ["guard", "temper", "rally", "extend", "field", "refund_settle"]
+const WINDOW_MECHANICS := ["guard", "projectile_guard", "temper", "rally", "extend", "field", "refund_settle"]
 static var _copy: Dictionary = {}
 static var _loaded := false
 
@@ -63,15 +63,25 @@ static func describe(view: Dictionary, slot: String, character_id: String) -> Di
 	if mechanic not in WINDOW_MECHANICS:
 		if kind == "HEAL": _add(facts,"fact.heal",{"amount":number(power+float(view.get("level",1))*1.5),"scope":scope})
 		elif kind == "MANA": _add(facts,"fact.mana",{"amount":number(power),"scope":scope})
-		elif kind == "WARD": _add(facts,"fact.shield",{"amount":number(power),"scope":scope,"cap_percent":number(100*float(p.get("shield_cap_ratio",.35)))})
+		elif kind == "WARD":
+			if power > 0: _add(facts,"fact.shield",{"amount":number(power),"scope":scope,"cap_percent":number(100*float(p.get("shield_cap_ratio",.35)))})
 		else: _add(facts,"fact.damage",{"percent":number(power*100),"damage_type":text("damage_type."+str(view.get("damage_type","PHYSICAL")))})
 	if mechanic not in WINDOW_MECHANICS: _add(details,"detail.shape."+kind)
 	if slow > 0 and duration > 0: _add(facts,"fact.slow",{"percent":number(slow*100),"seconds":number(duration)})
+	if float(view.get("knockback",0)) > 0: _add(facts,"fact.knockback")
+	if float(view.get("poise_damage",0)) > 0: _add(details,"detail.poise_damage",{"amount":number(float(view.poise_damage))})
+	if p.has("overheal_ratio"):
+		_add(facts,"fact.party_heal",{"cap_percent":number(100*float(p.get("shield_cap_ratio",.35)))})
+		_add(conditions,"condition.party_heal")
+	if bool(p.get("cleanse", false)): _add(facts,"fact.cleanse")
+	if p.has("clear_radius"): _add(facts,"fact.clear_radius",{"radius":number(p.clear_radius)})
+	if p.has("burst_scale"): _add(facts,"fact.fire_burst",{"radius":number(p.burst_radius),"percent":number(100*p.burst_scale)})
 	if category == "manual": result.trigger=text("trigger.manual",{"key":"K" if slot.to_lower()=="manual_k" else "J"})
 	elif category == "support":
 		var trait_key := str(definition.get("trait", ""))
 		if trait_key == "mark": result.trigger=text("trigger.mark",{"hits":int(definition.trait_params.get("hits",3)),"seconds":seconds})
 		elif trait_key == "ammo" or mechanic == "ammo_followup": result.trigger=text("trigger.ammo",{"seconds":seconds})
+		elif mechanic == "projectile_guard": result.trigger=text("trigger.projectile_guard",{"seconds":seconds})
 		else: result.trigger=text("trigger.support",{"seconds":seconds})
 	else: result.trigger=text("trigger."+category)
 	match mechanic:
@@ -86,9 +96,12 @@ static func describe(view: Dictionary, slot: String, character_id: String) -> Di
 		"guard":
 			_add(facts,"fact.guard",{"scope":scope,"seconds":number(float(p.get("duration",4))),"charges":int(p.get("charges",1)),"reduction_percent":number(100*float(p.get("reduction",.5))),"counter_percent":number(100*float(p.get("counter_scale",1.5)))})
 			_add(conditions,"condition.guard"); _add(details,"detail.guard")
-		"party_heal":
-			_add(facts,"fact.party_heal",{"cap_percent":number(100*float(p.get("shield_cap_ratio",.35)))})
-			_add(conditions,"condition.party_heal")
+		"projectile_guard":
+			_add(facts,"fact.projectile_guard",{"radius":number(p.radius),"charges":int(p.charges),"seconds":number(p.duration)})
+			_add(details,"detail.projectile_counter",{"percent":number(100*p.shield_ratio),"seconds":number(p.shield_duration),"radius":number(p.counter_radius)})
+		"barrier":
+			_add(facts,"fact.barrier",{"seconds":number(p.duration),"width":number(2*p.half_width)})
+		"vortex_detonate": _add(details,"detail.vortex_detonate")
 		"refund_settle": _add(conditions,"condition.refund_settle")
 		"curse":
 			_add(facts,"fact.curse",{"seconds":number(float(p.get("duration",6))),"percent":number(100*float(p.get("dot_scale",1)))})
@@ -111,17 +124,21 @@ static func describe(view: Dictionary, slot: String, character_id: String) -> Di
 		"temper":
 			_add(facts,"fact.temper",{"scope":scope,"seconds":number(float(p.get("duration",8))),"percent":number(100*float(p.get("spark_scale",.25)))})
 			_add(details,"detail.temper")
+			_add(details,"detail.temper_impact",{"radius":number(p.splash_radius)})
 		"extend":
 			_add(facts,"fact.extend",{"seconds":number(float(p.get("seconds",2))),"cap_seconds":number(float(p.get("max_extension",4)))})
 			_add(conditions,"condition.extend")
 		"rally":
 			_add(facts,"fact.rally",{"scope":scope,"seconds":number(float(p.get("duration",6))),"attack_percent":number(100*float(p.get("attack_multiplier",.15))),"speed_percent":number(100*float(p.get("speed_multiplier",0)))})
 			_add(details,"detail.rally")
-		"dash":
+		"dash", "parry_dash", "shield_charge":
 			_add(conditions,"condition.dash_back" if float(p.get("distance",100))<0 else "condition.dash_forward")
 			_add(details,"detail.dash")
 		"field":
 			_add(facts,"fact.field",{"seconds":number(float(p.get("duration",6))),"interval":number(float(p.get("interval",1))),"percent":number(power*100)})
+			if p.has("pull_speed"):
+				_add(facts,"fact.vortex",{"radius":number(p.radius),"percent":number(100*p.mark_multiplier)})
+				_add(details,"detail.vortex")
 			if float(p.get("heal",0))>0: _add(facts,"fact.field_heal",{"amount":number(float(p.heal)),"scope":scope})
 			if float(p.get("mana",0))>0: _add(facts,"fact.field_mana",{"amount":number(float(p.mana)),"scope":scope})
 			_add(details,"detail.field")
@@ -151,9 +168,10 @@ static func _trait(id: String) -> Dictionary:
 		"refund": values={"percent":number(100*float(p.get("fraction",.2))),"seconds":number(float(p.get("duration",6))),"ticks":int(p.get("ticks",3))}
 		"relay": values={"percent":number(100*float(p.get("fraction",.2))),"minimum":number(float(p.get("min_cost",1)))}
 		"curse": values={"interval":number(float(p.get("interval",2))),"seconds":number(float(p.get("duration",5))),"percent":number(100*float(p.get("dot_scale",.3)))}
+		"rescue": values={"threshold":number(100*p.critical_ratio),"percent":number(100*p.shield_ratio),"seconds":number(p.cooldown)}
 	_add(facts,"trait."+key+".fact",values)
 	_add(conditions,"trait."+key+".condition")
-	_add(details,"trait."+key+".detail")
+	_add(details,"trait."+key+".detail",values)
 	if key == "echo": _add(details,"detail.echo_record_strength",values)
 	# Keep identity and numeric rules separate; legacy/missing-copy fallback never repeats a line.
 	result.summary = text("trait."+key+".summary")
@@ -166,6 +184,7 @@ static func _view(ability: Resource, level: int, attack: float, speed: float) ->
 	return {"id":str(ability.id),"title":ability.title,"unlock_level":ability.unlock_level,"unlocked":level>=ability.unlock_level,"level":level,"attack":attack,
 		"cooldown":1.0/speed if str(ability.id).ends_with("_basic") and speed>0 else ability.cooldown,"mana_cost":ability.mana_cost,"nominal_mana_cost":ability.mana_cost,
 		"reach":ability.reach,"kind":A.Kind.keys()[ability.kind],"damage_scale":ability.damage_scale,"slow":ability.slow,"duration":ability.duration,"damage_type":A.DamageType.keys()[ability.damage_type],
+		"knockback":ability.knockback,"poise_damage":ability.poise_damage,
 		"mechanic":ability.mechanic,"params":ability.params.duplicate(true),"target_scope":ability.target_scope}
 
 static func _ability(id: String, slot: String, equipment: Dictionary, index: int = 0) -> Resource:
@@ -213,7 +232,7 @@ static func manual_model(battle: RefCounted, id: String, slot: int) -> Dictionar
 	else:
 		model.paused=battle.paused
 		model.remaining=maxf(0,float(actor.cooldowns.get(ability.id,0)))
-		model.target_required=ability.kind in [A.Kind.SWEEP,A.Kind.THRUST,A.Kind.PROJECTILE]
+		model.target_required=ability.needs_target()
 		model.has_target=not model.target_required or (battle.outcome.is_empty() and _has_target(battle,ability,actor))
 		if actor.dead: model.state="dead"
 		elif not model.unlocked: model.state="locked"

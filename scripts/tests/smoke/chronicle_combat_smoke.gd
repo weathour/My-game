@@ -179,9 +179,14 @@ func resources_and_effects() -> void:
 	var xp_before: float = b.characters.F11.xp
 	b.grant_experience(9)
 	expect(is_equal_approx(b.characters.F11.xp - xp_before, 3), "dead members retain equal XP share")
-	b.grant_experience(120)
+	var jia: RefCounted = b.characters.JIA
+	jia.hp = 40.0
+	jia.mp = 5.0
+	var previous_level: int = jia.level
+	b.grant_experience(3 * (C.xp_required(jia.level) - jia.xp))
 	expect(b.characters.F11.dead and b.characters.F11.hp == 0, "level-up never revives")
-	expect(b.characters.JIA.hp == b.characters.JIA.stats.hp, "living level-up fully heals")
+	expect(jia.level == previous_level + 1 and is_equal_approx(jia.hp, 40.0 + jia.stats.hp * .35)
+		and is_equal_approx(jia.mp, 5.0 + jia.stats.mp * .45), "one level-up restores 35% HP and 45% MP of new maxima")
 	var solo := fixture(["JIA"])
 	solo.request_switch(1)
 	solo.tick(0.1, Vector2.ZERO)

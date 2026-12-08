@@ -1,0 +1,586 @@
+{
+  "baseline_commit": "92dcfade564b79a3bf2395d1aebfae267e7a29b8",
+  "entry": {
+    "available": [
+      "B12",
+      "S10"
+    ],
+    "battle_story_contexts": {
+      "B01": [
+        "JIA"
+      ],
+      "B02": [
+        "JIA"
+      ],
+      "B03": [
+        "JIA"
+      ],
+      "B04": [
+        "JIA"
+      ],
+      "B07": [
+        "JIA"
+      ],
+      "B08": [
+        "JIA"
+      ],
+      "B11": [
+        "JIA"
+      ]
+    },
+    "completed": [
+      "S01",
+      "B01",
+      "S02",
+      "B02",
+      "S03",
+      "B04",
+      "B03",
+      "S04",
+      "F01",
+      "S05",
+      "B07",
+      "B08",
+      "S06",
+      "F02",
+      "S07",
+      "S08",
+      "S09",
+      "B11"
+    ],
+    "current": "B12",
+    "deferred_reward": {},
+    "equipped": {
+      "accessory": "ember_seal",
+      "armor": "cloth_armor",
+      "weapon": "plain_blade"
+    },
+    "finished": false,
+    "inventory": [
+      "plain_blade",
+      "cloth_armor",
+      "ember_seal"
+    ],
+    "last_result": "B11-315863-2141061521",
+    "log": [
+      "听闻鬼城公主",
+      "城外异乡人 · 击破45 · 59.0秒",
+      "城外异乡人",
+      "艾玛随行 · 剧情加入，不占本关选卡名额。",
+      "艾玛随行",
+      "入城旧街 · 击破45 · 59.0秒",
+      "入城旧街",
+      "鬼市落脚",
+      "运粮道 · 击破45 · 59.0秒",
+      "运粮道",
+      "匪寨夺旗 · 击破45 · 59.0秒",
+      "匪寨夺旗",
+      "第一批追随者",
+      "寨后古井",
+      "寨中一夜",
+      "官署外街 · 击破45 · 59.0秒",
+      "官署外街",
+      "夺水门 · 击破45 · 59.0秒",
+      "夺水门",
+      "官印易主",
+      "官署旧泉",
+      "吕玲绮正式登场",
+      "吕家风波",
+      "事后对立",
+      "旧城巷战 · 击破45 · 59.0秒",
+      "旧城巷战"
+    ],
+    "optional_story_checkpoints": {},
+    "optional_story_read": [],
+    "owned": {
+      "F03": {
+        "cooldowns": {
+          "physician_heal": 3.0,
+          "physician_support": 1.25
+        },
+        "dead": false,
+        "hp": 177.0,
+        "level": 3,
+        "mp": 156.8,
+        "xp": 0.0
+      },
+      "F04": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 192.0,
+        "level": 3,
+        "mp": 146.8,
+        "xp": 0.0
+      },
+      "F07": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 207.0,
+        "level": 3,
+        "mp": 106.8,
+        "xp": 0.0
+      },
+      "F08": {
+        "cooldowns": {
+          "F08_break": 4.0
+        },
+        "dead": true,
+        "hp": 0.0,
+        "level": 3,
+        "mp": 28.0,
+        "xp": 0.0
+      },
+      "F11": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 155.0,
+        "level": 1,
+        "mp": 131.8,
+        "xp": 0.0
+      },
+      "JIA": {
+        "cooldowns": {
+          "jia_break": 6.0,
+          "jia_sweep": 2.75
+        },
+        "dead": false,
+        "hp": 83.0,
+        "level": 13,
+        "mp": 17.0,
+        "xp": 7.5
+      },
+      "M08": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 294.0,
+        "level": 5,
+        "mp": 126.8,
+        "xp": 0.0
+      },
+      "N04": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 201.0,
+        "level": 2,
+        "mp": 91.8,
+        "xp": 0.0
+      },
+      "N05": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 284.0,
+        "level": 5,
+        "mp": 111.8,
+        "xp": 0.0
+      },
+      "N13": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 161.0,
+        "level": 2,
+        "mp": 146.8,
+        "xp": 0.0
+      },
+      "N16": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 186.0,
+        "level": 2,
+        "mp": 126.8,
+        "xp": 0.0
+      },
+      "N18": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 218.0,
+        "level": 4,
+        "mp": 121.8,
+        "xp": 0.0
+      }
+    },
+    "party": [
+      "F03",
+      ""
+    ],
+    "pending": {},
+    "pool": [
+      "N01",
+      "N04",
+      "N07",
+      "N13",
+      "N16",
+      "N17",
+      "F11",
+      "F03",
+      "N18",
+      "F04",
+      "F07",
+      "M07",
+      "F08",
+      "F09",
+      "M08",
+      "F02",
+      "F06",
+      "F10",
+      "N02",
+      "N05",
+      "N08"
+    ],
+    "reward_index": 7,
+    "reward_seed": 781106,
+    "schema": 1,
+    "scope": "campaign",
+    "started": true,
+    "story_checkpoint": {},
+    "story_contexts": {
+      "F01": {
+        "reactions": [
+          "RX_F01_01"
+        ]
+      },
+      "F02": {
+        "reactions": [
+          "RX_F02_01"
+        ]
+      },
+      "S01": {
+        "reactions": []
+      },
+      "S02": {
+        "reactions": []
+      },
+      "S03": {
+        "reactions": [
+          "RX_S03_01"
+        ]
+      },
+      "S04": {
+        "reactions": [
+          "RX_S04_01"
+        ]
+      },
+      "S05": {
+        "reactions": [
+          "RX_S05_02"
+        ]
+      },
+      "S06": {
+        "reactions": [
+          "RX_S06_02"
+        ]
+      },
+      "S07": {
+        "reactions": [
+          "RX_S07_01"
+        ]
+      },
+      "S08": {
+        "reactions": []
+      },
+      "S09": {
+        "reactions": []
+      }
+    }
+  },
+  "pending_reward": {
+    "available": [
+      "B12",
+      "S10"
+    ],
+    "battle_story_contexts": {
+      "B01": [
+        "JIA"
+      ],
+      "B02": [
+        "JIA"
+      ],
+      "B03": [
+        "JIA"
+      ],
+      "B04": [
+        "JIA"
+      ],
+      "B07": [
+        "JIA"
+      ],
+      "B08": [
+        "JIA"
+      ],
+      "B11": [
+        "JIA"
+      ],
+      "B12": [
+        "JIA",
+        "F03"
+      ]
+    },
+    "completed": [
+      "S01",
+      "B01",
+      "S02",
+      "B02",
+      "S03",
+      "B04",
+      "B03",
+      "S04",
+      "F01",
+      "S05",
+      "B07",
+      "B08",
+      "S06",
+      "F02",
+      "S07",
+      "S08",
+      "S09",
+      "B11"
+    ],
+    "current": "B12",
+    "deferred_reward": {},
+    "equipped": {
+      "accessory": "ember_seal",
+      "armor": "cloth_armor",
+      "weapon": "plain_blade"
+    },
+    "finished": false,
+    "inventory": [
+      "plain_blade",
+      "cloth_armor",
+      "ember_seal"
+    ],
+    "last_result": "B12-339488-3646513498",
+    "log": [
+      "听闻鬼城公主",
+      "城外异乡人 · 击破45 · 59.0秒",
+      "城外异乡人",
+      "艾玛随行 · 剧情加入，不占本关选卡名额。",
+      "艾玛随行",
+      "入城旧街 · 击破45 · 59.0秒",
+      "入城旧街",
+      "鬼市落脚",
+      "运粮道 · 击破45 · 59.0秒",
+      "运粮道",
+      "匪寨夺旗 · 击破45 · 59.0秒",
+      "匪寨夺旗",
+      "第一批追随者",
+      "寨后古井",
+      "寨中一夜",
+      "官署外街 · 击破45 · 59.0秒",
+      "官署外街",
+      "夺水门 · 击破45 · 59.0秒",
+      "夺水门",
+      "官印易主",
+      "官署旧泉",
+      "吕玲绮正式登场",
+      "吕家风波",
+      "事后对立",
+      "旧城巷战 · 击破45 · 59.0秒",
+      "旧城巷战",
+      "瘟灯鬼巷 · 击破90 · 65.0秒"
+    ],
+    "optional_story_checkpoints": {},
+    "optional_story_read": [],
+    "owned": {
+      "F03": {
+        "cooldowns": {
+          "physician_heal": 3.0,
+          "physician_support": 1.25
+        },
+        "dead": false,
+        "hp": 50.0,
+        "level": 3,
+        "mp": 11.0,
+        "xp": 0.0
+      },
+      "F04": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 192.0,
+        "level": 3,
+        "mp": 146.8,
+        "xp": 0.0
+      },
+      "F07": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 207.0,
+        "level": 3,
+        "mp": 106.8,
+        "xp": 0.0
+      },
+      "F08": {
+        "cooldowns": {
+          "F08_break": 4.0
+        },
+        "dead": true,
+        "hp": 0.0,
+        "level": 3,
+        "mp": 28.0,
+        "xp": 0.0
+      },
+      "F11": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 155.0,
+        "level": 1,
+        "mp": 131.8,
+        "xp": 0.0
+      },
+      "JIA": {
+        "cooldowns": {
+          "jia_break": 6.0,
+          "jia_sweep": 2.75
+        },
+        "dead": false,
+        "hp": 83.0,
+        "level": 13,
+        "mp": 17.0,
+        "xp": 7.5
+      },
+      "M08": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 294.0,
+        "level": 5,
+        "mp": 126.8,
+        "xp": 0.0
+      },
+      "N04": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 201.0,
+        "level": 2,
+        "mp": 91.8,
+        "xp": 0.0
+      },
+      "N05": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 284.0,
+        "level": 5,
+        "mp": 111.8,
+        "xp": 0.0
+      },
+      "N13": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 161.0,
+        "level": 2,
+        "mp": 146.8,
+        "xp": 0.0
+      },
+      "N16": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 186.0,
+        "level": 2,
+        "mp": 126.8,
+        "xp": 0.0
+      },
+      "N18": {
+        "cooldowns": {},
+        "dead": false,
+        "hp": 218.0,
+        "level": 4,
+        "mp": 121.8,
+        "xp": 0.0
+      }
+    },
+    "party": [
+      "F03",
+      ""
+    ],
+    "pending": {
+      "candidates": [
+        "F09",
+        "N16",
+        "F02",
+        "F03",
+        "N13"
+      ],
+      "extra": false,
+      "node": "B12",
+      "picks": 2,
+      "selected": [
+        "F03"
+      ]
+    },
+    "pool": [
+      "N01",
+      "N04",
+      "N07",
+      "N13",
+      "N16",
+      "N17",
+      "F11",
+      "F03",
+      "N18",
+      "F04",
+      "F07",
+      "M07",
+      "F08",
+      "F09",
+      "M08",
+      "F02",
+      "F06",
+      "F10",
+      "N02",
+      "N05",
+      "N08"
+    ],
+    "reward_index": 3,
+    "reward_seed": 781106,
+    "schema": 1,
+    "scope": "campaign",
+    "started": true,
+    "story_checkpoint": {},
+    "story_contexts": {
+      "F01": {
+        "reactions": [
+          "RX_F01_01"
+        ]
+      },
+      "F02": {
+        "reactions": [
+          "RX_F02_01"
+        ]
+      },
+      "S01": {
+        "reactions": []
+      },
+      "S02": {
+        "reactions": []
+      },
+      "S03": {
+        "reactions": [
+          "RX_S03_01"
+        ]
+      },
+      "S04": {
+        "reactions": [
+          "RX_S04_01"
+        ]
+      },
+      "S05": {
+        "reactions": [
+          "RX_S05_02"
+        ]
+      },
+      "S06": {
+        "reactions": [
+          "RX_S06_02"
+        ]
+      },
+      "S07": {
+        "reactions": [
+          "RX_S07_01"
+        ]
+      },
+      "S08": {
+        "reactions": []
+      },
+      "S09": {
+        "reactions": []
+      }
+    }
+  }
+}

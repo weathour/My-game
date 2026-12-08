@@ -113,8 +113,11 @@ func authored_melee_coverage() -> void:
 					var reach: float = b.mechanics.query_reach(ability, source, group != "support")
 					enemy(b, Vector2(reach + 13 + offset, 0))
 					var cast: bool = b._cast(ability, source, group != "support", group == "manual")
-					expect(cast == (offset == 0), "authored %s %s per-body boundary offset=%s" % [group, ability.id, offset])
-	expect(count == 56 and kinds.basic == 24 and kinds.manual == 18 and kinds.support == 14 and kinds.automatic == 0, "all 56 authored melee-shaped casts are covered")
+					expect(cast == (offset == 0 or not ability.needs_target()), "authored %s %s eligibility offset=%s" % [group, ability.id, offset])
+					b._resolve_hits()
+					var contacts := damage_rows(b).filter(func(row): return row.ability == str(ability.id))
+					expect(contacts.size() == int(offset == 0), "authored %s impact obeys the per-body boundary offset=%s" % [ability.id, offset])
+	expect(count == 57 and kinds.basic == 24 and kinds.manual == 19 and kinds.support == 14 and kinds.automatic == 0, "all 57 authored melee-shaped casts are covered")
 
 func weapon_support_manual() -> void:
 	var spear := fixture()
@@ -140,12 +143,15 @@ func weapon_support_manual() -> void:
 	expect(manual._cast(ability, manual.current(), true, true), "manual thrust uses identical body-edge eligibility")
 	manual._resolve_hits()
 	expect(damage_rows(manual).size() == 1 and manual.current().mp == mana - ability.mana_cost and manual.current().cooldowns.jia_break == ability.cooldown, "manual hit preserves original payment, cooldown and damage resolution")
-	var tempered := fixture()
-	tempered.mechanics.states.JIA.windows.temper = {"reach_bonus":50.0, "owner":"JIA", "attack":0.0, "spark_scale":0.0}
-	enemy(tempered, Vector2(175, 0))
+	var tempered := fixture(["JIA", "F08"])
+	var temper: Resource = C.definition("F08").support
+	enemy(tempered, Vector2(C.basic("JIA", {}).reach + temper.params.reach_bonus + 13, 0))
+	expect(tempered._cast(temper, tempered.characters.F08, false), "real backline temper supplies the range bonus")
 	expect(tempered._cast(C.basic("JIA", {}), tempered.current(), true), "existing temper reach is queried once alongside receiver radius")
 	tempered._resolve_hits()
-	expect(damage_rows(tempered).size() == 1, "prepared temper impact agrees with extended eligibility")
+	var resolved := damage_rows(tempered)
+	expect(resolved.size() == 2 and resolved[0].ability == "JIA_basic" and resolved[1].source == "F08" and resolved[1].secondary,
+		"extended boundary resolves one basic contact and one secondary temper splash")
 
 func other_kinds_unchanged() -> void:
 	var projectile := fixture(["JIA", "F11"])

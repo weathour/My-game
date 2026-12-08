@@ -700,6 +700,7 @@ const FORM_DEFINITIONS := {
 	"B18": [
 		{
 			"name": "吕布",
+			"max_poise": 145,
 			"body_height": 144,
 			"radius": 34,
 			"speed": 70,
@@ -821,6 +822,7 @@ const FORM_DEFINITIONS := {
 		},
 		{
 			"name": "四臂鬼神相",
+			"max_poise": 182,
 			"body_height": 248,
 			"radius": 46,
 			"speed": 80,

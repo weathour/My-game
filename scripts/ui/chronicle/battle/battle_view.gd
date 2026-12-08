@@ -26,6 +26,8 @@ var timing: Label
 var feedback: Label
 var boss_label: Label
 var boss_bar: ProgressBar
+var boss_poise: ProgressBar
+var boss_poise_label: Label
 var boss_row: HBoxContainer
 var hud: Control
 var overlay: Control
@@ -78,6 +80,10 @@ func _ready() -> void:
 	boss_bar = T.bar(boss_row, 0, 100, T.RED)
 	boss_bar.custom_minimum_size = Vector2(150, 8)
 	boss_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	boss_poise_label = T.label("架势", 14, T.LIGHT)
+	boss_row.add_child(boss_poise_label)
+	boss_poise = T.bar(boss_row, 0, 100, Color("d8bf7d"))
+	boss_poise.custom_minimum_size = Vector2(75, 4)
 	feedback = T.label("", 15, T.LIGHT)
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	feedback.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -174,11 +180,19 @@ func refresh() -> void:
 	feedback.visible = message_time > 0
 	boss_row.visible = battle.director.boss_spawned
 	boss_bar.visible = battle.director.boss_spawned
+	boss_poise.hide()
+	boss_poise_label.hide()
 	var boss_text: String = battle.director.config.boss_name if battle.director.boss_spawned else "击破足够敌人可提前迎战首领"
 	for enemy in battle.enemies:
 		if enemy.rank == "boss" and enemy.hp_owner_id == enemy.id:
 			boss_bar.max_value = enemy.max_hp
 			boss_bar.value = enemy.hp
+			if enemy.max_poise > 0:
+				boss_poise.show()
+				boss_poise_label.show()
+				boss_poise_label.text = "破势" if enemy.stagger_remaining > 0 else "架势"
+				boss_poise.max_value = enemy.max_poise
+				boss_poise.value = enemy.poise
 			if enemy.form_count > 1:
 				var state_text := " · 变身中" if enemy.transition_remaining > 0 else ""
 				boss_text = "%s · %s  %d/%d%s" % [battle.director.config.boss_name, "人形" if enemy.form_index == 0 else enemy.form_name, enemy.form_index + 1, enemy.form_count, state_text]

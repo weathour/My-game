@@ -6,10 +6,11 @@ const SPACE := preload("res://scripts/battle/battle_space.gd")
 const GEOMETRY := preload("res://scripts/battle/enemy_geometry.gd")
 
 static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary = {}) -> Dictionary:
-	var result := {"hits":[], "projectiles":[], "effects":[], "spawns":[], "events":[], "hit_sources":[], "configuration_errors":[]}
+	var result := {"hits":[], "projectiles":[], "effects":[], "spawns":[], "events":[], "hit_sources":[], "barrier_blocks":[], "configuration_errors":[]}
 	var hazards: Array = world.get("hazards", [])
 	var config: Dictionary = world.get("config", {})
 	var pending: Array=world.get("patterns",[])
+	var barriers: Array = world.get("barriers", [])
 	var grid: RefCounted=world.get("spatial")
 	if grid==null: grid=SPATIAL.new();grid.rebuild(enemies)
 	var hostile_count:=0
@@ -65,12 +66,18 @@ static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary
 		if not enemy.targetable and enemy.age >= float(enemy.params.get("lifetime", 1.6)):
 			enemy.dead = true; enemy.death_reason = "expired"
 		if enemy.rank == "object" or not enemy.targetable: continue
+		if enemy.damage_owner().stagger_remaining > 0:
+			enemy.state = "stagger"
+			continue
+		if enemy.wall_stun_remaining > 0:
+			enemy.state = "wall_stun"
+			continue
 		if enemy.elite_rule_id == "L03" and enemy.rule_cooldown <= 0:
 			for escort in enemies:
 				if not escort.dead and escort.parent_id == enemy.id and escort.definition_id == "D01" and escort.position.distance_to(enemy.position) <= 220:
 					enemy.protection_remaining = 5; enemy.rule_cooldown = 8; break
 		if enemy.active_remaining > 0:
-			_advance_charge(enemy, actor, delta, enemies, result,world.get("actor_previous",actor))
+			_advance_charge(enemy, actor, delta, enemies, result, world.get("actor_previous", actor), barriers)
 			continue
 		# A committed warning never follows the controlled actor.
 		if enemy.windup > 0:
@@ -86,7 +93,7 @@ static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary
 		if enemy.definition_id in ["B10", "B10_R"]:
 			var owner: RefCounted = enemy.damage_owner()
 			if int(owner.params.get("turn_body", owner.id)) != enemy.id:
-				_move(enemy, actor, enemies, delta, 100,grid)
+				_move(enemy, actor, enemies, delta, 100, grid, barriers, result.barrier_blocks)
 				continue
 		var action := _next_action(enemy)
 		if action.is_empty():
@@ -142,7 +149,7 @@ static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary
 				used[category] += 1
 				result.events.append(sound_event("enemy_tell",enemy,geometry))
 				continue
-		_move(enemy, actor, enemies, delta, range_value,grid,float(action.get("approach_speed",enemy.speed)))
+		_move(enemy, actor, enemies, delta, range_value, grid, barriers, result.barrier_blocks, float(action.get("approach_speed", enemy.speed)))
 	return result
 
 static func _budget(action: Dictionary) -> String:
@@ -153,7 +160,7 @@ static func _next_action(enemy: RefCounted) -> Dictionary:
 		return enemy.actions[enemy.attack_index % enemy.actions.size()].duplicate(true)
 	return {}
 
-static func _move(enemy: RefCounted, actor: Vector2, enemies: Array, delta: float, reach: float, grid: RefCounted = null, approach_speed: float = -1.0) -> void:
+static func _move(enemy: RefCounted, actor: Vector2, enemies: Array, delta: float, reach: float, grid: RefCounted, barriers: Array, blocks: Array, approach_speed: float = -1.0) -> void:
 	if enemy.behavior_id == "E08": return # A shrine stays anchored; kiting breaks its coverage.
 	var gap: Vector2 = actor - enemy.position
 	if enemy.behavior_id in ["E02", "E05", "E06", "G"] and gap.length() < minf(220, reach * 0.75): return
@@ -165,7 +172,9 @@ static func _move(enemy: RefCounted, actor: Vector2, enemies: Array, delta: floa
 		if offset.length_squared() > 0.01 and offset.length_squared() < pow(enemy.radius + other.radius, 2): movement += offset.normalized() * 0.55
 	var boost := 1.15 if enemy.command_remaining > 0 else 1.0
 	var speed: float = enemy.speed if approach_speed < 0 else approach_speed
-	enemy.position = SPACE.clamp_point(enemy.position + movement.limit_length(1) * speed * boost * (1 - enemy.slow) * delta, Vector2.ONE * enemy.radius)
+	var finish := SPACE.clamp_point(enemy.position + movement.limit_length(1) * speed * boost * (1 - enemy.slow) * delta, Vector2.ONE * enemy.radius)
+	var contact := _barrier_block(enemy, finish, barriers, blocks, false)
+	enemy.position = finish if contact.is_empty() else contact.position + contact.normal * 0.05
 	if grid!=null: grid.moved(enemy)
 
 static func _has_exit(proposed: Dictionary, enemies: Array, hazards: Array, actor: Vector2, actor_speed: float = 215.0, projectiles: Array = []) -> bool:
@@ -372,20 +381,31 @@ static func _shared_recovery(enemy: RefCounted, enemies: Array) -> void:
 			body.cooldown = enemy.cooldown
 			body.state = "recovery"
 
-static func _advance_charge(enemy: RefCounted, actor: Vector2, delta: float, enemies: Array, result: Dictionary, actor_previous: Vector2 = Vector2.INF) -> void:
+static func _advance_charge(enemy: RefCounted, actor: Vector2, delta: float, enemies: Array, result: Dictionary, actor_previous: Vector2, barriers: Array) -> void:
 	var start: Vector2 = enemy.position
 	enemy.active_remaining = maxf(0, enemy.active_remaining - delta)
 	var progress: float = 1 - enemy.active_remaining / maxf(0.001, enemy.active_total)
 	var g: Dictionary = enemy.telegraph
-	enemy.position = g.origin + g.direction * float(g.length) * progress
+	var finish: Vector2 = g.origin + g.direction * float(g.length) * progress
+	var contact := _barrier_block(enemy, finish, barriers, result.barrier_blocks, true)
+	enemy.position = finish if contact.is_empty() else contact.position + contact.normal * 0.05
 	g.remaining = enemy.active_remaining
-	var swept := {"shape":"line", "origin":start, "direction":g.direction, "length":start.distance_to(enemy.position), "half_width":g.half_width}
-	if actor_previous==Vector2.INF: actor_previous=actor
-	if not enemy.active_hit and HURTBOX.contains_swept(start,enemy.position,float(g.half_width),actor_previous,actor):
+	var actor_end := actor if contact.is_empty() else actor_previous.lerp(actor, contact.fraction)
+	if not enemy.active_hit and HURTBOX.contains_swept(start, enemy.position, float(g.half_width), actor_previous, actor_end):
 		_record_hit(result, g); enemy.active_hit = true
+	if not contact.is_empty(): enemy.interrupt_action()
 	if enemy.active_remaining <= 0:
 		enemy.telegraph = {}; enemy.state = "recovery"
 		_shared_recovery(enemy, enemies)
+
+static func _barrier_block(enemy: RefCounted, finish: Vector2, barriers: Array, blocks: Array, charging: bool) -> Dictionary:
+	if barriers.is_empty() or enemy.rank not in ["ordinary", "heavy"]: return {}
+	var contact := SPACE.barrier_contact(enemy.position, finish, enemy.radius, barriers)
+	if not contact.is_empty():
+		contact.enemy = enemy
+		contact.charging = charging
+		blocks.append(contact)
+	return contact
 
 static func phase_event(enemy: RefCounted) -> Dictionary:
 	return {"kind":"boss_phase", "id":enemy.id, "enemy_id":enemy.id, "position":enemy.position, "phase":enemy.form_index,

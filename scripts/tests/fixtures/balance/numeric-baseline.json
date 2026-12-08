@@ -1,5 +1,6 @@
 {
   "tuning_date": "2026-11-17",
+  "scope": "Historical tuning provenance. VS1 replaces the combat script lock with behavior checks.",
   "baseline_parameters": "baseline.json",
   "comparison_parameters": "after.json",
   "source_sha256": {
@@ -18,7 +19,7 @@
     "hp": 16,
     "mp": 5
   },
-  "preserved_rules": [
+  "rules_at_tuning_date": [
     "free_automatic_support",
     "level_up_full_recovery",
     "independent_hp_mp",

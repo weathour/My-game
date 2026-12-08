@@ -41,8 +41,10 @@ func run() -> void:
 	expect(C.growth("F03").attack == 1 and C.growth("F07").attack == 3.6,"functional and fighter attack growth differ")
 	expect(C.OWNED_CAPS.regen == 1.2 and C.definition("N13").support.damage_scale == 16,"equipped rune support exceeds generic held regeneration")
 	expect(C.definition("F04").trait_params.fraction == .4 and C.definition("F10").trait_params.fraction == .35,"professional paid-cast utility has material magnitude")
-	expect(C.definition("F02").support.params.charges == 3 and C.definition("F02").support.params.duration == 6,"guard spans an actual attack window")
-	expect(C.definition("F03").support.damage_scale == 36 and C.definition("F03").support.cooldown == 5,"professional healer cadence and amount")
+	var counter: Resource = C.definition("F02").support
+	expect(counter.mechanic == "projectile_guard" and counter.params.charges == 3 and counter.params.duration < 0.5 and counter.cooldown >= 7, "projectile guard handles a short volley with a separate recovery")
+	var heal: Resource = C.definition("F03").support
+	expect(heal.damage_scale == 36 and heal.cooldown == 5 and heal.params.overheal_ratio == 1.0, "healer preserves cadence and converts overheal")
 	expect(S.stage("B01").enemy_cap == 58 and E.definition("E01").hp == 22,"entry population and disposable enemy health preserved")
 	expect(S.stage("B18").enemy_cap == 0 and S.stage("B18").waves.is_empty(),"final duel remains without mobs")
 	print("CHRONICLE_BALANCE_SMOKE ","PASS" if failures==0 else "FAIL"," checks=",checks," failures=",failures)

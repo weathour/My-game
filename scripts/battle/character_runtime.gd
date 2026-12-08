@@ -12,12 +12,19 @@ var mp := 0.0
 var dead := false
 var stats: Dictionary
 var cooldowns: Dictionary = {}
-var shield := 0.0
+var shield := 0.0:
+	set(value):
+		# Spend the expiring part first, including when a skill consumes a shield.
+		timed_shield = maxf(0, timed_shield - maxf(0, shield - value))
+		shield = maxf(0, value)
+var timed_shield := 0.0
+var timed_shield_remaining := 0.0
 var haste := 0.0
 var hurt_lock := 0.0
 
 func clear_temporary() -> void:
 	shield = 0.0
+	timed_shield_remaining = 0.0
 	haste = 0.0
 	hurt_lock = 0.0
 
@@ -36,6 +43,9 @@ func tick(delta: float) -> void:
 	for key in cooldowns: cooldowns[key] = maxf(0, cooldowns[key] - delta)
 	haste = maxf(0, haste - delta)
 	hurt_lock = maxf(0, hurt_lock - delta)
+	if timed_shield_remaining > 0:
+		timed_shield_remaining = maxf(0, timed_shield_remaining - delta)
+		if timed_shield_remaining <= 0: shield -= timed_shield
 	if not dead: mp = minf(stats.mp, mp + stats.regen * delta)
 
 func snapshot() -> Dictionary:

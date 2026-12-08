@@ -1,5 +1,4 @@
 extends RefCounted
-const DUOS := preload("res://scripts/battle/battle_duos.gd")
 ## One disposable attempt. No UI, disk access, role talents, or global scene lookups.
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const SPATIAL := preload("res://scripts/battle/enemy_spatial_grid.gd")
@@ -12,6 +11,9 @@ const TARGETS := preload("res://scripts/battle/targeting.gd")
 const ENEMIES := preload("res://scripts/battle/enemy_system.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
 const MECHANICS := preload("res://scripts/battle/combat_mechanics.gd")
+const DEFENSES := preload("res://scripts/battle/battle_defenses.gd")
+const LEVEL_HP_RECOVERY := 0.35
+const LEVEL_MP_RECOVERY := 0.45
 
 var attempt_id: String
 var members: Array
@@ -27,6 +29,8 @@ var enemies: Array = []
 var projectiles: Array = []
 var pending_patterns: Array = []
 var spatial := SPATIAL.new()
+var solid_obstacles: Dictionary = {}
+var defenses := DEFENSES.new()
 var _actor_previous_position := SPACE.CENTER
 var gems: Array = []
 var effects: Array = []
@@ -50,7 +54,6 @@ var _hits: Array = []
 # Only presentation provenance; never consulted by damage or reward calculations.
 var _last_damage_feedback: Dictionary = {}
 var mechanics: RefCounted
-var duos: RefCounted
 
 func _init(request: Dictionary) -> void:
 	attempt_id = request.attempt_id
@@ -61,7 +64,6 @@ func _init(request: Dictionary) -> void:
 	var bonuses := C.owned_bonuses(roster)
 	for id in members: characters[id] = CHARACTER.new(id, roster[id], C.attributes(id, int(roster[id].level), bonuses, equipment))
 	mechanics = MECHANICS.new(self)
-	duos = DUOS.new(self)
 	if _fail_configuration(): return
 	if str(director.config.get("encounter_mode", "")) == "boss_duel":
 		enemies.append_array(director.tick(0, 0, position, enemies))
@@ -87,6 +89,8 @@ func tick(delta: float, movement: Vector2) -> void:
 	_hits.clear()
 	switch_cooldown = maxf(0, switch_cooldown - delta)
 	for character in characters.values(): character.tick(delta)
+	for enemy in enemies: enemy.advance_control(delta)
+	defenses.tick(self, delta)
 	mechanics.tick(delta)
 	_process_switch()
 	var actor := current()
@@ -96,7 +100,6 @@ func tick(delta: float, movement: Vector2) -> void:
 	var actor_movement_speed: float = (1 - enemy_slow) * actor.stats.move * (1.25 if actor.haste > 0 else 1.0)
 	position += movement.limit_length(1) * actor_movement_speed * delta
 	position = SPACE.clamp_point(position, SPACE.PLAYER_MARGIN)
-	duos.step(delta)
 	var ordinary_count := 0
 	for enemy in enemies:
 		if not enemy.dead and enemy.parent_id == 0 and enemy.rank in ["ordinary", "heavy"]: ordinary_count += 1
@@ -116,13 +119,18 @@ func tick(delta: float, movement: Vector2) -> void:
 	_skill_intents.clear()
 	_cast(C.basic(actor.id, equipment), actor, true)
 	for ability in C.definition(actor.id).automatic: _cast(ability, actor, true)
+	mechanics.try_emergency_rescue(actor)
 	for id in members:
 		if id == actor.id or characters[id].dead: continue
 		var support: Resource = C.definition(id).support
 		if support != null and not mechanics.support_is_reactive(id, support): _cast(support, characters[id], false)
 	_resolve_hits()
+	mechanics.step_displacement(delta)
+	_resolve_hits()
+	# Safety cancels already-issued hazards and salvos before they can advance.
+	_cancel_transition_sources()
 	var transition_safe := _has_safe_transition()
-	var hostile := ENEMIES.step(enemies, position, delta, {"hazards":hazards, "patterns":pending_patterns, "spatial":spatial, "projectiles":projectiles, "actor_previous":_actor_previous_position, "config":director.config, "actor_speed":actor_movement_speed})
+	var hostile := ENEMIES.step(enemies, position, delta, {"hazards":hazards, "patterns":pending_patterns, "spatial":spatial, "projectiles":projectiles, "actor_previous":_actor_previous_position, "config":director.config, "actor_speed":actor_movement_speed, "barriers":defenses.barriers})
 	if not hostile.configuration_errors.is_empty():
 		director.configuration_error = "; ".join(hostile.configuration_errors)
 		_fail_configuration()
@@ -134,6 +142,7 @@ func tick(delta: float, movement: Vector2) -> void:
 			return
 		enemies.append(child)
 	events.append_array(hostile.events)
+	for contact in hostile.barrier_blocks: defenses.block_enemy(self, contact)
 	for event in hostile.events:
 		if event.kind == "enemy_slow": enemy_slow = float(event.slow); enemy_slow_remaining = float(event.duration)
 	_refresh_telegraphs()
@@ -150,13 +159,13 @@ func tick(delta: float, movement: Vector2) -> void:
 		var hit_result := {}
 		var loss: float = mechanics.receive_hit(actor, float(incoming[incoming_index]), equipment, hit_result)
 		if bool(hit_result.get("processed", false)):
-			duos.player_hit(actor, hit_result)
 			var player_event: Dictionary = incoming_sources[incoming_index].duplicate() if incoming_index < incoming_sources.size() else {}
 			player_event.source_position = player_event.get("position", position)
 			player_event.direction = (position - Vector2(player_event.source_position)).normalized()
 			player_event.merge(hit_result, true)
 			player_event.merge({"kind":"player_hit", "id":actor.id, "position":position, "time":director.elapsed}, true)
 			events.append(player_event)
+			mechanics.try_emergency_rescue(actor)
 		if loss > 0:
 			events.append({"kind":"hurt", "amount":loss, "id":actor.id})
 			var damage_event: Dictionary = incoming_sources[incoming_index].duplicate() if incoming_index < incoming_sources.size() else {}
@@ -242,6 +251,7 @@ func mechanic_status(id: String) -> Dictionary:
 	return {"id":id, "dead":characters[id].dead, "shield":0.0, "core":"", "label":"", "value":0.0, "max":0.0, "remaining":0.0, "detail":"", "support_available":false, "windows":[]}
 
 func _resolve_hits() -> void:
+	if _hits.is_empty(): return
 	var deliveries := {}
 	var index := 0
 	while index < _hits.size():
@@ -254,9 +264,14 @@ func _resolve_hits() -> void:
 		var previous_budget: float = receiver.remaining_health_budget()
 		var previous_phase: int = receiver.form_index
 		var feedback := _enemy_feedback(hit.target)
-		var prior: Dictionary = duos.before_hit(hit.target, mechanics)
 		mechanics.resolve_hit(hit.target, hit.context)
 		var applied := maxf(0, previous_budget - receiver.remaining_health_budget())
+		if hit.context.has("wall_contact"):
+			var wall: Dictionary = hit.context.wall_contact.duplicate()
+			wall.merge({"kind":"wall_slam", "enemy_id":receiver.id, "rank":receiver.rank, "definition_id":receiver.definition_id,
+				"source":hit.context.source, "ability":hit.context.ability, "cast":hit.context.cast, "damage":applied,
+				"stun_remaining":receiver.wall_stun_remaining, "time":director.elapsed}, true)
+			add_presentation_fact(wall)
 		if applied > 0:
 			feedback.merge({"kind":"damage_dealt", "enemy_id":receiver.id, "definition_id":receiver.definition_id, "phase":previous_phase, "amount":applied,
 				"source":str(hit.context.get("source", "")), "ability":str(hit.context.get("ability", "")), "mechanic":str(hit.context.get("mechanic", "")),
@@ -266,7 +281,6 @@ func _resolve_hits() -> void:
 				"direction":hit.context.get("impact_direction", Vector2.ZERO), "slow":float(hit.context.get("slow",0)), "duration":float(hit.context.get("duration",0))}, true)
 			events.append(feedback)
 			_last_damage_feedback[receiver.id] = feedback.duplicate()
-		duos.hit_done(hit.target, hit.context, applied, prior)
 	_hits.clear()
 
 func _enemy_feedback(enemy: RefCounted) -> Dictionary:
@@ -279,32 +293,30 @@ func _enemy_feedback(enemy: RefCounted) -> Dictionary:
 
 func _cast(ability: Resource, source: RefCounted, direct: bool, manual: bool = false) -> bool:
 	if not manual and source.cooldowns.get(ability.id, 0.0) > 0: return false
-	if not mechanics.can_cast(ability, source): return false
 	var query_reach: float = mechanics.query_reach(ability, source, direct)
-	query_reach = duos.reach(ability, source, direct, query_reach)
 	# Melee impacts already include each receiver's radius. Use that same
 	# eligibility before aiming, without borrowing a larger neighbor's radius.
 	var melee_shape: bool = ability.kind in [A.Kind.SWEEP, A.Kind.THRUST]
 	var candidates: Array = TARGETS.in_shape(enemies, position, facing, query_reach, false, true) if melee_shape else enemies
 	var target := TARGETS.nearest(candidates, position, INF if melee_shape else query_reach, target_id)
+	if bool(ability.params.get("cluster", false)):
+		target = TARGETS.cluster_anchor(enemies, position, query_reach, float(ability.params.radius))
 	cast_serial += 1
 	var cast := ABILITIES.activate(ability, source, position, target, facing, equipment, direct, cast_serial, mechanics.cost(ability, source, manual), manual)
 	if cast.has("error"):
 		if manual: events.append({"kind":"message", "text":cast.error})
 		return false
 	cast = mechanics.prepare(cast)
-	duos.prepare(cast)
 	events.append({"kind":"cast", "id":source.id, "ability":str(ability.id), "paid":float(cast.context.paid), "manual":manual, "direct":direct,
 		"shield_spent":float(cast.context.get("shield_spent", 0)), "ammo_spent":int(cast.context.get("ammo_spent", 0)), "time":director.elapsed,
 		"position":cast.origin, "origin":cast.origin, "direction":cast.direction, "cast":int(cast.context.cast), "cast_id":int(cast.context.cast),
 		"damage_type":ability.damage_type, "ability_kind":ability.kind})
 	if manual: events.append({"kind":"message", "text":ability.title})
-	var changes := _execute_payload(cast)
+	_execute_payload(cast)
 	mechanics.on_paid(cast)
-	duos.cast_done(cast, changes)
 	return true
 
-func _execute_payload(cast: Dictionary) -> Dictionary:
+func _execute_payload(cast: Dictionary) -> void:
 	var sound_before := {}
 	for id in members:
 		var actor: RefCounted = characters[id]
@@ -317,11 +329,12 @@ func _execute_payload(cast: Dictionary) -> Dictionary:
 	cast.context = context
 	var source: RefCounted = characters[context.source]
 	var targets: Array = mechanics.receivers(source, ability.target_scope)
-	var changes := {}
 	if not mechanics.special(cast):
 		match ability.kind:
 			A.Kind.HEAL:
-				for receiver in targets: receiver.hp = minf(receiver.stats.hp, receiver.hp + ability.damage_scale + source.level * 1.5)
+				for receiver in targets: mechanics.heal(receiver, ability.damage_scale + source.level * 1.5, ability.params)
+				if bool(ability.params.get("cleanse", false)) and not targets.is_empty():
+					mechanics.cleanse(source, context)
 			A.Kind.MANA:
 				for receiver in targets: receiver.mp = minf(receiver.stats.mp, receiver.mp + ability.damage_scale)
 			A.Kind.WARD:
@@ -339,27 +352,27 @@ func _execute_payload(cast: Dictionary) -> Dictionary:
 		var hp_delta: float = actor.hp-float(sound_before[id].hp)
 		var mp_delta: float = actor.mp-float(sound_before[id].mp)
 		var shield_delta: float = actor.shield-float(sound_before[id].shield)
-		if not duos.recipes.is_empty():
-			changes[id] = {"hp":hp_delta, "mp":mp_delta, "shield":shield_delta}
 		if hp_delta>0 or mp_delta>0 or shield_delta>0:
 			add_presentation_fact({"kind":"ability_effect","source":source.id,"ability":str(ability.id),"cast":context.cast,"cast_id":context.cast,"delivery":int(context.get("delivery",0)),"secondary":bool(context.get("secondary",false)),"recipient":id,"position":cast.origin,"hp_delta":maxf(0,hp_delta),"mp_delta":maxf(0,mp_delta),"shield_delta":maxf(0,shield_delta),"direct":bool(context.direct)})
 	var direct: bool = context.direct
 	var manual: bool = bool(context.get("manual", false))
 	var color := "support" if not direct else "manual" if manual else "basic"
+	var support_kind := str(ability.params.get("support_kind", ""))
+	if not direct and not bool(context.get("secondary", false)) and not support_kind.is_empty():
+		companion_support(context, support_kind, cast.origin, cast.get("effect_origin", cast.origin), cast.direction,
+			float(cast.get("effect_radius", cast.reach)), current().id, int(cast.target_id) if ability.params.get("cluster", false) else -1)
 	var beneficiary := ""
 	var beneficiaries: Array = []
 	if ability.kind in [A.Kind.HEAL, A.Kind.MANA, A.Kind.WARD]:
 		for receiver in targets: beneficiaries.append(receiver.id)
 		if not targets.is_empty(): beneficiary = targets[0].id
-	add_presentation_effect({"kind":"ring" if ability.kind == A.Kind.NOVA else "slash" if ability.kind in [A.Kind.SWEEP, A.Kind.THRUST] else "cast", "origin":cast.origin,
-		"direction":cast.direction, "radius":cast.reach if ability.kind in [A.Kind.NOVA, A.Kind.SWEEP, A.Kind.THRUST] else 25, "life":0.22, "color":color, "narrow":ability.kind == A.Kind.THRUST,
+	add_presentation_effect({"kind":"ring" if ability.kind == A.Kind.NOVA else "slash" if ability.kind in [A.Kind.SWEEP, A.Kind.THRUST] else "cast", "origin":cast.get("effect_origin", cast.origin),
+		"direction":cast.direction, "radius":cast.get("effect_radius", cast.reach if ability.kind in [A.Kind.NOVA, A.Kind.SWEEP, A.Kind.THRUST] else 25), "life":0.22, "color":color, "narrow":ability.kind == A.Kind.THRUST,
 		"source":source.id, "ability":str(ability.id), "cast":context.cast, "direct":direct,
 		"visual_time":director.elapsed, "beneficiary":beneficiary, "beneficiaries":beneficiaries, "delivery":int(context.get("delivery",0)),
 		"ability_kind":ability.kind, "mechanic":ability.mechanic, "manual":manual, "secondary":bool(context.get("secondary",false)),
 		"shield_spent":float(context.get("shield_spent",0)), "ammo_spent":int(context.get("ammo_spent",0)), "position_after":position,
-		"footprint_radius":float(ability.params.get("radius",cast.reach)) if ability.mechanic == "field" else cast.reach})
-
-	return changes
+		"footprint_radius":float(cast.get("effect_radius", ability.params.get("radius", cast.reach)))})
 
 func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array = []) -> void:
 	for i in range(projectiles.size() - 1, -1, -1):
@@ -371,6 +384,9 @@ func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array 
 		if p.hostile:
 			var actor_start: Vector2=position if bool(p.get("new_this_tick",false)) else _actor_previous_position
 			p.erase("new_this_tick")
+			if defenses.intercept(self, p, start, actor_start):
+				projectiles.remove_at(i)
+				continue
 			if HURTBOX.contains_swept(start,p.position,float(p.get("hit_radius",4)),actor_start,position):
 				incoming.append(p.damage)
 				incoming_sources.append({"enemy_id":int(p.get("source_id", p.get("source", 0))), "attack":str(p.get("move_id", "projectile")), "move_id":str(p.get("move_id", "projectile")), "definition_id":str(p.get("definition_id","")), "form_index":int(p.get("form_index",0)), "action_serial":int(p.get("action_serial",0)), "position":p.position})
@@ -388,9 +404,6 @@ func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array 
 				impact.impact_origin = start
 				impact.impact_direction = p.velocity.normalized()
 				_hits.append({"target":first, "context":impact})
-				if float(p.context.get("splash_radius", 0)) > 0:
-					for other in TARGETS.in_shape(enemies, first.position, Vector2.RIGHT, float(p.context.splash_radius), false, true):
-						if other != first: _hits.append({"target":other, "context":impact})
 				# Pure presentation descriptor: the immutable launch context supplies
 				# identity even when a different party member is now controlled.
 				add_presentation_effect({"kind":"impact", "origin":first.position, "direction":p.velocity.normalized(), "radius":26.0,
@@ -411,22 +424,28 @@ func _update_gems(delta: float) -> void:
 
 func grant_experience(amount: float, only_id: String = "") -> void:
 	var recipients: Array = members if only_id.is_empty() else [only_id]
-	var leveled: Array = []
+	var leveled := {}
 	for id in recipients:
 		var character: RefCounted = characters[id]
 		character.xp += amount / recipients.size()
 		while character.xp >= C.xp_required(character.level):
 			character.xp -= C.xp_required(character.level)
+			if not leveled.has(id): leveled[id] = character.level
 			character.level += 1
-			if id not in leveled: leveled.append(id)
 		roster[id] = character.snapshot()
 	if leveled.is_empty(): return
 	var bonuses := C.owned_bonuses(roster)
 	for id in members:
 		var character: RefCounted = characters[id]
 		character.stats = C.attributes(id, character.level, bonuses, equipment)
-		if id in leveled and not character.dead: character.hp = character.stats.hp; character.mp = character.stats.mp
-	for id in leveled: events.append({"kind":"level", "id":id, "level":characters[id].level})
+		if not leveled.has(id): continue
+		if not character.dead:
+			for level in range(leveled[id] + 1, character.level + 1):
+				var stats: Dictionary = C.attributes(id, level, bonuses, equipment)
+				character.hp = minf(stats.hp, character.hp + stats.hp * LEVEL_HP_RECOVERY)
+				character.mp = minf(stats.mp, character.mp + stats.mp * LEVEL_MP_RECOVERY)
+		roster[id] = character.snapshot()
+		events.append({"kind":"level", "id":id, "level":character.level, "levels_gained":character.level - leveled[id]})
 
 func choose_field(index: int) -> bool:
 	if paused or not outcome.is_empty() or not director.choose_field(index): return false
@@ -470,6 +489,7 @@ func _finish(value: String) -> void:
 	effects.clear()
 	_hits.clear()
 	mechanics.clear()
+	defenses.barriers.clear()
 	for actor in characters.values(): actor.clear_temporary()
 
 func delivery_context(original: Dictionary) -> Dictionary:
@@ -528,6 +548,25 @@ func _has_safe_transition() -> bool:
 		if not enemy.dead and enemy.transition_remaining > 0: return true
 	return false
 
+func register_solid_obstacle(id: String, bounds: Rect2) -> void:
+	if not id.is_empty() and bounds.has_area(): solid_obstacles[id] = bounds
+
+func remove_solid_obstacle(id: String) -> void:
+	solid_obstacles.erase(id)
+
+func interrupt_enemy_action(enemy: RefCounted) -> void:
+	var body_ids := [enemy.id]
+	enemy.interrupt_action()
+	if enemy.params.has("partner_body"):
+		for body in enemies:
+			if body.hp_owner == enemy and not body.dead:
+				body.interrupt_action()
+				body_ids.append(body.id)
+	for i in range(hazards.size() - 1, -1, -1):
+		if hazards[i].owner_id in body_ids and hazards[i].phase == "tell": hazards.remove_at(i)
+	for i in range(pending_patterns.size() - 1, -1, -1):
+		if pending_patterns[i].source_id in body_ids: pending_patterns.remove_at(i)
+
 static func hurt_radius() -> float:
 	return HURTBOX.RADIUS
 
@@ -545,13 +584,14 @@ func add_presentation_effect(effect: Dictionary) -> void:
 
 func presentation_states() -> Array[Dictionary]:
 	if not outcome.is_empty(): return []
-	return mechanics.presentation_states()
+	var states: Array[Dictionary] = mechanics.presentation_states()
+	for barrier in defenses.barriers: states.append(defenses.barrier_fact(barrier))
+	return states
 
-func duo_status() -> Array:
-	return duos.statuses() if outcome.is_empty() else []
-
-func duo_indicators() -> Array:
-	return duos.indicators() if outcome.is_empty() else []
+func companion_support(context: Dictionary, support_kind: String, origin: Vector2, point: Vector2, direction: Vector2, radius: float, recipient: String, enemy_id: int = -1) -> void:
+	add_presentation_fact({"kind":"companion_support", "support_kind":support_kind, "companion_id":context.source,
+		"source":context.source, "ability":context.ability, "cast":context.cast, "origin":origin, "position":point,
+		"direction":direction, "radius":radius, "recipient":recipient, "target_id":enemy_id, "time":director.elapsed})
 
 func add_presentation_fact(fact: Dictionary) -> void:
 	presentation_serial += 1

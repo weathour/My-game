@@ -1,4 +1,10 @@
 extends RefCounted
+const STAGGER_DURATION := 2.5
+const STAGGER_VULNERABILITY := 1.45
+const WALL_STUN_DURATION := 0.6
+const RANK_POISE := {"heavy":64.0, "field_elite":105.0, "boss":155.0}
+const RANK_MASS := {"ordinary":1.0, "heavy":2.2, "field_elite":3.8}
+
 var definition_id := ""
 var behavior_id := ""
 var elite_rule_id := ""
@@ -57,6 +63,14 @@ var windup := 0.0
 var aim := Vector2.RIGHT
 var attack := ""
 var attack_index := 0
+var poise := 0.0
+var max_poise := 0.0
+var stagger_remaining := 0.0
+var poise_immunity_remaining := 0.0
+var mass := INF
+var knockback_velocity := Vector2.ZERO
+var knockback_context: Dictionary = {}
+var wall_stun_remaining := 0.0
 
 ## Every body starts from a current enemy definition, including test fixtures.
 func _init(key: int, value: Dictionary, point: Vector2) -> void:
@@ -75,6 +89,9 @@ func _init(key: int, value: Dictionary, point: Vector2) -> void:
 		set(attribute, float(value[attribute]))
 	max_hp = hp
 	params = value.params.duplicate(true)
+	mass = maxf(1.0, float(params.get("mass", RANK_MASS.get(rank, INF))))
+	max_poise = float(params.get("max_poise", RANK_POISE.get(rank, 0.0)))
+	poise = max_poise
 	targetable = bool(params.get("targetable", true))
 	counts_for_threshold = bool(params.get("counts_for_threshold", counts_for_threshold))
 	actions = value.attacks.duplicate(true)
@@ -88,6 +105,39 @@ func _init(key: int, value: Dictionary, point: Vector2) -> void:
 func damage_owner() -> RefCounted:
 	return hp_owner if hp_owner != null else self
 
+func phase_protected() -> bool:
+	return transition_remaining > 0 or observation_remaining > 0
+
+func apply_poise_damage(amount: float) -> bool:
+	if amount <= 0 or max_poise <= 0 or stagger_remaining > 0 or poise_immunity_remaining > 0 or phase_protected(): return false
+	poise = maxf(0, poise - amount)
+	if poise > 0: return false
+	stagger_remaining = STAGGER_DURATION
+	return true
+
+func advance_control(delta: float) -> void:
+	wall_stun_remaining = maxf(0, wall_stun_remaining - delta)
+	if stagger_remaining > 0:
+		var before := stagger_remaining
+		stagger_remaining = maxf(0, stagger_remaining - delta)
+		if stagger_remaining < 0.000001:
+			stagger_remaining = 0
+			poise = max_poise
+			var immunity := 1.5 if rank == "boss" else 1.0
+			poise_immunity_remaining = maxf(0, immunity - maxf(0, delta - before))
+		return
+	poise_immunity_remaining = maxf(0, poise_immunity_remaining - delta)
+
+func interrupt_action() -> void:
+	windup = 0
+	active_remaining = 0
+	active_total = 0
+	active_hit = false
+	telegraph = {}
+	current_action = {}
+	attack = ""
+	state = "recovery"
+
 func configure_form_budget(total_hp: float) -> void:
 	encounter_max_hp = total_hp
 	if forms.is_empty():
@@ -98,6 +148,10 @@ func configure_form_budget(total_hp: float) -> void:
 func _apply_form(index: int) -> void:
 	form_index = index
 	var value: Dictionary = forms[index]
+	max_poise = float(value.get("max_poise", params.get("max_poise", RANK_POISE.get(rank, 0.0))))
+	poise = max_poise
+	stagger_remaining = 0
+	poise_immunity_remaining = 0
 	form_name = str(value.name)
 	visual_id = definition_id + ("_human" if index == 0 else "")
 	body_height = float(value.body_height)
@@ -124,8 +178,7 @@ func receive_damage(amount: float) -> void:
 		transition_remaining = float(params.get("transition_duration", 1.0))
 		observation_remaining = float(params.get("phase_observation_duration", 0.65))
 		phase_change_pending = true
-		windup = 0; active_remaining = 0; active_total = 0
-		telegraph.clear(); current_action.clear(); attack = ""
+		interrupt_action()
 		state = "transition"; cooldown = 0
 		# Old slows still expire naturally; they do not pause the transformation.
 	else:

@@ -27,7 +27,9 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 112,
+      "poise_damage": 6
     },
     "manual": [
       {
@@ -35,7 +37,7 @@ const DATA := {
         "title": "横扫",
         "kind": "NOVA",
         "power": 2.5,
-        "reach": 150,
+        "reach": 155,
         "cooldown": 5,
         "mana_cost": 22,
         "unlock_level": 1,
@@ -44,7 +46,9 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 590,
+        "poise_damage": 19
       },
       {
         "id": "jia_break",
@@ -63,7 +67,9 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 215,
+        "poise_damage": 88
       }
     ],
     "automatic": [],
@@ -283,20 +289,28 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 95,
+      "poise_damage": 9
     },
     "manual": [
       {
         "id": "M03_guard",
         "title": "陷阵守御",
         "kind": "WARD",
-        "power": 82.5,
-        "reach": 0,
+        "power": 60,
+        "reach": 114,
         "cooldown": 14,
         "mana_cost": 36,
         "unlock_level": 1,
-        "mechanic": "",
-        "params": {},
+        "mechanic": "barrier",
+        "params": {
+          "duration": 6,
+          "offset": 80,
+          "half_depth": 14,
+          "half_width": 114,
+          "push": 500
+        },
         "target_scope": "party",
         "slow": 0,
         "duration": 0,
@@ -304,40 +318,45 @@ const DATA := {
       },
       {
         "id": "M03_field",
-        "title": "铁壁阵",
-        "kind": "NOVA",
-        "power": 0.22,
-        "reach": 195,
-        "cooldown": 18,
-        "mana_cost": 42,
+        "title": "铁壁冲锋",
+        "kind": "THRUST",
+        "power": 3.25,
+        "reach": 218,
+        "cooldown": 11,
+        "mana_cost": 34,
         "unlock_level": 8,
-        "mechanic": "field",
+        "mechanic": "shield_charge",
         "params": {
-          "duration": 6,
-          "interval": 1,
-          "radius": 195,
-          "heal": 10,
-          "mana": 0,
-          "follow": false
+          "distance": 118,
+          "requires_target": false
         },
-        "target_scope": "party",
+        "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 695,
+        "poise_damage": 92
       }
     ],
     "automatic": [],
     "support": {
       "id": "M03_support",
-      "title": "陷阵护盾",
+      "title": "陷阵铁壁",
       "kind": "WARD",
-      "power": 44.2,
-      "reach": 0,
-      "cooldown": 9,
+      "power": 0,
+      "reach": 105,
+      "cooldown": 8,
       "mana_cost": 0,
       "unlock_level": 1,
-      "mechanic": "",
-      "params": {},
+      "mechanic": "barrier",
+      "params": {
+        "duration": 4.8,
+        "offset": 77,
+        "half_depth": 14,
+        "half_width": 105,
+        "push": 480,
+        "support_kind": "barrier"
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -381,21 +400,22 @@ const DATA := {
     "manual": [
       {
         "id": "M04_field",
-        "title": "阵前令",
+        "title": "扩阵令",
         "kind": "NOVA",
-        "power": 0.55,
-        "reach": 220,
-        "cooldown": 13,
+        "power": 0.34,
+        "reach": 520,
+        "cooldown": 12,
         "mana_cost": 34,
         "unlock_level": 1,
         "mechanic": "field",
         "params": {
           "duration": 7,
-          "interval": 1,
-          "radius": 220,
-          "heal": 0,
-          "mana": 0,
-          "follow": false
+          "interval": 0.9,
+          "radius": 245,
+          "cluster": true,
+          "pull_speed": 405,
+          "mark_multiplier": 0.2,
+          "mark_duration": 1.55
         },
         "target_scope": "active",
         "slow": 0,
@@ -404,35 +424,43 @@ const DATA := {
       },
       {
         "id": "M04_bind",
-        "title": "锁魂阵",
+        "title": "锁魂爆阵",
         "kind": "NOVA",
-        "power": 2.7,
+        "power": 2.85,
         "reach": 245,
-        "cooldown": 15,
+        "cooldown": 13,
         "mana_cost": 40,
         "unlock_level": 8,
-        "mechanic": "",
+        "mechanic": "vortex_detonate",
         "params": {},
         "target_scope": "active",
-        "slow": 0.65,
-        "duration": 3,
-        "magic": true
+        "slow": 0.6,
+        "duration": 2.5,
+        "magic": true,
+        "poise_damage": 31
       }
     ],
     "automatic": [],
     "support": {
       "id": "M04_support",
-      "title": "阵中令",
-      "kind": "PROJECTILE",
-      "power": 1.28,
-      "reach": 520,
-      "cooldown": 6,
+      "title": "八卦牵阵",
+      "kind": "NOVA",
+      "power": 0.18,
+      "reach": 515,
+      "cooldown": 7.5,
       "mana_cost": 0,
       "unlock_level": 1,
-      "mechanic": "expose",
+      "mechanic": "field",
       "params": {
-        "duration": 3,
-        "multiplier": 0.2
+        "duration": 4.4,
+        "interval": 0.85,
+        "radius": 185,
+        "cluster": true,
+        "requires_target": true,
+        "pull_speed": 340,
+        "mark_multiplier": 0.16,
+        "mark_duration": 1.35,
+        "support_kind": "vortex"
       },
       "target_scope": "active",
       "slow": 0,
@@ -946,7 +974,8 @@ const DATA := {
           "reduction": 0.8,
           "counter_scale": 2.2,
           "charges": 3,
-          "radius": 185
+          "radius": 185,
+          "clear_radius": 140
         },
         "target_scope": "self",
         "slow": 0,
@@ -962,34 +991,38 @@ const DATA := {
         "cooldown": 8,
         "mana_cost": 30,
         "unlock_level": 5,
-        "mechanic": "expose",
+        "mechanic": "parry_dash",
         "params": {
-          "duration": 3,
-          "multiplier": 0.2
+          "distance": 115,
+          "clear_radius": 70,
+          "requires_target": false
         },
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "poise_damage": 37
       }
     ],
     "automatic": [],
     "support": {
       "id": "F02_support",
-      "title": "护剑",
+      "title": "截弹护剑",
       "kind": "WARD",
       "power": 0,
-      "reach": 155,
-      "cooldown": 8,
+      "reach": 115,
+      "cooldown": 7.5,
       "mana_cost": 0,
       "unlock_level": 1,
-      "mechanic": "guard",
+      "mechanic": "projectile_guard",
       "params": {
-        "duration": 6,
-        "reduction": 0.6,
-        "counter_scale": 0.8,
+        "duration": 0.45,
         "charges": 3,
-        "radius": 155
+        "radius": 115,
+        "counter_scale": 1.18,
+        "counter_radius": 180,
+        "shield_ratio": 0.16,
+        "shield_duration": 2.0
       },
       "target_scope": "active",
       "slow": 0,
@@ -1037,13 +1070,15 @@ const DATA := {
         "title": "回春",
         "kind": "HEAL",
         "power": 90,
-        "reach": 0,
+        "reach": 150,
         "cooldown": 10,
         "mana_cost": 34,
         "unlock_level": 1,
         "mechanic": "party_heal",
         "params": {
-          "shield_cap_ratio": 0.35
+          "shield_cap_ratio": 0.35,
+          "overheal_ratio": 1.0,
+          "cleanse": true
         },
         "target_scope": "party",
         "slow": 0,
@@ -1070,16 +1105,20 @@ const DATA := {
     "automatic": [],
     "support": {
       "id": "physician_support",
-      "title": "敷药",
+      "title": "回生药波",
       "kind": "HEAL",
       "power": 36,
-      "reach": 0,
+      "reach": 135,
       "cooldown": 5,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
-      "target_scope": "lowest_hp",
+      "params": {
+        "shield_cap_ratio": 0.35,
+        "overheal_ratio": 1.0,
+        "support_kind": "healing_wave"
+      },
+      "target_scope": "active",
       "slow": 0,
       "duration": 0,
       "magic": true
@@ -1087,8 +1126,14 @@ const DATA := {
     "owned": {
       "armor": 0.12
     },
-    "trait": "",
-    "trait_params": {},
+    "trait": "rescue",
+    "trait_params": {
+      "critical_ratio": 0.3,
+      "shield_ratio": 0.23,
+      "shield_cap_ratio": 0.35,
+      "cooldown": 14,
+      "radius": 135
+    },
     "attack_growth": 1.0
   },
   "F04": {
@@ -1500,7 +1545,9 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 178,
+      "poise_damage": 8
     },
     "manual": [
       {
@@ -1515,9 +1562,11 @@ const DATA := {
         "mechanic": "temper",
         "params": {
           "duration": 9.0,
-          "reach_bonus": 50,
-          "spark_scale": 0.375,
-          "splash_radius": 45
+          "reach_bonus": 48,
+          "spark_scale": 0.43,
+          "splash_radius": 99,
+          "knockback_bonus": 105,
+          "spark_knockback": 180
         },
         "target_scope": "active",
         "slow": 0,
@@ -1536,12 +1585,17 @@ const DATA := {
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.24
+          "multiplier": 0.24,
+          "burst_scale": 0.62,
+          "burst_radius": 128,
+          "burst_knockback": 210
         },
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 725,
+        "poise_damage": 68
       }
     ],
     "automatic": [],
@@ -1551,15 +1605,18 @@ const DATA := {
       "kind": "WARD",
       "power": 0,
       "reach": 0,
-      "cooldown": 9,
+      "cooldown": 8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "temper",
       "params": {
-        "duration": 4.5,
-        "reach_bonus": 30,
-        "spark_scale": 0.25,
-        "splash_radius": 45
+        "duration": 5.0,
+        "reach_bonus": 34,
+        "spark_scale": 0.36,
+        "splash_radius": 92,
+        "knockback_bonus": 84,
+        "spark_knockback": 190,
+        "support_kind": "temper"
       },
       "target_scope": "active",
       "slow": 0,

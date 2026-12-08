@@ -304,12 +304,13 @@ func verify_guard_result(feedback: Node) -> void:
 	var battle:=BATTLE.new(spec)
 	var enemy: RefCounted=battle.director.spawn("E01",battle.position+Vector2(50,0))
 	enemy.hp=10000;enemy.max_hp=10000;battle.enemies=[enemy]
-	expect(battle._cast(C.definition("F02").support,battle.characters.F02,false),"actual support guard window starts")
+	battle.active = 1
+	expect(battle._cast(C.definition("F02").manual[0], battle.current(), true, true), "actual foreground guard window starts")
 	var result:={}
 	battle.mechanics.receive_hit(battle.current(),50,battle.equipment,result)
 	expect(bool(result.get("guarded",false)) and float(result.get("health_loss",0))>0,"actual guard can reduce damage while still losing HP")
 	var hit: Dictionary=result.duplicate(true)
-	hit.merge({"kind":"player_hit","id":"JIA","enemy_id":enemy.id,"definition_id":"E01","form_index":0,"move_id":"swipe","position":battle.position},true)
+	hit.merge({"kind":"player_hit","id":"F02","enemy_id":enemy.id,"definition_id":"E01","form_index":0,"move_id":"swipe","position":battle.position},true)
 	battle.events.append(hit)
 	battle._resolve_hits()
 	feedback.consume(battle.events,battle,Rect2())
@@ -318,4 +319,15 @@ func verify_guard_result(feedback: Node) -> void:
 		guarded=guarded or record.get("cue")=="feedback.guard"
 		countered=countered or record.get("cue")=="blunt.impact"
 	expect(guarded and countered,"real reduced-HP guard retains guard accent and actual delivery-grouped counter impact")
+	feedback.clear()
+
+	battle.active = 0
+	battle.current().cooldowns.JIA_basic = 100.0
+	enemy.cooldown = 100.0
+	battle.projectiles.append({"position":battle.position + Vector2(145, -36), "velocity":Vector2(-600, 0), "hostile":true, "life":1.0, "damage":40.0})
+	battle.tick(.06, Vector2.ZERO)
+	feedback.consume(battle.events, battle, Rect2())
+	expect(battle.projectiles.is_empty() and battle.current().timed_shield > 0.0, "incoming bullet triggers actual backline interception and counter shield")
+	expect(feedback.audio.records.any(func(record): return record.get("cue") == "blunt.impact"),
+		"interception counter retains its authored impact cue")
 	feedback.clear()

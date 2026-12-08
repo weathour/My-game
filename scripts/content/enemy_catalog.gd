@@ -2089,7 +2089,8 @@ const DEFINITIONS := {
 			"role": "boss",
 			"command_limit": 3,
 			"spawn_limit": 4,
-			"anchor_limit": 2
+			"anchor_limit": 2,
+			"max_poise": 140
 		},
 		"elite_rule_id": "",
 		"description": "多手鬼巫布下可攻击灯锚，改变周围安全通路。",

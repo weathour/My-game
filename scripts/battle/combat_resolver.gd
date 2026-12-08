@@ -17,6 +17,7 @@ static func hit_enemy(enemy: RefCounted, context: Dictionary) -> bool:
 		if toward.dot(enemy.aim) >= cos(float(enemy.params.get("shield_arc", 1.8)) * 0.5): amount *= 1 - float(enemy.params.get("shield_reduction", 0.4))
 	amount += settled * vulnerability
 	if enemy.protection_remaining > 0: amount *= 1 - float(enemy.params.get("link_reduction", 0.25))
+	if enemy.stagger_remaining > 0: amount *= enemy.STAGGER_VULNERABILITY
 	enemy.receive_damage(amount)
 	var slow: float = context.slow
 	var duration: float = context.duration

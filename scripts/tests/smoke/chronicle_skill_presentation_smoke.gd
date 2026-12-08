@@ -1,6 +1,7 @@
 extends SceneTree
 ## Full-roster skill-presentation contract. No combat numbers are duplicated here.
 const PLAN_PATH := "res://scripts/tests/fixtures/skill_presentation/batch-plan.json"
+const VS1_RULES := "res://scripts/tests/fixtures/balance/white-gate-vs1.json"
 const VIEW := preload("res://scripts/ui/chronicle/battle/battle_view.gd")
 const BATTLE := preload("res://scripts/battle/battle_session.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
@@ -101,6 +102,8 @@ func verify_plan_and_profiles() -> void:
 		ability_rows_checked += 1
 	# Verify plan rows are not merely present in the display table: every ability
 	# resolves to an actual catalog Resource in the declared slot.
+	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(VS1_RULES))
+	var updates: Dictionary = rules.combat_profile_updates.duplicate()
 	for id in COMBAT.IDS:
 		var definition: Dictionary = COMBAT.definition(id)
 		var actual: Dictionary = _ability_resources(definition)
@@ -115,8 +118,12 @@ func verify_plan_and_profiles() -> void:
 				if str(row.get("character_id", "")) == id and str(row.get("ability_id", "")) == str(resource.id): planned = row; break
 			expect(not planned.is_empty(), "runtime catalog row resolves to a full plan entry: " + key)
 			if not planned.is_empty():
-				expect(str(planned.get("kind", "")) == kind_names[int(resource.kind)], "ability screen kind is grounded in actual catalog data: " + key)
-				expect(str(planned.get("mechanic", "")) == str(resource.mechanic), "ability screen mechanic is grounded in actual catalog data: " + key)
+				# The original plan still verifies the shipped art profiles above.
+				var current: Dictionary = updates.get(str(resource.id), planned)
+				expect(str(current.kind) == kind_names[int(resource.kind)], "authored combat kind matches its coverage row: " + key)
+				expect(str(current.mechanic) == str(resource.mechanic), "authored combat mechanic matches its coverage row: " + key)
+				updates.erase(str(resource.id))
+	expect(updates.is_empty(), "every VS1 combat role still has its original presentation entry")
 
 func verify_owned_passive_oracle() -> void:
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN_PATH))

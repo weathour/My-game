@@ -21,7 +21,8 @@ func run() -> void:
 	var abilities := {}
 	var records := {}
 	var exports: Array = []
-	var mechanics := ["", "echo_record", "party_heal", "shield_strike", "guard", "refund_settle", "curse", "curse_cashout", "ammo_followup", "ammo_volley", "temper", "extend", "expose", "rally", "dash", "field"]
+	var mechanics := ["", "echo_record", "shield_strike", "guard", "refund_settle", "curse", "curse_cashout", "ammo_followup", "ammo_volley", "temper", "extend", "expose", "rally", "dash", "field",
+		"barrier", "shield_charge", "vortex_detonate", "projectile_guard", "parry_dash", "party_heal"]
 	for id in C.IDS:
 		var def: Dictionary = C.definition(id)
 		expect(not ids.has(id), "unique character " + id)

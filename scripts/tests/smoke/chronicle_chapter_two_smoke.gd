@@ -123,7 +123,8 @@ func team(state: RefCounted) -> void:
 		if state.data.owned.has(id) and not state.data.owned[id].dead: chosen.append(id)
 		if chosen.size() == 2: break
 	for i in chosen.size(): expect(state.assign(chosen[i],i), "assign " + chosen[i])
-	if "iron_armor" in state.data.inventory: expect(state.equip("iron_armor"), "equip earned armor")
+	for id in ["long_spear", "iron_armor", "frost_jade"]:
+		if id in state.data.inventory: expect(state.equip(id), "equip earned " + id)
 
 func campaign_path(branch: String) -> void:
 	var state := CAMPAIGN.new()
@@ -215,9 +216,12 @@ func play(state: RefCounted, branch: String, field: int) -> bool:
 		# separately by the frozen balance probe.
 		var movement: Vector2 = LOCAL_DRIVER.drive(b)
 		if b.director.field == -1: movement = (SPACE.FIELD_POSITIONS[field]-b.position).normalized()
-		if b.current().hp < b.current().stats.hp * .3:
-			var next: int = posmod(b.active+1,b.members.size())
-			if not b.characters[b.members[next]].dead and b.characters[b.members[next]].hp > b.characters[b.members[next]].stats.hp * .5: b.request_switch(1)
+		if b.current().hp < b.current().stats.hp * .4:
+			for slot in b.members.size():
+				var candidate: RefCounted = b.characters[b.members[slot]]
+				if not candidate.dead and candidate.hp > candidate.stats.hp * .55:
+					b.request_switch(1 if posmod(slot - b.active, b.members.size()) == 1 else -1)
+					break
 		if frame % 15 == 0: b.request_skill(0); b.request_skill(1)
 		b.tick(1.0/60.0,movement)
 		for enemy in b.enemies: kinds[enemy.kind] = true

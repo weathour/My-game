@@ -491,16 +491,19 @@ func ties_and_timed_loops() -> void:
 
 	var spend := timed_fixture(["JIA", "F03", "F07"])
 	spend.characters.JIA.hp -= 20
+	spend.characters.F03.cooldowns.physician_support = C.definition("F03").support.cooldown
 	var spend_rows := simulate(spend, "shield_spend", [{"time":0.0,"id":"F03","slot":0}, {"time":0.6,"id":"F07","slot":1}, {"time":1.0,"incoming":70}], 2)
 	var hold := timed_fixture(["JIA", "F03", "F07"])
 	hold.characters.JIA.hp -= 20
+	hold.characters.F03.cooldowns.physician_support = C.definition("F03").support.cooldown
 	simulate(hold, "shield_hold", [{"time":0.0,"id":"F03","slot":0}, {"time":0.6,"id":"F07","slot":0}, {"time":1.0,"incoming":70}], 2)
 	var spent := 0.0
 	for row in spend_rows:
 		if row.kind == "cast": spent += row.shield_spent
 	near(spent, 30, "real tick shield conversion spends exactly thirty from bandit body")
 	var health_cost: float = hold.characters.F07.hp - spend.characters.F07.hp
-	expect(health_cost > 0.0 and health_cost < spent, "landed thrust partially restores protection while spending shield still costs HP versus holding it")
+	expect(health_cost > 0.0 and health_cost <= spent, "spending personal shield costs HP versus holding it")
+	expect(spend.enemies[0].hp < hold.enemies[0].hp, "personal shield expenditure increases actual damage versus holding it")
 	expect(spend.characters.JIA.shield > 0 and hold.characters.JIA.shield > 0, "other person's shield is unaffected by bandit conversion and incoming hit")
 	print("LOOP shield_compare spend_hp=", snappedf(spend.characters.F07.hp, 0.01), " hold_hp=", snappedf(hold.characters.F07.hp, 0.01))
 

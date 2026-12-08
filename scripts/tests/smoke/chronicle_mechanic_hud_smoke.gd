@@ -147,7 +147,8 @@ func check_actual_support() -> void:
 	b.characters.F03.cooldowns.erase(heal)
 	b.characters.N13.cooldowns.erase(mana)
 	view._physics_process(1.0 / 60)
-	expect(view.hud.support_text.F03.inline.is_empty() and view.hud.support_text.N13.inline.is_empty(), "casts into full resources do not claim support")
+	expect(jia.shield == 51 and view.hud.support_text.F03.inline == "支援累计 加盾 51"
+		and view.hud.support_text.N13.inline.is_empty(), "full-health healing contributes shield while full MP contributes no support")
 	jia.hp -= 37
 	jia.mp -= 10
 	b.characters.F03.cooldowns.erase(heal)
@@ -155,12 +156,13 @@ func check_actual_support() -> void:
 	view._physics_process(1.0 / 60)
 	view._physics_process(1.0 / 60)
 	expect(jia.hp == jia.stats.hp and jia.mp == jia.stats.mp, "support caps at the actual missing resources")
-	await layouts("actual-recovery", {}, {"F03":"支援累计 回血 37", "N13":"支援累计 回魔 10"})
+	var healing_totals := {SETTINGS.HUD_LAYOUT_SIMPLE:"累计 回血37 加盾65", SETTINGS.HUD_LAYOUT_TEAM_BAND:"支援累计 回血37 加盾65"}
+	await layouts("actual-recovery", {}, {"F03":healing_totals, "N13":"支援累计 回魔 10"})
 	jia.hp -= 20
 	b.active = 1
 	b.request_skill(0)
 	view._physics_process(1.0 / 60)
-	expect(jia.hp == jia.stats.hp and view.hud.support_text.F03.inline == "支援累计 回血 37", "foreground heal does not count as backline support")
+	expect(jia.hp == jia.stats.hp and view.hud.support_text.F03.inline == healing_totals[SETTINGS.HUD_LAYOUT_SIMPLE], "foreground heal and shield do not count as backline support")
 	b = await fixture(["JIA", "N07", "N04"])
 	var enemy: RefCounted = b.enemies[0]
 	var bow: Resource = C.definition("N07").support
@@ -196,7 +198,7 @@ func check_actual_support() -> void:
 	b.mechanics.refunds.append({"owner":"F04", "payer":"JIA", "cast":1, "ability":"JIA_sweep", "balance":14000.0, "portion":14000.0, "interval":1.0, "until":0.1, "life":1.0})
 	b.characters.F04.stats.attack = 20000.0
 	b.characters.F04.cooldowns.erase(str(silver.id))
-	view._physics_process(.3)
+	view._physics_process(.5)
 	await layouts("actual-large-support", {}, {"F04":{SETTINGS.HUD_LAYOUT_SIMPLE:"累计 回魔1.4万 伤害1.8万", SETTINGS.HUD_LAYOUT_TEAM_BAND:"支援累计 回魔1.4万 伤害1.8万"}})
 
 func run() -> void:

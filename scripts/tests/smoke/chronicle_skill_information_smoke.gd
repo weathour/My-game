@@ -81,7 +81,8 @@ func check_coverage() -> void:
 		if not str(kit.trait).is_empty():
 			trait_count+=1;expect(not trait_info.summary.is_empty() and not trait_info.facts.is_empty() and not trait_info.conditions.is_empty() and not trait_info.details.is_empty(),"configured trait boundaries complete "+id)
 		else:expect(trait_info.summary.is_empty() and trait_info.facts.is_empty(),"no fabricated trait "+id)
-	expect(ability_ids.size()==137 and manual_count==61 and no_k==15 and support_count==37 and auto_count==1 and trait_count==9,"independent roster slot counts remain137/61/15/37/1/9")
+	expect(ability_ids.size()==137 and manual_count==61 and no_k==15 and support_count==37 and auto_count==1 and trait_count==10 and C.definition("F03").trait == "rescue",
+		"roster slot counts stay stable and the physician adds one emergency trait")
 	var spear := C.character_details("JIA",10,{}, {"weapon":"long_spear"})
 	expect(spear.basic.kind=="THRUST" and INFO.describe(spear.basic,"basic","JIA").summary==copy.abilities["JIA_basic:THRUST"].summary,"Jia spear uses explicit variant explanation")
 	for key in copy.templates:expect(copy.templates[key] is String and not str(copy.templates[key]).strip_edges().is_empty(),"nonempty template "+key)

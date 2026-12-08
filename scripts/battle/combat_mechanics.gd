@@ -13,12 +13,15 @@ var refunds: Array = []
 var fields: Array = []
 var spread_targets: Dictionary = {}
 var spark_casts: Dictionary = {}
+var projectile_guardians: Array[String] = []
 var last_payer := ""
 
 func _init(battle: RefCounted) -> void:
 	_battle = weakref(battle)
 	for id in battle.members:
 		var definition: Dictionary = C.definition(id)
+		if definition.support != null and definition.support.mechanic == "projectile_guard":
+			projectile_guardians.append(id)
 		var p: Dictionary = definition.get("trait_params", {})
 		states[id] = {"trait":str(definition.get("trait", "")), "params":p.duplicate(true), "windows":{}, "rallies":[], "echo":{},
 			"ammo":int(p.get("initial", 6)), "refill":float(p.get("refill_interval", 8)), "mark":0, "last_hit_cast":-1}
@@ -59,10 +62,7 @@ func cost(ability: Resource, source: RefCounted, manual: bool) -> float:
 	return minf(value, maxf(minimum, value * (1 - fraction)))
 
 func support_is_reactive(id: String, ability: Resource) -> bool:
-	return states[id].trait in ["mark", "ammo"] or ability.mechanic == "ammo_followup"
-
-func can_cast(ability: Resource, source: RefCounted) -> bool:
-	return true
+	return states[id].trait in ["mark", "ammo"] or ability.mechanic in ["ammo_followup", "projectile_guard"]
 
 func query_reach(ability: Resource, source: RefCounted, direct: bool) -> float:
 	var reach: float = ability.reach
@@ -111,8 +111,19 @@ func prepare(cast: Dictionary) -> Dictionary:
 			cast.reach += float(temper.get("reach_bonus", 50))
 			context.splash_radius = float(temper.get("splash_radius", 45))
 			context.temper_source = temper.owner
+			context.temper_ability = temper.ability
+			context.temper_attack = temper.attack
 			context.spark_damage = float(temper.attack) * float(temper.get("spark_scale", 0.25))
+			context.knockback += float(temper.get("knockback_bonus", 0))
+			context.spark_knockback = float(temper.get("spark_knockback", 0))
 			# A launch snapshots permission; swapping or a later expiry cannot retag it.
+	if p.has("burst_scale"):
+		context.erase("temper_source")
+		context.erase("temper_ability")
+		context.erase("temper_attack")
+		context.splash_radius = float(p.burst_radius)
+		context.spark_damage = float(context.attack) * float(p.burst_scale)
+		context.spark_knockback = float(p.get("burst_knockback", 0))
 	context.make_read_only()
 	cast.context = context
 	return cast
@@ -124,14 +135,7 @@ func special(cast: Dictionary) -> bool:
 	var p: Dictionary = ability.params
 	var targets := receivers(source, ability.target_scope)
 	match ability.mechanic:
-		"party_heal":
-			for actor in receivers(source, "party"):
-				var amount: float = ability.damage_scale + source.level * 1.5
-				var needed: float = maxf(0, actor.stats.hp - actor.hp)
-				actor.hp = minf(actor.stats.hp, actor.hp + amount)
-				add_shield(actor, maxf(0, amount - needed), float(p.get("shield_cap_ratio", 0.35)))
-			return true
-		"guard", "temper", "rally":
+		"guard", "temper", "rally", "projectile_guard":
 			for actor in targets:
 				var window: Dictionary = p.duplicate(true)
 				window.life = float(p.get("duration", 5))
@@ -145,6 +149,12 @@ func special(cast: Dictionary) -> bool:
 					states[actor.id].rallies.append(window)
 					_refresh_rally(states[actor.id])
 				else: states[actor.id].windows[ability.mechanic] = window
+			if p.has("clear_radius"):
+				b.defenses.clear_in_path(b, cast.origin, cast.origin, float(p.clear_radius), cast.context)
+			return true
+		"barrier":
+			b.defenses.deploy(b, cast)
+			for actor in targets: add_shield(actor, ability.damage_scale, float(p.get("shield_cap_ratio", 0.35)))
 			return true
 		"refund_settle":
 			for account in refunds:
@@ -154,14 +164,19 @@ func special(cast: Dictionary) -> bool:
 			extend_windows(source.id, float(p.get("seconds", 2)), float(p.get("max_extension", 4)), p.get("allowed", ["echo", "temper"]))
 			return true
 		"field":
-			var context := secondary(cast.context)
-			context.make_read_only()
-			fields.append({"source":source.id, "context":context, "position":cast.origin, "life":float(p.get("duration", 6)),
-				"interval":maxf(0.2, float(p.get("interval", 1))), "until":0.0, "radius":float(p.get("radius", ability.reach)),
-				"heal":float(p.get("heal", 0)), "mana":float(p.get("mana", 0)), "follow":bool(p.get("follow", false)), "scope":ability.target_scope})
+			_place_field(cast)
 			return true
-		"dash":
-			if cast.context.direct: b.position = SPACE.clamp_point(b.position + cast.direction * float(p.get("distance", 100)), SPACE.PLAYER_MARGIN)
+		"vortex_detonate":
+			return _detonate_fields(cast)
+		"dash", "parry_dash", "shield_charge":
+			if cast.context.direct:
+				b.position = SPACE.clamp_point(b.position + cast.direction * float(p.get("distance", 100)), SPACE.PLAYER_MARGIN)
+				if p.has("clear_radius"):
+					b.defenses.clear_in_path(b, cast.origin, b.position, float(p.clear_radius), cast.context)
+				if ability.mechanic != "dash":
+					b.add_presentation_fact({"kind":"skill_movement", "source":source.id, "ability":cast.context.ability,
+						"cast":cast.context.cast, "origin":cast.origin, "position":b.position, "direction":cast.direction,
+						"radius":float(p.get("clear_radius", 0)), "time":b.director.elapsed})
 	return false
 
 func on_paid(cast: Dictionary) -> void:
@@ -247,8 +262,13 @@ func secondary(context: Dictionary) -> Dictionary:
 	copy.paid = 0.0
 	copy.mechanic = ""
 	copy.params = {}
+	copy.knockback = 0.0
+	copy.poise_damage = 0.0
 	copy.erase("spark_damage")
+	copy.erase("spark_knockback")
 	copy.erase("temper_source")
+	copy.erase("temper_ability")
+	copy.erase("temper_attack")
 	copy.erase("splash_radius")
 	return copy
 
@@ -262,7 +282,23 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 	var previous: Array = curses.get(enemy.id, []).duplicate(true)
 	if context.get("mechanic", "") == "curse_cashout":
 		context.curse_settled = cashout(enemy.id, clampf(float(params.get("fraction", 0.5)), 0, 1))
+	var form: int = enemy.form_index
 	RESOLVER.hit_enemy(enemy, context)
+	if not enemy.dead and enemy.form_index == form and not enemy.phase_protected():
+		if enemy.apply_poise_damage(float(context.get("poise_damage", 0))):
+			var b := battle()
+			b.interrupt_enemy_action(enemy)
+			enemy.state = "stagger"
+			b.add_presentation_fact({"kind":"stagger_break", "enemy_id":enemy.id, "rank":enemy.rank, "position":enemy.position,
+				"definition_id":enemy.definition_id, "form_index":enemy.form_index, "duration":enemy.stagger_remaining,
+				"vulnerability":enemy.STAGGER_VULNERABILITY, "source":str(context.source), "ability":str(context.ability),
+				"cast":int(context.cast), "time":b.director.elapsed})
+		var direction: Vector2 = context.get("impact_direction", Vector2.RIGHT)
+		if enemy.position != context.get("impact_origin", enemy.position) and int(context.get("ability_kind", -1)) != A.Kind.THRUST:
+			direction = (enemy.position - Vector2(context.impact_origin)).normalized()
+		knockback(enemy, direction, float(context.get("knockback", 0)), context)
+		var mark: Dictionary = context.get("exposure", {})
+		if not mark.is_empty(): _apply_exposure(enemy.id, context, float(mark.multiplier), float(mark.duration))
 	if bool(context.get("secondary", false)): return
 	var b := battle()
 	if context.get("mechanic", "") == "curse":
@@ -279,9 +315,7 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 				used.append(neighbor.id)
 			if spread_targets.size() > 256: spread_targets.erase(spread_targets.keys()[0])
 	elif context.get("mechanic", "") == "expose" and not enemy.dead:
-		if not exposures.has(enemy.id): exposures[enemy.id] = {"instances":[], "multiplier":0.0, "life":0.0}
-		exposures[enemy.id].instances.append({"multiplier":float(params.get("multiplier", 0.15)), "life":float(params.get("duration", 4)), "source":str(context.source), "ability":str(context.ability), "cast":int(context.cast)})
-		_refresh_exposure(exposures[enemy.id])
+		_apply_exposure(enemy.id, context, float(params.get("multiplier", 0.15)), float(params.get("duration", 4)))
 	if not bool(context.direct): return
 	var source: String = context.source
 	if states[source].trait == "curse" and not bool(context.get("manual", false)) and context.get("mechanic", "") != "curse" and not enemy.dead and b.characters[source].cooldowns.get("trait_curse", 0.0) <= 0:
@@ -292,14 +326,25 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 		spark_casts[int(context.cast)] = true
 		if spark_casts.size() > 256: spark_casts.erase(spark_casts.keys()[0])
 		var spark := secondary(context)
-		spark.source = context.temper_source
+		spark.source = context.get("temper_source", context.source)
+		spark.ability = context.get("temper_ability", context.ability)
+		spark.attack = context.get("temper_attack", context.attack)
 		spark.damage = float(context.spark_damage)
+		spark.knockback = float(context.get("spark_knockback", 0))
 		spark.damage_type = A.DamageType.MAGIC
 		spark.slow = 0.0
 		spark.duration = 0.0
+		spark.impact_origin = enemy.position
+		spark.ability_kind = A.Kind.NOVA
 		spark.make_read_only()
 		spark = b.delivery_context(spark)
-		for recipient in TARGETS.in_shape(b.enemies, enemy.position, Vector2.RIGHT, float(context.get("splash_radius", 45)), false, true):
+		var radius := float(context.splash_radius)
+		b.add_presentation_fact({"kind":"spark_burst", "source":spark.source, "ability":spark.ability, "cast":spark.cast,
+			"delivery":spark.delivery, "origin":context.impact_origin, "position":enemy.position, "direction":context.impact_direction,
+			"target_id":enemy.id, "radius":radius, "time":b.director.elapsed})
+		if context.has("temper_source") and spark.source != context.source:
+			b.companion_support(spark, "temper_sparks", context.impact_origin, enemy.position, context.impact_direction, radius, context.source, enemy.id)
+		for recipient in TARGETS.in_shape(b.enemies, enemy.position, Vector2.RIGHT, radius, false, true):
 			b._hits.append({"target":recipient, "context":spark})
 	# Each direct cast counts once, even when its shape hits many enemies.
 	for id in b.members:
@@ -315,6 +360,64 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 			state.last_hit_cast = int(context.cast)
 			state.mark = mini(int(state.params.get("hits", 3)), int(state.mark) + 1)
 			if int(state.mark) >= int(state.params.get("hits", 3)) and b._cast(support, b.characters[id], false): state.mark = 0
+
+func _apply_exposure(enemy_id: int, context: Dictionary, multiplier: float, duration: float) -> void:
+	if not exposures.has(enemy_id): exposures[enemy_id] = {"instances":[], "multiplier":0.0, "life":0.0}
+	var exposure: Dictionary = exposures[enemy_id]
+	for instance in exposure.instances:
+		if instance.source == context.source and instance.ability == context.ability and instance.cast == context.cast:
+			instance.life = maxf(instance.life, duration)
+			_refresh_exposure(exposure)
+			return
+	exposure.instances.append({"multiplier":multiplier, "life":duration, "source":str(context.source),
+		"ability":str(context.ability), "cast":int(context.cast)})
+	_refresh_exposure(exposure)
+
+func knockback(enemy: RefCounted, direction: Vector2, impulse: float, context: Dictionary) -> void:
+	if impulse <= 0 or enemy.mass == INF or direction.is_zero_approx(): return
+	var push := direction.normalized() * impulse / float(enemy.mass)
+	if enemy.active_remaining > 0 and push.length() < 120: return
+	var b := battle()
+	if enemy.active_remaining > 0: b.interrupt_enemy_action(enemy)
+	enemy.knockback_velocity = (enemy.knockback_velocity + push).limit_length(1050.0)
+	enemy.knockback_context = secondary(context)
+	b.add_presentation_fact({"kind":"knockback", "enemy_id":enemy.id, "rank":enemy.rank, "position":enemy.position,
+		"source":context.source, "ability":context.ability, "cast":context.cast, "direction":push.normalized(),
+		"velocity":enemy.knockback_velocity, "time":b.director.elapsed})
+
+func step_displacement(delta: float) -> void:
+	var b := battle()
+	var remaining := exp(-6.0 * delta)
+	for enemy in b.enemies:
+		var velocity: Vector2 = enemy.knockback_velocity
+		if enemy.dead or velocity.is_zero_approx(): continue
+		var start: Vector2 = enemy.position
+		var finish := start + velocity * (1.0 - remaining) / 6.0
+		var hit := SPACE.motion_contact(start, finish, enemy.radius, b.solid_obstacles)
+		if hit.is_empty():
+			enemy.position = finish
+			enemy.knockback_velocity *= remaining
+			if enemy.knockback_velocity.length_squared() < 144.0:
+				enemy.knockback_velocity = Vector2.ZERO
+				enemy.knockback_context = {}
+		else:
+			enemy.position = hit.position + hit.normal * 0.05
+			var context: Dictionary = enemy.knockback_context
+			enemy.knockback_velocity = Vector2.ZERO
+			enemy.knockback_context = {}
+			var collision_speed := -velocity.dot(hit.normal) * lerpf(1.0, remaining, hit.fraction)
+			if collision_speed >= 95 and enemy.wall_stun_remaining <= 0 and not context.is_empty():
+				b.interrupt_enemy_action(enemy)
+				enemy.wall_stun_remaining = enemy.WALL_STUN_DURATION
+				enemy.state = "wall_stun"
+				context.damage = maxf(8.0, float(context.get("attack", 0)) * 0.45)
+				context.slow = 0.0
+				context.duration = 0.0
+				context.impact_direction = velocity.normalized()
+				context.wall_contact = {"position":hit.position, "normal":hit.normal, "obstacle_id":hit.obstacle_id,
+					"speed":collision_speed, "direction":velocity.normalized()}
+				b._hits.append({"target":enemy, "context":b.delivery_context(context)})
+		b.spatial.moved(enemy)
 
 func apply_curse(enemy_id: int, source: String, amount: float, duration: float, interval: float = 1.0) -> void:
 	if amount <= 0 or duration <= 0: return
@@ -362,7 +465,65 @@ func receive_hit(actor: RefCounted, raw: float, equipment: Dictionary, result: D
 	return loss
 
 func add_shield(actor: RefCounted, amount: float, cap_ratio: float = 0.35) -> void:
-	actor.shield = minf(actor.stats.hp * clampf(cap_ratio, 0, 1), actor.shield + maxf(0, amount))
+	if actor.dead: return
+	var room := maxf(0, actor.stats.hp * clampf(cap_ratio, 0, 1) - actor.shield)
+	actor.shield += clampf(amount, 0, room)
+
+func heal(actor: RefCounted, amount: float, params: Dictionary) -> void:
+	if actor.dead: return
+	var restored := clampf(amount, 0, maxf(0, actor.stats.hp - actor.hp))
+	actor.hp += restored
+	add_shield(actor, (amount - restored) * float(params.get("overheal_ratio", 0)), float(params.get("shield_cap_ratio", 0.35)))
+
+func cleanse(source: RefCounted, context: Dictionary) -> void:
+	var b := battle()
+	if b.enemy_slow_remaining <= 0 or b.enemy_slow <= 0: return
+	b.enemy_slow = 0.0
+	b.enemy_slow_remaining = 0.0
+	b.add_presentation_fact({"kind":"cleanse", "debuff":"slow", "source":source.id, "recipient":b.current().id,
+		"ability":context.ability, "cast":context.cast, "position":b.position, "time":b.director.elapsed})
+
+func try_emergency_rescue(actor: RefCounted) -> void:
+	if actor.dead: return
+	var b := battle()
+	for id in b.members:
+		var helper: RefCounted = b.characters[id]
+		if helper == actor or helper.dead or states[id].trait != "rescue": continue
+		var p: Dictionary = states[id].params
+		if actor.hp > actor.stats.hp * float(p.critical_ratio) or helper.cooldowns.get("rescue", 0.0) > 0: continue
+		var previous: float = actor.shield
+		add_shield(actor, actor.stats.hp * float(p.shield_ratio), float(p.shield_cap_ratio))
+		if actor.shield <= previous: continue
+		helper.cooldowns.rescue = float(p.cooldown)
+		b.cast_serial += 1
+		var context := {"source":helper.id, "ability":str(C.definition(helper.id).support.id), "cast":b.cast_serial}
+		b.companion_support(context, "rescue", b.position, b.position, b.facing, float(p.radius), actor.id)
+		b.add_presentation_fact({"kind":"ability_effect", "source":helper.id, "ability":context.ability, "cast":context.cast,
+			"cast_id":context.cast, "delivery":0, "recipient":actor.id, "position":b.position, "hp_delta":0.0,
+			"mp_delta":0.0, "shield_delta":actor.shield - previous, "direct":false})
+
+func projectile_counter(actor: RefCounted, guard: Dictionary, point: Vector2, direction: Vector2) -> void:
+	var b := battle()
+	var shield_before: float = actor.shield
+	add_shield(actor, actor.stats.hp * float(guard.shield_ratio))
+	var granted: float = actor.shield - shield_before
+	if granted > 0:
+		actor.timed_shield += granted
+		actor.timed_shield_remaining = float(guard.shield_duration)
+		b.add_presentation_fact({"kind":"ability_effect", "source":guard.owner, "ability":guard.ability, "cast":guard.cast,
+			"cast_id":guard.cast, "delivery":0, "recipient":actor.id, "position":b.position, "hp_delta":0.0,
+			"mp_delta":0.0, "shield_delta":granted, "direct":false})
+	var radius: float = guard.counter_radius
+	var attack: float = guard.attack
+	var context: Dictionary = b.delivery_context({"source":guard.owner, "ability":"guard_counter", "cast":guard.cast,
+		"damage":attack * float(guard.counter_scale), "attack":attack, "enchant":"", "direct":false, "secondary":true,
+		"damage_type":A.DamageType.PHYSICAL, "slow":0.0, "duration":0.0, "impact_origin":b.position, "impact_direction":direction})
+	for enemy in TARGETS.in_shape(b.enemies, b.position, direction, radius, false, false):
+		b._hits.append({"target":enemy, "context":context})
+	b.companion_support(context, "projectile_counter", b.position, point, direction, radius, actor.id)
+	b.add_presentation_effect({"kind":"slash", "origin":b.position, "direction":direction, "radius":radius, "life":0.25,
+		"color":"support", "source":guard.owner, "ability":context.ability, "cast":guard.cast,
+		"direct":false, "visual_time":b.director.elapsed, "secondary":true, "delivery":context.delivery})
 
 func tick(delta: float) -> void:
 	var b := battle()
@@ -428,12 +589,15 @@ func tick(delta: float) -> void:
 		var alive_time := maxf(0, float(field.life))
 		field.life -= delta
 		if field.follow: field.position = b.position
+		if field.pull_speed > 0 and delta > 0: _pull_field(field, minf(alive_time, delta))
 		# Pulse only within the finite lifetime, including time zero. No extra terminal pulse.
 		var overshoot := maxf(0, delta - alive_time)
 		while field.until < -overshoot:
 			_pulse_field(field)
 			field.until += field.interval
-		if field.life <= 0: fields.remove_at(i)
+		if field.life <= 0:
+			if field.pull_speed > 0: _publish_vortex(field, "expired")
+			fields.remove_at(i)
 
 func _refund_payment(account: Dictionary, amount: float) -> void:
 	var b := battle()
@@ -443,8 +607,6 @@ func _refund_payment(account: Dictionary, amount: float) -> void:
 	if actor != null and not actor.dead:
 		var previous: float = actor.mp
 		actor.mp = minf(actor.stats.mp, actor.mp + amount)
-		if actor.mp > previous:
-			b.duos.refund(account, actor.mp - previous)
 		if amount > 0:
 			b.add_presentation_fact({"kind":"mechanic", "mechanic":"refund", "id":str(account.owner), "cast":int(account.get("cast",0)), "ability":str(account.get("ability","")), "payer":str(account.payer), "amount":actor.mp - previous, "balance":float(account.balance)})
 
@@ -459,6 +621,92 @@ func _queue_dot(enemy: RefCounted, owner: String, amount: float) -> void:
 		"damage_type":A.DamageType.MAGIC, "slow":0.0, "duration":0.0}
 	context.make_read_only()
 	battle()._hits.append({"target":enemy, "context":context})
+
+func _place_field(cast: Dictionary) -> void:
+	var ability: Resource = cast.ability
+	var p: Dictionary = ability.params
+	var context := secondary(cast.context)
+	var pull_speed := float(p.get("pull_speed", 0))
+	var position: Vector2 = cast.target_position if bool(p.get("cluster", false)) else cast.origin
+	var radius := float(p.get("radius", ability.reach))
+	var duration := float(p.get("duration", 6))
+	if pull_speed > 0:
+		context.exposure = {"multiplier":float(p.mark_multiplier), "duration":float(p.mark_duration)}
+	context.make_read_only()
+	if pull_speed > 0:
+		for field in fields:
+			if field.source != context.source or field.pull_speed <= 0: continue
+			field.context = context
+			field.radius = maxf(field.radius, radius)
+			field.life = maxf(field.life, duration)
+			field.pull_speed = maxf(field.pull_speed, pull_speed)
+			cast.effect_origin = field.position
+			cast.effect_radius = field.radius
+			cast.target_id = -1
+			cast.direction = Vector2(cast.origin).direction_to(field.position)
+			field.direction = cast.direction
+			_publish_vortex(field, "expanded")
+			return
+	var field := {"source":context.source, "context":context, "position":position, "life":duration,
+		"interval":maxf(0.2, float(p.get("interval", 1))), "until":0.0, "radius":radius, "pull_speed":pull_speed,
+		"key":"field:%s:%d" % [context.source, int(context.cast)], "direction":cast.direction,
+		"heal":float(p.get("heal", 0)), "mana":float(p.get("mana", 0)), "follow":bool(p.get("follow", false)), "scope":ability.target_scope}
+	fields.append(field)
+	if pull_speed > 0:
+		cast.effect_origin = position
+		cast.effect_radius = radius
+		_publish_vortex(field, "deployed")
+
+func _detonate_fields(cast: Dictionary) -> bool:
+	var b := battle()
+	var detonated := false
+	for i in range(fields.size() - 1, -1, -1):
+		var field: Dictionary = fields[i]
+		if field.source != cast.context.source or field.pull_speed <= 0: continue
+		var context: Dictionary = cast.context.duplicate()
+		context.impact_origin = field.position
+		cast.effect_origin = field.position
+		cast.effect_radius = maxf(field.radius, cast.reach)
+		for enemy in TARGETS.in_shape(b.enemies, field.position, cast.direction, cast.effect_radius, false, true):
+			b._hits.append({"target":enemy, "context":context})
+		_publish_vortex(field, "detonated", float(cast.effect_radius), int(cast.context.cast), str(cast.context.ability))
+		fields.remove_at(i)
+		detonated = true
+	return detonated
+
+func _pull_field(field: Dictionary, delta: float) -> void:
+	var b := battle()
+	for enemy in b.enemies:
+		# Released charges follow their committed path; a vortex can gather them afterward.
+		if enemy.dead or not enemy.targetable or enemy.rank == "boss" or enemy.mass == INF or enemy.active_remaining > 0: continue
+		var from: Vector2 = enemy.position
+		var gap: Vector2 = field.position - from
+		var distance := gap.length()
+		if distance <= 1.0 or distance > field.radius + enemy.radius: continue
+		var step := float(field.pull_speed) * delta / float(enemy.mass) * minf(1, distance / 35.0)
+		var point := from.move_toward(field.position, step)
+		var hit := SPACE.motion_contact(from, point, enemy.radius, b.solid_obstacles)
+		if not hit.is_empty(): point = hit.position + hit.normal * 0.05
+		if point.is_equal_approx(from): continue
+		enemy.position = point
+		b.add_presentation_fact({"kind":"vortex_pull", "key":field.key, "source":field.source, "ability":field.context.ability,
+			"cast":field.context.cast, "enemy_id":enemy.id, "rank":enemy.rank, "origin":from, "position":point,
+			"center":field.position, "direction":gap.normalized(), "radius":field.radius, "time":b.director.elapsed})
+
+func _field_fact(field: Dictionary) -> Dictionary:
+	return {"key":field.key, "kind":"vortex_zone" if field.pull_speed > 0 else "field", "source":field.source,
+		"ability":field.context.ability, "cast":field.context.cast, "remaining":maxf(0, field.life), "radius":field.radius,
+		"position":field.position, "direction":field.direction, "value":field.pull_speed}
+
+func _publish_vortex(field: Dictionary, phase: String, radius: float = -1.0, cast_id: int = -1, ability_id: String = "") -> void:
+	var b := battle()
+	var event := _field_fact(field)
+	event.phase = phase
+	event.time = b.director.elapsed
+	if radius >= 0: event.radius = radius
+	if cast_id >= 0: event.cast = cast_id
+	if not ability_id.is_empty(): event.ability = ability_id
+	b.add_presentation_fact(event)
 
 func _pulse_field(field: Dictionary) -> void:
 	var b := battle()
@@ -486,6 +734,7 @@ func status(id: String) -> Dictionary:
 	var core: String = state.trait
 	if core.is_empty():
 		if state.windows.has("guard"): core = "guard"
+		elif state.windows.has("projectile_guard"): core = "projectile_guard"
 		elif state.windows.has("temper"): core = "temper"
 		elif actor.shield > 0: core = "shield"
 	result.core = core
@@ -512,6 +761,11 @@ func status(id: String) -> Dictionary:
 			if not window.is_empty(): result.remaining = float(window.life); result.value = float(window.charges) if core == "guard" else float(window.life)
 		"shield": result.label = "护盾"; result.value = actor.shield; result.max = actor.stats.hp * 0.35
 		"curse": result.label = "咒伤"; result.detail = "命中施咒"
+		"projectile_guard":
+			var window: Dictionary = state.windows.projectile_guard
+			result.label = "截弹"
+			result.remaining = float(window.life)
+			result.value = float(window.charges)
 	result.windows = []
 	for key in state.windows:
 		var window: Dictionary = state.windows[key]
@@ -526,6 +780,7 @@ func clear() -> void:
 	fields.clear()
 	spread_targets.clear()
 	spark_casts.clear()
+	projectile_guardians.clear()
 	last_payer = ""
 
 # Detached snapshots. Stable keys identify real state instances; renderer owns all aging/transition art.
@@ -553,9 +808,13 @@ func presentation_states() -> Array[Dictionary]:
 	for account in refunds:
 		result.append({"key":"refund:%s:%s:%d" % [account.owner,account.payer,int(account.get("cast",0))],"kind":"refund","source":account.owner,"recipient":account.payer,"ability":str(account.get("ability","")),"remaining":account.life,"value":account.balance,"position":b.position})
 	for field in fields:
-		result.append({"key":"field:%s:%d" % [field.source,int(field.context.cast)],"kind":"field","source":field.source,"ability":field.context.ability,"cast":field.context.cast,"remaining":field.life,"radius":field.radius,"position":field.position,"value":0.0})
+		result.append(_field_fact(field))
 	for enemy in b.enemies:
 		if enemy.dead or not enemy.targetable: continue
+		if enemy.hp_owner == null and enemy.max_poise > 0:
+			result.append({"key":"poise:%d" % enemy.id, "kind":"poise", "target_id":enemy.id, "rank":enemy.rank,
+				"position":enemy.position, "poise":enemy.poise, "max_poise":enemy.max_poise,
+				"stagger_remaining":enemy.stagger_remaining, "immunity_remaining":enemy.poise_immunity_remaining})
 		if enemy.slow_time > 0 and enemy.slow > 0:
 			result.append({"key":"slow:%d" % enemy.id,"kind":"slow","source":"","target_id":enemy.id,"remaining":enemy.slow_time,"value":enemy.slow,"position":enemy.position})
 		for layer in curses.get(enemy.id,[]):

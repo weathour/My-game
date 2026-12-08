@@ -1,0 +1,18 @@
+{
+  "core_characters": ["JIA", "F08", "M04", "M03", "F02", "F03"],
+  "boss_poise": {"B12": [140], "B18": [145, 182]},
+  "stagger_seconds": 2.5,
+  "stagger_damage_multiplier": 1.45,
+  "wall_stun_seconds": 0.6,
+  "battle_level_up_hp_ratio": 0.35,
+  "battle_level_up_mp_ratio": 0.45,
+  "combat_profile_updates": {
+    "M03_guard": {"kind": "WARD", "mechanic": "barrier"},
+    "M03_field": {"kind": "THRUST", "mechanic": "shield_charge"},
+    "M03_support": {"kind": "WARD", "mechanic": "barrier"},
+    "M04_bind": {"kind": "NOVA", "mechanic": "vortex_detonate"},
+    "M04_support": {"kind": "NOVA", "mechanic": "field"},
+    "F02_riposte": {"kind": "THRUST", "mechanic": "parry_dash"},
+    "F02_support": {"kind": "WARD", "mechanic": "projectile_guard"}
+  }
+}

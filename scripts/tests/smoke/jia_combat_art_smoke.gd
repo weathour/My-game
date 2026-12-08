@@ -106,7 +106,8 @@ func run() -> void:
 	var ring: Dictionary = {}
 	for effect in b.effects:
 		if effect.get("ability","") == "jia_sweep": ring = effect
-	expect(not ring.is_empty() and ring.radius == 150 and ring.kind == "ring", "sweep keeps actual combat radius")
+	var sweep: Resource = C.definition("JIA").manual[0]
+	expect(not ring.is_empty() and ring.radius == sweep.reach and ring.kind == "ring", "sweep ring uses the current combat radius")
 	view.refresh()
 	b.set_paused(true)
 	view.canvas.refresh(false)

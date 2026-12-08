@@ -24,7 +24,7 @@ func run() -> void:
 	quit(0 if failures == 0 else 1)
 
 func team(state: RefCounted, route_name: String) -> void:
-	var priorities: Array = ["N16","N17","F11","N07","N01","N04"] if route_name == "short" else ["F11","N07","N16","F05","F06","F02","N13","N17","N01"]
+	var priorities: Array = ["N16","N17","F11","N07","N01","N04"] if route_name == "short" else ["F11","F03","N16","N07","F05","F06","F02","N13","N17","N01"]
 	if route_name == "shield": priorities = ["F03","F07","N16","N17","F11","N07","N01"]
 	var selected: Array = []
 	for id in priorities:
@@ -37,7 +37,7 @@ func team(state: RefCounted, route_name: String) -> void:
 func reward(state: RefCounted, route_name: String, choices: Array) -> void:
 	if state.data.pending.is_empty(): return
 	var draft: Dictionary = state.data.pending.duplicate(true)
-	var priorities: Array = ["N16","N17","F11","N07","N01","N04","F07","F08","F02","F04","F06","F09","F10"] if route_name == "short" else ["N07","F11","N16","F05","F08","F06","F02","N13","F10","F07","N01","N17"]
+	var priorities: Array = ["N16","N17","F11","N07","N01","N04","F07","F08","F02","F04","F06","F09","F10"] if route_name == "short" else ["F03","F11","N16","N07","F05","F08","F06","F02","N13","F10","F07","N01","N17"]
 	if route_name == "shield": priorities = ["F03","F07","N16","N17","F11","N07","N01","N04","F08","F06","F09"]
 	for id in draft.candidates:
 		if id not in priorities: priorities.append(id)
@@ -99,6 +99,11 @@ func real_campaign(route_name: String) -> void:
 		var switch_requests := 0
 		var elapsed := 0.0
 		var field := 3 if "iron_armor" not in state.data.inventory or "long_spear" not in state.data.inventory or "frost_jade" not in state.data.inventory else (1 if short_path else 2)
+		# Spend the real supply field when carrying low resources into a fight.
+		# The route still faces every selected battle and uses its earned roster.
+		if route_name == "explore" and field != 3:
+			var leader: RefCounted = battle.current()
+			if leader.hp < leader.stats.hp * 0.6 or leader.mp < leader.stats.mp * 0.18: field = 0
 		var level_events: Array = []
 		for frame in 27000:
 			if not battle.outcome.is_empty(): break
@@ -109,11 +114,13 @@ func real_campaign(route_name: String) -> void:
 			if frame % 30 == 0 and not strategy_switch:
 				if route_name == "shield": spell_requests += shield_skills(battle,frame)
 				else: battle.request_skill(0); battle.request_skill(1); spell_requests += 2
-			if battle.current().hp < battle.current().stats.hp * .25:
+			if battle.current().hp < battle.current().stats.hp * (.4 if route_name == "explore" else .25):
 				for slot in battle.members.size():
 					var actor: RefCounted = battle.characters[battle.members[slot]]
 					if not actor.dead and actor.hp > actor.stats.hp * .55:
-						battle.request_switch(slot-battle.active); switch_requests += 1; break
+						battle.request_switch(1 if posmod(slot - battle.active, battle.members.size()) == 1 else -1)
+						switch_requests += 1
+						break
 			battle.tick(1.0/60.0,movement)
 			observe_metrics(battle, metrics)
 			elapsed += 1.0/60.0

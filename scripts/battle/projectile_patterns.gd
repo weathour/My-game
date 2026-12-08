@@ -57,12 +57,13 @@ static func emit(entry: Dictionary, actor: Vector2, result: Dictionary) -> void:
 		var bullet: Dictionary={"position":entry.origin,"velocity":Vector2.RIGHT.rotated(angle)*speed,"life":lifetime,"hostile":true,
 			"move_id":entry.move_id,"damage":entry.damage,"source":entry.source_id,"source_id":entry.source_id,"definition_id":entry.definition_id,
 			"form_index":entry.form_index,"action_serial":entry.action_serial,"burst_index":entry.burst,"visual_id":entry.visual_id,
-			"new_this_tick":true,"hit_radius":clampf(float(pattern.get("hit_radius",5.0)),.5,16.0),"warning_policy":"none","bullet_style":str(pattern.get("bullet_style","orb"))}
+			"new_this_tick":true,"hit_radius":clampf(float(pattern.get("hit_radius",5.0)),.5,16.0),"warning_policy":"none","bullet_style":str(pattern.get("bullet_style","orb")),
+			"clearable":bool(pattern.get("clearable", true)), "bullet_index":index}
 		if pattern.has("bullet_color"): bullet.bullet_color=pattern.bullet_color
 		result.projectiles.append(bullet)
 
 static func _inherit(pattern: Dictionary, action: Dictionary) -> Dictionary:
 	var result:=pattern.duplicate(true)
-	for key in ["hit_radius","bullet_style","bullet_color","speed","life","burst_count","burst_interval","angle_step","angle_offset","aim_each_burst"]:
+	for key in ["hit_radius","bullet_style","bullet_color","speed","life","burst_count","burst_interval","angle_step","angle_offset","aim_each_burst","clearable"]:
 		if not result.has(key) and action.has(key): result[key]=action[key]
 	return result
