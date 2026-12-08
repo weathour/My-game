@@ -24,6 +24,9 @@ jobs:
       - name: Install Python check dependencies
         run: python3 -m pip install -r scripts/requirements-checks.txt
 
+      - name: Check smoke result recovery
+        run: python3 scripts/tests/checks/check_project_reuse.py self-test
+
       - name: Install Godot
         run: |
           archive="$RUNNER_TEMP/godot.zip"

@@ -1,7 +1,7 @@
 extends Node2D
 ## Presentation-only friendly counterpart for the shared human-form sprite sheets.
 const ROOT := "res://assets/enemies/baimen/"
-const ACTION := preload("res://scripts/ui/chronicle/actor_action_presentation.gd")
+const ACTION := preload("res://scripts/ui/chronicle/presentation/actor_action_presentation.gd")
 
 @export var human_id := "B18_human"
 var sprite: AnimatedSprite2D

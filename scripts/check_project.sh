@@ -51,20 +51,20 @@ run_godot_preflight() {
 # Recovery is explicit and fails closed if any shared source/resource or the
 # original evidence changed. The default full check path remains unchanged.
 if [[ -n "${PROJECT_CHECK_REUSE_MANIFEST:-}" ]]; then
-  python3 scripts/tests/check_project_reuse.py check --manifest "$PROJECT_CHECK_REUSE_MANIFEST" --godot "$GODOT_BIN"
-  python3 scripts/tests/check_project_reuse.py self-test
+  python3 scripts/tests/checks/check_project_reuse.py check --manifest "$PROJECT_CHECK_REUSE_MANIFEST" --godot "$GODOT_BIN"
+  python3 scripts/tests/checks/check_project_reuse.py self-test
 fi
 
 echo "== Python project checks =="
-python3 scripts/tests/check_docs_links.py
-python3 scripts/tests/check_project_config.py
-python3 scripts/tests/check_graph_update_self_test.py
-python3 scripts/tests/check_smoke_log_self_test.py
-python3 scripts/tests/check_architecture_contract.py
-python3 scripts/tests/check_story_content.py
-python3 scripts/tests/check_chronicle_cast_art.py
-python3 scripts/tests/check_jia_campaign_art.py
-python3 scripts/tests/check_zhang_liao_summon_art.py
+python3 scripts/tests/checks/check_docs_links.py
+python3 scripts/tests/checks/check_project_config.py
+python3 scripts/tests/checks/check_graph_update_self_test.py
+python3 scripts/tests/checks/check_smoke_log_self_test.py
+python3 scripts/tests/checks/check_architecture_contract.py
+python3 scripts/tests/checks/check_story_content.py
+python3 scripts/tests/checks/check_chronicle_cast_art.py
+python3 scripts/tests/checks/check_jia_campaign_art.py
+python3 scripts/tests/checks/check_zhang_liao_summon_art.py
 python3 scripts/tools/build_battle_sprite_bounds.py --check
 
 if [[ -n "$GODOT_BIN" ]]; then
@@ -100,7 +100,7 @@ if [[ -n "$GODOT_BIN" ]]; then
     log="$CHECK_LOG_DIR/${name}.log"
     if [[ -n "${PROJECT_CHECK_REUSE_MANIFEST:-}" ]]; then
       local reuse_status=0
-      python3 scripts/tests/check_project_reuse.py reuse --manifest "$PROJECT_CHECK_REUSE_MANIFEST" \
+      python3 scripts/tests/checks/check_project_reuse.py reuse --manifest "$PROJECT_CHECK_REUSE_MANIFEST" \
         --godot "$GODOT_BIN" --script "$script" --output-log "$log" || reuse_status=$?
       if [[ "$reuse_status" == 0 ]]; then return; fi
       if [[ "$reuse_status" != 3 ]]; then exit "$reuse_status"; fi
@@ -122,7 +122,7 @@ if [[ -n "$GODOT_BIN" ]]; then
       echo "${name^^}_FAILED"
       exit 1
     fi
-    if ! python3 scripts/tests/check_smoke_log.py "$script" "$log"; then
+    if ! python3 scripts/tests/checks/check_smoke_log.py "$script" "$log"; then
       exit 1
     fi
   }
@@ -162,7 +162,7 @@ if [[ -n "$GODOT_BIN" ]]; then
     for name in chronicle_enemy_pack_smoke chronicle_music_pack_smoke chronicle_story_pack_smoke chronicle_combat_feedback_pack_smoke; do
       external_script="$pack_dir/$name.gd"
       log="$CHECK_LOG_DIR/$name.log"
-      cp "scripts/tests/$name.gd" "$external_script"
+      cp "scripts/tests/pack/$name.gd" "$external_script"
       echo "== Godot $name against isolated main pack from empty cwd =="
       if ! (
         cd "$empty_dir"
@@ -172,7 +172,7 @@ if [[ -n "$GODOT_BIN" ]]; then
         echo "${name^^}_FAILED"
         exit 1
       fi
-      if ! python3 scripts/tests/check_smoke_log.py "$external_script" "$log"; then
+      if ! python3 scripts/tests/checks/check_smoke_log.py "$external_script" "$log"; then
         exit 1
       fi
     done
@@ -182,18 +182,14 @@ if [[ -n "$GODOT_BIN" ]]; then
   # shared export, with no source project available to satisfy res:// loads.
   run_pack_smokes
 
-  for smoke in scripts/tests/*_smoke.gd; do
-    [[ "$(basename "$smoke")" == "chronicle_enemy_pack_smoke.gd" ]] && continue
-    [[ "$(basename "$smoke")" == "chronicle_music_pack_smoke.gd" ]] && continue
-    [[ "$(basename "$smoke")" == "chronicle_story_pack_smoke.gd" ]] && continue
-    [[ "$(basename "$smoke")" == "chronicle_combat_feedback_pack_smoke.gd" ]] && continue
+  for smoke in scripts/tests/smoke/*_smoke.gd; do
     run_smoke "$smoke"
   done
 
 fi
 
 if [[ -n "${PROJECT_CHECK_REUSE_MANIFEST:-}" ]]; then
-  python3 scripts/tests/check_project_reuse.py check --manifest "$PROJECT_CHECK_REUSE_MANIFEST" --godot "$GODOT_BIN"
+  python3 scripts/tests/checks/check_project_reuse.py check --manifest "$PROJECT_CHECK_REUSE_MANIFEST" --godot "$GODOT_BIN"
 fi
 
 if [[ -f graphify-out/graph.json ]] && command -v graphify >/dev/null 2>&1; then

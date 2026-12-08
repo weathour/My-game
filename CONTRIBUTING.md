@@ -12,7 +12,11 @@ python3 -m venv /tmp/my-game-checks-venv
 python3 -m pip install -r scripts/requirements-checks.txt
 ```
 
-After code changes, run the headless Godot startup, relevant focused checks and `./scripts/check_project.sh`. Set `GODOT_BIN` when necessary. For documentation changes, run `python3 scripts/tests/check_docs_links.py` and `git diff --check`. Automated results do not substitute for playtesting or audio review.
+After code changes, run the headless Godot startup, relevant focused checks and `./scripts/check_project.sh`. Set `GODOT_BIN` when necessary. For documentation changes, run `python3 scripts/tests/checks/check_docs_links.py` and `git diff --check`. Automated results do not substitute for playtesting or audio review.
+
+Python checks are under `scripts/tests/checks/`. The runner executes source tests from `scripts/tests/smoke/` and runs `scripts/tests/pack/` against an exported PCK from an empty directory. Run `python3 scripts/tests/checks/check_project_reuse.py self-test` when changing smoke discovery or recovery. Keep frozen regression inputs and art digests in `scripts/tests/fixtures/`. Art checks use the locked digests on every run and also verify the original masters when `design/` is present.
+
+Manual test tools are under `scripts/tests/tools/`. The roster art preview writes to `artifacts/test-captures/roster-art-preview/` by default. Pass `-- --out=/absolute/path` after the script path to override the destination.
 
 Use reviewable changes and record meaningful checks and limitations. Do not create a Graphify index unless explicitly requested.
 

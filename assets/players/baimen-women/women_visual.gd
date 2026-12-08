@@ -2,7 +2,7 @@ extends Node2D
 ## Pure presentation: identity-specific sheets, fixed feet, successful cast events.
 const C := preload("res://scripts/content/combat_catalog.gd")
 const A := preload("res://scripts/content/ability_definition.gd")
-const ACTION := preload("res://scripts/ui/chronicle/actor_action_presentation.gd")
+const ACTION := preload("res://scripts/ui/chronicle/presentation/actor_action_presentation.gd")
 const CLIPS := [[&"idle", 4, 5.0, true], [&"run", 8, 11.0, true], [&"attack", 4, 16.0, false], [&"cast", 4, 10.0, false]]
 @export var character_id := "F02"
 @export_range(0, 3) var attack_contact_frame := 1

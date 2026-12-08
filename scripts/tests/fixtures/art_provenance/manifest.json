@@ -1,0 +1,927 @@
+{
+  "schema": 1,
+  "baimen_women": {
+    "master_manifest": "design/baimen-women-20261028/manifest.json",
+    "master_manifest_sha256": "fe4dc3852aecdbccf67ffc0e2e7b69ca88d0c657f88fb999c48c45ab518a7c8f",
+    "characters": [
+      {
+        "id": "F03",
+        "path": "source/F03-tianxiu-master-v1.png",
+        "runtime": "assets/ui/chronicle/characters/F03-standing.png",
+        "sha256": "8acff761e85bf6214a4fe9750ae6e5d0bdad5d394d960d8167bd607309690504",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      {
+        "id": "F07",
+        "path": "source/F07-masanniang-master-v1.png",
+        "runtime": "assets/ui/chronicle/characters/F07-standing.png",
+        "sha256": "19965050c253d2fca22c483c93db260a2057f12fb677378d2f0c760db57763d1",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      {
+        "id": "F04",
+        "path": "source/F04-qianqiluo-master-v2.png",
+        "runtime": "assets/ui/chronicle/characters/F04-standing.png",
+        "sha256": "8a81492a5201ede7c69851efe6a25a174c26bad68da8d1f96d226e36e18c732c",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      {
+        "id": "F05",
+        "path": "source/F05-zhuqingheng-master-v1.png",
+        "runtime": "assets/ui/chronicle/characters/F05-standing.png",
+        "sha256": "c7ab81f5651026fe2b6aa3fd6ca4bbb86d99d4686bcef661c913a4d5447c5b6e",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      {
+        "id": "F08",
+        "path": "source/F08-taoxiaoman-master-v1.png",
+        "runtime": "assets/ui/chronicle/characters/F08-standing.png",
+        "sha256": "ca5fc82c30752059627a266d5c4e7e922bcbd5286162d932609c292cfc99a6d0",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      {
+        "id": "F09",
+        "path": "source/F09-liuwanqing-master-v1.png",
+        "runtime": "assets/ui/chronicle/characters/F09-standing.png",
+        "sha256": "47c365f70a275ab2eb5c73d59a2b679e99a749ecef2a97e09ea10cd06e65e408",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      {
+        "id": "F02",
+        "path": "source/F02-leina-master-v2.png",
+        "runtime": "assets/ui/chronicle/characters/F02-standing.png",
+        "sha256": "7a06e8784ab5f80c0dcf6d9efbab41e9f66fd17e0a08e807f9b981882bd2f7d9",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      {
+        "id": "F06",
+        "path": "source/F06-qinyan-master-v1.png",
+        "runtime": "assets/ui/chronicle/characters/F06-standing.png",
+        "sha256": "06ccdb4544a34f77f3eddb45a3cecebc74e558054cafb7d8e31947e0addb7743",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      {
+        "id": "F10",
+        "path": "source/F10-luzhiwei-master-v1.png",
+        "runtime": "assets/ui/chronicle/characters/F10-standing.png",
+        "sha256": "d3adaccc0acf5f35cf233244568203d778061747b9fc3d2a6fdadd9362562e25",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      }
+    ]
+  },
+  "chronicle_cast": {
+    "master_root": "design/skill-presentation-20261105/characters",
+    "characters": {
+      "M07": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "b015673a47d08e4193a2a3b6392480185c4def73aa4b8349e338cc3274e09a56",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 241
+          }
+        },
+        "exports": {
+          "actor.aseprite": "6cb398595be4c20fbb03157e1c81626e7dd23caf44e5ea5ddece68f699b91888",
+          "attack.aseprite": "c32646c038051b4f21acce3ad698855112eef836584cdaa43860040898462284",
+          "attack.png": "27655bafcca6809f8324c128e8307fee67c98a08969bdab61249ae3f13f1a10f",
+          "head.aseprite": "bfeb612397d5e9d65f7c3da4ee9b1095d6bab009b6823279dcfe96850b319653",
+          "head.png": "c4760051f17002b8cef7a23f6d5e569a0dae9c881aa26db04b202429106ff920",
+          "hit.aseprite": "c1cd36aff606dfd2903249d9755bc4cfeff179e949af9d4a1d6203d410ac2d3e",
+          "hit.png": "0d8a9f5012c55048e167f271af92fcdc9c95d7eb518d7e54e145bb6568812abd",
+          "idle.aseprite": "89cef114d4906f6384661711d437879fd0ffea8e61352e8f7f9785a0a4129b37",
+          "idle.png": "607031ba8134a8c3513650e8a77abec9f4c50f47d8cc307e3eed1177ec61c717",
+          "manifest.json": "37712a88747a5b602a073fb1e393ccce64af725a690b0e71ae75298212d649dc",
+          "move.aseprite": "a15218f7c8a02370b24f2353ef6049352a47b3e62f61ff33db989c42ede9b11e",
+          "move.png": "7bb115d735699dbcc31fcbcc13563c45b01052896fe5d76ba4faec5b2b6308f0",
+          "special.aseprite": "0eea6e6316739e6344d30eeb4d911e593269a75e173e7a7b2ad57a1ee3d0ab44",
+          "special.png": "1326558270ea39b3fb80759570268d3fc1545ef619e12b153b2108b104455193"
+        }
+      },
+      "M08": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "7351ee0cf463079b073df7042ae3121a871f7ef4fc703d9e8ddd4f260354bcec",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 239
+          }
+        },
+        "exports": {
+          "actor.aseprite": "96ea9d6991ac968d97eb0665d054e750526623b2d97790aa1f08087ceff7b1b8",
+          "attack.aseprite": "d71896614996c87a09556589e84a20a0a8bd6b8e54dc8aa21ee4c7dc9d7b2e75",
+          "attack.png": "02f943316cbb0c8ff81382f545ff3306b735e4126c93d8d8b8cc7b3b1bbf6ca0",
+          "head.aseprite": "7835fc1668a132c432a2b6db29bd55ec52cb98ac4f3c0cace8e2ecdd104b52cd",
+          "head.png": "3b6272abb793292cbac7497bbb034666cb96a8b3ff0f612a1d821ecb526a6558",
+          "hit.aseprite": "2137d7ad5f97ac9834d40b633774f9d30dc5e201fd02e370063b9b88ce73c099",
+          "hit.png": "e55ec8383eb207c9a655e42f98cbb6023b48fbe3b011d6f07386f4bab65ba3ca",
+          "idle.aseprite": "91d4300c6b1f6f72260e8828cd5748733a1c83fa2c4320ed94abccbb8f976179",
+          "idle.png": "df010a69e807875901ae3e796f60ba21614f4ab279b7497b090d136e59510bb1",
+          "manifest.json": "d12906a4968481682a9abf839ec63ddd3b5eee75ce2733e56e2d6e57b6f0ff0f",
+          "move.aseprite": "74d72c26c986a867ac34eeb05e1c4b56b636c55376d8c06a0deaebb9c720ace8",
+          "move.png": "4029edaf602479de714205b3c59b763beeac61963240f01ce109feff64466abd",
+          "special.aseprite": "b706d8e3fedc5daaad6ece1a0d94ea5e59b5a73d85d81027dc810d00cf08b5ef",
+          "special.png": "30f03817c4bdd9ce07a7ee7cb5b98043b014cfeeea28e59bad54cf0d3ee484c3"
+        }
+      },
+      "F01": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "c18e739842d6843412a1ec3e4502a6744f0cb9f86899f51c3b2b137a0ed917df",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 238
+          }
+        },
+        "exports": {
+          "actor.aseprite": "418551369c8d879601f3818caf1dac0bf916ed53c5d04c9ee15022fbec0dc2e1",
+          "attack.aseprite": "55c0c4c2533a39defd629354f0ba7b7bfd87e85610a17fbd2a059fc0fb83e650",
+          "attack.png": "98842f31e3600878df3ec0c0a280018f37937224d0f053659590423b47519885",
+          "head.aseprite": "f674a16d6b53b10469d19e774a1a0a37c1210ecd8dbea7be527ed259b5351afe",
+          "head.png": "6b57dfdf8a49f6add7b20eef6967c465fe5107d9e7672c521e4ca6b43eec1954",
+          "hit.aseprite": "065aada95c00fc3cd4d17277cdd52963f3ab9f5349f1c2c61424b5cca4c029a0",
+          "hit.png": "ac66fc214f04415fa0d4a96d4260ed9e814ab94cd8e7611c63aac829a8522b40",
+          "idle.aseprite": "278fd35c432c1d91ab8df4df14a4b194c5a4287b4e8969ffe7f630879fc7b4ec",
+          "idle.png": "84cd4f78052350fe2c796db26d4c2acc6597c21d2f0ffdc2e8897f1fde3a309a",
+          "manifest.json": "baf5e51fc2f59a4cba0c2a814c6010af5c855cbf887466cd132efb4b386f959f",
+          "move.aseprite": "380079bc98c3b5fd43f02924d201ffce40ddc69992d7521f031d3855f9252091",
+          "move.png": "057b808ddacd4c9e98a4529ca818a1ad268193ed254a9244d982ce80f7378d52",
+          "special.aseprite": "4217d586e91c5cb1ef81c79e317db16c4c59745f55ee4e8221f5eaa05e93fe56",
+          "special.png": "f7efb6cc6af2e685ae6ecf54e933ba08d0884f625d428861ee5e1758734892ee"
+        }
+      },
+      "F11": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "96fb9b5d53dcde36714dd0a969efb4669e2df3ea7dbb5ac66b633fc274bd1c04",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 222
+          }
+        },
+        "exports": {
+          "actor.aseprite": "824465b8224464354a824c2c3246c3857f07f36113b65b4e2654d3f02cb01dd4",
+          "attack.aseprite": "e1544bd77251750d4afe9b9109b9d37dff1b04e1e882851ebfab1f6b7e7045cf",
+          "attack.png": "5c890148d4949d7dd8cf9474d0b510cdedcb73f63690da282a67de458aab6422",
+          "head.aseprite": "96f00d7d150740fda875ac13c8e0aa247915d96f6ef3ca92d22656c67047a01c",
+          "head.png": "b91f58dfc07401d72509ae9fdc748132075aacaf9bc7b5a4943833d24e461aa8",
+          "hit.aseprite": "8b63b12e85fae56d7cdb20cefd386aa4b2eca67b56e03a3cf65a8c46d72a2a7b",
+          "hit.png": "3290ce9f1b0e2874115f0f2edb550ba189b3f3e7b8e8ae003da7de7192a0ea42",
+          "idle.aseprite": "35aa6c7c81ad598c9d42930fd51753f92ea34b7cc496e6de1dbf8950f3e4b434",
+          "idle.png": "2b67d7b60b90323ca644c32a3d0ec3ce51afa3e5b5ac8ff12f0d363e619c5d3b",
+          "manifest.json": "e207cab4cc14f36ae37cdca4fe4b179dc33da69a28400036e248c321266a55d0",
+          "move.aseprite": "8d07734ceeb7bbaf14b398d7870740b9d647e1120581a072118c11485adff5f2",
+          "move.png": "4ea8851685d9558ff3e533b99ac3d874772943d49b4dca056631ba64d20cee29",
+          "special.aseprite": "c1deeb61b13dd316e4e28ec477d54814a9a0c2314e6939420eba5530b42dba69",
+          "special.png": "396784eb20cd0180d6efa349bcb37ab18dd442baae60227e1c4fdf53e5194bbd"
+        }
+      },
+      "N01": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "8e521bc30a05f8273dd7712b98fbc9bc150580398ff083e6b076a14efe8ad24f",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 259
+          }
+        },
+        "exports": {
+          "idle.png": "04f91ac1395602b3364bf8db87f4e45b173e9015cac972bf77f95113c15ad819",
+          "move.png": "d16c35d31ecd51234bd2621e90d6bb63d7b394763c2be38758d593a36fe146a1",
+          "attack.png": "cbe75f013d731b87cbfbcd112caf77c291e7926f9fb4b070f70a6cda8affbc3f",
+          "special.png": "ea3eaeaa6d660b1f1dab7d6c2a1d2895302a567f526d3d553432e3e7523bf19e",
+          "hit.png": "02bdf788230ebe0524aa8caa5cbe3ddb9a93bedbe0c9e76c108f7346bd6dcdcc",
+          "head.png": "95f0429b1e46b2d51446820a08a794b16b7f21210a60d8384974409d3b40e5f9",
+          "actor.aseprite": "0fbf4cdb40b24153525d425e9f7457c293dcdce35e1f63b7383fa96fcfec3d37",
+          "attack.aseprite": "ae7e148535800a1a5fe4a3f72b803634b3e7dc2e3fc7574f17c68c760f78b1c0",
+          "head.aseprite": "0a68ec50a4c515b48afbe30c65d0a93b0768c82e491eef609369c5b7d9bb7d11",
+          "hit.aseprite": "0a27fba89ad4dbd31f5beb066f4479fc4d27aaf80f5a1283b2863dca2358631a",
+          "idle.aseprite": "26b5d24dd9df7068f9eae1ea2f3ef7afcc8878d171df49cde59669f566182142",
+          "move.aseprite": "4fd56e889ebec83f99d42454454777e354c850ee0c71f48e273d9d5e84058641",
+          "special.aseprite": "b6d8d39b2c81db9621aaba909e32b66f4fd8594026984810e1d5501a7639b191"
+        }
+      },
+      "N02": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "13476089b1237f4dc25e567131b46e8f14f4d5f3e582f64c2972207fdcf15822",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 253
+          }
+        },
+        "exports": {
+          "idle.png": "96073fee646aa626bd7c0fccb27295f13d02236e4de102b4b0f1eac5ef42469e",
+          "move.png": "9aa7de5e54c915f91d5986a26932cc3fec72c147cbe8861794e6e520e13252d5",
+          "attack.png": "8141baf3803eb98b8419bde9ea29799eb9c8b894d033ad22ff21b99c64d32c58",
+          "special.png": "8c8a7f7400b48a227f3508bfdb33cb3e773181ded045dd6da8849894baa08095",
+          "hit.png": "23a80a48f860c37d1c86ec14a5df9a715f93d0e5ccb8fa6e5e4ed4fd38ca1601",
+          "head.png": "8a7632a733d533220e907e98f292791e0bc53e41c43b43e1280dce42701808cb",
+          "actor.aseprite": "b338e41c36f32f4017edb86180797a7ca1a5d9cfa15db18ce98730eac14cce91",
+          "attack.aseprite": "c1baa6a9269be2eef62f7f40e0c4667d29d9415b83bdeda7ba13b39ff158d817",
+          "head.aseprite": "707cfd8592c3cc2289b1e1b0b57b4ae9f3a6e5047560105001aaebe4df3c8ab4",
+          "hit.aseprite": "966ad83354d9ad828f05303c96b29000590b4dfb9132391b44e379fa353676a9",
+          "idle.aseprite": "e53cbb3f2d1345101eae5228c3e0b1c843a3bcd7af1c97875b7060d6dd32f8bb",
+          "move.aseprite": "578ddc1886127596b0ad58ff08d937b9be774145b77572eeed16ff3e04b525f1",
+          "special.aseprite": "a231812dd795beb5c91ae986e52cff1a1ac4c9a42375ecd19246963403102145"
+        }
+      },
+      "N03": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "d34d854ffae9907e8f8836d71555a8649b60bea3f0ee1cb12d27f9246870674b",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 259
+          }
+        },
+        "exports": {
+          "idle.png": "4c7d53d2345690acc317be0e081a4a43489453f3b1631dd2cfb05c35034ac889",
+          "move.png": "1f283f85fed2478d81eb3d762ebfc53d2f99ab774114f5cf31601646b1651be8",
+          "attack.png": "6b8f4a804e601b1ed55ff330b4bb5123b9f8902451050c52fce43126879e51d2",
+          "special.png": "2477c2aef279e7cb29311a465749575721e41b45f1ff2c7f719579f4dffb7515",
+          "hit.png": "7efdd7d105829032417ea3e6e6886f36fc6e76ee59fd91ccb5290a9dda367a55",
+          "head.png": "210c30a30a6a32c4b74034798b13e8841e3b861263edeff1141c6b1b875de85f",
+          "actor.aseprite": "2f8de5ce637465a6304f62a5eca93936ae8bdd588ac796ad7ef5a55d165be67f",
+          "attack.aseprite": "830283ba91e1fd88bdfac3d9166d7152d059038e4f1bf1fa0de050e9f97ec97e",
+          "head.aseprite": "183af960e67a3b3433a976dd769d853c1a9f0ea4665d33d92f28eeaa637895f0",
+          "hit.aseprite": "82fe1de02b75be1d7608d088d8669f45e5f46e5d0a69bd5e73e58a5d5e01a7fb",
+          "idle.aseprite": "8b2efd177f975da5dfa0eca30f7d9eb5cbe3ae08e59bfec8b0158e385bb4f0db",
+          "move.aseprite": "94f14e41ab8bc2964b5a0a08afb9fec375b2d785de98261520c1cf84ebe3e5de",
+          "special.aseprite": "2e3c7b538078ae7c19e5cc4a5e92654c3c74a1ea53abea2f71ea5be983995c19"
+        }
+      },
+      "N04": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "7832388e39c50d44de763301f6674ea29dad45c1bbb9523ad05ac3a325b23def",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 224
+          }
+        },
+        "exports": {
+          "idle.png": "c8388025f080ebe390fa86343ebaa51d8dc713413cf9ef75a657dd9d0f7dad1a",
+          "move.png": "7861066033bb514e19a5ef0893dcd2879931b876ffd200fbd08443eb4bccb298",
+          "attack.png": "d91869bc1ea43686469cc781741626c69c0358f78c54c2ee917404839bd2487a",
+          "special.png": "f4e26cbf797b575dc8e98c15879ae021ff9cc50e6dba5fd8d6fa8778cdeda5cf",
+          "hit.png": "73c59570625e2a3ed36d6fb60305b807d51e7cff5036d26241308e91ce8bb8c1",
+          "head.png": "09276ce4575bde42c169eedfce0a2f50b388002bc938b19058a41784c11231ea",
+          "actor.aseprite": "0ccfe45b26d7cd4b35b3ba072db5c1284a2777cee8e0b2ebc8d98cae92329300",
+          "attack.aseprite": "30fe6eea8a68aef158e76cd083f104666a3d96decefe08e1619e7a5eca62676a",
+          "head.aseprite": "fd6da2d0949a298a03ea89d6dfe39e84c622a6050771d516b438dad2558025c2",
+          "hit.aseprite": "0ad9e104cf518e48dcfe315afdd93803c32d0ecd38af4e8b9e2d165c97f05444",
+          "idle.aseprite": "8cb06ae6b8eb2663e9cadaa26648ef74fa47d5640c5c1686f0f991b31cbf1ee2",
+          "move.aseprite": "591af02391d462dde4bb00bf3645631478908d6fb392bf19aaf3f736806dadf7",
+          "special.aseprite": "8ad5f937fe504d72a544a6cb034e22bc7a89eab7dd384efa816b32ac11ef4ae1"
+        }
+      },
+      "N05": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "87cfd667e17647d57866e80da411b318c9b52868b293e36732defee0b428b398",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 232
+          }
+        },
+        "exports": {
+          "idle.png": "22a6485d94f1e9f094cafdd3e42e7451dbe4ccc1a4182e533e2c6e7a0a5f6f32",
+          "move.png": "ee58e87fce0c1ad6e05bfaff73ff17e0975a28ec839e08b14c743739f073bc61",
+          "attack.png": "1fb0cf9040b68d129c077d120d5a1fb23f4a9ae531804d67f67e79f010bd1490",
+          "special.png": "aba7d216b255998645227ab29def02955fe74c1f895b37382e1bcd964203cb63",
+          "hit.png": "bcc1b17f19a444b601a89abf6d3bbeeff728456e3e41bfe89aa78cac1354ff83",
+          "head.png": "98b652b9ea9062ad803d3248d038c1492b00f5e7863992e0f025235526e818bc",
+          "actor.aseprite": "6c866601a42457770a83df85c4a6709492e0922dbed85621b656a78e9d3a56cc",
+          "attack.aseprite": "3b0ed24cafe2f5d16a721884b4382ed9be221e162a4119c4cc7a14e3c4743a5c",
+          "head.aseprite": "29339445e2bcd2bc24210f3670278012263ba90ceaa4b6a7a454315507bf4fb9",
+          "hit.aseprite": "9300a1d4b44f5e190b50c829a440bcce2ddc054fca0bb7cad08a6ce180f91aea",
+          "idle.aseprite": "05dc6498dc6fd8bfa5c352d0f7c360c7329f2a9e6894bc873e62f5dd02617178",
+          "move.aseprite": "21e96bb74d18796bb14a51c884b2d127ac3071a04394c9c9f410c446fcbc9389",
+          "special.aseprite": "d8d8433a3f85eb16c5e7264d78ca05aaab3148e96eb54288e131681c84ddfaed"
+        }
+      },
+      "N06": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "46092fb84e30c60994acdd9c5cf538ab213f69d2843084187162c3bf4c5d6ec3",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 221
+          }
+        },
+        "exports": {
+          "idle.png": "61c055d904cf06ab5ddf3798d7b97ee80373eff2023461017b084a0afd8723d9",
+          "move.png": "13735f5e1aa58d0f4a3bd6a7f889b3cf336f02df2450fcf7834c624eb03ea69f",
+          "attack.png": "0d0127e640ade2445c2ca72d77386b1e8d5143354b5d176276897db79a78d5b3",
+          "special.png": "b154ff9eb660d31af104dbea3f7a4d2b5bba05ac52570fffcf515b25fdc6f9d2",
+          "hit.png": "3d9e8c3b7f546e1c147186d46c41e9a9204bb88c2087de228625fb86cb5005b9",
+          "head.png": "8809a461da1943959b6d093e106e6b3b4d0b34d94e77c1196f0c2ba8ea4673f7",
+          "actor.aseprite": "34e44b20e661a6d9e7d136c21e363d467b3b640997dfd906af13a02098ea368e",
+          "attack.aseprite": "b82bd1694f96c1c2ecff9168570597401eeebb111381f4bcd414ea882fa08b6f",
+          "head.aseprite": "75740439ddd7e56f19d782a8ddc633c83a6ed363d2d28dc22aefc716ff9e829c",
+          "hit.aseprite": "35d12b21bca4b777daca7e551af75cec72a0e8ae00c964ec74794322f785d6ef",
+          "idle.aseprite": "0548be3311a672a2834b073e4e4507987c03e84b24ea44faa6b06d2a2a0a8228",
+          "move.aseprite": "47626804c5f9d05bbd0e43a36cfe7dacf2b41275df3d959ee3dba62eaf29a2d4",
+          "special.aseprite": "dcfedf586c290e63d73839d28cabbdc507c6e90bdb19335e7a0976ed00f6f487"
+        }
+      },
+      "N07": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "8f90d76b0aa48cb6a79bcbec01decaf2c3e5840980a21aca43d9bd43fa2148af",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 245
+          }
+        },
+        "exports": {
+          "idle.png": "af7ad6adb13e525dc948bbfd211f83b89c0298e75c53f36f4c794ee9ca0d8b04",
+          "move.png": "676b595309a818e1f18a9d1818b14a6ce937d6131faa406712000e38e675a438",
+          "attack.png": "bcce0f9cfbbf131ff9d1ccab004344930557afba4cdc91d687cc52b90aa85136",
+          "special.png": "1fe35fef2061d05cf438fb47a80cc05329c2b4edc592afdd7f30f25d18197921",
+          "hit.png": "1af12e768ba1832fc0a6ffbba291494be7cea34d975fc3ab1ab08bc660d3ffae",
+          "head.png": "54718f7b1b9382aaf40292f503350e4d95af8d502e449c40e481a7bd88c85846",
+          "actor.aseprite": "70b0c946fcc06b666b1524868e906a5c07c293bb3a8c49cabd1123927c6f3a13",
+          "attack.aseprite": "b71526d69d014400e7cec95360aed4ba03ed3e347212007385a5e0855dc7e3bc",
+          "head.aseprite": "f001d43bdd2e07843fbbb84f00cd822656cd67410e4fd095aed34abdcdfebd96",
+          "hit.aseprite": "4d85242335dee3edb0287f89ecd2f67d74dcb13f027a0fd9d7c15c87a44cd0f6",
+          "idle.aseprite": "a513b64481b9c065b2c346fd72d6c09db77b5a90640d305323fa7f80ed8e71d4",
+          "move.aseprite": "9eed6a581f86db4f1029bab350202206bce47ce5d602d892f2a80251bdf22af9",
+          "special.aseprite": "299b386035d28bb1ad1200dda532fb99f228a0d347e5e160a353624a1f66c4d6"
+        }
+      },
+      "N08": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "8c8f4abec0c2fccdd4cd367329c5c08953e0da21dc841b4a063ce0957c3a36eb",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 244
+          }
+        },
+        "exports": {
+          "idle.png": "9329d7b1edc829c00160c5791fec95bde9aeacfc0067f160103a9d663acb2262",
+          "move.png": "5e71784aaacdc410a7a510fc15e30422f9671d5fc68881f9772d811eecf28677",
+          "attack.png": "7119e21485452aa3be6bcc73b4dfdfd82aa052457f13d17fac5450115be183bb",
+          "special.png": "bccb7ef9b84e59f077b316c6c1030d8194c604564eb1e4f9cb225b24a98d5d67",
+          "hit.png": "2e3562d077fd5812f61feeb1dec3ad8f5e4a10adb1a561890c780b241e45d267",
+          "head.png": "575dca63d5844cd535ed147b7f81e3b511485ac6cb55b1471322cb4f6a4c0da9",
+          "actor.aseprite": "b0d3d631d521cc14f21dd5f91d97d1ccdd0ca5545eb946c85910b6bcf2b62fd0",
+          "attack.aseprite": "8a963198d846bf852af15d802c24aca5c442025aef8d3451005d1caf5a9e01a5",
+          "head.aseprite": "893e4d34a805af9dccb0d00c28abf93ef2727a627fad4e1ef3f7c5a863932b03",
+          "hit.aseprite": "6d58a990c554e09d3cff7c0d3a4e544f8b91a7b05d75e022cfc7618a79fcd287",
+          "idle.aseprite": "01ff58f50e65d4d1e2c82351b8fb129c2daa83b883d394bb5723b2d879d4b93a",
+          "move.aseprite": "9c144bbf3b7e9a07104bf8b1f306a73185f919a2b74cdf49833e514007679e4b",
+          "special.aseprite": "e9d2735bf48657f268c5b40fb7ff5b669e47cdb16e53379d6f7716d14f62f657"
+        }
+      },
+      "N09": {
+        "masters": {
+          "source/asset-bundle-v1.png": {
+            "sha256": "9811ed5438ffed27d673f7dbe18a248b9d0b3f51807f265ee9c224c43a030e9e",
+            "size": [
+              1122,
+              1402
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 249
+          }
+        },
+        "exports": {
+          "idle.png": "65b03855cb893c575038159b7dc7564f63c1b92299ca41b1fd56870d702ea408",
+          "move.png": "6430abd71b2041ac510e33a7cf20cac3e19953441745e3e16ca5b81ba71f0c90",
+          "attack.png": "d277c71a1811d7a8ce959020cc358c8f3f48dc53e9df349aafe0f64cccc54a82",
+          "special.png": "d72bda6287ebeba9b61eae1ff1514c83ef51ce08044573219b5d4b6afba8c517",
+          "hit.png": "d282856dcc7888387d5f4cde9d198d42aac449150bee6fd84063431d32d50579",
+          "head.png": "5fc7b713a0789c01f5e8a4b7ad58451bcde43e350efdd756a83a3e50cc176181",
+          "actor.aseprite": "c8900ebc57a778db33061d7e9530a98c3e90a208c024b0e72857e35effba8745",
+          "attack.aseprite": "08e0c238dc6a13c8b7ab1bab0a4ffb557361f490b3a2722678b471389b5d636c",
+          "head.aseprite": "1d31b3d81eee95b5ec9b028dbad3a583aff3b4504710c9180b079811b6a495c9",
+          "hit.aseprite": "f036184fb6dd473468d8d0f8da5001dd2b13b7e43b10a72b849984f5d8276f12",
+          "idle.aseprite": "dfa1adc99f22e8e7205007e2a8051b9bcffe4c9ff00dfbbf4cb09ccbe7bb65f5",
+          "move.aseprite": "03e60f7f4ea6c6c70f70e38be64989e00543af78fbdf74c8735738179b6b8d6b",
+          "special.aseprite": "9fcda578841803479d6d18b7114af763b1ef91d3e3cd5c76e4e2f226878f7e65"
+        }
+      },
+      "N10": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "0f850c218b010500aa6e7ce7be20cd688a60f3cd9feb77d3994c0e9fbca5d69b",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 213
+          }
+        },
+        "exports": {
+          "idle.png": "9852806fb1425c72f8d42e170872784ff3a2859835678e49885e95324a7bf7be",
+          "idle.aseprite": "aa7397aef7ce3a0f1d8f7ccce908e09b8909ac564e29fe902c5e54da84163fd1",
+          "move.png": "72ecbc4a27d44f7b1df7affcca3a264057f81fd2053c82167e24b99269e8974f",
+          "move.aseprite": "56462f14b6f3e9862b7c91172f37016cd2d335de7e6e2f0691a62c1711900048",
+          "attack.png": "5ce25e7309693c5896a28f372e426311eeabc76bb810642415d5e6f3d7fc0ceb",
+          "attack.aseprite": "68fef414320431ddf794ffa4323ec561890eeb6ccf9f19f3329b6b8f96136204",
+          "special.png": "d30653d23bc8e644c164e0cb5f624e46f78e6fecd0de44adfa0434b98fc1f0a0",
+          "special.aseprite": "983bb2be969d5f336bee2ac9f9b4b90f7ba394139dfa9525fcd60e857054e862",
+          "hit.png": "ee6cf90cff6aeebabdc5349eecacc9d980378e99206b6c95f2fcedeb81f05784",
+          "hit.aseprite": "905aef3d00744ed10a64108e85361e7261152f56df58bb34df3186325c0291d0",
+          "actor.aseprite": "9baaba0c9abfd8e5a21b08f12305910ea8a6eb49170610a7f0d8c14b1153d319",
+          "head.aseprite": "4a16700b29025c96444fe0cfaaa6e2f17b75eb0528bafb202352e0bf05e1544c",
+          "head.png": "f845ac40c3f1436096270409e0d4c4568a6833d808f7e2999e17035cac269c2d"
+        }
+      },
+      "N11": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "bc45eff0a1049ecd8771977fea55d73dc7a498e9fa9edf19bd5f5136d3eb06de",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 220
+          }
+        },
+        "exports": {
+          "idle.png": "51a99dd67dd71514df6fffc5a53c29a272e6b077151263372679ccff1b9ab0a6",
+          "idle.aseprite": "f3fa4df261165abc87545e1d6a223cf9a0f458195eec81cfd55f4f6fc9b4cd3e",
+          "move.png": "ba151fc9cef75903591b87dfa1adf8df1ae2eccdb862389223d89e24053b9957",
+          "move.aseprite": "35090a4928d144172e0448603769ab69fafcc7e23e12eb0157104b12202e05f6",
+          "attack.png": "d351f88b72731a3a3c4a97d3b514f4c59acc9ee0f60f019487981dcb084e7eb4",
+          "attack.aseprite": "0c3ec3ff2c2b90bf724eeb3ca7f5cf09131ed38e2c85787663b4ca53113e6681",
+          "special.png": "48ff38c25aa30849cc5f32165f68dafb3a0fd187be43fbe4af86baacbe79b2fa",
+          "special.aseprite": "b369a438e2452f73b0bd0f0209bcbd0dd9408311c00411e62d577a9c7abfcd76",
+          "hit.png": "4bafcaca42ad01c1f8420a46eab61be5ef84316f41645b444e0f382572a11e75",
+          "hit.aseprite": "68213fb30021c15f01c4dcdd9d87cc6e682a1468895a1d03937f57e53f072a19",
+          "actor.aseprite": "14d0cb8264d94ec2c1c7a585cb633f60035ef02a4ac5ebb5431df7f14ade5201",
+          "head.aseprite": "e34ee5f0bb3a8ac088b754e425d944f918906acc66f54dff02a2275240497393",
+          "head.png": "1fb9c8599a56f99666f33fd3ae2b8149ac8e6c0df0cb62f42026ebfb56bdfcfe"
+        }
+      },
+      "N12": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "8876d9b823aec60a3dc390dc4ff572d204ea03d28210a0dadc6ecfb3e37847e5",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 230
+          }
+        },
+        "exports": {
+          "idle.png": "1fc2900a828e25f42cecd96392dbe073b2f671d0ccb633704667663d671acbd2",
+          "idle.aseprite": "0813ae0562616771368b9ff7e0face908c224c3332094487af15c3d6ccce1831",
+          "move.png": "eb8d15d4be246db72cfcef6852dc61424bc5a1662ff4a6eba91a98d43907c6df",
+          "move.aseprite": "0bce0dc9d28a98d4fd9de7822da543b0958b50c14b98e1f12f9021459683a290",
+          "attack.png": "58c6f0a23a4411d87ad857ff01b4cef03f64ece9d1479e675e016e4cade1f2b7",
+          "attack.aseprite": "b255acbd0dee1ed76405dd7de85661683e044c406b208714fe3cd4f0f8287f99",
+          "special.png": "38676b2f59b7917d175fa5204c2db95964dc1740acc0ca1a0cf2f694335827d0",
+          "special.aseprite": "a9de779322b521d2f76a28328299924ac4ee625b28e5427094150a4f2affd307",
+          "hit.png": "8d5267000c2f94adb4d8446ac19049f91d8a0ede6718826947a4b36af436cf88",
+          "hit.aseprite": "5ee492b08fa2f3b4a467045028a8d73d450c8f9fad6def94fbd5d4409b332178",
+          "actor.aseprite": "7bd36754ed82b06d49529915ca7f11bdff15b5d6b742714b0f2ed825794cae4d",
+          "head.aseprite": "0eb6debe57726bbd3ed6d0ced87a0731a65103dfff645da6ab94cd15dc16b682",
+          "head.png": "c18428604b6e081591b600eab6b9bdad1044019752e1f84b99c5f540bfe13819"
+        }
+      },
+      "N13": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "3b260f317df5ae3f0b1632c2cf07ea855640b9b0e2828827353f4e865e1165ad",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 222
+          }
+        },
+        "exports": {
+          "idle.png": "51d8035046be192413869148b6a3948d9ca76f815ed0be869d45038a07598049",
+          "idle.aseprite": "40f7d1253ed6683771a6f0b027f603bb5393915cec312373a0f0ebfb9345dc43",
+          "move.png": "022f7cf664bb64c46b8fad64748daa57a0798564cf346b8b6c8edb5e60a2e7f5",
+          "move.aseprite": "24a45eed4234453baf3954b39839691d243345e4064f7bedcb3d24b73b2fa856",
+          "attack.png": "d6b5c53c913251df7ec8b640df28ce799794c0d7df9c1ab31bae95ebc0d4222b",
+          "attack.aseprite": "b66164180697fd2c2d2e08b10f2094f5432b4a3cd29f91061f347d6f68077e68",
+          "special.png": "7683a106bbe46ad185c1b7506849685939a407b35c9a29bd25c6b9ac1ee90fdc",
+          "special.aseprite": "4636fed75a8e09be1c376781455f822c2db5976f515afb5df505578016bcec05",
+          "hit.png": "f7e8965e61b2b3d3caaa8260d916022d6aed93c8ece084eb1c450e6ee2f75bd8",
+          "hit.aseprite": "69a459518c368bb164f906fa29d92036a556542fea89edd928f8b255cb3bcaf8",
+          "actor.aseprite": "4ee502f7fc8d3b6c198797abd7dbd529b6d88931c71f1bfecc324dadff897e52",
+          "head.aseprite": "1969040672a2134db4f3758990830bd16519fe919664584118b188090086ccc2",
+          "head.png": "eba411dbce17ecf41f9480ad4f2ffe6e08b79cd812e1b8ae1a750ff069462635"
+        }
+      },
+      "N14": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "fd988df8ef5d9108881b5265ea342bfcafaab04a74cea61692cfcd827e3ddbeb",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 226
+          }
+        },
+        "exports": {
+          "idle.png": "89cca02a6c69639d9fe70f92f3e3b5cd51b731507a17855c7c78d49ebdf2c909",
+          "idle.aseprite": "68affe3f3d981519fbf906669562ec7f7bc62dd440b4ea703086d0bf87c05a21",
+          "move.png": "ccedcfb048d703576ffaf1cf899e1428127b74831abd8471eb341904915e8c35",
+          "move.aseprite": "9709ceba1df551ecb6c27561f168857baea428327874811f938d22ed66dce603",
+          "attack.png": "4bdf41e1af138b7bf9f89b2016b43b0b28b4bbbc1f3f06e7400eb669b313760e",
+          "attack.aseprite": "0631cf24b87ec6978beb6639d35ab25a6a10c9943f3558f86d7bc90b427a0d36",
+          "special.png": "15e1d419dfac15f55d1203732257735e05bc9ea428fcf2cea70154228450efc5",
+          "special.aseprite": "2d21e2bb432aae7be853f48edebd47e8cab1089b3ed60101622fb40030c2c96f",
+          "hit.png": "038ea2463a444f9b5e6ee5e94ab32cf99fae618760258ade036a741c3c8533d0",
+          "hit.aseprite": "50001fd662868f42c49cc11c3a711ae6dff4b1e143124062aeb51bc2cc86e9dc",
+          "actor.aseprite": "14e26a39bbeb2439eed6d799a2be278e3b118e219550e6a0d277a20f81790e64",
+          "head.aseprite": "8e95a5b5ae28790df324af9e517034704c4b75e96c31aa75a27068b4c59cd0f0",
+          "head.png": "f0c96b193cb1395fd9da7c2a9a10277db7ff48ae3da8d3775962ca9cb6333128"
+        }
+      },
+      "N15": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "8820a854ab434858b03c010891e68dc561ecbfb02b5174f3e34c5d81220e9cce",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 220
+          }
+        },
+        "exports": {
+          "idle.png": "8204261e1c350377f4e23b800044a1b5490086acc343aa5443ad8e1a1e2dd6f5",
+          "idle.aseprite": "2b69e1f459ca911ae79f729ec2e5b625d3a4c23222d53f2ef422dcfba8f70559",
+          "move.png": "00215f1bf1a9c313f03aeeb58bc74fa23be2622401e55feb6e190b3958b53dd2",
+          "move.aseprite": "a1cb483e057564e14d1997054f6ded7ddad470514f456e9c5ab328bc35fd7a20",
+          "attack.png": "286fae7caf280b895e601ef19417591a991b2b0847384b62cb26fe7b5cbf1f91",
+          "attack.aseprite": "1fe7dcce2e7973231a9d1e932275fd6753357c4dba0b160a875bff6df9fe8415",
+          "special.png": "1e2a8cb25df146ad73a31678d9151e70e5217553c9f57da62162dfc12fe2f00d",
+          "special.aseprite": "af5e856b55873d8e1d9ff4cdc64f47a1c377774767281a656d4de29eb4cbaa69",
+          "hit.png": "f0743a500ca685f1ce70d50c5d2335b3bef5b954c35d34fadcb8d1a11eea376c",
+          "hit.aseprite": "0a57385093cf769059665da1726e1d2b3a4cf912cb948be2f5018e6074f095ec",
+          "actor.aseprite": "2a9bf2feb6376abef3b41220f999a7cb5b22d9408dd1fb920fcffd4d3311e653",
+          "head.aseprite": "e355b9e5ad3188841276ac40c9d8f15d31cdd57dbd64fe9027d16b121910fe36",
+          "head.png": "5405be9d027c3ec2aab57a8e088a956844b5a465e320c69bfbf40a70a86e81f3"
+        }
+      },
+      "N16": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "71b55347f701cbe188366c890261708768a347f6df2234df1a390e2cf4e6f92b",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 227
+          }
+        },
+        "exports": {
+          "idle.png": "b49da331efc70e0e9e6cda9d259502b9dc540d674f25fd240a9c382c17e6990c",
+          "idle.aseprite": "34e2e8298174a79ff3c412d157bdf5eb24ac665b05022d789788930ea1b8b73f",
+          "move.png": "02a63580b51915317baad03afaa7563b656dcce8005af428d9e7bf9919e7887c",
+          "move.aseprite": "72c198a7664ae4d5bbfcad2da48b8ceba573849a9af2ba1a63e5432b5e03e915",
+          "attack.png": "88f95f5a4334826608ba07805e15ef96e55579854c478f8baf30bc1917f72283",
+          "attack.aseprite": "5e606f2a0afc606adfc95f8d824fe15718e54906fa1e51777bff0addf0805d8d",
+          "special.png": "bc6c8338268789fcffbfa9740dc76b9b70241d82ed1d0ee062e9b54487a54c3f",
+          "special.aseprite": "14a72252d93d0ef14dada4a60fd74ceed109511df4edf6f615e02bee612ed8b4",
+          "hit.png": "c48f3bdaed656990f4aa6635b3a87d93dde4ec851d8256d668e7742392d6d914",
+          "hit.aseprite": "bf855d8cb12a5c65d39727ffbc21786c4e6f1dda2e5f9de1019bc07a03d7ece4",
+          "actor.aseprite": "3c30c769b719655adce2d56a93fc952fcc9ed97d3275d596f6a80607b9209e92",
+          "head.aseprite": "61f3481a03dbba8b7786db847e418699d5e253f73e86f55d004ee46d6cfc70a1",
+          "head.png": "b3acf6fc73aa14e6470a1fa2261a7646e0216c2a75dbf6832902a25acee4ef92"
+        }
+      },
+      "N17": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "9cec9197519313699b8f3de6427eb5a566aa32e3da117d89a9c8497c50521bf8",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 231
+          }
+        },
+        "exports": {
+          "idle.png": "e2b98143b477fe00acfabea7da85ee423033c3b47c2c776a2e31a789d9eca0a0",
+          "idle.aseprite": "345282ca8a32d2bf0f056eafb919a9e7042d2a9850c8d6bbda925f23f451b134",
+          "move.png": "aea399242c2ab49316ff9ede4b64f80be51ba94410feeeb9bfc230726fd0b61a",
+          "move.aseprite": "d1c6610874de0f8b72936f8666a140ee3e80aff05e3ed69c522e1e4f390e47f9",
+          "attack.png": "49b846d6e05b7d3508c5b419cadb80b87f6e0ca127a5a11f9cae8ae369e69ece",
+          "attack.aseprite": "ef8bfb6a66e157ccf5784e96c7bfb44aa5d61ec8f34b0178c40d9eb66445f121",
+          "special.png": "e02fd786c9af1761fc31451c2bfc763de6bf7310046a966afc8e71fe40fceeff",
+          "special.aseprite": "ce4ae2e57073b0f4038d56812883ec189661aa78641dde280513db4591933080",
+          "hit.png": "a795d9d317d2833f570004130c293b1c2d1d8edb904df3f217c91e00cd91ba50",
+          "hit.aseprite": "92b585f99f832683c58b8fa0035f74a63e94d25182e0748e83499cb04b94fb9f",
+          "actor.aseprite": "9358764af935392d5dc9be4448b2159efa2964e978d37177f0bf50c4e575abd8",
+          "head.aseprite": "1af04b24ccfc631e31a59c26971491d81f4449da606c1c14fc3f568e2fcabe79",
+          "head.png": "5be8caa8142bed2f6f34390a20e15a6feb8c26d0acf7f1c4e2b8eeffcb376345"
+        }
+      },
+      "N18": {
+        "masters": {
+          "source/combat-bundle-v1.png": {
+            "sha256": "b8e74e39cae7e99cee06f3e2a14d7f950da4fc2dda531c83f05c0c1c3f54661a",
+            "size": [
+              1254,
+              1254
+            ],
+            "mode": "RGBA",
+            "standing_body_height": 231
+          }
+        },
+        "exports": {
+          "idle.png": "c308d06cb8b1b48fed05b27078e52bb64c1b8912a76cdb378dba240a2bba517f",
+          "idle.aseprite": "3d2fc4acdea7cf0625ed5fb0dc33dcce05ba55b32c5503e056ed1eaccafefa19",
+          "move.png": "1fab6a04ded6c00a9d8b6ab57b12c3ec838282cae190164ddbdee5ae860da899",
+          "move.aseprite": "018564abd77754e76b4b966d823e5354667318b8c23d4e6d8750b56064e9b097",
+          "attack.png": "11abc4136d758ace4aae1e1a1b7fe769ddac32e6501d290884f55e282072b5c1",
+          "attack.aseprite": "a9a5eeb45e8d73c34a6b6bd1d90ddb45f9ef6e3c55f92a0749b887697eaf176a",
+          "special.png": "c2d65f1f1e7ce2068511ef6b82603d13007e5d1c29f8715058d9d93c478070e9",
+          "special.aseprite": "3690c18d297695dd4c471ee86f3f22cd0cc6dfbefb51e7b7941929cc42b6d3bd",
+          "hit.png": "d0fffbf254fc59bb6488dabd94f466373635c0f4a70b02d8fae091c49f7f2760",
+          "hit.aseprite": "3fb866a3af4e09c1cbb6de00a74555648b25e9b70daf72c60411165df750fe7c",
+          "actor.aseprite": "1018ab630912dea1b1930da562f1590a1cf570776c15d6f2d5e43ff8eec6dc8c",
+          "head.aseprite": "37ff33a704da744cf57a53eaa521bb96c382dda15603a2c31a06a2cc79760e99",
+          "head.png": "65f7d6c41a1dfda34295cf4a6a8fae03b8e57ac9b2a54fd2995fb69fdfc8db77"
+        }
+      }
+    }
+  },
+  "jia_campaign": {
+    "standing_master": "design/jia-lord-combat-20261105/jia-lord-campaign-v2.png",
+    "standing_runtime": "assets/ui/chronicle/characters/JIA-campaign-standing.png",
+    "design_records": {
+      "design/jia-lord-combat-20261105/art-export-manifest.json": "0504102e2fce7f64bde81e00f90544a1c672a3faa17e12005a810b4f6055e3e9",
+      "design/jia-lord-combat-20261105/source/measurements.json": "608b516da5258f71a0895a0136684ab2458e2216b9466b08b9f2485f640f4cab"
+    },
+    "masters": {
+      "design/jia-lord-combat-20261105/source/dao-actions-v1.png": {
+        "sha256": "893dfd5800989b20c422dc6be26e3de6ef59e727ce421d436e179f83c40ade83",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      "design/jia-lord-combat-20261105/source/pixel-model-v1.png": {
+        "sha256": "c71bd55a5bcb7eb311e5c9bcec1e805af01a90a5ea132ed6b7ad0f9701fabbc7",
+        "size": [
+          1774,
+          887
+        ],
+        "mode": "RGBA"
+      },
+      "design/jia-lord-combat-20261105/source/portrait/campaign-head-v1.png": {
+        "sha256": "5102309b0d4fe8d2eff6baba009412f87ed3ed5674a0ff1d1cb663afb16686a2",
+        "size": [
+          1254,
+          1254
+        ],
+        "mode": "RGBA"
+      },
+      "design/jia-lord-combat-20261105/source/spear-actions-v1.png": {
+        "sha256": "43b9e719e3d2905b1cace6df5499c7b3d4e75e78c7d5ae76f4d235036161f7a0",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      },
+      "design/jia-lord-combat-20261105/jia-lord-campaign-v2.png": {
+        "sha256": "d0b2f3950fa2287e085037d62764cc86c507128ddc68f651b786fbd7d39bd84d",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA"
+      }
+    },
+    "exports": {
+      "actor.aseprite": "6f5876a997c1e5c3ffec2c5c83c054ab0a3f34eb04d1a98f112b75ff0c66806b",
+      "campaign-head.aseprite": "fbc8989c03293bb353c3a21150b565eba63c95e69b7c49f18fe916de348bdd59",
+      "campaign-head.png": "be637acf39df1fdd3a535225a9285e8e72feeaef42a8ef7377a5815cfc2fc6b8",
+      "dao-attack.aseprite": "55fa0e4eb16677809ba1d6773bbaa296d2163b2430cb66e3263e50b12b05af89",
+      "dao-attack.png": "756add418edb117944f75bef2a4de757e62b2f71e223137828cf47f695a70536",
+      "dao-break.aseprite": "ff4d262356b20c53d882b40e324658db63eba40c329cdc15ed960c01d201aeff",
+      "dao-break.png": "cfe8168be581c00a10058cb185b75217b2ec0ddb5654df20159933df35072bab",
+      "dao-idle.aseprite": "91050aee8e21ea67e4aa94408af82118b00b845338960970c0f1a98564a78388",
+      "dao-idle.png": "aabd1d1e947a24dbd07975e9b47c91d565bbf06b300f120ff9bfdb992fb16bfc",
+      "dao-run.aseprite": "1c1aa781615560ae4d80d1eceb93e75f156119cf40b0899678facc13cdbcf5b6",
+      "dao-run.png": "af028b7ca97dbd95ce46ca07f96c8c03abd3d79c7ba7abbf5cbe377572c00d75",
+      "dao-sweep.aseprite": "1afa018a7ab8bbbaac148816cb70ec39f5647dac29670c9c027e34d9588fae25",
+      "dao-sweep.png": "950df211ce0ea6d22562d9ebed972f7fc7e4b7098716e060ef992b0092b10638",
+      "manifest.json": "7e40ae6b2b41b140f6e13580b5e8225ed62abf722555725128da46343b6208e2",
+      "spear-attack.aseprite": "5f788a9faea2209e37e792793d61b583b726d98300047993bc414cf3b0333c0f",
+      "spear-attack.png": "43a1cd8542309b2324c71c549190360fae71c8161a8a00284429329e00123147",
+      "spear-break.aseprite": "be529f8ad8c99efa7ebc743e1f2697688642846c21bd9f5269e2c84f81528898",
+      "spear-break.png": "67f0fd0a814eafbf9c69b0742d8b24a5d5f4f5d13b4d9b6c8e7f77d3d685ba4f",
+      "spear-idle.aseprite": "219f41ea05a8b98204ce544603714d5ba9b3b56173cfad3b68a6f974562cd7ec",
+      "spear-idle.png": "e85b895198bd198f6f3ebf3840c8d4064944f0d814c598a2ee9bb6eeb9efeece",
+      "spear-run.aseprite": "e405920d538ff276c18db2c47296674ffbc7b7739eeb211c5157c86c0610eb79",
+      "spear-run.png": "74392f8a8a72ee11ab2d34c58f16001f88cdb46a72e5837d5674f78f7d2173da",
+      "spear-sweep.aseprite": "f8e71c4d8ce5db5170415c87bf0c7b58640dc8d1e48457eee69f508e528c4523",
+      "spear-sweep.png": "8f48515416520c0b0055a8ee66e6051c2d39b19905509b5041fee7244088d2f2"
+    }
+  },
+  "zhang_liao_summons": {
+    "design_records": {
+      "design/zhang-liao-summons-20261106/art/export-manifest.json": "473e79e9e898d1f2da69ccc42b4b9c486c34f86f894c99e0f717b5cb8d5d360b",
+      "design/zhang-liao-summons-20261106/art/measurements.json": "e6abb59fd95b03da18b5c07b6c6da7408394d62548307b36d9c908effb190f54",
+      "design/zhang-liao-summons-20261106/art/source-index.json": "54d939d4df1f0fdbdfdb3174df820641c05b1604b1d2a6c284d125515f9f4397"
+    },
+    "masters": {
+      "design/zhang-liao-summons-20261106/art/source/B17-order_gaoshun-v1.png": {
+        "sha256": "2f67c795389eafe1fbef7d5e5b3e14826eb151ec8478f34b4fffd45bedeb3cd1",
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/B17-order_chengong-v1.png": {
+        "sha256": "8e432ec8a16d627cb05e50e7f88d914e5625ab77a53366152a160e4b4a55afb9",
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/B17_human-order_gaoshun-v1.png": {
+        "sha256": "39d807ea0969af6ee923f601af6205a94e7b36bf01e659ae26231ec014f53928",
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/B17_human-order_chengong-v1.png": {
+        "sha256": "51ae78b279ebfc42e5651e6f2aa951c33e8f19f336ab3a9c9b3eedaaee6f1b25",
+        "size": [
+          1536,
+          1024
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/M03_WAR-gaoshun-v1.png": {
+        "sha256": "2a6ad054dbb39aa07b6e31740d59491a8dd5f45495db2b1eeff1f86b8567ff3c",
+        "size": [
+          1774,
+          887
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/M03_human-gaoshun-v1.png": {
+        "sha256": "5cb8e8185fb325d0e8d424f8ffd373c4b72be1c38a4c0dae43a3ff9d63b37b2c",
+        "size": [
+          1774,
+          887
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/M04_WAR-chengong-v1.png": {
+        "sha256": "870185016c9c8fc1488a2fdca7d65cbb9ec5fa69d5aefd338d44c52833d3d044",
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/M04_human-chengong-v1.png": {
+        "sha256": "edb11da5900baa52eb9dfea6ff06e019c837be002148258bcf5f25b7cf858ebc",
+        "size": [
+          1086,
+          1448
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/fx-gaoshun_entry-v1.png": {
+        "sha256": "efe5fade43a811b1d14eff0a26893c1c2d77390f9023de38af1dc7acd272357b",
+        "size": [
+          1774,
+          887
+        ],
+        "mode": "RGBA"
+      },
+      "design/zhang-liao-summons-20261106/art/source/fx-chengong_seal-v1.png": {
+        "sha256": "aadb3f8942f4373526a9eb9ae8a5e5f2c10977ad2417c60c21ff5c423d6e5ca2",
+        "size": [
+          1774,
+          887
+        ],
+        "mode": "RGBA"
+      }
+    },
+    "exports": {
+      "B17-actor.aseprite": "17c94c0daf3431c580d4615ef3ec111278e4f848d2e0cff5d460f732b9a7a8dc",
+      "B17-order_chengong.aseprite": "24013e4f819a1a63d62b6bd45277fba31a6ccb899a627173de80178472b03d90",
+      "B17-order_chengong.png": "6835f8a92b83c4bfdec5fd00c291e8303f86dc871bcda0179eac694976666214",
+      "B17-order_gaoshun.aseprite": "59d7b42133ca8ebffacaced54d0e52fd2b1f4270c0dfee9b87d6ea91ab53256b",
+      "B17-order_gaoshun.png": "c3a8e76a187ad9ac411ee5888d4db4eec24aef0eba55e6912006662c4fbf2b1f",
+      "B17_human-actor.aseprite": "2ed10d6491388a8ceb5fdf8338d7fb9821677023e347a1a115c09e49695a9d31",
+      "B17_human-order_chengong.aseprite": "1a5f893d0f118e64f434d79d4d70d76c5ad065248fdc88dd68e7e9b6b6337e98",
+      "B17_human-order_chengong.png": "e505eb1ff98f06c37b72f1f946d8fcac7d8598e2de5d699b69adc843652fd7af",
+      "B17_human-order_gaoshun.aseprite": "b3077948ee15fad9bd0f087d6cccfc3fea764882dafb8a488fca85b6dcd9f85c",
+      "B17_human-order_gaoshun.png": "cc6519cf610ec1399d1aced69015418d0881c515ca7b792ec27630873c5aa4c1",
+      "M03_WAR-actor.aseprite": "6ca9f0acf039de191e73fd27a59204c139b3563531a7cbcfe119a9b9abb6572c",
+      "M03_WAR-gaoshun.aseprite": "0700fda367c32e7a71ce4a483fb4307809d5e917f9c2520f38fdd2e1a49871c5",
+      "M03_WAR-gaoshun.png": "a56ef381cf63dbab4664d4986fef285db4d33fae7e7d25ad8653a830ec73224b",
+      "M03_human-actor.aseprite": "b557d697c96dbab8cb3fc57bd9698f07d33f93de5e908c5caec7c02074800688",
+      "M03_human-gaoshun.aseprite": "ad2a652e050fb464dbdbff6ed607a7704bb87a0f59ceacdff530f965f6b95dd7",
+      "M03_human-gaoshun.png": "1eb9760b3226cf1890a84e741094dc66a2f977028f4d2268ec52f7c426a3be3e",
+      "M04_WAR-actor.aseprite": "f7bfc817e2fde96428867a154c37b1c83bb5f0749b08c2821ab6771d7831e791",
+      "M04_WAR-chengong.aseprite": "93e547a4c5a792acc98fc644a089f6e669f99a247fa821fc17d37cd27369850a",
+      "M04_WAR-chengong.png": "d0aef3518e7a5e95540c32bc91592e82382a5565d792d6a7fdd50068dedeb1d1",
+      "M04_human-actor.aseprite": "852503ef91996a6a7f3f938a510d10da4d5e88af98209e722b4b97bcd0b14088",
+      "M04_human-chengong.aseprite": "25b5060ac8888e34b7165d2e9168e29443769698731a6c20b9563bf549eb963a",
+      "M04_human-chengong.png": "6412ba9053381fc31446446687cf1f1861db51c43401822031b29ad0879dee57",
+      "fx-chengong_seal.aseprite": "231cb3f6f52da2877321791980d9955a4090dd205796e8d9f815088a376935bf",
+      "fx-chengong_seal.png": "b01fb59957edcce4e312a1040fe73ae313fe2ebd346a46d9f24f1d15145686a0",
+      "fx-gaoshun_entry.aseprite": "7c09674e09dad9e39dcfb2cbe6c55c01847ee46f5a91d68d2b7316864dbb4392",
+      "fx-gaoshun_entry.png": "422ba6819f321eb0befe6d0d7b347e3f8ff2b062cb09a454e7e16ebf051a94b3",
+      "manifest.json": "8959c84773ae430ea0d63aa6c20a1fa47d9af52fb3e84090e68939512e59bb78"
+    }
+  }
+}

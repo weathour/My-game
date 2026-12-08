@@ -1,7 +1,7 @@
 extends Node2D
 ## Presentation-only controller. Successful casts own attack timing; locomotion
 ## remains free while an attack plays. All clips share a fixed foot anchor.
-const ACTION := preload("res://scripts/ui/chronicle/actor_action_presentation.gd")
+const ACTION := preload("res://scripts/ui/chronicle/presentation/actor_action_presentation.gd")
 const CLIPS := [
 	[&"dao-idle", preload("res://assets/players/jia/dao-idle.png"), 4, 5.0, true],
 	[&"dao-run", preload("res://assets/players/jia/dao-run.png"), 8, 11.0, true],
