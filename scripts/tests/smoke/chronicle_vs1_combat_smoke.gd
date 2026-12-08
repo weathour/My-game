@@ -308,6 +308,46 @@ func temper_and_heavy_hammer() -> void:
 	expect(events_for(events, "knockback", "F08_break").size() >= 2 and front.knockback_velocity.length() > 550,
 		"foreground heavy hammer applies strong crowd impulse")
 
+func fallen_support_owners() -> void:
+	var b := fixture(["JIA", "F08"])
+	var front := enemy(b, "E01", b.position + Vector2(108, 0))
+	var flank := enemy(b, "E01", b.position + Vector2(157, 52))
+	advance(b, 1)
+	expect(b.mechanics.states.JIA.windows.has("temper"), "live F08 tempers the fighter before falling")
+	b.characters.F08.dead = true
+	b.characters.F08.hp = 0
+	b.events.clear()
+	var basic := C.basic("JIA", {})
+	b.current().cooldowns.JIA_basic = 0.0
+	expect(b._cast(basic, b.current(), true), "the fighter can still launch a basic attack when F08 has fallen")
+	b._resolve_hits()
+	expect(front.hp < front.max_hp and flank.hp == flank.max_hp and not b.mechanics.states.JIA.windows.has("temper"),
+		"fresh attacks retain normal damage and retire the fallen F08's temper window")
+	expect(rows(b.events, "spark_burst").is_empty() and rows(b.events, "companion_support").is_empty()
+		and rows(b.events, "damage_dealt").all(func(event): return event.source != "F08"),
+		"dead F08 produces no new support facts or spark damage")
+
+	b = fixture(["JIA", "F02"])
+	front = enemy(b, "E01", b.position + Vector2(105, 0))
+	var center := HURTBOX.center(b.position)
+	b.projectiles.append(bullet(center + Vector2(145, 0), Vector2(-9000, 0), 3))
+	var events := advance(b, 1)
+	expect(rows(events, "projectile_cleared").size() == 1 and b.mechanics.states.JIA.windows.projectile_guard.charges == 2,
+		"live F02 intercepts once with charges remaining")
+	b.characters.F02.dead = true
+	b.characters.F02.hp = 0
+	b.current().shield = 0
+	b.events.clear()
+	var hp: float = front.hp
+	b.projectiles.append(bullet(center + Vector2(145, 0), Vector2(-9000, 0), 4))
+	var incoming := []
+	b._update_projectiles(DT, incoming)
+	b._resolve_hits()
+	expect(incoming.size() == 1 and not b.mechanics.states.JIA.windows.has("projectile_guard"),
+		"the next bullet reaches the fighter and retires the fallen F02's guard")
+	expect(front.hp == hp and b.current().shield == 0 and rows(b.events, "companion_support").is_empty()
+		and rows(b.events, "projectile_cleared").is_empty(), "dead F02 contributes no new interception, counter damage, or shield")
+
 func sustain_and_experience() -> void:
 	var b := fixture(["JIA", "F03", "F07"])
 	var actor: RefCounted = b.current()
@@ -369,6 +409,30 @@ func sustain_and_experience() -> void:
 	near(actor.hp, 10 + (next_stats.hp + actor.stats.hp) * float(rules.battle_level_up_hp_ratio), "batched XP restores once per earned HP level")
 	near(actor.mp, 4 + (next_stats.mp + actor.stats.mp) * float(rules.battle_level_up_mp_ratio), "batched XP restores once per earned MP level")
 
+func batched_owned_recovery() -> void:
+	var batched := fixture(["JIA", "M05", "M06"])
+	var split := fixture(["JIA", "M05", "M06"])
+	for b in [batched, split]:
+		for actor in b.characters.values():
+			actor.hp = 12.0
+			actor.mp = 3.0
+		b.characters.M05.xp = 12.0
+		b.characters.M06.xp = 12.0
+	var first := C.xp_required(8)
+	var second := C.xp_required(9)
+	batched.grant_experience(3 * (first + second))
+	for share in [first - 12, 12, second - 12, 12]:
+		split.grant_experience(3 * share)
+	for id in batched.members:
+		var whole: RefCounted = batched.characters[id]
+		var partial: RefCounted = split.characters[id]
+		near(whole.hp, partial.hp, id + " batched HP recovery uses owned bonuses at each threshold")
+		near(whole.mp, partial.mp, id + " batched MP recovery uses owned bonuses at each threshold")
+		expect(whole.level == 10 and whole.xp == partial.xp and whole.stats == partial.stats,
+			id + " ends with the same level, XP remainder and stats")
+	expect(rows(batched.events, "level").size() == 3 and rows(batched.events, "level").all(func(event): return event.levels_gained == 2),
+		"the batched grant still reports one aggregate level event per fighter")
+
 func run() -> void:
 	rules = JSON.parse_string(FileAccess.get_file_as_string(RULES))
 	expect(rules.core_characters.size() == 6 and C.IDS.size() - rules.core_characters.size() == 32, "VS1 selects six of 38 playable kits")
@@ -378,6 +442,8 @@ func run() -> void:
 	barrier_and_shield_charge()
 	projectile_counter_and_dash()
 	temper_and_heavy_hammer()
+	fallen_support_owners()
 	sustain_and_experience()
+	batched_owned_recovery()
 	print("CHRONICLE_VS1_COMBAT_SMOKE %s checks=%d failures=%d" % ["FAIL" if failures else "PASS", checks, failures])
 	quit(0 if failures == 0 else 1)

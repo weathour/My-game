@@ -2,6 +2,7 @@ extends Control
 const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Presents a real BattleSession. All victory/failure signals originate in the simulation.
 signal completed(result: Dictionary)
+signal victory_presented
 signal cancelled
 signal failed
 signal music_duck(gain: float)
@@ -36,6 +37,7 @@ var pause_audio_open := false
 var pause_skills_open := false
 var skill_tooltip: Control
 var sent := false
+var _victory_presented := false
 var message_time := 0.0
 
 func setup(value: Dictionary, chars: Dictionary) -> void:
@@ -65,7 +67,9 @@ func _ready() -> void:
 	add_child(layout)
 	layout.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	layout.add_theme_constant_override("separation", 0)
-	var top := T.column(T.panel(layout, true, 6))
+	var header := T.panel(layout, true, 6)
+	header.name = "BattleHeader"
+	var top := T.column(header)
 	top.add_theme_constant_override("separation", 3)
 	var title_row := T.row(top)
 	title_row.add_child(T.label(request.node.name, 22, T.LIGHT, true))
@@ -75,7 +79,10 @@ func _ready() -> void:
 	var pause_button := T.button("Esc 暂停", toggle_pause)
 	title_row.add_child(pause_button)
 	T.compact_button(pause_button)
-	boss_row = T.row(top)
+	var boss_inset := MarginContainer.new()
+	boss_inset.add_theme_constant_override("margin_right", 34)
+	top.add_child(boss_inset)
+	boss_row = T.row(boss_inset)
 	boss_label = T.label("荒道未静", 14, Color("c4cbb5"))
 	boss_row.add_child(boss_label)
 	var boss_gauges := T.column(boss_row)
@@ -148,6 +155,9 @@ func _sync_camera_obstacles() -> void:
 func _physics_process(delta: float) -> void:
 	var direction := INPUT.movement()
 	battle.tick(delta, direction)
+	if battle.outcome == "victory" and not sent:
+		sent = true
+		completed.emit(battle.result.duplicate(true))
 	_present_messages(battle.events)
 	_publish_music_context()
 	hud.consume_support_events(battle.events)
@@ -159,12 +169,12 @@ func _physics_process(delta: float) -> void:
 		message_time -= delta
 	canvas.refresh(direction.length_squared() > 0)
 	refresh()
-	if not battle.outcome.is_empty() and not sent and not canvas.victory_presentation_pending():
+	if battle.outcome == "failed" and not sent:
 		sent = true
-		if battle.outcome == "failed": failed.emit()
-		else:
-			show_result()
-			completed.emit(battle.result.duplicate(true))
+		failed.emit()
+	elif battle.outcome == "victory" and not _victory_presented and not canvas.victory_presentation_pending():
+		_victory_presented = true
+		victory_presented.emit()
 
 func _present_messages(events: Array) -> void:
 	var leveled: Array[String] = []
@@ -246,7 +256,11 @@ func _show_pause_menu() -> void:
 	if battle.director.config.get("encounter_mode", "") == "boss_duel":
 		column.add_child(T.paragraph("此战独对吕布。击败人形后迎战鬼神相，两阶段全部击破后通关。", T.MUTED, 14 if compact else 16))
 	else:
-		column.add_child(T.paragraph("击破%d名敌人或战斗达到%d秒时，首领出现。" % [battle.director.config.boss_kills, battle.director.config.boss_time], T.MUTED, 14 if compact else 16))
+		var config: Dictionary = battle.director.config
+		var gate := "击破%d名敌人" % config.boss_kills
+		var minimum := int(config.get("boss_min_time", 0))
+		if minimum > 0: gate = "战斗满%d秒且%s" % [minimum, gate]
+		column.add_child(T.paragraph("%s，或战斗达到%d秒时，首领出现。" % [gate, config.boss_time], T.MUTED, 14 if compact else 16))
 	column.add_child(T.paragraph("%d秒内击败首领可获得额外经验。" % battle.director.config.bonus_time, T.MUTED, 14 if compact else 16))
 	var choice := OptionButton.new()
 	choice.name = "battle_hud_layout"
@@ -344,9 +358,11 @@ func close_audio_settings() -> void:
 	var audio_button := overlay.find_child("battle_audio_settings", true, false) as Button
 	if audio_button != null: audio_button.grab_focus()
 
-func show_result() -> void:
-	var column := _modal("首领已败", "正在保存本关战果；保存失败时可重新提交。")
+func show_save_retry(message: String) -> void:
+	_clear_overlay()
+	var column := _modal("首领已败", message if not message.is_empty() else "本关战果未保存，请重试。")
 	var retry := T.button("重试保存战果", func(): completed.emit(battle.result.duplicate(true)), true)
+	retry.name = "battle_save_retry"
 	column.add_child(retry)
 	retry.grab_focus()
 

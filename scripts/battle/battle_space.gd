@@ -110,7 +110,7 @@ static func motion_contact(start: Vector2, finish: Vector2, radius: float, solid
 	best.position = clamp_point(start.lerp(finish, best.fraction), Vector2.ONE * radius, bounds)
 	return best
 
-static func slide(start: Vector2, finish: Vector2, radius: float, solids: Dictionary, bounds: Rect2, margin: Vector2, steer: bool = false) -> Vector2:
+static func slide(start: Vector2, finish: Vector2, radius: float, solids: Dictionary, bounds: Rect2, margin: Vector2, steering: Dictionary = {}) -> Vector2:
 	if solids.is_empty(): return clamp_point(finish, margin, bounds)
 	var point := start
 	var step := finish - start
@@ -122,11 +122,15 @@ static func slide(start: Vector2, finish: Vector2, radius: float, solids: Dictio
 		var remaining: Vector2 = (clipped - point) * (1.0 - float(hit.fraction))
 		point = hit.position + normal * CONTACT_GAP
 		step = remaining.slide(normal)
-		# A pursuer aimed straight into a solid must choose a side. Preserve
-		# oblique tangent motion and use one consistent turn at a head-on approach.
-		if steer and step.length_squared() < remaining.length_squared() * .09:
+		if not steering.is_empty():
 			var tangent := normal.orthogonal()
-			step = tangent * (-1 if tangent.dot(remaining) < -.01 else 1) * remaining.length() * .85
+			if steering.obstacle_id == "":
+				steering.obstacle_id = hit.obstacle_id
+				steering.side = -1.0 if tangent.dot(remaining) < -.01 else 1.0
+			# The direct approach can point back toward the middle of a long
+			# obstacle each tick. Keep moving toward the chosen end.
+			if steering.obstacle_id == hit.obstacle_id:
+				step = tangent * float(steering.side) * remaining.length() * .85
 		if step.length_squared() < .0001: break
 	return clamp_point(point, margin, bounds)
 
@@ -142,7 +146,7 @@ static func open_point(point: Vector2, radius: float, solids: Dictionary, bounds
 		var anchor: Vector2 = solid.a if axis == Vector2.ZERO else Geometry2D.get_closest_point_to_segment(point, solid.a, solid.b)
 		var offset := point - anchor
 		var extent := float(solid.radius) + radius
-		if offset.length_squared() < extent * extent:
+		if offset.length_squared() <= extent * extent:
 			var normal := offset.normalized() if offset != Vector2.ZERO else (Vector2.UP if axis == Vector2.ZERO else axis.orthogonal().normalized())
 			point = anchor + normal * (extent + CONTACT_GAP)
 	return clamp_point(point, margin, bounds)

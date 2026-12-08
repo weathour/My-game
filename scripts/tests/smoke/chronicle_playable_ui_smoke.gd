@@ -317,11 +317,10 @@ func play_stage(field: int, screenshot: String) -> void:
 	print("UI_BATTLE_RESULT ",JSON.stringify({"scene":screenshot,"stage":b.director.config.get("id",""),"outcome":b.outcome,"seconds":b.director.elapsed,"hp":b.current().hp,"kills":b.director.kills}))
 	expect(b.outcome == "victory", "actual win " + screenshot)
 	view._physics_process(0)
-	# The real terminal signal follows the bounded .48-second local boss finish.
-	# This driver disables automatic physics, so advance that same presentation
-	# clock for at most .6 seconds without bypassing completed/result handling.
+	# This driver disables automatic physics. Advance the finisher clock until
+	# the shell opens the already-saved result.
 	for finish_frame in 36:
-		if not is_instance_valid(view) or view.sent: break
+		if not is_instance_valid(view) or not view.is_inside_tree(): break
 		view._physics_process(1.0 / 60.0)
 		await process_frame
 	await frames()

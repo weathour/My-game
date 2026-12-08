@@ -1,7 +1,9 @@
 extends RefCounted
+const SPACE := preload("res://scripts/battle/battle_space.gd")
 const STAGGER_DURATION := 2.5
 const STAGGER_VULNERABILITY := 1.45
 const WALL_STUN_DURATION := 0.6
+const WALL_STUN_IMMUNITY := 2.5
 const RANK_POISE := {"heavy":64.0, "field_elite":105.0, "boss":155.0}
 const RANK_MASS := {"ordinary":1.0, "heavy":2.2, "field_elite":3.8}
 
@@ -71,10 +73,14 @@ var mass := INF
 var knockback_velocity := Vector2.ZERO
 var knockback_context: Dictionary = {}
 var wall_stun_remaining := 0.0
+var wall_stun_immunity_remaining := 0.0
+var steering := {"obstacle_id":"", "side":1.0}
+var _arena_bounds: Rect2
 
 ## Every body starts from a current enemy definition, including test fixtures.
-func _init(key: int, value: Dictionary, point: Vector2) -> void:
+func _init(key: int, value: Dictionary, point: Vector2, bounds: Rect2 = SPACE.BOUNDS) -> void:
 	id = key
+	_arena_bounds = bounds
 	hp_owner_id = key
 	anchor_position = point
 	position = point
@@ -116,7 +122,9 @@ func apply_poise_damage(amount: float) -> bool:
 	return true
 
 func advance_control(delta: float) -> void:
+	var after_wall_stun := maxf(0, delta - wall_stun_remaining)
 	wall_stun_remaining = maxf(0, wall_stun_remaining - delta)
+	wall_stun_immunity_remaining = maxf(0, wall_stun_immunity_remaining - after_wall_stun)
 	if stagger_remaining > 0:
 		var before := stagger_remaining
 		stagger_remaining = maxf(0, stagger_remaining - delta)
@@ -127,6 +135,12 @@ func advance_control(delta: float) -> void:
 			poise_immunity_remaining = maxf(0, immunity - maxf(0, delta - before))
 		return
 	poise_immunity_remaining = maxf(0, poise_immunity_remaining - delta)
+
+func apply_wall_stun() -> bool:
+	if damage_owner().rank == "boss" or wall_stun_remaining > 0 or wall_stun_immunity_remaining > 0: return false
+	wall_stun_remaining = WALL_STUN_DURATION
+	wall_stun_immunity_remaining = WALL_STUN_IMMUNITY
+	return true
 
 func interrupt_action() -> void:
 	windup = 0
@@ -174,6 +188,7 @@ func receive_damage(amount: float) -> void:
 	if hp > 0: return
 	if form_index + 1 < form_count:
 		_apply_form(form_index + 1)
+		position = SPACE.clamp_point(position, Vector2.ONE * radius, _arena_bounds)
 		phase_damage_bank += remainder
 		transition_remaining = float(params.get("transition_duration", 1.0))
 		observation_remaining = float(params.get("phase_observation_duration", 0.65))
@@ -182,6 +197,7 @@ func receive_damage(amount: float) -> void:
 		knockback_velocity = Vector2.ZERO
 		knockback_context.clear()
 		wall_stun_remaining = 0
+		wall_stun_immunity_remaining = 0
 		state = "transition"; cooldown = 0
 		# Old slows still expire naturally; they do not pause the transformation.
 	else:

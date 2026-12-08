@@ -148,8 +148,11 @@ func refresh(is_moving: bool) -> void:
 		live[enemy.id] = true
 		if enemy_views.has(enemy.id) and str(enemy_views[enemy.id].node.get_meta("visual_id", "")) != str(enemy.visual_id):
 			# Forms retain their simulation identity; only the presentation node changes.
+			impacts.hits.erase(enemy.id)
 			var previous: Node2D = enemy_views[enemy.id].anchor
 			var previous_body: Node2D = enemy_views[enemy.id].node
+			var previous_sprite = previous_body.get("sprite")
+			if previous_sprite is Sprite2D: previous_sprite.material = enemy_views[enemy.id].material
 			if previous_body.has_method("play_death"):
 				previous_body.play_death()
 				death_views.append({"node":previous, "body":previous_body, "start":battle.director.elapsed, "presentation_start":boss_feedback.clock})

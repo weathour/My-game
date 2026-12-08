@@ -29,6 +29,13 @@ func _init(config: Dictionary) -> void:
 		prop.hp = descriptor.hp
 		items.append(prop)
 
+func spawn_footprints() -> Dictionary:
+	var footprints := {}
+	for prop in items:
+		if prop.hp > 0:
+			footprints[prop.key] = {"a":prop.position, "b":prop.position, "radius":prop.radius}
+	return footprints
+
 func nearest(origin: Vector2, reach: float, melee: bool) -> RefCounted:
 	var best: Prop
 	var distance := INF
@@ -40,11 +47,12 @@ func nearest(origin: Vector2, reach: float, melee: bool) -> RefCounted:
 			distance = gap
 	return best
 
-func hit_shape(battle: RefCounted, origin: Vector2, direction: Vector2, reach: float, narrow: bool, circle: bool, context: Dictionary) -> void:
+func hit_shape(battle: RefCounted, origin: Vector2, direction: Vector2, reach: float, narrow: bool, circle: bool, context: Dictionary, cover: Dictionary = {}) -> void:
 	if not bool(context.get("direct", false)): return
 	for prop in items:
 		if prop.hp > 0 and (prop.position == origin or TARGETS.matches_shape(prop.position - origin, prop.radius, direction, reach, narrow, circle)):
-			hit_prop(battle, prop, context)
+			if SPACE.obstacle_contact(origin, prop.position, 0, cover, true).is_empty():
+				hit_prop(battle, prop, context)
 
 func projectile_contact(start: Vector2, finish: Vector2) -> Dictionary:
 	var fraction := INF

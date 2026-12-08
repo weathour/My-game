@@ -63,8 +63,7 @@ func clear_in_path(battle: RefCounted, start: Vector2, finish: Vector2, radius: 
 func intercept(battle: RefCounted, projectile: Dictionary, start: Vector2, actor_start: Vector2, cover_time: float = INF) -> bool:
 	if not _clearable(projectile): return false
 	var actor: RefCounted = battle.current()
-	var windows: Dictionary = battle.mechanics.states[actor.id].windows
-	var guard: Dictionary = windows.get("projectile_guard", {})
+	var guard: Dictionary = battle.mechanics.living_window(actor.id, "projectile_guard")
 	var support: Resource
 	var companion: RefCounted
 	if guard.is_empty():
@@ -88,7 +87,8 @@ func intercept(battle: RefCounted, projectile: Dictionary, start: Vector2, actor
 	if not guard_params.is_empty() and int(guard_params.get("charges", 0)) > 0 and relative_start.dot(relative_end - relative_start) < 0:
 		var intercept_time := SPACE.circle_entry(relative_start, relative_end, float(guard_params.radius) + radius)
 		if intercept_time < minf(barrier_time, cover_time) and intercept_time <= impact:
-			if support != null and battle._cast(support, companion, false): guard = windows.get("projectile_guard", {})
+			if support != null and battle._cast(support, companion, false):
+				guard = battle.mechanics.living_window(actor.id, "projectile_guard")
 			if not guard.is_empty():
 				var point := start.lerp(finish, intercept_time)
 				guard.charges -= 1

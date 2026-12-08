@@ -67,6 +67,7 @@ func _init(request: Dictionary) -> void:
 	arena_bounds = director.bounds
 	solid_obstacles = director.solids
 	props = PROPS.new(director.config if director.configuration_error.is_empty() else {})
+	director.props = props
 	position = arena_bounds.get_center()
 	var bonuses := C.owned_bonuses(roster)
 	for id in members: characters[id] = CHARACTER.new(id, roster[id], C.attributes(id, int(roster[id].level), bonuses, equipment))
@@ -360,9 +361,15 @@ func _execute_payload(cast: Dictionary) -> void:
 				var shape := str(cast.get("shape", ""))
 				var narrow: bool = shape == "thrust" if not shape.is_empty() else ability.kind == A.Kind.THRUST
 				var circle: bool = shape == "ring" if not shape.is_empty() else ability.kind == A.Kind.NOVA
+				var cover := solid_obstacles if cast.has("dash_end") else {}
+				if not cover.is_empty():
+					var end: Vector2 = cast.origin + cast.direction * cast.reach
+					var contact := SPACE.obstacle_contact(cast.origin, end, 0, cover, true)
+					if not contact.is_empty(): cast.reach *= float(contact.fraction)
 				for enemy in TARGETS.in_shape(enemies, cast.origin, cast.direction, cast.reach, narrow, circle):
-					_hits.append({"target":enemy, "context":context})
-				props.hit_shape(self, cast.origin, cast.direction, cast.reach, narrow, circle, context)
+					if SPACE.obstacle_contact(cast.origin, enemy.position, 0, cover, true).is_empty():
+						_hits.append({"target":enemy, "context":context})
+				props.hit_shape(self, cast.origin, cast.direction, cast.reach, narrow, circle, context, cover)
 	for id in sound_before:
 		var actor: RefCounted = characters[id]
 		var hp_delta: float = actor.hp-float(sound_before[id].hp)
@@ -454,28 +461,42 @@ func _update_gems(delta: float) -> void:
 
 func grant_experience(amount: float, only_id: String = "") -> void:
 	var recipients: Array = members if only_id.is_empty() else [only_id]
-	var leveled := {}
+	var previous_levels := {}
 	for id in recipients:
 		var character: RefCounted = characters[id]
 		character.xp += amount / recipients.size()
-		while character.xp >= C.xp_required(character.level):
-			character.xp -= C.xp_required(character.level)
-			if not leveled.has(id): leveled[id] = character.level
+	while true:
+		# Recipients gained the same share. The largest surplus crossed its
+		# threshold first, with ties sharing the new owned bonuses.
+		var surplus := -1
+		var leveled: Array = []
+		for id in recipients:
+			var character: RefCounted = characters[id]
+			var overflow: int = character.experience_units - roundi(C.xp_required(character.level) * 6)
+			if overflow < 0 or overflow < surplus: continue
+			if overflow > surplus:
+				surplus = overflow
+				leveled.clear()
+			leveled.append(id)
+		if leveled.is_empty(): break
+		for id in leveled:
+			var character: RefCounted = characters[id]
+			previous_levels.get_or_add(id, character.level)
+			character.experience_units = surplus
 			character.level += 1
-		roster[id] = character.snapshot()
-	if leveled.is_empty(): return
-	var bonuses := C.owned_bonuses(roster)
-	for id in members:
+			roster[id].level = character.level
+		var bonuses := C.owned_bonuses(roster)
+		for id in members:
+			var character: RefCounted = characters[id]
+			character.stats = C.attributes(id, character.level, bonuses, equipment)
+			if id in leveled and not character.dead:
+				character.hp = minf(character.stats.hp, character.hp + character.stats.hp * LEVEL_HP_RECOVERY)
+				character.mp = minf(character.stats.mp, character.mp + character.stats.mp * LEVEL_MP_RECOVERY)
+	for id in recipients:
 		var character: RefCounted = characters[id]
-		character.stats = C.attributes(id, character.level, bonuses, equipment)
-		if not leveled.has(id): continue
-		if not character.dead:
-			for level in range(leveled[id] + 1, character.level + 1):
-				var stats: Dictionary = C.attributes(id, level, bonuses, equipment)
-				character.hp = minf(stats.hp, character.hp + stats.hp * LEVEL_HP_RECOVERY)
-				character.mp = minf(stats.mp, character.mp + stats.mp * LEVEL_MP_RECOVERY)
 		roster[id] = character.snapshot()
-		events.append({"kind":"level", "id":id, "level":character.level, "levels_gained":character.level - leveled[id]})
+		if previous_levels.has(id):
+			events.append({"kind":"level", "id":id, "level":character.level, "levels_gained":character.level - previous_levels[id]})
 
 func choose_field(index: int) -> bool:
 	if paused or not outcome.is_empty() or not director.choose_field(index): return false
@@ -595,6 +616,12 @@ func remove_solid_obstacle(id: String) -> void:
 
 func move_player(destination: Vector2) -> void:
 	position = SPACE.slide(position, destination, SPACE.PLAYER_RADIUS, solid_obstacles, arena_bounds, SPACE.PLAYER_MARGIN)
+
+func dash_player(destination: Vector2) -> void:
+	var inset := SPACE.PLAYER_MARGIN - Vector2.ONE * SPACE.PLAYER_RADIUS
+	var bounds := arena_bounds.grow_individual(-inset.x, -inset.y, -inset.x, -inset.y)
+	var contact := SPACE.motion_contact(position, destination, SPACE.PLAYER_RADIUS, solid_obstacles, bounds)
+	position = destination if contact.is_empty() else Vector2(contact.position).move_toward(position, SPACE.CONTACT_GAP)
 
 func arena_presentation() -> Array[Dictionary]:
 	return props.presentation_states(solid_obstacles)

@@ -18,6 +18,7 @@ var wave_cursor := 0
 var elite_cursor := 0
 var bounds := SPACE.BOUNDS
 var solids: Dictionary = {}
+var props: RefCounted
 var field_positions: Array[Vector2] = []
 var rng := RandomNumberGenerator.new()
 const FIELD_POSITIONS := SPACE.FIELD_POSITIONS
@@ -100,7 +101,7 @@ func spawn(kind: String, point: Vector2) -> RefCounted:
 		configuration_error = "Enemy %s: %s" % [definition_id, "; ".join(errors)]
 		return null
 	serial += 1
-	var enemy := ENEMY.new(serial, definition, point)
+	var enemy := ENEMY.new(serial, definition, point, bounds)
 	if kind in ["card_elite", "equipment_elite"]:
 		enemy.kind = kind
 		enemy.reward_tag = "card" if kind == "card_elite" else "equipment"
@@ -116,8 +117,13 @@ func spawn(kind: String, point: Vector2) -> RefCounted:
 				for action: Dictionary in form.attacks: action.recovery = float(action.get("recovery", 1.0)) * recovery_scale
 		enemy.configure_form_budget(float(config.boss_hp))
 		if config.has("pillar_slam_mass"): enemy.params.pillar_slam_mass = float(config.pillar_slam_mass)
-	if bounds != SPACE.BOUNDS or not solids.is_empty():
-		enemy.position = SPACE.open_point(point, enemy.radius, solids, bounds)
+	var blocked := solids
+	if props != null and not props.items.is_empty(): blocked = solids.merged(props.spawn_footprints())
+	if bounds != SPACE.BOUNDS or not blocked.is_empty():
+		enemy.position = SPACE.open_point(point, enemy.radius, blocked, bounds)
+		if not SPACE.obstacle_contact(enemy.position, enemy.position, enemy.radius, blocked, true).is_empty():
+			configuration_error = "No clear spawn for " + definition_id
+			return null
 		enemy.anchor_position = enemy.position
 	enemy.damage *= float(config.enemy_damage)
 	return enemy

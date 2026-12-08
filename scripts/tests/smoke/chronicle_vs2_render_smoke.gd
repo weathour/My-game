@@ -1,5 +1,7 @@
 extends SceneTree
 const VIEW := preload("res://scripts/ui/chronicle/battle/battle_view.gd")
+const SHELL := preload("res://scenes/chronicle/chronicle_shell.tscn")
+const CAMPAIGN := preload("res://scripts/campaign/campaign_service.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
 const THEME := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
@@ -8,12 +10,21 @@ const DT := 1.0 / 60
 var checks := 0
 var failures := 0
 var settled := 0
+var presented := 0
 var captures := 0
 var capture_dir := ""
 var viewport: SubViewport
 var view: Control
 var definitions: Dictionary = {}
 var confirmed: Array = []
+
+class SaveProbe extends "res://scripts/campaign/campaign_service.gd":
+	var block_save := false
+	var writes := 0
+
+	func save_slot(slot: String) -> bool:
+		writes += 1
+		return not block_save and super.save_slot(slot)
 
 func _init() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -29,8 +40,17 @@ func expect(value: bool, label: String) -> void:
 func frame(count: int = 1) -> void:
 	for tick in count: view._physics_process(DT)
 
+func drain(node: Node) -> void:
+	var players := node.find_children("*", "AudioStreamPlayer", true, false)
+	for player: AudioStreamPlayer in players:
+		player.stop()
+		player.stream = null
+	expect(players.all(func(player): return not player.playing and player.stream == null), "teardown releases all audio streams")
+	node.queue_free()
+	await process_frame
+
 func mount(stage: String, members: Array) -> void:
-	if is_instance_valid(view): view.free()
+	if is_instance_valid(view): await drain(view)
 	var records := {}
 	for id in members: records[id] = C.record(id, 11)
 	var config := C.stage(stage)
@@ -41,6 +61,7 @@ func mount(stage: String, members: Array) -> void:
 	viewport.add_child(view)
 	view.set_physics_process(false)
 	view.completed.connect(func(_result): settled += 1)
+	view.victory_presented.connect(func(): presented += 1)
 	view.canvas.presentation_events.connect(func(rows: Array): confirmed.append_array(rows))
 	view.canvas.combat_feedback.trace_enabled = true
 	view.battle.director.spawn_remaining = 1000
@@ -48,6 +69,7 @@ func mount(stage: String, members: Array) -> void:
 	actor.cooldowns.JIA_basic = 1000
 	confirmed.clear()
 	settled = 0
+	presented = 0
 	await process_frame
 
 func stationary(id: String, offset: Vector2) -> RefCounted:
@@ -98,6 +120,21 @@ func capture(label: String, check_player: bool = true) -> Image:
 	captures += 1
 	return image
 
+func poise_clearance(expected: String) -> void:
+	var label: Label = view.boss_poise_label
+	var header := view.find_child("BattleHeader", true, false) as Control
+	var frame_rect := header.get_global_rect()
+	var label_rect := label.get_global_rect()
+	var corner := minf(34.0, minf(frame_rect.size.x, frame_rect.size.y) * .40)
+	var right := frame_rect.end.x - corner
+	var top_corner := Rect2(right, frame_rect.position.y, corner, corner)
+	var bottom_corner := Rect2(right, frame_rect.end.y - corner, corner, corner)
+	var description := "%s at %s" % [expected, viewport.size]
+	expect(label.is_visible_in_tree() and label.text == expected, "active boss status " + description)
+	expect(frame_rect.encloses(label_rect) and right - label_rect.end.x >= 4
+		and not label_rect.intersects(top_corner) and not label_rect.intersects(bottom_corner),
+		"boss status has at least four pixels of clearance from both right frame corners " + description)
+
 func alley() -> void:
 	await mount("B12", ["JIA", "M04", "F08"])
 	var b: RefCounted = view.battle
@@ -130,6 +167,10 @@ func alley() -> void:
 	frame()
 	expect(b.current().id == "M04" and traces("switch") and cue("weapon_entry"), "actual Q/E handoff produces an afterimage and entry sound")
 	await capture("alley-companions")
+	view.toggle_pause()
+	expect(view.overlay.find_children("*", "Label", true, false).any(func(label):
+		return label.text == "战斗满88秒且击破290名敌人，或战斗达到102秒时，首领出现。"), "B12 pause shows both early conditions and the timed fallback")
+	view.toggle_pause()
 	b.enemies.clear()
 	b.director.elapsed = b.director.config.boss_time - DT * .4
 	frame(8)
@@ -173,6 +214,7 @@ func courtyard() -> void:
 		expect(traces("iron_spark") and events("projectile_cleared").any(func(event): return event.source == "M03"),
 			"projectile reaches the true shield-wall footprint and throws sparks")
 	await capture("courtyard-intro")
+	poise_clearance("架势")
 	frame(57)
 	boss.position = b.position + Vector2(132, 1)
 	boss.cooldown = 0
@@ -192,11 +234,19 @@ func courtyard() -> void:
 		and view.boss_poise.get_global_rect().position.y > view.boss_bar.get_global_rect().position.y,
 		"boss stagger timer and multiplier sit beneath HP")
 	await capture("courtyard-stagger")
-	boss.receive_damage(boss.hp)
+	poise_clearance("破势 ×1.45")
+	var old_body: Node2D = canvas.enemy_views[boss.id].node
+	boss.hp = 1
+	b.current().cooldowns.jia_sweep = 0
+	b.request_skill(0)
 	frame()
 	expect(boss.form_index == 1 and b.solid_obstacles.is_empty() and canvas.boss_feedback.war_form
 		and events("phase_shockwave").size() == 1 and music._music_gain < .12 and not cue("boss_demon.phase"),
 		"phase enters safe shock and rubble on time while music ducks before climax")
+	var new_body: Node2D = canvas.enemy_views[boss.id].node
+	expect(events("damage_dealt").any(func(event): return event.enemy_id == boss.id and event.phase == 0 and event.ability == "jia_sweep")
+		and new_body != old_body and not canvas.impacts.pose_frozen(boss.id) and canvas.impacts.flash_for(boss.id) == null
+		and new_body.sprite.material == canvas.enemy_views[boss.id].material, "the human form's killing blow cannot flash or freeze the new war sprite")
 	var frozen_clock: float = canvas.boss_feedback.clock
 	var phase: float = boss.transition_remaining
 	view.toggle_pause()
@@ -210,16 +260,62 @@ func courtyard() -> void:
 	frame(85)
 	boss.receive_damage(boss.hp)
 	frame()
-	expect(b.outcome == "victory" and view.canvas.victory_presentation_pending() and settled == 0 and cue("finisher") and view.boss_bar.value == 0,
-		"last blow confirms simulation victory before the finisher cue and settlement")
+	expect(b.outcome == "victory" and view.canvas.victory_presentation_pending() and settled == 1 and presented == 0 and cue("finisher") and view.boss_bar.value == 0,
+		"last blow emits the confirmed outcome on the first finisher tick")
 	var terminal_time: float = b.director.elapsed
 	await capture("courtyard-finisher", false)
 	frame(8)
-	expect(settled == 0 and b.director.elapsed == terminal_time, "finisher advances only on the presentation clock")
+	expect(settled == 1 and presented == 0 and b.director.elapsed == terminal_time, "finisher advances only on the presentation clock")
 	frame(13)
-	expect(settled == 1 and not view.canvas.victory_presentation_pending(), "about 0.35 seconds later settlement emits exactly once")
+	expect(settled == 1 and presented == 1 and not view.canvas.victory_presentation_pending(), "the presentation completes after about 0.35 seconds")
 	frame(9)
-	expect(settled == 1 and Engine.time_scale == 1.0, "finisher leaves time scale and settlement stable")
+	expect(settled == 1 and presented == 1 and Engine.time_scale == 1.0, "both victory signals emit once and leave time scale stable")
+
+func victory_save() -> void:
+	for mode in ["transition", "close_during_hold", "retry"]:
+		var shell := SHELL.instantiate()
+		var session := SaveProbe.new()
+		session.directory = "user://vs2-victory/" + mode
+		session.data.merge({"started":true, "current":"B12", "available":["B12"]}, true)
+		shell.session = session
+		viewport.add_child(shell)
+		expect(session.save_slot("auto"), "write the isolated pre-battle checkpoint " + mode)
+		shell.start_battle()
+		var battle_view: Control = shell.battle_view
+		battle_view.set_physics_process(false)
+		var b: RefCounted = battle_view.battle
+		b.current().cooldowns.JIA_basic = 1000
+		b.director.elapsed = b.director.config.boss_time
+		battle_view._physics_process(DT)
+		var boss: RefCounted = b.enemies[0]
+		boss.receive_damage(boss.hp)
+		session.block_save = mode == "retry"
+		battle_view._physics_process(DT)
+		expect(b.outcome == "victory" and shell.page == "battle" and battle_view.canvas.victory_presentation_pending() and session.writes == 2,
+			"victory attempts exactly one autosave during the finisher hold " + mode)
+		var reader := CAMPAIGN.new()
+		reader.directory = session.directory
+		var saved := reader.read_slot("auto")
+		if mode == "retry":
+			expect(saved.last_result == "" and saved.pending.is_empty() and session.in_battle and battle_view.overlay == null,
+				"failed write retains the pre-battle checkpoint through the finisher")
+		else:
+			expect(saved.last_result == b.attempt_id and saved.pending.node == "B12" and saved.log.size() == 1 and not session.in_battle,
+				"a fresh CampaignService reads the confirmed clear during the finisher hold " + mode)
+		if mode == "close_during_hold":
+			await drain(shell)
+			expect(reader.read_slot("auto") == saved and session.writes == 2, "closing during the finisher leaves the confirmed clear on disk")
+			continue
+		for tick in 21: battle_view._physics_process(DT)
+		if mode == "retry":
+			var retry := battle_view.find_child("battle_save_retry", true, false) as Button
+			expect(retry != null and session.writes == 2 and shell.page == "battle", "retry is available after the hold without another automatic write")
+			session.block_save = false
+			if retry != null: retry.pressed.emit()
+		expect(shell.page == "reward" and reader.read_slot("auto").last_result == b.attempt_id
+			and session.writes == (3 if mode == "retry" else 2) and session.data.log.size() == 1,
+			"reward opens after a single committed victory " + mode)
+		await drain(shell)
 
 func comfort() -> void:
 	SETTINGS.save_comfort("reduced_motion", true)
@@ -265,7 +361,9 @@ func run() -> void:
 		await supports()
 		await courtyard()
 		await comfort()
-	viewport.queue_free()
-	await process_frame
+	await victory_save()
+	await drain(viewport)
+	# The native mixer can retain a stopped stream until its next audio update.
+	await create_timer(.12).timeout
 	print("CHRONICLE_VS2_RENDER_SMOKE ", "PASS" if failures == 0 else "FAIL", " checks=", checks, " captures=", captures, " failures=", failures)
 	quit(0 if failures == 0 else 1)

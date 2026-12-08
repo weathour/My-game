@@ -52,6 +52,9 @@ var frame: Control
 var modal: Control
 var status: Label
 var battle_view: Control
+var _battle_victory_saved := false
+var _battle_victory_presented := false
+var _battle_save_error := ""
 var story_view: Control
 var route_map: Control
 var route_scroll := -1.0
@@ -373,7 +376,9 @@ func _clear_story_replay() -> void:
 	replay_return = "route"
 
 func _on_session_problem(message: String) -> void:
-	if page in ["event", "optional"] and is_instance_valid(story_view) and story_view.is_inside_tree():
+	if page == "battle" and is_instance_valid(battle_view) and battle_view.battle.outcome == "victory":
+		_battle_save_error = message
+	elif page in ["event", "optional"] and is_instance_valid(story_view) and story_view.is_inside_tree():
 		story_view.show_error(message)
 	else:
 		show_notice(message)
@@ -548,6 +553,9 @@ func start_battle() -> void:
 	var request: Dictionary = session.start_battle()
 	if request.is_empty(): return
 	page = "battle"
+	_battle_victory_saved = false
+	_battle_victory_presented = false
+	_battle_save_error = ""
 	_battle_music_outcome = ""
 	bgm.context_id = "battle:" + str(request.node.id)
 	bgm.restart_cue(MUSIC_CONTEXT.node_cue(str(request.node.id)))
@@ -557,6 +565,7 @@ func start_battle() -> void:
 	if battle_view.has_signal("music_context_changed"): battle_view.music_context_changed.connect(_on_battle_music_context)
 	battle_view.music_duck.connect(bgm.set_combat_mix_gain)
 	battle_view.completed.connect(finish_battle)
+	battle_view.victory_presented.connect(_show_battle_outcome)
 	battle_view.failed.connect(func():
 		close_battle()
 		session.abandon_battle()
@@ -568,9 +577,18 @@ func start_battle() -> void:
 	add_child(battle_view)
 
 func finish_battle(result: Dictionary) -> void:
-	if session.complete_battle(result):
+	if not _battle_victory_saved:
+		_battle_save_error = ""
+		_battle_victory_saved = session.complete_battle(result)
+	if _battle_victory_presented: _show_battle_outcome()
+
+func _show_battle_outcome() -> void:
+	_battle_victory_presented = true
+	if _battle_victory_saved:
 		close_battle()
 		resume_view()
+	else:
+		battle_view.show_save_retry(_battle_save_error)
 
 func close_battle() -> void:
 	bgm.set_combat_mix_gain(1.0)

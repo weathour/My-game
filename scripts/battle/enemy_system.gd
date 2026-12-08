@@ -21,6 +21,14 @@ static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary
 	result.projectile_room=maxi(0,int(config.get("projectile_cap",1200))-hostile_count)
 	var used := {"major":0, "melee":0}
 	for enemy in enemies:
+		if not enemy.dead and enemy.windup > 0 and enemy.current_action.get("action", "") == "charge" \
+			and enemy.position != enemy.telegraph.get("origin", enemy.position):
+			enemy.cooldown = float(enemy.current_action.get("recovery", 1.6))
+			enemy.interrupt_action()
+			for i in range(hazards.size() - 1, -1, -1):
+				var hazard: Dictionary = hazards[i]
+				if hazard.phase == "tell" and hazard.owner_id == enemy.id and hazard.get("action_serial", -1) == enemy.action_serial:
+					hazards.remove_at(i)
 		if enemy.phase_change_pending:
 			result.events.append(phase_event(enemy))
 			enemy.phase_change_pending = false
@@ -101,6 +109,8 @@ static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary
 		if action.is_empty():
 			result.configuration_errors.append("Enemy %s has no authored attacks" % enemy.definition_id)
 			continue
+		if enemy.rank == "boss" and action.get("action", "") == "charge" and not enemy.knockback_velocity.is_zero_approx():
+			continue
 		if str(action.get("action", "")) == "collaboration":
 			if int(enemy.params.get("collaboration_index", 0)) % 2 == 0:
 				action.shape = "line"; action.length = float(action.get("length", 280.0)); action.half_width = float(action.get("half_width", 36.0)); action.collaborator = "M03_WAR"
@@ -178,8 +188,11 @@ static func _move(enemy: RefCounted, actor: Vector2, enemies: Array, delta: floa
 		if offset.length_squared() > 0.01 and offset.length_squared() < pow(enemy.radius + other.radius, 2): movement += offset.normalized() * 0.55
 	var boost := 1.15 if enemy.command_remaining > 0 else 1.0
 	var speed: float = enemy.speed if approach_speed < 0 else approach_speed
+	var blocker: String = enemy.steering.obstacle_id
+	if not blocker.is_empty() and (not solids.has(blocker) or SPACE.solid_entry(enemy.position, actor, enemy.radius, solids[blocker]).is_empty()):
+		enemy.steering.obstacle_id = ""
 	var finish := SPACE.slide(enemy.position, enemy.position + movement.limit_length(1) * speed * boost * (1 - enemy.slow) * delta,
-		enemy.radius, solids, bounds, Vector2.ONE * enemy.radius, true)
+		enemy.radius, solids, bounds, Vector2.ONE * enemy.radius, enemy.steering)
 	var contact := _barrier_block(enemy, finish, barriers, blocks, false)
 	enemy.position = finish if contact.is_empty() else contact.position + contact.normal * 0.05
 	if grid!=null: grid.moved(enemy)
@@ -402,15 +415,22 @@ static func _shared_recovery(enemy: RefCounted, enemies: Array) -> void:
 			body.state = "recovery"
 
 static func _advance_charge(enemy: RefCounted, actor: Vector2, delta: float, enemies: Array, result: Dictionary, actor_previous: Vector2, barriers: Array, solids: Dictionary = {}) -> void:
-	var start: Vector2 = enemy.position
-	enemy.active_remaining = maxf(0, enemy.active_remaining - delta)
-	var progress: float = 1 - enemy.active_remaining / maxf(0.001, enemy.active_total)
 	var g: Dictionary = enemy.telegraph
-	var finish: Vector2 = g.origin + g.direction * float(g.length) * progress
+	var travel: Vector2 = g.direction * float(g.length)
+	var start: Vector2 = g.origin + travel * (1 - enemy.active_remaining / enemy.active_total)
+	# Every damage segment lies on the warned ray, even if an external force
+	# moved the body between charge ticks.
+	if enemy.position != start:
+		enemy.interrupt_action()
+		_shared_recovery(enemy, enemies)
+		return
+	enemy.active_remaining = maxf(0, enemy.active_remaining - delta)
+	var finish: Vector2 = g.origin + travel * (1 - enemy.active_remaining / enemy.active_total)
 	var contact := _barrier_block(enemy, finish, barriers, result.barrier_blocks, true)
 	var obstruction := SPACE.obstacle_contact(start, finish, enemy.radius, _charge_solids(enemy, enemy.current_action, solids))
 	if not obstruction.is_empty() and float(obstruction.fraction) < float(contact.get("fraction", INF)): contact = obstruction
-	enemy.position = finish if contact.is_empty() else contact.position + contact.normal * 0.05
+	var swept_end := finish if contact.is_empty() else start.lerp(finish, contact.fraction)
+	enemy.position = swept_end if contact.is_empty() else swept_end.move_toward(start, SPACE.CONTACT_GAP)
 	if _war_form_crushes(enemy, enemy.current_action):
 		for key in solids:
 			var solid = solids[key]
@@ -418,7 +438,7 @@ static func _advance_charge(enemy: RefCounted, actor: Vector2, delta: float, ene
 				result.broken_pillars.append(key)
 	g.remaining = enemy.active_remaining
 	var actor_end := actor if contact.is_empty() else actor_previous.lerp(actor, contact.fraction)
-	if not enemy.active_hit and HURTBOX.contains_swept(start, enemy.position, float(g.half_width), actor_previous, actor_end):
+	if not enemy.active_hit and HURTBOX.contains_swept(start, swept_end, float(g.half_width), actor_previous, actor_end):
 		_record_hit(result, g); enemy.active_hit = true
 	if not contact.is_empty(): enemy.interrupt_action()
 	if enemy.active_remaining <= 0:

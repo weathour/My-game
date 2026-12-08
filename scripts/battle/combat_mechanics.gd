@@ -64,12 +64,24 @@ func cost(ability: Resource, source: RefCounted, manual: bool) -> float:
 func support_is_reactive(id: String, ability: Resource) -> bool:
 	return states[id].trait in ["mark", "ammo"] or ability.mechanic in ["ammo_followup", "projectile_guard"]
 
+func living_window(id: String, key: String) -> Dictionary:
+	var windows: Dictionary = states[id].windows
+	var window: Dictionary = windows.get(key, {})
+	if not window.is_empty():
+		var owner: RefCounted = battle().characters.get(window.owner)
+		if owner == null or owner.dead or window.life <= 0:
+			windows.erase(key)
+			return {}
+	return window
+
 func query_reach(ability: Resource, source: RefCounted, direct: bool) -> float:
 	var reach: float = ability.reach
 	if ability.mechanic == "shield_strike":
 		var cap := maxf(0.01, float(ability.params.get("shield_max", 30)))
 		reach += float(ability.params.get("reach_bonus", 80)) * minf(source.shield, cap) / cap
-	if direct and states[source.id].windows.has("temper"): reach += float(states[source.id].windows.temper.get("reach_bonus", 50))
+	if direct:
+		var temper := living_window(source.id, "temper")
+		if not temper.is_empty(): reach += float(temper.get("reach_bonus", 50))
 	return reach
 
 func prepare(cast: Dictionary) -> Dictionary:
@@ -106,8 +118,8 @@ func prepare(cast: Dictionary) -> Dictionary:
 			context.damage *= 1 + float(windows.rally.get("attack_multiplier", 0.15))
 			var speed := float(windows.rally.get("speed_multiplier", 0))
 			if speed > 0 and bool(context.basic): source.cooldowns[str(ability.id)] /= 1 + speed
-		if windows.has("temper") and ability.kind in [A.Kind.SWEEP, A.Kind.THRUST, A.Kind.PROJECTILE, A.Kind.NOVA]:
-			var temper: Dictionary = windows.temper
+		var temper := living_window(source.id, "temper")
+		if not temper.is_empty() and ability.kind in [A.Kind.SWEEP, A.Kind.THRUST, A.Kind.PROJECTILE, A.Kind.NOVA]:
 			cast.reach += float(temper.get("reach_bonus", 50))
 			context.splash_radius = float(temper.get("splash_radius", 45))
 			context.temper_source = temper.owner
@@ -170,7 +182,11 @@ func special(cast: Dictionary) -> bool:
 			return _detonate_fields(cast)
 		"dash", "parry_dash", "shield_charge":
 			if cast.context.direct:
-				b.move_player(b.position + cast.direction * float(p.get("distance", 100)))
+				var distance := float(p.get("distance", 100))
+				b.dash_player(cast.origin + cast.direction * distance)
+				cast.dash_end = b.position
+				# Retain the authored strike past the end of an unobstructed dash.
+				cast.reach = maxf(0.0, float(cast.reach) - distance + Vector2(cast.origin).distance_to(b.position))
 				if p.has("clear_radius"):
 					b.defenses.clear_in_path(b, cast.origin, b.position, float(p.clear_radius), cast.context)
 				if ability.mechanic != "dash":
@@ -375,6 +391,9 @@ func _apply_exposure(enemy_id: int, context: Dictionary, multiplier: float, dura
 
 func knockback(enemy: RefCounted, direction: Vector2, impulse: float, context: Dictionary) -> void:
 	if impulse <= 0 or direction.is_zero_approx(): return
+	# A committed boss charge holds its line. Poise break can still interrupt it.
+	if enemy.rank == "boss" and (enemy.windup > 0 or enemy.active_remaining > 0) and enemy.current_action.get("action", "") == "charge":
+		return
 	var b := battle()
 	var mass: float = enemy.mass
 	var braced: bool = mass == INF
@@ -419,10 +438,10 @@ func step_displacement(delta: float) -> void:
 			enemy.knockback_velocity = Vector2.ZERO
 			enemy.knockback_context = {}
 			var collision_speed := -velocity.dot(hit.normal) * lerpf(1.0, remaining, hit.fraction)
-			if collision_speed >= 95 and enemy.wall_stun_remaining <= 0 and not context.is_empty():
-				b.interrupt_enemy_action(enemy)
-				enemy.wall_stun_remaining = enemy.WALL_STUN_DURATION
-				enemy.state = "wall_stun"
+			if collision_speed >= 95 and not context.is_empty():
+				if enemy.apply_wall_stun():
+					b.interrupt_enemy_action(enemy)
+					enemy.state = "wall_stun"
 				context.damage = maxf(8.0, float(context.get("attack", 0)) * 0.45)
 				context.slow = 0.0
 				context.duration = 0.0
@@ -552,7 +571,8 @@ func tick(delta: float) -> void:
 		for key in state.windows.keys():
 			if key == "rally": continue
 			state.windows[key].life -= delta
-			if state.windows[key].life <= 0: state.windows.erase(key)
+			if key in ["temper", "projectile_guard"]: living_window(id, key)
+			elif state.windows[key].life <= 0: state.windows.erase(key)
 		if state.trait == "ammo" and not b.characters[id].dead:
 			state.refill -= delta
 			var interval := maxf(0.1, float(state.params.get("refill_interval", 8)))

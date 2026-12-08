@@ -98,8 +98,7 @@ func run() -> void:
 	expect(shell.bgm.current_cue == "gate_battle" and is_zero_approx(shell.bgm.stored_playback_position), "each battle starts selected full song at zero")
 	shell.bgm.restore_playback_position(23.5)
 	shell.battle_view.battle._finish("victory")
-	shell.battle_view._publish_music_context()
-	shell.battle_view.completed.emit(shell.battle_view.battle.result.duplicate(true))
+	shell.battle_view._physics_process(0)
 	expect(shell.page == "reward" and shell.bgm.current_cue == "gate_battle" and is_equal_approx(shell.bgm.stored_playback_position, 23.5) and shell.bgm._stinger_cue.is_empty(), "victory result continues battle cue and position without fanfare")
 	shell.session.data.pending = {}
 	shell.session.data.available = ["B01"]
