@@ -52,7 +52,7 @@ def main() -> int:
     export = sections((ROOT / "export_presets.cfg").read_text(encoding="utf-8-sig"))
     excludes = export.get("preset.0", {}).get("exclude_filter", "").strip('"').split(",")
     for required_exclude in (
-        "builds/*", "design/*", "scripts/tests/checks/*", "scripts/tests/fixtures/*",
+        "builds/*", "design/*", "scripts/tests/*", "scripts/tests/checks/*", "scripts/tests/fixtures/*",
         "scripts/tests/helpers/*", "scripts/tests/pack/*", "scripts/tests/smoke/*", "scripts/tests/tools/*",
     ):
         if required_exclude not in excludes:

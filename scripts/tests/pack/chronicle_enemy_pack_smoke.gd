@@ -24,6 +24,7 @@ func _check(ok: bool, label: String) -> void:
 func _run() -> void:
 	_check(not FileAccess.file_exists("res://design/baimen-enemies-20261028/production-state.json"), "production sources excluded")
 	_check(not FileAccess.file_exists("res://design/boss-forms-20261029/characters/B15_human/export-manifest.json"), "Boss form production sources excluded")
+	_check(DirAccess.open("res://scripts/tests") == null, "test tree excluded")
 	_check(DirAccess.open("res://scripts/tests/fixtures") == null, "test fixtures excluded")
 	_check(not FileAccess.file_exists("res://assets/enemies/baimen/E01/actor.aseprite"), "editable actor excluded")
 	_check(CATALOG.DEFINITIONS.size() == 43, "all enemy definitions packed")

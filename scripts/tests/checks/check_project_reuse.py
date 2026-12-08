@@ -15,16 +15,23 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
 
 if __package__:
+    from .check_architecture_contract import ProjectScripts
     from .check_smoke_log import validate
+    from .check_support import require
 else:
+    from check_architecture_contract import ProjectScripts
     from check_smoke_log import validate
+    from check_support import require
 
 ROOT = Path(__file__).resolve().parents[3]
+SCHEMA = 2
+SNAPSHOT_KEYS = ("inputs", "smoke_entries", "entry_sha256", "entry_dependencies")
 TOOLS = ("scripts/check_project.sh", "scripts/tests/checks/check_project_reuse.py")
 SOURCE_SMOKES = Path("scripts/tests/smoke")
 PACK_SMOKES = Path("scripts/tests/pack")
@@ -50,38 +57,58 @@ def inputs(root: Path) -> dict:
         for directory in (SOURCE_SMOKES, PACK_SMOKES)
         for path in (root / directory).glob("*_smoke.gd")
     )
-    files = []
+    files = set()
+    metadata = set()
     for base in ("assets", "scenes", "effects", "scripts", "addons"):
         for path in (root / base).rglob("*"):
             if not path.is_file() or any(part in {".godot", "__pycache__"} for part in path.parts):
                 continue
-            if path.suffix in {".import", ".uid", ".pyc"}:
+            if path.suffix == ".import" or path.name.endswith(".gd.uid"):
+                metadata.add(path)
+                continue
+            if path.suffix in {".uid", ".pyc"}:
                 continue
             relative = path.relative_to(root).as_posix()
             # Test entry content is guarded separately. Common test helpers,
             # validator, runtime scripts and resource bytes are global inputs.
             if relative not in TOOLS and relative not in entries:
-                files.append(path)
+                files.add(path)
     for path in root.iterdir():
-        if path.is_file() and path.suffix in {".godot", ".cfg", ".svg", ".gd", ".tscn", ".tres", ".json", ".png", ".wav", ".ogg"}:
-            files.append(path)
-    return {"inputs": {p.relative_to(root).as_posix(): sha(p) for p in sorted(files)}, "smoke_entries": entries}
+        if not path.is_file():
+            continue
+        if path.suffix == ".import" or path.name.endswith(".gd.uid"):
+            metadata.add(path)
+        elif path.suffix in {".godot", ".cfg", ".svg", ".gd", ".tscn", ".tres", ".json", ".png", ".wav", ".ogg"}:
+            files.add(path)
+    # A Git checkout excludes generated, untracked sidecars. A source snapshot
+    # without an index hashes the sidecars present with its runtime inputs.
+    if (root / ".git").exists():
+        tracked = subprocess.check_output(["git", "ls-files", "-z", "--", "*.gd.uid", "*.import"], cwd=root)
+        metadata = {root / os.fsdecode(name) for name in tracked.split(b"\0") if name}
+    return {"inputs": {p.relative_to(root).as_posix(): sha(p) for p in sorted(files | metadata)}, "smoke_entries": entries}
 
 
 def freeze(root: Path, godot: Path) -> dict:
     snapshot = inputs(root)
-    return {"schema": 1, "root": str(root), "captured_at": time.time(), **snapshot,
+    scripts = ProjectScripts(root)
+    entries = set(snapshot["smoke_entries"])
+    snapshot["entry_sha256"] = {entry: sha(root / entry) for entry in sorted(entries)}
+    # Helpers and production scripts are already frozen globally. Preserve the
+    # reachable smoke entries separately so a changed base reruns its dependents.
+    snapshot["entry_dependencies"] = {
+        entry: sorted((scripts.reachable([entry]) & entries) - {entry}) for entry in sorted(entries)
+    }
+    return {"schema": SCHEMA, "root": str(root), "captured_at": time.time(), **snapshot,
             "input_sha256": object_sha(snapshot),
-            "entry_sha256": {entry: sha(root / entry) for entry in snapshot["smoke_entries"]},
             "godot": {"path": str(godot.resolve()), "sha256": sha(godot)}}
 
 
 def guard(root: Path, baseline: dict, godot: Path) -> None:
-    if baseline["schema"] != 1 or baseline["root"] != str(root):
+    if baseline["schema"] != SCHEMA or baseline["root"] != str(root):
         raise ValueError("schema/root mismatch")
-    recorded = {key: baseline[key] for key in ("inputs", "smoke_entries")}
-    if object_sha(recorded) != baseline["input_sha256"]:
+    if object_sha({key: baseline[key] for key in SNAPSHOT_KEYS}) != baseline["input_sha256"]:
         raise ValueError("manifest input digest is inconsistent")
+    recorded = {key: baseline[key] for key in ("inputs", "smoke_entries")}
     current = inputs(root)
     if current != recorded:
         changed = sorted(set(recorded["inputs"]) ^ set(current["inputs"]) | {
@@ -108,18 +135,35 @@ def completed_in_stdout(name: str, body: str, stdout: str) -> bool:
     return remainder.startswith("== Godot ") or remainder.startswith("== graphify ")
 
 
+def reusable_source(baseline: dict, script: str) -> bool:
+    dependencies = baseline["entry_dependencies"]
+    provenance = PORTRAIT_PROVENANCE_SMOKE.as_posix()
+    return (Path(script).parent == SOURCE_SMOKES and script != provenance and script in dependencies
+            and provenance not in dependencies[script])
+
+
+def changed_smoke_input(root: Path, baseline: dict, script: str) -> str | None:
+    hashes = baseline["entry_sha256"]
+    if sha(root / script) != hashes[script]:
+        return "test entry changed"
+    for dependency in baseline["entry_dependencies"][script]:
+        if sha(root / dependency) != hashes[dependency]:
+            return f"smoke dependency changed: {dependency}"
+    return None
+
+
 def build(root: Path, baseline: dict, godot: Path, log_dir: Path, stdout_path: Path) -> dict:
     guard(root, baseline, godot)
     stdout = stdout_path.read_text(errors="replace")
     entries, excluded = {}, {}
     for script in baseline["smoke_entries"]:
-        path = Path(script)
-        if path.parent != SOURCE_SMOKES or path == PORTRAIT_PROVENANCE_SMOKE:
+        if not reusable_source(baseline, script):
             continue
-        name = path.stem
+        name = Path(script).stem
         log = (log_dir / (name + ".log")).resolve()
-        if sha(root / script) != baseline["entry_sha256"][script]:
-            excluded[script] = "entry changed since freeze"
+        changed = changed_smoke_input(root, baseline, script)
+        if changed:
+            excluded[script] = changed
         elif not log.is_file():
             excluded[script] = "missing log"
         else:
@@ -130,15 +174,15 @@ def build(root: Path, baseline: dict, godot: Path, log_dir: Path, stdout_path: P
             elif not completed_in_stdout(name, body, stdout):
                 excluded[script] = "no exact successful command/validator completion evidence in stdout"
             else:
-                entries[script] = {"script_sha256": sha(root / script), "log": str(log), "log_sha256": sha(log)}
-    return {"schema": 1, "created_at": time.time(), "baseline": baseline,
+                entries[script] = {"script_sha256": baseline["entry_sha256"][script], "log": str(log), "log_sha256": sha(log)}
+    return {"schema": SCHEMA, "created_at": time.time(), "baseline": baseline,
             "recovery_tools": {tool: sha(root / tool) for tool in TOOLS},
             "stdout": {"path": str(stdout_path.resolve()), "sha256": sha(stdout_path)},
             "entries": entries, "excluded": excluded}
 
 
 def check_manifest(root: Path, manifest: dict, godot: Path) -> None:
-    if manifest["schema"] != 1:
+    if manifest["schema"] != SCHEMA:
         raise ValueError("unsupported manifest schema")
     guard(root, manifest["baseline"], godot)
     if manifest["recovery_tools"] != {tool: sha(root / tool) for tool in TOOLS}:
@@ -152,13 +196,13 @@ def reusable(root: Path, manifest: dict, script: str) -> tuple[bool, str]:
     entry = manifest["entries"].get(script)
     if entry is None:
         return False, "no validated cache entry"
-    path = Path(script)
-    if path.parent != SOURCE_SMOKES or path == PORTRAIT_PROVENANCE_SMOKE or script not in manifest["baseline"]["smoke_entries"]:
+    if not reusable_source(manifest["baseline"], script):
         return False, "not an eligible source smoke"
     if entry["script_sha256"] != manifest["baseline"]["entry_sha256"][script]:
         return False, "entry digest disagrees with frozen baseline"
-    if sha(root / script) != entry["script_sha256"]:
-        return False, "test entry changed"
+    changed = changed_smoke_input(root, manifest["baseline"], script)
+    if changed:
+        return False, changed
     log = Path(entry["log"])
     if not log.is_file() or sha(log) != entry["log_sha256"]:
         return False, "original log missing/changed"
@@ -187,14 +231,25 @@ def self_test() -> None:
         for tool in TOOLS:
             (root / tool).write_text("harness\n")
         script = (SOURCE_SMOKES / "fixture_smoke.gd").as_posix()
+        middle_script = (SOURCE_SMOKES / "middle_smoke.gd").as_posix()
+        base_script = (SOURCE_SMOKES / "base_smoke.gd").as_posix()
         bad_script = (SOURCE_SMOKES / "failed_smoke.gd").as_posix()
         pack_script = (PACK_SMOKES / "isolated_smoke.gd").as_posix()
-        (root / script).write_text("fixture\n")
+        script_source = f'extends "res://{middle_script}"\n'
+        (root / script).write_text(script_source)
+        (root / middle_script).write_text('extends "base_smoke.gd"\n')
+        (root / base_script).write_text("extends SceneTree\n")
         (root / bad_script).write_text("fixture failed\n")
         (root / pack_script).write_text("isolated\n")
         (root / PORTRAIT_PROVENANCE_SMOKE).write_text("provenance\n")
         helper = root / "scripts/tests/helpers/common.gd"
         helper.write_text("helper\n")
+        uid = helper.with_suffix(".gd.uid")
+        uid.write_text("uid://fixturehelper\n")
+        import_file = root / "assets/example.png.import"
+        import_file.write_text("[remap]\n")
+        subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+        subprocess.run(["git", "add", "--", uid.relative_to(root), import_file.relative_to(root)], cwd=root, check=True)
         fixture = root / "scripts/tests/fixtures/sample.json"
         fixture.write_text("{}\n")
         (root / "project.godot").write_text("config_version=5\n")
@@ -203,26 +258,33 @@ def self_test() -> None:
         body = "FIXTURE_SMOKE PASS checks=2 failures=0\n"
         log = root / "logs/fixture_smoke.log"
         log.write_text(body)
+        middle_body = "MIDDLE_SMOKE PASS checks=1 failures=0\n"
+        (root / "logs/middle_smoke.log").write_text(middle_body)
         (root / "logs/failed_smoke.log").write_text("FAILED_SMOKE PASS\nERROR: leaked resource\n")
         stdout = root / "stdout.log"
-        stdout.write_text("== Godot fixture smoke ==\n" + body + "== Godot failed smoke ==\nFAILED_SMOKE PASS\nERROR: leaked resource\n")
+        stdout.write_text("== Godot fixture smoke ==\n" + body +
+                          "== Godot middle smoke ==\n" + middle_body +
+                          "== Godot failed smoke ==\nFAILED_SMOKE PASS\nERROR: leaked resource\n")
         baseline = freeze(root, godot)
         manifest = build(root, baseline, godot, root / "logs", stdout)
         check_manifest(root, manifest, godot)
-        assert set(baseline["smoke_entries"]) == {script, bad_script, pack_script, PORTRAIT_PROVENANCE_SMOKE.as_posix()}
+        require(set(baseline["smoke_entries"]) == {script, middle_script, base_script, bad_script, pack_script,
+                                                   PORTRAIT_PROVENANCE_SMOKE.as_posix()}, "wrong smoke inventory")
         for ineligible in (pack_script, PORTRAIT_PROVENANCE_SMOKE.as_posix()):
-            assert ineligible not in manifest["entries"] and ineligible not in manifest["excluded"]
+            require(ineligible not in manifest["entries"] and ineligible not in manifest["excluded"],
+                    f"build considered ineligible smoke {ineligible}")
             forged_manifest = copy.deepcopy(manifest)
             forged_manifest["entries"][ineligible] = manifest["entries"][script]
-            assert not reusable(root, forged_manifest, ineligible)[0]
+            require(not reusable(root, forged_manifest, ineligible)[0], f"reused ineligible smoke {ineligible}")
         checks.append("inventory_and_source_only_reuse")
-        assert reusable(root, manifest, script)[0]
+        require(reusable(root, manifest, script)[0] and reusable(root, manifest, middle_script)[0],
+                "matching dependent caches were rejected")
         checks.append("matching_cache_accepted")
-        assert bad_script not in manifest["entries"]
+        require(bad_script not in manifest["entries"], "failed log was cached")
         checks.append("failed_log_excluded")
         forged_entry = copy.deepcopy(manifest)
         forged_entry["entries"][script]["script_sha256"] = "0" * 64
-        assert not reusable(root, forged_entry, script)[0]
+        require(not reusable(root, forged_entry, script)[0], "tampered entry digest was accepted")
         checks.append("tampered_entry_digest_reruns")
         altered = copy.deepcopy(manifest)
         altered["baseline"]["inputs"]["project.godot"] = "0" * 64
@@ -231,29 +293,46 @@ def self_test() -> None:
         except ValueError:
             checks.append("tampered_manifest_digest_rejected")
         else:
-            raise AssertionError("tampered manifest accepted")
+            raise RuntimeError("tampered manifest accepted")
         (root / script).write_text("changed entry\n")
         check_manifest(root, manifest, godot)
-        assert not reusable(root, manifest, script)[0]
-        (root / script).write_text("fixture\n")
+        require(not reusable(root, manifest, script)[0], "changed entry was reused")
+        (root / script).write_text(script_source)
         checks.append("changed_entry_reruns")
+        require(baseline["entry_dependencies"][script] == sorted([base_script, middle_script]),
+                "frozen entry is missing a transitive script dependency")
+        (root / base_script).write_text("extends SceneTree\n# changed base\n")
+        check_manifest(root, manifest, godot)
+        rebuilt = build(root, baseline, godot, root / "logs", stdout)
+        for dependent in (middle_script, script):
+            reason = f"smoke dependency changed: {base_script}"
+            require(reusable(root, manifest, dependent) == (False, reason), f"reused stale dependent {dependent}")
+            require(rebuilt["excluded"].get(dependent) == reason, f"cached stale dependent {dependent} during build")
+        (root / base_script).write_text("extends SceneTree\n")
+        checks.append("changed_base_reruns_direct_and_transitive_dependents")
         log.write_text(body + "changed\n")
-        assert not reusable(root, manifest, script)[0]
+        require(not reusable(root, manifest, script)[0], "changed log was reused")
         log.write_text(body)
         checks.append("changed_log_reruns")
-        for path, check_name in ((helper, "helper"), (fixture, "fixture")):
+        (root / "assets/generated.png.import").write_text("[remap]\n")
+        check_manifest(root, manifest, godot)
+        checks.append("untracked_import_does_not_invalidate_recovery")
+        for path, check_name in ((helper, "helper"), (fixture, "fixture"), (uid, "uid"), (import_file, "import")):
             original = path.read_text()
             path.write_text("changed\n")
             try:
                 check_manifest(root, manifest, godot)
-            except ValueError:
+            except ValueError as error:
+                require(path.relative_to(root).as_posix() in str(error), f"unexpected guard failure: {error}")
                 checks.append(f"changed_global_{check_name}_rejected")
             else:
-                raise AssertionError(f"changed global {check_name} accepted")
+                raise RuntimeError(f"changed global {check_name} accepted")
             path.write_text(original)
-        assert not completed_in_stdout("fixture_smoke", body, "== Godot fixture smoke ==\n" + body + "FIXTURE_SMOKE_FAILED\n")
+        heading = "== Godot fixture smoke ==\n"
+        require(not completed_in_stdout("fixture_smoke", body, heading + body + "FIXTURE_SMOKE_FAILED\n"),
+                "accepted a PASS line before command failure")
         checks.append("nonzero_exit_pass_not_accepted")
-        assert not completed_in_stdout("fixture_smoke", body, "== Godot fixture smoke ==\n" + body)
+        require(not completed_in_stdout("fixture_smoke", body, heading + body), "accepted unproven command completion")
         checks.append("unproven_exit_not_accepted")
     print(json.dumps({"status": "PASS", "checks": checks}, indent=2))
     print("PROJECT_CHECK_REUSE_SELF_TEST_OK")
@@ -297,7 +376,7 @@ def main() -> int:
                     shutil.copyfile(source, args.output_log)
                 print(f"REUSED_VALIDATED_SMOKE script={args.script} original_log={source} sha256={sha(source)}")
                 print(source.read_text(errors="replace"), end="")
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.CalledProcessError) as error:
         print(f"PROJECT_CHECK_REUSE_GUARD_FAILED: {error}", file=sys.stderr)
         return 1
     return 0

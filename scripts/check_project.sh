@@ -61,9 +61,11 @@ python3 scripts/tests/checks/check_project_config.py
 python3 scripts/tests/checks/check_graph_update_self_test.py
 python3 scripts/tests/checks/check_smoke_log_self_test.py
 python3 scripts/tests/checks/check_architecture_contract.py
+python3 scripts/tests/checks/check_architecture_contract_self_test.py
 python3 scripts/tests/checks/check_story_content.py
 python3 scripts/tests/checks/check_chronicle_cast_art.py
 python3 scripts/tests/checks/check_jia_campaign_art.py
+python3 scripts/tests/checks/check_jia_lord_epilogue_scope.py
 python3 scripts/tests/checks/check_zhang_liao_summon_art.py
 python3 scripts/tools/build_battle_sprite_bounds.py --check
 
@@ -132,7 +134,13 @@ if [[ -n "$GODOT_BIN" ]]; then
     local empty_dir="$pack_dir/empty-cwd"
     local pack="$pack_dir/game.pck"
     local export_log="$CHECK_LOG_DIR/chronicle-pack-export.log"
-    local name external_script log
+    local script name external_script log
+    local -a pack_smokes
+    mapfile -d '' -t pack_smokes < <(find scripts/tests/pack -maxdepth 1 -type f -name '*_pack_smoke.gd' -print0 | LC_ALL=C sort -z)
+    if [[ "${#pack_smokes[@]}" == 0 ]]; then
+      echo "PROJECT_CHECK_FAILED: no pack smoke scripts found"
+      exit 1
+    fi
     mkdir -p "$empty_dir"
 
     echo "== Godot Linux development pack export for isolated pack smokes =="
@@ -159,10 +167,11 @@ if [[ -n "$GODOT_BIN" ]]; then
       exit 1
     fi
 
-    for name in chronicle_enemy_pack_smoke chronicle_music_pack_smoke chronicle_story_pack_smoke chronicle_combat_feedback_pack_smoke; do
+    for script in "${pack_smokes[@]}"; do
+      name="$(basename "${script%.gd}")"
       external_script="$pack_dir/$name.gd"
       log="$CHECK_LOG_DIR/$name.log"
-      cp "scripts/tests/pack/$name.gd" "$external_script"
+      cp "$script" "$external_script"
       echo "== Godot $name against isolated main pack from empty cwd =="
       if ! (
         cd "$empty_dir"

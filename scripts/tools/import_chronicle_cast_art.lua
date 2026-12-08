@@ -1,7 +1,7 @@
 -- ImageGen authors pixels; Aseprite extracts reviewed connected parts and exports.
 -- Chronicle cast models, source-specific measured anchors and shared character palette.
--- Required: python3 design/baimen-enemies-20261028/audit_exports.py --id=E01 --preflight
--- aseprite --batch --script-param id=E01 --script scripts/tools/import_baimen_enemy_art.lua
+-- Run from the project root with the approved measurements for the character.
+-- aseprite --batch --script-param id=N01 --script scripts/tools/import_chronicle_cast_art.lua
 -- Optional measurements=/absolute/measurements.json output=/tmp/isolated-test (fixtures).
 local id = assert(app.params["id"], "--script-param id=<visual_id> required")
 assert(id:match("^[A-Z0-9_]+$"), "invalid visual id")

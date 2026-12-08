@@ -5,6 +5,11 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+if __package__:
+    from .check_support import require
+else:
+    from check_support import require
+
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "scripts/tools"))
 from update_existing_graph import update
@@ -26,11 +31,11 @@ with tempfile.TemporaryDirectory() as temp:
         return type("Result", (), {"returncode": 0})()
 
     with patch("update_existing_graph.subprocess.run", side_effect=partial_update), patch("update_existing_graph.supports_godot", return_value=True):
-        assert not update(root)
-    assert (graph / "graph.json").read_bytes() == original
-    assert (graph / "manifest.json").read_text() == "prior manifest"
-    assert "STALE" in (graph / "GRAPH_REPORT.md").read_text()
-    assert (graph / ".needs_update").exists()
+        require(not update(root), "accepted a partial graph")
+    require((graph / "graph.json").read_bytes() == original, "partial update replaced the prior graph")
+    require((graph / "manifest.json").read_text() == "prior manifest", "partial update replaced the prior manifest")
+    require("STALE" in (graph / "GRAPH_REPORT.md").read_text(), "partial update did not report a stale graph")
+    require((graph / ".needs_update").exists(), "partial update cleared the stale marker")
 
     def covered_update(*args, **kwargs):
         (graph / "graph.json").write_text(json.dumps({"nodes": [{"source_file": "scripts/new.gd"}]}))
@@ -38,11 +43,11 @@ with tempfile.TemporaryDirectory() as temp:
 
     # Retained old nodes alone must not count as current Godot extraction.
     with patch("update_existing_graph.subprocess.run", side_effect=covered_update), patch("update_existing_graph.supports_godot", return_value=False):
-        assert not update(root)
-    assert (graph / "graph.json").read_bytes() == original
+        require(not update(root), "accepted an update without Godot support")
+    require((graph / "graph.json").read_bytes() == original, "unsupported update replaced the prior graph")
     with patch("update_existing_graph.subprocess.run", side_effect=covered_update), patch("update_existing_graph.supports_godot", return_value=True):
-        assert update(root)
-    assert "scripts/new.gd" in (graph / "graph.json").read_text()
-    assert not (graph / ".needs_update").exists()
+        require(update(root), "rejected the complete update")
+    require("scripts/new.gd" in (graph / "graph.json").read_text(), "complete update omitted the current script")
+    require(not (graph / ".needs_update").exists(), "complete update left the stale marker")
 
 print("GRAPH_UPDATE_SELF_TEST_OK")

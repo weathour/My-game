@@ -15,12 +15,27 @@ static var _route_loaded := false
 
 static func _load_route_ids() -> void:
 	if _route_loaded: return
-	_route_loaded = true
-	if not FileAccess.file_exists(ROUTE_PATH): return
-	var route: Variant = JSON.parse_string(FileAccess.get_file_as_string(ROUTE_PATH))
-	if not route is Array: return
+	var file := FileAccess.open(ROUTE_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Could not open Jia appearance route %s (%s)." % [ROUTE_PATH, error_string(FileAccess.get_open_error())])
+		return
+	var length := file.get_length()
+	var bytes := file.get_buffer(length)
+	if bytes.size() != length:
+		push_error("Could not read the full Jia appearance route %s." % ROUTE_PATH)
+		return
+	var route: Variant = JSON.parse_string(bytes.get_string_from_utf8())
+	if not route is Array or route.is_empty():
+		push_error("Jia appearance route %s must contain a non-empty array." % ROUTE_PATH)
+		return
+	var ids: Dictionary = {}
 	for node in route:
-		if node is Dictionary and node.get("id") is String: _route_ids[node.id] = true
+		if not node is Dictionary or not node.get("id") is String or node.id.strip_edges().is_empty():
+			push_error("Jia appearance route %s contains a node without a valid ID." % ROUTE_PATH)
+			return
+		ids[node.id] = true
+	_route_ids = ids
+	_route_loaded = true
 
 static func for_node(node_id: String) -> String:
 	return CAMPAIGN if node_id in CAMPAIGN_NODES else COMMON

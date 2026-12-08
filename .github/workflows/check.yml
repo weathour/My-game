@@ -27,6 +27,24 @@ jobs:
       - name: Check smoke result recovery
         run: python3 scripts/tests/checks/check_project_reuse.py self-test
 
+      - name: Check bundled art provenance without production sources
+        env:
+          PYTHONOPTIMIZE: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          view="$(mktemp -d)"
+          trap 'rm -rf "$view"' EXIT
+          mkdir -p "$view/scripts/tests"
+          # The checks derive the workspace from their own file location.
+          cp -r scripts/tests/checks "$view/scripts/tests/checks"
+          ln -s "$PWD/assets" "$view/assets"
+          ln -s "$PWD/scripts/content" "$view/scripts/content"
+          ln -s "$PWD/scripts/tests/fixtures" "$view/scripts/tests/fixtures"
+          cd "$view"
+          for check in chronicle_cast_art jia_campaign_art jia_lord_epilogue_scope zhang_liao_summon_art; do
+            python3 "scripts/tests/checks/check_${check}.py"
+          done
+
       - name: Install Godot
         run: |
           archive="$RUNNER_TEMP/godot.zip"

@@ -9,11 +9,22 @@ from pathlib import Path
 
 from PIL import Image
 
+if __package__:
+    from .check_support import require
+else:
+    from check_support import require
+
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "scripts/tests/fixtures"
 PROVENANCE = FIXTURES / "art_provenance/manifest.json"
-IDS = ["M07", "M08", "F01", "F11"] + [f"N{i:02d}" for i in range(1, 19)]
+CAST = ROOT / "assets/players/chronicle-cast"
+NAMED_IDS = ("M07", "M08", "F01", "F11")
+IDS = (*NAMED_IDS, *(f"N{i:02d}" for i in range(1, 19)))
 CLIPS = {"idle": 4, "move": 4, "attack": 4, "special": 4, "hit": 2}
+EXPORT_FILES = {"actor.aseprite", "manifest.json"} | {
+    f"{name}.{suffix}" for name in (*CLIPS, "head") for suffix in ("png", "aseprite")
+}
+OUTPUT_SUFFIXES = {".png", ".aseprite", ".json", ".tscn"}
 
 
 def digest(path: Path) -> str:
@@ -21,90 +32,108 @@ def digest(path: Path) -> str:
 
 
 def check_masters(folder: Path, source_folder: Path, locked: dict) -> dict:
-    measured = json.loads((source_folder / "measurements.json").read_text())
-    exports = json.loads((source_folder / "export-manifest.json").read_text())
-    assert measured["canvas"]["body_height_px"] == 80
-    assert len(measured["poses"]) == 16
-    assert len({pose["id"] for pose in measured["poses"]}) == 16
-    assert {source["path"] for source in measured["sources"].values()} == locked["masters"].keys(), "production source inventory changed"
+    measurements = source_folder / "measurements.json"
+    export_record = source_folder / "export-manifest.json"
+    measured_bytes = measurements.read_bytes()
+    export_bytes = export_record.read_bytes()
+    production_hashes = {}
+    for output in json.loads(export_bytes)["outputs"]:
+        path = ROOT / output["path"]
+        require(path not in production_hashes, f"duplicate production output path: {path}")
+        production_hashes[path] = output["sha256"]
+    for path, content in ((measurements, measured_bytes), (export_record, export_bytes)):
+        require(hashlib.sha256(content).hexdigest() == locked["design_records"][path.name],
+                f"production record differs from locked fixture: {path}")
+    # The production records for N characters cover the Aseprite exports.
+    # Their runtime manifests are committed and pinned separately from those records.
+    expected = {folder / name: sha for name, sha in locked["exports"].items()
+                if name != "manifest.json" or folder.name in NAMED_IDS}
+    require(production_hashes == expected, "production export hashes differ from locked fixture")
+
+    measured = json.loads(measured_bytes)
+    require(measured["canvas"]["body_height_px"] == 80, f"{source_folder}: unexpected measured body height")
+    require(len(measured["poses"]) == 16, f"{source_folder}: expected 16 measured poses")
+    require(len({pose["id"] for pose in measured["poses"]}) == 16, f"{source_folder}: duplicate measured pose IDs")
+    require({source["path"] for source in measured["sources"].values()} == locked["masters"].keys(), "production source inventory changed")
     alpha_by_source = {}
     for source in measured["sources"].values():
         path = source_folder / source["path"]
         master = locked["masters"][source["path"]]
-        assert digest(path) == source["sha256"] == master["sha256"], f"source hash: {path}"
+        require(digest(path) == source["sha256"] == master["sha256"], f"source hash: {path}")
         with Image.open(path) as picture:
-            assert picture.mode == "RGBA" == master["mode"] and list(picture.size) == source["size"] == master["size"], f"source format: {picture.mode} {picture.size}"
+            require(picture.mode == "RGBA" == master["mode"] and list(picture.size) == source["size"] == master["size"], f"source format: {picture.mode} {picture.size}")
             alpha_extrema = picture.getchannel("A").getextrema()
             # ImageGen raw edges/background may contain near-zero alpha.
             # The Aseprite binary export is audited below.
-            assert alpha_extrema[0] < 128 <= alpha_extrema[1], f"source transparency: {alpha_extrema}"
+            require(alpha_extrema[0] < 128 <= alpha_extrema[1], f"source transparency: {alpha_extrema}")
             alpha_by_source[source["path"]] = list(alpha_extrema)
-        assert source["standing_body_height"] == master["standing_body_height"] > 0
-    production_hashes = {ROOT / output["path"]: output["sha256"] for output in exports["outputs"]}
-    assert production_hashes == {folder / name: sha for name, sha in locked["exports"].items()}, "production export hashes differ from locked fixture"
+        require(source["standing_body_height"] == master["standing_body_height"] > 0, f"{path}: standing body height differs from approved measurements")
     return alpha_by_source
 
 
 def audit() -> dict:
     provenance = json.loads(PROVENANCE.read_text())
-    assert provenance["schema"] == 1
+    require(provenance["schema"] == 1, "unsupported art provenance schema")
     locked_cast = provenance["chronicle_cast"]
-    assert set(locked_cast["characters"]) == set(IDS)
+    require(set(locked_cast["characters"]) == set(IDS), "locked cast character inventory differs from the approved roster")
+    expected = {Path(identity, name) for identity in IDS
+                for name in EXPORT_FILES | {f"{identity}.tscn", f"{identity}-head.tscn"}}
+    actual = {path.relative_to(CAST) for path in CAST.rglob("*")
+              if path.is_file() and path.suffix.lower() in OUTPUT_SUFFIXES}
+    require(actual == expected, ("cast runtime inventory changed", "missing", sorted(map(str, expected - actual)),
+                                 "unexpected", sorted(map(str, actual - expected))))
     verify_masters = (ROOT / "design").exists()
     result = {"characters": [], "failures": [], "counts": {
         "new_models": 22, "independent_body_drawings": 352,
         "exported_body_frames_including_reuse": 396, "independent_portraits": 22,
     }, "production_sources_checked": verify_masters}
     for identity in IDS:
-        folder = ROOT / "assets/players/chronicle-cast" / identity
+        folder = CAST / identity
         source_folder = ROOT / locked_cast["master_root"] / identity
         locked = locked_cast["characters"][identity]
         evidence = source_folder if verify_masters else PROVENANCE
         row = {"id": identity, "clips": {}, "outputs": [], "evidence": str(evidence.relative_to(ROOT))}
         try:
-            manifest = json.loads((folder / "manifest.json").read_text())
-            assert manifest["character_id"] == identity
-            assert manifest["anchor_px"] == [96, 176]
-            assert manifest["body_height_px"] == 80
+            require(locked["exports"].keys() == EXPORT_FILES, f"{identity}: incomplete export hash inventory")
             for name, expected_sha in locked["exports"].items():
                 path = folder / name
-                assert digest(path) == expected_sha, f"export hash differs from locked fixture: {path}"
+                require(digest(path) == expected_sha, f"export hash differs from locked fixture: {path}")
+            manifest = json.loads((folder / "manifest.json").read_text())
+            require(manifest["character_id"] == identity, f"{folder}: manifest character ID differs from the roster")
+            require(manifest["anchor_px"] == [96, 176], f"{folder}: manifest anchor differs from the approved anchor")
+            require(manifest["body_height_px"] == 80, f"{folder}: manifest body height differs from the approved measurement")
             if verify_masters:
                 row["source_alpha_extrema"] = check_masters(folder, source_folder, locked)
             colors = set()
             for name, count in CLIPS.items():
                 clip = manifest["clips"][name]
-                assert clip["frame_size"] == [192, 192] and clip["frames"] == count
+                require(clip["frame_size"] == [192, 192] and clip["frames"] == count, f"{identity}/{name}: unexpected frame size or count")
                 path = folder / clip["file"]
-                assert (folder / (name + ".aseprite")).is_file()
                 with Image.open(path) as picture:
-                    assert picture.mode == "RGBA" and picture.size == (192 * count, 192), f"clip format: {identity}/{name}"
-                    assert set(picture.getchannel("A").getdata()) == {0, 255}, f"nonbinary alpha: {identity}/{name}"
+                    require(picture.mode == "RGBA" and picture.size == (192 * count, 192), f"clip format: {identity}/{name}")
+                    require(set(picture.getchannel("A").getdata()) == {0, 255}, f"nonbinary alpha: {identity}/{name}")
                     colors.update(pixel[:3] for pixel in picture.getdata() if pixel[3])
                     bounds, frame_hashes = [], []
                     for index in range(count):
                         frame = picture.crop((index * 192, 0, (index + 1) * 192, 192))
                         box = frame.getbbox()
-                        assert box and 0 < box[0] < box[2] < 192 and 0 < box[1] < box[3] < 192, f"canvas boundary: {identity}/{name}/{index}: {box}"
+                        require(box and 0 < box[0] < box[2] < 192 and 0 < box[1] < box[3] < 192, f"canvas boundary: {identity}/{name}/{index}: {box}")
                         allowance = 3 if identity == "F11" and name in ["special", "hit"] else 0
-                        assert abs(box[3] - 176) <= allowance, f"ground silhouette: {identity}/{name}/{index}: {box}"
+                        require(abs(box[3] - 176) <= allowance, f"ground silhouette: {identity}/{name}/{index}: {box}")
                         bounds.append(list(box))
                         frame_hashes.append(hashlib.sha256(frame.tobytes()).hexdigest())
-                    assert len(set(frame_hashes)) == count, f"duplicate frame: {identity}/{name}"
+                    require(len(set(frame_hashes)) == count, f"duplicate frame: {identity}/{name}")
                     row["clips"][name] = {"frames": count, "distinct_frames": len(set(frame_hashes)), "bounds": bounds}
-            assert 0 < len(colors) <= 64, f"palette: {identity}: {len(colors)}"
+            require(0 < len(colors) <= 64, f"palette: {identity}: {len(colors)}")
             row["shared_actor_colors"] = len(colors)
             with Image.open(folder / "head.png") as head:
-                assert head.mode == "RGBA" and head.size == (128, 128), f"head format: {identity}: {head.mode} {head.size}"
-                assert set(head.getchannel("A").getdata()) == {0, 255}, f"head alpha: {identity}"
-            for suffix in [".tscn", "-head.tscn"]:
-                assert (folder / (identity + suffix)).is_file()
-            assert (folder / "actor.aseprite").is_file() and (folder / "head.aseprite").is_file()
+                require(head.mode == "RGBA" and head.size == (128, 128), f"head format: {identity}: {head.mode} {head.size}")
+                require(set(head.getchannel("A").getdata()) == {0, 255}, f"head alpha: {identity}")
             for path in sorted(folder.iterdir()):
-                if path.suffix in [".png", ".aseprite", ".json", ".tscn"]:
+                if path.suffix in OUTPUT_SUFFIXES:
                     row["outputs"].append({"path": str(path.relative_to(ROOT)), "sha256": digest(path), "bytes": path.stat().st_size})
             row["status"] = "passed"
-        except (AssertionError, KeyError, OSError, ValueError) as error:
+        except (RuntimeError, KeyError, OSError, ValueError) as error:
             row["status"] = "failed"
             result["failures"].append(f"{identity}: {error} (audit line {error.__traceback__.tb_lineno})")
         result["characters"].append(row)
@@ -127,6 +156,9 @@ def audit() -> dict:
         result["frozen_definition_hashes"][name] = hashlib.sha256(source).hexdigest()
         # Compare against the original hashes after undoing the one relocated script reference.
         if name in {combat_path, ability_path}:
+            if source.count(unfrozen_reference) != 1 or frozen_reference in source:
+                result["failures"].append("expected exactly one relocated ability definition reference: " + name)
+                continue
             source = source.replace(unfrozen_reference, frozen_reference, 1)
         baseline_name = baseline_ability_path if name == ability_path else name
         if hashlib.sha256(source).hexdigest() != expected[baseline_name]:
