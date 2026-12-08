@@ -28,7 +28,7 @@ The current Jia battle-art workflow retains a mechanical-character animation she
 
 ## Audio and export boundary
 
-- Boss feedback includes synthesized cues from `scripts/ui/chronicle/boss_sound.gd`; the separate sampled combat cues are documented below.
+- Boss feedback includes synthesized cues from `scripts/audio/boss_sound.gd`; the separate sampled combat cues are documented below.
 - `export_presets.cfg` excludes development tools, tests, archives, docs and design artifacts, and explicitly includes runtime story/achievement JSON.
 - `SurvivorsUITheme` still uses system-font fallback. Verify Chinese text on each target OS; no new font redistribution license is implied.
 - A successful local PCK export does not clear prototype images/effects or reference-derived character artwork listed below. Other asset-rights review/replacement remains necessary for public distribution.

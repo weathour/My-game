@@ -3,7 +3,7 @@ const H := preload("res://scripts/battle/player_hurtbox.gd")
 ## Resource conservation and attribution tests, independent of art and campaign unlocks.
 const B := preload("res://scripts/battle/battle_session.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 var checks := 0
 var failures := 0
 

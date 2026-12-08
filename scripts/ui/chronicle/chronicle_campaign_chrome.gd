@@ -1,5 +1,5 @@
 extends RefCounted
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Campaign presentation regions. All values are projections of the existing save.
 const T := preload("res://scripts/ui/chronicle/chronicle_theme.gd")
 const PORTRAITS := preload("res://scripts/ui/chronicle/chronicle_portraits.gd")

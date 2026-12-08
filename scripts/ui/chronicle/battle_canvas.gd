@@ -1,5 +1,5 @@
 extends Control
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 signal presentation_events(events: Array)
 signal music_duck(gain: float)
 ## Scene/animation adapter. No Player, enemy AI, collision bodies, or save dependencies.

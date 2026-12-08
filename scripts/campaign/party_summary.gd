@@ -2,7 +2,7 @@ extends RefCounted
 ## Read-only projection of the same content and records used to enter a battle.
 const C := preload("res://scripts/content/combat_catalog.gd")
 const INFO := preload("res://scripts/content/skill_information.gd")
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 const STAT_NAMES := {"hp":"生命上限", "mp":"魔法上限", "attack":"攻击", "armor":"防御", "speed":"攻击速度", "move":"移动速度", "regen":"魔法回复", "supply_hp":"补给生命恢复", "supply_mp":"补给魔法恢复"}
 
 static func build(data: Dictionary, characters: Dictionary) -> Dictionary:

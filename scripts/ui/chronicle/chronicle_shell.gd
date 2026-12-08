@@ -1,5 +1,5 @@
 extends Control
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 signal quit_confirmed
 ## Presentation coordinator. Gameplay state lives in CampaignService; combat is a disposable BattleSession.
 const HOME := preload("res://scripts/ui/chronicle/chronicle_home_page.gd")

@@ -1,5 +1,5 @@
 extends RefCounted
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Portrait identity is presentation data. Atlas regions never affect character rules.
 const EMMA := preload("res://assets/ui/chronicle/emma.png")
 const JIA := preload("res://assets/ui/chronicle/cards/jia.png")

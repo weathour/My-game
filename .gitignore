@@ -28,22 +28,19 @@ __MACOSX/
 /design/**/Backups/
 /design/**/preview-frames/
 
+# Godot skips the production tree via design/.gdignore.
+/design/**/*.import
+
 # Rebuildable per-frame Godot captures; version final clips, keyframes and audits.
 /design/**/movie-frames/
 
 # Superseded Zhang Liao capture matrices stay local; retain one image per failure.
 /design/zhang-liao-summons-20261106/verification/native/*.png
-/design/zhang-liao-summons-20261106/verification/native/*.png.import
 /design/zhang-liao-summons-20261106/verification/native-final/*.png
-/design/zhang-liao-summons-20261106/verification/native-final/*.png.import
 /design/zhang-liao-summons-20261106/verification/native-edge-fixed/*.png
-/design/zhang-liao-summons-20261106/verification/native-edge-fixed/*.png.import
 /design/zhang-liao-summons-20261106/verification/native-edge-pipeline/*.png
-/design/zhang-liao-summons-20261106/verification/native-edge-pipeline/*.png.import
 !/design/zhang-liao-summons-20261106/verification/native/960-war-gaoshun-comfort-bounds-failure.png
-!/design/zhang-liao-summons-20261106/verification/native/960-war-gaoshun-comfort-bounds-failure.png.import
 !/design/zhang-liao-summons-20261106/verification/native-final/960-war-chengong-normal-edge-close-bounds-failure.png
-!/design/zhang-liao-summons-20261106/verification/native-final/960-war-chengong-normal-edge-close-bounds-failure.png.import
 
 # An absolute output path must not create a second home tree inside the project.
 /home/
@@ -54,13 +51,11 @@ __MACOSX/
 /design/**/reference/*.jpeg
 /design/**/reference/*.webp
 /design/**/reference/*.gif
-/design/**/reference/*.import
 
 # External Zhang Liao action-study downloads are local references, not game art.
 /design/zhang-liao-summons-20261106/references/*.mp4
 /design/zhang-liao-summons-20261106/references/*.jpg
 /design/zhang-liao-summons-20261106/references/*.html
-/design/zhang-liao-summons-20261106/references/*.import
 
 # Rebuildable MIDI-test renders; keep frozen MIDI, recipes, source locks and QA.
 /design/music-20261103-midi-test/trials/

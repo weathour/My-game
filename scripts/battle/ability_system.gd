@@ -1,5 +1,5 @@
 extends RefCounted
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 ## The sole MP/cooldown gate. Cost overrides are calculated before any mutation.
 static func activate(ability: Resource, source: RefCounted, origin: Vector2, target: RefCounted, facing: Vector2, equipment: Dictionary, direct: bool, sequence: int, cost_override: float = -1.0, manual: bool = false) -> Dictionary:
 	if source.dead: return {"error":"人物已阵亡"}

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Bounded original PCM plus real player mute/pause/lifetime checks; no listening claim.
-const SOUND := preload("res://scripts/ui/chronicle/boss_sound.gd")
+const SOUND := preload("res://scripts/audio/boss_sound.gd")
 const FEEDBACK := preload("res://scripts/ui/chronicle/boss_feedback.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
 var checks := 0

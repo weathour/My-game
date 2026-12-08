@@ -1,7 +1,7 @@
 extends RefCounted
 ## Attempt-local character rules. Payloads retain immutable launch ownership.
 const C := preload("res://scripts/content/combat_catalog.gd")
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 const TARGETS := preload("res://scripts/battle/targeting.gd")
 const RESOLVER := preload("res://scripts/battle/combat_resolver.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")

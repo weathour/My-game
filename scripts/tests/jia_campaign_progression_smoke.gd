@@ -5,7 +5,7 @@ const CAMPAIGN := preload("res://scripts/campaign/campaign_service.gd")
 const SHELL := preload("res://scenes/chronicle/chronicle_shell.tscn")
 const ART := preload("res://scripts/ui/chronicle/battle_art.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
-const APPEARANCE_PATH := "res://scripts/ui/chronicle/jia_appearance.gd"
+const APPEARANCE_PATH := "res://scripts/content/jia_appearance.gd"
 var checks := 0
 var failures := 0
 var appearance

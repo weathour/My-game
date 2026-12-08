@@ -1,6 +1,6 @@
 extends RefCounted
 ## Authoritative numeric character kits and read-only projections for battle and panels.
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 const STAGES := preload("res://scripts/content/stage_catalog.gd")
 const KITS := preload("res://scripts/content/roster_kit_data.gd")
 const IDS := ["JIA", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F10", "F11", "N01", "N02", "N03", "N04", "N05", "N06", "N07", "N08", "N09", "N10", "N11", "N12", "N13", "N14", "N15", "N16", "N17", "N18"]

@@ -1,7 +1,7 @@
 extends Control
 signal skill_hovered(anchor: Control)
 signal skill_unhovered(anchor: Control)
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Reuses the shipped HUD widgets; reads the new session without importing Player.
 const ROW := preload("res://scripts/ui/shared/team_role_status_row.gd")
 const PORTRAIT := preload("res://scripts/ui/shared/switch_portrait_display.gd")

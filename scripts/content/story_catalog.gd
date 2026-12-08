@@ -5,8 +5,8 @@ const CONDITIONS := preload("res://scripts/content/story_conditions.gd")
 const OPTIONAL_PATH := "res://assets/data/chronicle/character_events.json"
 const REACTIONS_PATH := "res://assets/data/chronicle/story_reactions.json"
 const LORE_PATH := "res://assets/data/chronicle/story_lore.json"
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
-const MUSIC := preload("res://scripts/audio/music_catalog.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
+const MUSIC_PATH := "res://assets/data/audio/music_catalog.json"
 const BACKGROUNDS := {
 	"road": "res://assets/story/chronicle/road.png",
 	"market": "res://assets/story/chronicle/market.png",
@@ -24,6 +24,8 @@ const LEGACY_LINE_MAP := {
 }
 static var _events: Dictionary = {}
 static var _catalogs: Dictionary = {}
+static var _music_cues: Dictionary = {}
+static var _music_loaded := false
 
 static func events() -> Dictionary:
 	if _events.is_empty():
@@ -120,7 +122,7 @@ static func validate() -> Array[String]:
 			var event: Dictionary = catalog[id]
 			if event.get("id") != id or not _nonempty(event.get("title")) or not _nonempty(event.get("location")): errors.append("Invalid story identity: " + str(id))
 			if event.has("jia_appearance") and (not event.jia_appearance is String or event.jia_appearance not in JIA_APPEARANCE.APPEARANCES): errors.append("Invalid story appearance: " + str(id))
-			if not MUSIC.has_cue(str(event.get("music", ""))): errors.append("Unknown story music: " + str(id))
+			if not _has_music_cue(str(event.get("music", ""))): errors.append("Unknown story music: " + str(id))
 			if not ResourceLoader.exists(str(event.get("background", ""))): errors.append("Missing story background: " + str(id))
 			errors.append_array(_validate_lines(event.get("lines"), str(id), characters))
 			errors.append_array(CONDITIONS.validate(event.get("conditions", {}), characters, nodes, optional))
@@ -158,6 +160,20 @@ static func validate() -> Array[String]:
 		errors.append_array(CONDITIONS.validate(entry.get("conditions", {}), characters, nodes, optional))
 	return errors
 
+static func _load_music_cues() -> void:
+	if _music_loaded: return
+	_music_loaded = true
+	if not FileAccess.file_exists(MUSIC_PATH): return
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(MUSIC_PATH))
+	if not manifest is Dictionary: return
+	for entry: Dictionary in manifest.get("cues", []):
+		var id := str(entry.get("id", ""))
+		if not id.is_empty(): _music_cues[id] = true
+
+static func _has_music_cue(cue: String) -> bool:
+	_load_music_cues()
+	return _music_cues.has(cue)
+
 static func _nonempty(value: Variant) -> bool:
 	return value is String and not value.strip_edges().is_empty()
 
@@ -174,7 +190,7 @@ static func _validate_lines(value: Variant, id: String, characters: Dictionary) 
 		if line.has("location") and not _nonempty(line.location): errors.append("Invalid line location: " + id + "/" + key)
 		if line.has("speaker_name") and not line.speaker_name is String: errors.append("Invalid speaker name: " + id + "/" + key)
 		for field in ["music", "stinger"]:
-			if line.has(field) and not MUSIC.has_cue(str(line[field])): errors.append("Unknown line music: " + id + "/" + key)
+			if line.has(field) and not _has_music_cue(str(line[field])): errors.append("Unknown line music: " + id + "/" + key)
 		if line.has("background") and not ResourceLoader.exists(str(line.background)): errors.append("Missing line background: " + id + "/" + key)
 		if not line.get("actors", []) is Array: errors.append("Invalid actors: " + id + "/" + key); continue
 		var cast := {}

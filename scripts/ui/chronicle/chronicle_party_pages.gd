@@ -1,5 +1,5 @@
 extends RefCounted
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 const T := preload("res://scripts/ui/chronicle/chronicle_theme.gd")
 const CARD := preload("res://scripts/ui/chronicle/chronicle_card.gd")
 const DRAG_CARD := preload("res://scripts/ui/chronicle/chronicle_party_drag_card.gd")

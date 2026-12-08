@@ -1,5 +1,5 @@
 extends Control
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Presents a real BattleSession. All victory/failure signals originate in the simulation.
 signal completed(result: Dictionary)
 signal cancelled

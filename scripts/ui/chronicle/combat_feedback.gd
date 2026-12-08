@@ -7,7 +7,7 @@ var audio: Node
 var cast_kinds := {}
 var enemy_releases := {}
 
-const ABILITY := preload("res://scripts/battle/ability_definition.gd")
+const ABILITY := preload("res://scripts/content/ability_definition.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
 const MAX_MARKS := 12
 const CONTACTS_PER_CAST := 3

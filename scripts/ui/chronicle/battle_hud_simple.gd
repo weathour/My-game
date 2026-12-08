@@ -1,7 +1,7 @@
 extends Control
 signal skill_hovered(anchor: Control)
 signal skill_unhovered(anchor: Control)
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Simple bottom-bar composition with independent resources and two skill keys.
 const PORTRAIT := preload("res://scripts/ui/shared/switch_portrait_display.gd")
 const ICON := preload("res://scripts/ui/shared/skill_cooldown_icon.gd")

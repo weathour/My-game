@@ -1,6 +1,6 @@
 extends SceneTree
 const C := preload("res://scripts/content/combat_catalog.gd")
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 const RUNTIME := preload("res://scripts/battle/character_runtime.gd")
 const BATTLE := preload("res://scripts/battle/battle_session.gd")
 const ENEMY := preload("res://scripts/battle/enemy_runtime.gd")

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Read-only explanations. Never activates an ability or changes battle intent/targets.
 const C := preload("res://scripts/content/combat_catalog.gd")
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 const COPY_PATH := "res://assets/data/chronicle/skill_information_copy.json"
 const WINDOW_MECHANICS := ["guard", "temper", "rally", "extend", "field", "refund_settle"]
 static var _copy: Dictionary = {}

@@ -1,5 +1,5 @@
 extends Control
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Read-only character sheet; shell owns its context, lifetime and opener restoration.
 signal closed
 const T := preload("res://scripts/ui/chronicle/chronicle_theme.gd")

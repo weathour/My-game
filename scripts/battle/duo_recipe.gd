@@ -1,7 +1,7 @@
 extends RefCounted
 ## The selected support pair owns battle-local state. Its effects use the same
 ## hit queue as skills, so shared health and form transitions resolve normally.
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
 const TARGETS := preload("res://scripts/battle/targeting.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")

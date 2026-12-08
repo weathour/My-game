@@ -2,7 +2,7 @@ extends SceneTree
 ## Cast eligibility shares the existing melee impact shape; no timing or stat overrides in production.
 const B := preload("res://scripts/battle/battle_session.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 const E := preload("res://scripts/battle/enemy_runtime.gd")
 const CATALOG := preload("res://scripts/content/enemy_catalog.gd")
 var checks := 0

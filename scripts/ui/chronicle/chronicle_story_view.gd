@@ -1,5 +1,5 @@
 extends Control
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Presentation-only visual-novel reader. The owner commits progress before show_line().
 signal advance_requested(line_id: String)
 signal leave_requested

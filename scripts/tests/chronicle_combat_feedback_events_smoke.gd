@@ -3,7 +3,7 @@ const H := preload("res://scripts/battle/player_hurtbox.gd")
 ## Result provenance only. Fixtures never change production balance or save schemas.
 const B := preload("res://scripts/battle/battle_session.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 const ENEMY := preload("res://scripts/battle/enemy_runtime.gd")
 const EC := preload("res://scripts/content/enemy_catalog.gd")
 const RESOLVER := preload("res://scripts/battle/combat_resolver.gd")

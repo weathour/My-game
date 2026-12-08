@@ -3,7 +3,7 @@ extends SceneTree
 const INFO := preload("res://scripts/content/skill_information.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
 const BATTLE := preload("res://scripts/battle/battle_session.gd")
-const A := preload("res://scripts/battle/ability_definition.gd")
+const A := preload("res://scripts/content/ability_definition.gd")
 var checks := 0
 var failures := 0
 

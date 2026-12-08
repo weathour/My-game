@@ -97,10 +97,20 @@ def audit() -> dict:
     balance = json.loads((ROOT / "design/balance-20261117/numeric-baseline.json").read_text())
     expected.update(balance["source_sha256"])
     result["frozen_definition_hashes"] = {}
-    for name in ["scripts/content/roster_kit_data.gd", "scripts/content/combat_catalog.gd", "scripts/battle/ability_definition.gd"]:
-        value = digest(ROOT / name)
-        result["frozen_definition_hashes"][name] = value
-        if value != expected[name]: result["failures"].append("numerical definition changed: " + name)
+    ability_path = "scripts/content/ability_definition.gd"
+    baseline_ability_path = "scripts/battle/ability_definition.gd"
+    unfrozen_reference = f'"res://{ability_path}"'.encode()
+    frozen_reference = f'"res://{baseline_ability_path}"'.encode()
+    combat_path = "scripts/content/combat_catalog.gd"
+    for name in ["scripts/content/roster_kit_data.gd", combat_path, ability_path]:
+        source = (ROOT / name).read_bytes()
+        result["frozen_definition_hashes"][name] = hashlib.sha256(source).hexdigest()
+        # Compare against the original hashes after undoing the one relocated script reference.
+        if name in {combat_path, ability_path}:
+            source = source.replace(unfrozen_reference, frozen_reference, 1)
+        baseline_name = baseline_ability_path if name == ability_path else name
+        if hashlib.sha256(source).hexdigest() != expected[baseline_name]:
+            result["failures"].append("numerical definition changed: " + name)
     result["status"] = "passed" if not result["failures"] else "failed"
     return result
 

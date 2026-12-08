@@ -2,7 +2,7 @@ extends Control
 signal skill_hovered(anchor: Control)
 signal skill_unhovered(anchor: Control)
 signal layout_changed
-const JIA_APPEARANCE := preload("res://scripts/ui/chronicle/jia_appearance.gd")
+const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Both presentations observe the same battle; changing layout never changes it.
 const SETTINGS := preload("res://scripts/shared/settings.gd")
 const SIMPLE := preload("res://scripts/ui/chronicle/battle_hud_simple.gd")
