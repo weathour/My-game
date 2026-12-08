@@ -212,15 +212,15 @@ static func map_texture(stage: String) -> Texture2D:
 		if _ground_textures[path] is Texture2D: return _ground_textures[path]
 	return null
 
-static func map_preview_texture(stage: String) -> Texture2D:
+static func map_preview_texture(stage: String, arena_size: Vector2 = BATTLE_SPACE.SIZE) -> Texture2D:
 	var texture := map_texture(stage)
 	if texture == null: return null
-	var path := texture.resource_path
+	var path := texture.resource_path + ":" + str(arena_size)
 	if not _ground_previews.has(path):
 		# Minimap uses the same center-cropped area as the ground's uniform cover.
 		var source := texture.get_size()
-		var factor := maxf(BATTLE_SPACE.SIZE.x / source.x, BATTLE_SPACE.SIZE.y / source.y)
-		var cropped := BATTLE_SPACE.SIZE / factor
+		var factor := maxf(arena_size.x / source.x, arena_size.y / source.y)
+		var cropped := arena_size / factor
 		var preview := AtlasTexture.new()
 		preview.atlas = texture
 		preview.region = Rect2((source - cropped) * .5, cropped)

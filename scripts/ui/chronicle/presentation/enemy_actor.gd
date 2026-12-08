@@ -114,6 +114,7 @@ func _is_action_clip(key: String) -> bool:
 func play_death() -> void:
 	telling = false
 	sprite.modulate = Color.WHITE
+	sprite.material = null
 	_select("death" if metadata.get("clips", {}).has("death") else "idle", 0.0)
 	_update_frame(0.0)
 

@@ -1,5 +1,6 @@
 extends RefCounted
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
+const SPACE := preload("res://scripts/battle/battle_space.gd")
 ## This descriptor is the single source for warning drawing and player collision.
 static func contains(g: Dictionary, point: Vector2, padding: float = HURTBOX.RADIUS) -> bool:
 	var origin: Vector2 = g.get("origin", Vector2.ZERO)
@@ -25,7 +26,7 @@ static func contains_actor(g: Dictionary, actor_position: Vector2, padding: floa
 	return contains(g, HURTBOX.center(actor_position), padding)
 
 # The actor argument is its ground anchor, while descriptors lock the danger core.
-static func descriptor(enemy: RefCounted, action: Dictionary, actor: Vector2) -> Dictionary:
+static func descriptor(enemy: RefCounted, action: Dictionary, actor: Vector2, bounds: Rect2 = SPACE.BOUNDS) -> Dictionary:
 	var target_point := HURTBOX.center(actor)
 	var direction: Vector2 = (target_point - enemy.position).normalized()
 	if direction == Vector2.ZERO: direction = Vector2.RIGHT
@@ -34,7 +35,7 @@ static func descriptor(enemy: RefCounted, action: Dictionary, actor: Vector2) ->
 	var length := float(action.get("length", 240))
 	# Clip along the locked ray. Clamping x/y independently changes its angle;
 	# reusing that endpoint's distance with the original direction can overshoot.
-	if shape == "line": length = bounded_ray_length(origin, direction, length, enemy.radius)
+	if shape == "line": length = bounded_ray_length(origin, direction, length, enemy.radius, bounds)
 	return {"action_id":str(action.get("action", action.get("id", ""))), "move_id":str(action.get("id", action.get("action", ""))), "owner_id":enemy.id, "action_serial":enemy.action_serial, "attack_step":enemy.attack_index, "phase":"tell", "shape":shape,
 		"origin":origin, "direction":direction, "length":length, "radius":float(action.get("radius", action.get("range", 70))),
 		"half_width":float(action.get("half_width", enemy.radius)), "spread":float(action.get("spread", 1.7)),
@@ -42,10 +43,9 @@ static func descriptor(enemy: RefCounted, action: Dictionary, actor: Vector2) ->
 		"gap_width":float(action.get("gap_width", 1.2)), "remaining":float(action.get("windup", 0.9)), "total":float(action.get("windup", 0.9)),
 		"warning_policy":str(action.get("warning_policy","none" if str(action.get("action","")) in ["shot","fan"] else "area")), "projectile_only":str(action.get("action","")) in ["shot","fan"], "visual_id":enemy.visual_id, "damage":0.0 if str(action.get("action", "")) in ["heal", "command", "summon"] else enemy.damage * float(action.get("damage_scale", 1))}
 
-static func bounded_ray_length(origin: Vector2, direction: Vector2, requested: float, body_radius: float) -> float:
-	var space = preload("res://scripts/battle/battle_space.gd")
-	var lower := Vector2.ONE * body_radius
-	var upper: Vector2 = space.SIZE - lower
+static func bounded_ray_length(origin: Vector2, direction: Vector2, requested: float, body_radius: float, bounds: Rect2 = SPACE.BOUNDS) -> float:
+	var lower := bounds.position + Vector2.ONE * body_radius
+	var upper := bounds.end - Vector2.ONE * body_radius
 	var length := maxf(0, requested)
 	for axis in 2:
 		if absf(direction[axis]) <= 0.000001: continue

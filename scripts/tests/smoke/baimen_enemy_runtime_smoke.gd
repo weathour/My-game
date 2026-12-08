@@ -318,21 +318,27 @@ func impact_and_source_matrix() -> void:
 	charge_battle._finish("failed")
 
 func charge_boundary_geometry() -> void:
-	var origins := [Vector2(3000, 1000), Vector2(200, 1000), Vector2(1500, 200), Vector2(1500, 1600), Vector2(3000, 200), Vector2(200, 200), Vector2(3000, 1600), Vector2(200, 1600)]
-	var actors := [Vector2(3145, 1100), Vector2(55, 1100), Vector2(1600, 65), Vector2(1600, 1735), Vector2(3145, 65), Vector2(55, 65), Vector2(3145, 1735), Vector2(55, 1735)]
+	var arena: Vector2 = C.stage("B18").arena_size
+	var x := arena.x * .5
+	var y := arena.y * .56
+	var origins := [Vector2(arena.x - 200, y), Vector2(200, y), Vector2(x, 200), Vector2(x, arena.y - 200),
+		Vector2(arena.x - 200, 200), Vector2(200, 200), arena - Vector2(200, 200), Vector2(200, arena.y - 200)]
+	var actors := [Vector2(arena.x - 55, y + 100), Vector2(55, y + 100), Vector2(x + 100, 65), Vector2(x + 100, arena.y - 65),
+		Vector2(arena.x - 55, 65), Vector2(55, 65), arena - Vector2(55, 65), Vector2(55, arena.y - 65)]
 	for body_radius in [11.0, 16.0, 46.0]:
 		for index in origins.size():
 			var b := fixture("B18")
 			var boss: RefCounted = b.director.spawn("boss", origins[index])
 			boss.radius = body_radius; boss.initialized = true; boss.cooldown = 0; boss.attack_index = 1
 			var actor: Vector2 = actors[index]
-			S.step([boss], actor, 0.01, {"config":b.director.config, "actor_speed":215.0})
+			var world := {"config":b.director.config, "actor_speed":215.0, "bounds":b.arena_bounds, "solids":b.solid_obstacles}
+			S.step([boss], actor, 0.01, world)
 			expect(boss.state == "tell" and boss.telegraph.action_id == "charge", "edge/corner charge really admits warning")
 			if boss.telegraph.is_empty(): continue
 			var g: Dictionary = boss.telegraph.duplicate(true)
 			var endpoint: Vector2 = g.origin + g.direction * float(g.length)
 			var lower: Vector2 = Vector2.ONE * body_radius
-			var upper: Vector2 = Vector2(3200, 1800) - lower
+			var upper := arena - lower
 			expect(endpoint.is_equal_approx(endpoint.clamp(lower, upper)), "warned endpoint respects body padding on all four edges")
 			expect(absf((endpoint - Vector2(g.origin)).cross(g.direction)) < 0.001, "edge clipping preserves locked aim direction")
 			expect(float(g.length) <= float(boss.current_action.length) + 0.001, "boundary clip never lengthens authored charge")
@@ -342,11 +348,11 @@ func charge_boundary_geometry() -> void:
 			var midpoint: Vector2 = Vector2(g.origin) + Vector2(g.direction) * float(g.length) * 0.5
 			expect(G.contains(g, midpoint + normal * (float(g.half_width) + 3.5)), "collision padding matches clipped warned line")
 			expect(not G.contains(g, midpoint + normal * (float(g.half_width) + 4.5)), "outside padded boundary remains safe")
-			S.step([boss], actor, boss.windup + 0.001, {"config":b.director.config})
+			S.step([boss], actor, boss.windup + 0.001, world)
 			var all_inside := true
 			for frame in 100:
 				if boss.active_remaining <= 0: break
-				S.step([boss], actor, 0.01, {"config":b.director.config})
+				S.step([boss], actor, 0.01, world)
 				if not boss.position.is_equal_approx(boss.position.clamp(lower, upper)): all_inside = false
 			expect(all_inside, "every active charge sample respects padded battle bounds")
 			expect(boss.position.distance_to(endpoint) < 0.001 and boss.state == "recovery", "actual moving charge ends exactly at warned clipped endpoint")

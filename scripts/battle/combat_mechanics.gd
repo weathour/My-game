@@ -170,7 +170,7 @@ func special(cast: Dictionary) -> bool:
 			return _detonate_fields(cast)
 		"dash", "parry_dash", "shield_charge":
 			if cast.context.direct:
-				b.position = SPACE.clamp_point(b.position + cast.direction * float(p.get("distance", 100)), SPACE.PLAYER_MARGIN)
+				b.move_player(b.position + cast.direction * float(p.get("distance", 100)))
 				if p.has("clear_radius"):
 					b.defenses.clear_in_path(b, cast.origin, b.position, float(p.clear_radius), cast.context)
 				if ability.mechanic != "dash":
@@ -374,10 +374,23 @@ func _apply_exposure(enemy_id: int, context: Dictionary, multiplier: float, dura
 	_refresh_exposure(exposure)
 
 func knockback(enemy: RefCounted, direction: Vector2, impulse: float, context: Dictionary) -> void:
-	if impulse <= 0 or enemy.mass == INF or direction.is_zero_approx(): return
-	var push := direction.normalized() * impulse / float(enemy.mass)
-	if enemy.active_remaining > 0 and push.length() < 120: return
+	if impulse <= 0 or direction.is_zero_approx(): return
 	var b := battle()
+	var mass: float = enemy.mass
+	var braced: bool = mass == INF
+	if braced:
+		if enemy.form_index > 0 or not context.get("manual", false): return
+		mass = float(enemy.params.get("pillar_slam_mass", INF))
+		if mass == INF: return
+	var push := direction.normalized() * impulse / mass
+	if braced:
+		# Human Lu Bu yields only if a manual blow can actually compress him
+		# against an intact pillar with enough remaining speed for a slam.
+		var contact := SPACE.obstacle_contact(enemy.position, enemy.position + push / 6.0, enemy.radius, b.solid_obstacles)
+		var solid = b.solid_obstacles.get(contact.get("obstacle_id", ""), {})
+		if not solid is Dictionary or solid.get("kind", "") != "pillar": return
+		if -push.dot(contact.normal) * (1.0 - float(contact.fraction)) < 95.0: return
+	if enemy.active_remaining > 0 and push.length() < 120: return
 	if enemy.active_remaining > 0: b.interrupt_enemy_action(enemy)
 	enemy.knockback_velocity = (enemy.knockback_velocity + push).limit_length(1050.0)
 	enemy.knockback_context = secondary(context)
@@ -393,7 +406,7 @@ func step_displacement(delta: float) -> void:
 		if enemy.dead or velocity.is_zero_approx(): continue
 		var start: Vector2 = enemy.position
 		var finish := start + velocity * (1.0 - remaining) / 6.0
-		var hit := SPACE.motion_contact(start, finish, enemy.radius, b.solid_obstacles)
+		var hit := SPACE.motion_contact(start, finish, enemy.radius, b.solid_obstacles, b.arena_bounds)
 		if hit.is_empty():
 			enemy.position = finish
 			enemy.knockback_velocity *= remaining
@@ -669,6 +682,7 @@ func _detonate_fields(cast: Dictionary) -> bool:
 		cast.effect_radius = maxf(field.radius, cast.reach)
 		for enemy in TARGETS.in_shape(b.enemies, field.position, cast.direction, cast.effect_radius, false, true):
 			b._hits.append({"target":enemy, "context":context})
+		b.props.hit_shape(b, field.position, cast.direction, cast.effect_radius, false, true, context)
 		_publish_vortex(field, "detonated", float(cast.effect_radius), int(cast.context.cast), str(cast.context.ability))
 		fields.remove_at(i)
 		detonated = true
@@ -685,7 +699,7 @@ func _pull_field(field: Dictionary, delta: float) -> void:
 		if distance <= 1.0 or distance > field.radius + enemy.radius: continue
 		var step := float(field.pull_speed) * delta / float(enemy.mass) * minf(1, distance / 35.0)
 		var point := from.move_toward(field.position, step)
-		var hit := SPACE.motion_contact(from, point, enemy.radius, b.solid_obstacles)
+		var hit := SPACE.motion_contact(from, point, enemy.radius, b.solid_obstacles, b.arena_bounds)
 		if not hit.is_empty(): point = hit.position + hit.normal * 0.05
 		if point.is_equal_approx(from): continue
 		enemy.position = point

@@ -2,6 +2,7 @@ extends Node
 ## One attempt owns every combat voice, priority, position and duck envelope.
 signal music_duck(gain: float)
 const CATALOG := preload("res://scripts/audio/skill_sound_catalog.gd")
+const ACCENTS := preload("res://scripts/audio/boss_sound.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
 const MAX_VOICES := 14
 const RESERVED_WARNINGS := 2
@@ -68,6 +69,8 @@ func play_cue(cue: String, point: Vector2, options: Dictionary = {}) -> bool:
 	var category := _cue_category(cue, options)
 	if SETTINGS.load_sfx_gain(category) <= 0.0: return false
 	var spec := CATALOG.cue(cue)
+	var synthesized := spec.is_empty()
+	if synthesized: spec = ACCENTS.combat_cue(cue)
 	if spec.is_empty(): counters.missing += 1; return false
 	var key := str(options.get("key", ""))
 	if not key.is_empty() and dedup.has(key): return false
@@ -98,11 +101,12 @@ func play_cue(cue: String, point: Vector2, options: Dictionary = {}) -> bool:
 				if selected < 0 or int(records[index].priority) < int(records[selected].priority) or (records[index].priority == records[selected].priority and records[index].start < records[selected].start): selected = index
 	if selected < 0: counters.limited += 1; return false
 	var paths: Array = spec.get("variants", [])
-	if paths.is_empty(): counters.missing += 1; return false
-	var path := str(paths[rng.randi_range(0, paths.size() - 1)])
+	if paths.is_empty() and not synthesized: counters.missing += 1; return false
+	var path := "synth:" + cue if synthesized else str(paths[rng.randi_range(0, paths.size() - 1)])
 	if not streams.has(path):
-		if not ResourceLoader.exists(path): counters.missing += 1; return false
-		streams[path] = load(path)
+		if synthesized: streams[path] = ACCENTS.combat_stream(cue)
+		elif ResourceLoader.exists(path): streams[path] = load(path)
+		else: counters.missing += 1; return false
 	var stream: AudioStream = streams[path]
 	if stream == null: counters.missing += 1; return false
 	_stop_voice(selected)
@@ -117,10 +121,7 @@ func play_cue(cue: String, point: Vector2, options: Dictionary = {}) -> bool:
 	if priority >= 4: counters.warnings_started += 1
 	var duck: Dictionary = spec.get("duck", {})
 	if priority >= 6 or bool(options.get("critical",false)) or not duck.is_empty():
-		var contribution: Dictionary = _duck_categories.get(category, {"remaining":0.0,"gain":1.0})
-		contribution.remaining = maxf(float(contribution.remaining), float(duck.get("hold_sec",0.22)))
-		contribution.gain = minf(float(contribution.gain), db_to_linear(float(duck.get("gain_db",-2.5))))
-		_duck_categories[category] = contribution
+		_hold_duck(category, db_to_linear(float(duck.get("gain_db", -2.5))), float(duck.get("hold_sec", .22)))
 	_update_gains()
 	voice.play()
 	counters.started += 1
@@ -130,6 +131,21 @@ func play_cue(cue: String, point: Vector2, options: Dictionary = {}) -> bool:
 	counters.voices_peak = maxi(counters.voices_peak, count)
 	if trace_enabled: trace_records.append({"kind":"audio_start","cue":cue,"category":cue,"volume_category":category,"path":path,"priority":priority,"voice":selected,"point":point,"clock":clock,"wall_usec":Time.get_ticks_usec(),"owner":records[selected].owner,"stage":records[selected].stage,"serial":records[selected].serial})
 	return true
+
+func duck_for(category: String, gain: float, duration: float) -> void:
+	if not enabled or paused or SETTINGS.load_sfx_gain(category) <= 0: return
+	_hold_duck(category, gain, duration)
+	_update_gains()
+
+func _hold_duck(category: String, gain: float, duration: float) -> void:
+	var contribution: Dictionary = _duck_categories.get(category, {"remaining":0.0, "gain":1.0})
+	contribution.remaining = maxf(float(contribution.remaining), duration)
+	contribution.gain = minf(float(contribution.gain), gain)
+	_duck_categories[category] = contribution
+
+func release_duck(category: String) -> void:
+	_duck_categories.erase(category)
+	_update_gains()
 
 func advance(delta: float, is_paused: bool) -> void:
 	paused = is_paused

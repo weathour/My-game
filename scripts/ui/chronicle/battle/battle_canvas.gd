@@ -5,6 +5,7 @@ signal music_duck(gain: float)
 ## Scene/animation adapter. No Player, enemy AI, collision bodies, or save dependencies.
 const CAMERA := preload("res://scripts/ui/chronicle/battle/boss_camera.gd")
 const COMBAT_FEEDBACK := preload("res://scripts/ui/chronicle/battle/combat_feedback.gd")
+const ACCENTS := preload("res://scripts/audio/boss_sound.gd")
 const GROUND := preload("res://scripts/ui/chronicle/battle/battle_ground.gd")
 const BOSS_FEEDBACK := preload("res://scripts/ui/chronicle/battle/boss_feedback.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
@@ -14,7 +15,9 @@ const THREATS := preload("res://scripts/ui/chronicle/presentation/enemy_threat_v
 const ART := preload("res://scripts/ui/chronicle/presentation/battle_art.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
-const DIRECTOR := preload("res://scripts/battle/stage_director.gd")
+const IMPACTS := preload("res://scripts/ui/chronicle/battle/battle_impacts.gd")
+const MANIFESTATIONS := preload("res://scripts/ui/chronicle/battle/battle_manifestations.gd")
+const ATMOSPHERE := preload("res://scripts/ui/chronicle/battle/arena_atmosphere.gd")
 const JIA_EFFECTS := preload("res://scripts/ui/chronicle/presentation/jia_effects.gd")
 const AUTHORED_EFFECTS := preload("res://scripts/ui/chronicle/presentation/authored_battle_effects.gd")
 const SPRITE_BOUNDS := preload("res://scripts/ui/chronicle/presentation/battle_sprite_bounds.gd")
@@ -56,6 +59,9 @@ var camera_body_envelopes: Dictionary = {}
 var summon_camera_envelopes: Dictionary = {}
 var ground := GROUND.new()
 var combat_feedback: Node
+var impacts := IMPACTS.new()
+var manifestations := MANIFESTATIONS.new()
+var atmosphere := ATMOSPHERE.new()
 # Opt-in benchmark counters; disabled in ordinary play and never consulted by
 # simulation or rendering decisions. The draw callbacks run after refresh().
 var performance_trace_enabled := false
@@ -71,11 +77,14 @@ class Foreground:
 
 func _ready() -> void:
 	if jia_appearance.is_empty(): jia_appearance = JIA_APPEARANCE.for_node(stage_id)
+	ACCENTS.warm_combat_streams()
 	combat_feedback = COMBAT_FEEDBACK.new()
 	add_child(combat_feedback)
+	combat_feedback.choreograph_boss = BOSS_FEEDBACK.INTRO.has(stage_id)
 	combat_feedback.audio.music_duck.connect(func(gain: float): music_duck.emit(gain))
 	boss_feedback = BOSS_FEEDBACK.new()
 	add_child(boss_feedback)
+	atmosphere.setup(stage_id, battle.arena_bounds)
 	enemy_effects = ENEMY_EFFECTS.new()
 	zhang_liao_summons = ZHANG_LIAO_SUMMONS.new(enemy_effects)
 	if stage_id == "B17": zhang_liao_summons.warmup()
@@ -149,28 +158,36 @@ func refresh(is_moving: bool) -> void:
 				previous.queue_free()
 			enemy_views.erase(enemy.id)
 		if not enemy_views.has(enemy.id):
-			if enemy.rank == "boss": newly_bound_boss = true
+			if enemy.rank == "boss":
+				newly_bound_boss = true
+				if enemy.form_index == 0 and not battle.paused:
+					var intro: Dictionary = BOSS_FEEDBACK.INTRO.get(stage_id, {})
+					if boss_feedback.begin_intro(intro, enemy.id):
+						combat_feedback.audio.play_cue(intro.cue, enemy.position, {"category":"boss", "stage":"intro", "priority":5})
 			var visual: Node2D = ART.create_enemy(enemy, stage_id)
 			var anchor := Node2D.new()
 			actors.add_child(anchor)
 			anchor.add_child(visual)
 			ART.fit_enemy_instance(visual, enemy, stage_id)
-			enemy_views[enemy.id] = {"node":visual, "anchor":anchor, "position":enemy.position}
+			var sprite = visual.get("sprite")
+			enemy_views[enemy.id] = {"node":visual, "anchor":anchor, "position":enemy.position,
+				"material":sprite.material if sprite is Sprite2D else null, "serial":-1}
 
 		var entry: Dictionary = enemy_views[enemy.id]
 		var node: Node2D = entry.node
 		var direction: Vector2 = enemy.position - entry.position
 		entry.anchor.position = enemy.position
-		if node.has_method("set_moving"): node.set_moving(direction.length_squared() > .001, direction if direction.length_squared() > .001 else enemy.aim)
-		if combat_feedback.contacts.has(enemy.id) and node.has_method("confirm_hit"):
-			var contact: Dictionary = combat_feedback.contacts[enemy.id]
-			if not contact.periodic: node.confirm_hit(battle.director.elapsed, contact.direction, combat_feedback.reduced_flash, combat_feedback.reduced_motion)
-		if not zhang_liao_summons.present_actor(enemy,node,battle) and node.has_method("present"):
-			var presenter: RefCounted = enemy
-			if not enemy.targetable and enemy.parent_id > 0:
-				for source in battle.enemies:
-					if source.id == enemy.parent_id: presenter = source; break
-			node.present(presenter, battle.director.elapsed, battle.paused)
+		var frozen := impacts.pose_frozen(enemy.id) and int(entry.serial) == int(enemy.action_serial)
+		if not battle.paused and not frozen:
+			if node.has_method("set_moving"): node.set_moving(direction.length_squared() > .001, direction if direction.length_squared() > .001 else enemy.aim)
+			if not zhang_liao_summons.present_actor(enemy,node,battle) and node.has_method("present"):
+				var presenter: RefCounted = enemy
+				if not enemy.targetable and enemy.parent_id > 0:
+					for source in battle.enemies:
+						if source.id == enemy.parent_id: presenter = source; break
+				node.present(presenter, battle.director.elapsed, false)
+			entry.serial = enemy.action_serial
+		if enemy.targetable: impacts.apply_pose(node, entry, enemy)
 		node.modulate = Color("acd8e9") if enemy.slow_time > 0 else Color.WHITE
 		# Retain ground-based sorting, but reveal the controlled body behind tall enemies.
 		var player_body := Rect2(battle.position + Vector2(-18, -72), Vector2(36, 72))
@@ -178,6 +195,8 @@ func refresh(is_moving: bool) -> void:
 		if not enemy.targetable and enemy.parent_id>0: visual_ground=zhang_liao_summons.presentation_point(enemy)
 		var obscures_player: bool = visual_ground.y > battle.position.y and _body_rect(node, enemy.position).intersects(player_body)
 		node.modulate.a = .42 if obscures_player else .78 if not enemy.targetable else 1.0
+		if enemy.definition_id == "B18" and enemy.form_index == 1 and boss_feedback.war_form and boss_feedback.phase_remaining > .48:
+			node.modulate.a *= lerpf(.28, 1.0, clampf((.95 - boss_feedback.phase_remaining) / .47, 0, 1))
 		entry["obscures_player"] = obscures_player
 		entry.position = enemy.position
 	for key in enemy_views.keys():
@@ -186,7 +205,10 @@ func refresh(is_moving: bool) -> void:
 			if killed_views.has(key) and battle.outcome != "failed":
 				var body: Node2D = enemy_views[key].node
 				if body.has_method("play_death"): body.play_death()
-				death_views.append({"node":node, "body":body, "start":battle.director.elapsed, "presentation_start":boss_feedback.clock})
+				var sprite = body.get("sprite")
+				if sprite is Sprite2D: sprite.material = impacts.flash_for(key)
+				death_views.append({"node":node, "body":body, "start":battle.director.elapsed,
+					"presentation_start":boss_feedback.clock, "victory":bool(killed_views[key].get("target_is_boss", false)), "id":key})
 			else:
 				actors.remove_child(node)
 				node.queue_free()
@@ -195,6 +217,7 @@ func refresh(is_moving: bool) -> void:
 	# Animation contact frames must not outrun the visibility constraint by one tick.
 	_sync_camera_body_bounds()
 	if newly_bound_boss: camera.initialized = false
+	camera.intro_push = boss_feedback.intro_weight()
 	camera.update(battle, size, 0, SETTINGS.comfort_enabled("reduced_motion"), safe_top, safe_bottom)
 	world_scale = camera.scale
 	origin = camera.origin
@@ -280,8 +303,15 @@ func _sync_camera_body_bounds() -> void:
 
 func advance_presentation(delta: float) -> void:
 	if boss_feedback == null or battle == null: return
-	boss_feedback.advance(delta, battle.paused, battle.outcome)
 	combat_feedback.advance(delta, battle.paused, battle.outcome)
+	var climax: Dictionary = boss_feedback.advance(delta, battle.paused, battle.outcome)
+	if not climax.is_empty():
+		combat_feedback.audio.release_duck("boss")
+		combat_feedback.play_boss_event(climax, battle)
+	var reduced_motion := SETTINGS.comfort_enabled("reduced_motion")
+	var reduced_flash := SETTINGS.comfort_enabled("reduced_flash")
+	impacts.advance(delta, battle.paused, reduced_motion, reduced_flash)
+	manifestations.advance(delta, battle.paused, reduced_motion, reduced_flash)
 	if not battle.outcome.is_empty() and (battle.outcome == "failed" or boss_feedback.victory_remaining <= 0):
 		if not presentation_finished:
 			camera.reset()
@@ -289,7 +319,8 @@ func advance_presentation(delta: float) -> void:
 			_clear_transients()
 			presentation_finished = true
 	_sync_camera_body_bounds()
-	camera.update(battle, size, delta, SETTINGS.comfort_enabled("reduced_motion"), safe_top, safe_bottom)
+	camera.intro_push = boss_feedback.intro_weight()
+	camera.update(battle, size, delta, reduced_motion, safe_top, safe_bottom)
 
 func victory_presentation_pending() -> bool:
 	return boss_feedback != null and boss_feedback.victory_remaining > 0
@@ -308,19 +339,27 @@ func _exit_tree() -> void:
 func consume_events(events: Array) -> void:
 	# Optional read-only telemetry before BattleView clears the simulation batch.
 	if not presentation_events.get_connections().is_empty(): presentation_events.emit(events.duplicate(true))
-	if battle.outcome != "failed":
+	if not battle.paused and battle.outcome != "failed":
 		camera.consume(events)
 		if boss_feedback != null: boss_feedback.consume(events)
-	elif boss_feedback != null:
+	elif battle.outcome == "failed" and boss_feedback != null:
 		boss_feedback.clear()
 	authored_effects.consume(events,battle)
 	for event: Dictionary in events:
 		if str(event.get("kind","")) == "ability_release": _record_actor_cast(event)
 	combat_feedback.consume(events, battle, camera.bounds)
+	if not battle.paused and battle.outcome != "failed":
+		impacts.consume(events, camera.bounds, combat_feedback.audio)
+		var switch_pose := {}
+		for event in events:
+			if event.kind == "active_switch":
+				switch_pose = _actor_pose()
+				break
+		manifestations.consume(events, combat_feedback.audio, switch_pose, camera.bounds)
 	enemy_effects.consume(events, battle)
 	zhang_liao_summons.consume(events,battle)
 	for event in events:
-		if event.kind == "kill": killed_views[int(event.id)] = true
+		if event.kind == "kill": killed_views[int(event.id)] = event
 		if event.kind == "enemy_release" and event.has("geometry"):
 			var geometry: Dictionary = event.geometry.duplicate(true)
 			if enemy_views.has(int(event.id)) and not zhang_liao_summons.owns_event(event):
@@ -338,9 +377,20 @@ func _update_transients() -> void:
 	for index in range(death_views.size() - 1, -1, -1):
 		var entry: Dictionary = death_views[index]
 		var elapsed: float = boss_feedback.clock - float(entry.get("presentation_start", boss_feedback.clock)) if battle.outcome == "victory" else battle.director.elapsed - entry.start
-		if entry.has("body") and entry.body.has_method("present_death"): entry.body.present_death(elapsed)
-		entry.node.modulate.a = clampf(1 - elapsed / .3, 0, 1)
-		if elapsed >= .3:
+		var duration := .30
+		var pose_age := elapsed
+		var fade_age := elapsed
+		if bool(entry.get("victory", false)):
+			duration = BOSS_FEEDBACK.FINISH_DURATION
+			var hold := 0.0 if impacts.reduced_motion else .10
+			fade_age = maxf(0, elapsed - hold) * duration / (duration - hold)
+			pose_age = maxf(0, elapsed - hold) * (.80 if impacts.reduced_motion else .56)
+		if entry.has("id"):
+			var sprite = entry.body.get("sprite")
+			if sprite is Sprite2D: sprite.material = impacts.flash_for(int(entry.id))
+		if entry.has("body") and entry.body.has_method("present_death"): entry.body.present_death(pose_age)
+		entry.node.modulate.a = clampf(1 - fade_age / duration, 0, 1)
+		if elapsed >= duration:
 			entry.node.queue_free()
 			death_views.remove_at(index)
 	for index in range(released_threats.size() - 1, -1, -1):
@@ -352,10 +402,23 @@ func _clear_transients() -> void:
 	released_threats.clear()
 	killed_views.clear()
 	if combat_feedback != null: combat_feedback.clear()
+	impacts.clear()
+	manifestations.clear()
 	if authored_effects != null: authored_effects.clear()
 	if zhang_liao_summons != null: zhang_liao_summons.clear()
 	summon_camera_envelopes.clear()
 	pending_actor_casts.clear();actor_effects_seen.clear()
+
+func _actor_pose() -> Dictionary:
+	if not is_instance_valid(actor_visual): return {}
+	var sprite = actor_visual.get("sprite")
+	if not sprite is AnimatedSprite2D: return {}
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if texture == null: return {}
+	var shape: Transform2D = actor_visual.transform * sprite.transform
+	var fit := shape.get_scale()
+	if sprite.flip_h: fit.x *= -1
+	return {"texture":texture, "offset":shape.origin, "fit":fit, "sprite_offset":sprite.offset}
 
 func _record_actor_cast(effect: Dictionary) -> void:
 	if not bool(effect.get("direct",false)): return
@@ -425,11 +488,16 @@ func _draw() -> void:
 	var draw_started := Time.get_ticks_usec() if performance_trace_enabled else 0
 	draw_rect(Rect2(Vector2.ZERO, size), Color("1d2522"))
 	draw_set_transform(origin, 0, Vector2.ONE * world_scale)
-	ground.draw(self, stage_id, origin, world_scale, size)
+	ground.draw(self, stage_id, origin, world_scale, size, battle.arena_bounds)
+	var war_depth := clampf(1.0 - boss_feedback.phase_remaining / .95, .12, 1.0) if boss_feedback.war_form else 0.0
+	if atmosphere.pool != null:
+		atmosphere.draw(self, origin, world_scale, size, battle.arena_presentation(), boss_feedback.clock, impacts.reduced_motion, war_depth)
+	var visible_world := Rect2(-origin / world_scale, size / world_scale)
+	manifestations.draw_deployments(self, battle.presentation_states(), visible_world)
 	var font := get_theme_font("font")
 	var names := ["补给", "修习", "选卡精英", "装备精英"]
 	for i in (4 if battle.director.config.get("fields_enabled", true) else 0):
-		var point: Vector2 = DIRECTOR.FIELD_POSITIONS[i]
+		var point: Vector2 = battle.director.field_positions[i]
 		var available: bool = battle.director.field == -1
 		var chosen: bool = battle.director.field == i
 		var color := Color("e4d5a0") if available else Color("9aa87a") if chosen else Color("697568")
@@ -465,19 +533,29 @@ func draw_foreground(painter: Node2D) -> void:
 	var projectile_view := visible_world.grow(96.0 + 8.0 / world_scale)
 	zhang_liao_summons.draw(painter,battle,visible_world)
 	enemy_effects.draw(painter, battle, visible_world)
+	manifestations.draw_traces(painter, origin, world_scale)
+	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
 	for enemy in battle.enemies:
 		if not enemy.targetable: continue
 		if not _health_bar_visible(enemy): continue
 		var owner: RefCounted = enemy.damage_owner()
-		var pos: Vector2 = enemy.position + Vector2(-22, enemy.radius + 10)
-		var bar := Rect2(pos, Vector2(44, 4))
+		var width := 56.0 if owner.max_poise > 0 else 44.0
+		var thickness := maxf(3.0, 2.3 / world_scale)
+		var pos: Vector2 = enemy.position + Vector2(-width * .5, enemy.radius + 10)
+		var bar := Rect2(pos, Vector2(width, thickness))
 		if not visible_world.intersects(bar): continue
-		painter.draw_rect(bar, Color("30352d"))
-		painter.draw_rect(Rect2(pos, Vector2(44 * owner.hp / maxf(1, owner.max_hp), 4)), Color("bc7563"))
-		if owner.max_poise > 0 and owner.rank != "boss":
-			var poise_pos := pos + Vector2(0, 5)
-			painter.draw_rect(Rect2(poise_pos, Vector2(44, 2)), Color("30352d"))
-			painter.draw_rect(Rect2(poise_pos, Vector2(44 * owner.poise / owner.max_poise, 2)), Color("d8bf7d"))
+		painter.draw_rect(bar.grow(1.25), Color("17131a"))
+		painter.draw_rect(bar, Color("462b31"))
+		painter.draw_rect(Rect2(pos, Vector2(width * owner.hp / maxf(1, owner.max_hp), thickness)), Color("d48973"))
+		if owner.max_poise > 0:
+			var poise := poise_state(owner)
+			var gauge := Rect2(pos + Vector2(0, thickness + 2.7), Vector2(width, maxf(2.5, 1.8 / world_scale)))
+			painter.draw_rect(gauge.grow(1.25), Color("17131a"))
+			painter.draw_rect(gauge, Color("524157") if poise.broken else Color("3f352d"))
+			painter.draw_rect(Rect2(gauge.position, Vector2(width * poise.ratio, gauge.size.y)), poise.color)
+			if poise.broken:
+				var fractured := gauge.position + Vector2(width * .5, -.7)
+				painter.draw_line(fractured, fractured + Vector2(-2.5, gauge.size.y + 1.4), Color("17131a"), 2.2, true)
 	for p in battle.projectiles:
 		if p.get("hostile", false): continue
 		if not projectile_view.grow(float(p.get("hit_radius", 5.0))).has_point(p.position): continue
@@ -492,7 +570,16 @@ func draw_foreground(painter: Node2D) -> void:
 		if str(effect.get("source","")) == "JIA" or str(effect.get("source","")) == "": _draw_authored_effect(painter, effect)
 	authored_effects.draw(painter, battle, origin, world_scale, get_theme_font("font"))
 	combat_feedback.draw(painter, origin, world_scale, get_theme_font("font"), size)
-	boss_feedback.draw(painter, origin, world_scale, SETTINGS.comfort_enabled("reduced_motion"), SETTINGS.comfort_enabled("reduced_flash"))
+	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
+	impacts.draw(painter, visible_world)
+	boss_feedback.draw(painter, origin, world_scale, impacts.reduced_motion, impacts.reduced_flash, battle)
+	var intro_avoid := Rect2()
+	if boss_feedback.intro_remaining > 0:
+		var body: Rect2 = camera.visual_bounds.get(boss_feedback.intro_boss_id, Rect2())
+		if body.has_area(): intro_avoid = Rect2(origin + body.position * world_scale, body.size * world_scale).grow(4)
+		var player := Rect2(origin + (battle.position - Vector2(21, 75)) * world_scale, Vector2(42, 77) * world_scale)
+		intro_avoid = player if not intro_avoid.has_area() else intro_avoid.merge(player)
+	boss_feedback.draw_intro(painter, size, safe_top, impacts.reduced_motion, intro_avoid)
 	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
 	# Persistent threats render over every body, so even the final Boss cannot conceal them.
 	if battle.outcome.is_empty():
@@ -525,9 +612,15 @@ func _draw_controlled_hurtbox(painter: Node2D) -> void:
 	painter.draw_circle(hit.center, hit.radius, Color("ff294a"))
 
 func _health_bar_visible(enemy: RefCounted) -> bool:
-	if enemy.rank in ["boss", "field_elite"] or enemy.kind in ["boss", "card_elite", "equipment_elite"]: return true
+	if enemy.rank in IMPACTS.IMPORTANT or enemy.kind in ["boss", "card_elite", "equipment_elite"]: return true
 	if enemy.hp >= enemy.max_hp and enemy.poise >= enemy.max_poise: return false
 	return enemy.id == battle.target_id or combat_feedback.focused_targets.has(enemy.id)
+
+func poise_state(enemy: RefCounted) -> Dictionary:
+	return IMPACTS.poise(enemy, impacts.clock, impacts.reduced_flash, impacts.reduced_motion)
+
+func boss_recovering(enemy: RefCounted) -> bool:
+	return BOSS_FEEDBACK.major_recovery(enemy)
 
 func _draw_enemy_state(painter: Node2D, enemy: RefCounted, visible_world: Rect2) -> void:
 	var point: Vector2 = enemy.position
@@ -550,18 +643,20 @@ func _draw_minimap(painter: Node2D) -> void:
 	painter.draw_set_transform(Vector2.ZERO)
 	# Same overview convention as the existing battle HUD: framed bounds,
 	# hostile dots and a bright controlled actor, now with four optional fields.
-	var rect := Rect2(size.x - 178, 82, 168, 94.5)
+	var arena_size: Vector2 = battle.arena_bounds.size
+	var extent := arena_size * minf(168.0 / arena_size.x, 100.0 / arena_size.y)
+	var rect := Rect2(Vector2(size.x - extent.x - 10, 82), extent)
 	painter.draw_rect(rect.grow(4), Color("101a15e0"))
-	var ground_preview := ART.map_preview_texture(stage_id)
+	var ground_preview := ART.map_preview_texture(stage_id, arena_size)
 	if ground_preview != null: painter.draw_texture_rect(ground_preview, rect, false, Color("758278") * ART.map_tint(stage_id))
 	painter.draw_rect(rect, Color("b28b4b"), false, 1)
-	var ratio := rect.size / SPACE.SIZE
+	var ratio := rect.size / arena_size
 	var viewport_rect := Rect2(rect.position + camera.bounds.position * ratio, camera.bounds.size * ratio)
 	viewport_rect = viewport_rect.intersection(rect)
 	painter.draw_rect(viewport_rect, Color("e8e4d0"), false, 1)
 	for i in (4 if battle.director.config.get("fields_enabled", true) else 0):
 		if battle.director.field != -1 and battle.director.field != i: continue
-		var point: Vector2 = rect.position + DIRECTOR.FIELD_POSITIONS[i] * ratio
+		var point: Vector2 = rect.position + battle.director.field_positions[i] * ratio
 		painter.draw_circle(point, 3, Color("e4d5a0"))
 		painter.draw_string(get_theme_font("font"), point + Vector2(5 if i % 2 == 0 else -16, 4), ["补", "习", "卡", "装"][i], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("fff0c8"))
 	for enemy in battle.enemies:

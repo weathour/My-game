@@ -27,6 +27,7 @@ var feedback: Label
 var boss_label: Label
 var boss_bar: ProgressBar
 var boss_poise: ProgressBar
+var poise_fill: StyleBoxFlat
 var boss_poise_label: Label
 var boss_row: HBoxContainer
 var hud: Control
@@ -77,13 +78,18 @@ func _ready() -> void:
 	boss_row = T.row(top)
 	boss_label = T.label("荒道未静", 14, Color("c4cbb5"))
 	boss_row.add_child(boss_label)
-	boss_bar = T.bar(boss_row, 0, 100, T.RED)
+	var boss_gauges := T.column(boss_row)
+	boss_gauges.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	boss_gauges.add_theme_constant_override("separation", 2)
+	boss_bar = T.bar(boss_gauges, 0, 100, T.RED)
 	boss_bar.custom_minimum_size = Vector2(150, 8)
 	boss_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	boss_poise_label = T.label("架势", 14, T.LIGHT)
 	boss_row.add_child(boss_poise_label)
-	boss_poise = T.bar(boss_row, 0, 100, Color("d8bf7d"))
-	boss_poise.custom_minimum_size = Vector2(75, 4)
+	boss_poise = T.bar(boss_gauges, 0, 1, Color("f0ca80"))
+	boss_poise.step = 0
+	boss_poise.custom_minimum_size.y = 5
+	poise_fill = boss_poise.get_theme_stylebox("fill") as StyleBoxFlat
 	feedback = T.label("", 15, T.LIGHT)
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	feedback.add_theme_color_override("font_shadow_color", Color.BLACK)
@@ -182,6 +188,7 @@ func refresh() -> void:
 	boss_bar.visible = battle.director.boss_spawned
 	boss_poise.hide()
 	boss_poise_label.hide()
+	if battle.outcome == "victory": boss_bar.value = 0
 	var boss_text: String = battle.director.config.boss_name if battle.director.boss_spawned else "击破足够敌人可提前迎战首领"
 	for enemy in battle.enemies:
 		if enemy.rank == "boss" and enemy.hp_owner_id == enemy.id:
@@ -190,9 +197,11 @@ func refresh() -> void:
 			if enemy.max_poise > 0:
 				boss_poise.show()
 				boss_poise_label.show()
-				boss_poise_label.text = "破势" if enemy.stagger_remaining > 0 else "架势"
-				boss_poise.max_value = enemy.max_poise
-				boss_poise.value = enemy.poise
+				var poise: Dictionary = canvas.poise_state(enemy)
+				boss_poise_label.text = "破势 ×1.45" if poise.broken else "收势" if canvas.boss_recovering(enemy) else "架势"
+				boss_poise_label.add_theme_color_override("font_color", poise.color)
+				boss_poise.value = poise.ratio
+				if poise_fill.bg_color != poise.color: poise_fill.bg_color = poise.color
 			if enemy.form_count > 1:
 				var state_text := " · 变身中" if enemy.transition_remaining > 0 else ""
 				boss_text = "%s · %s  %d/%d%s" % [battle.director.config.boss_name, "人形" if enemy.form_index == 0 else enemy.form_name, enemy.form_index + 1, enemy.form_count, state_text]

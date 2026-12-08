@@ -28,6 +28,9 @@ var terminal_point := Vector2.ZERO
 var terminal_remaining := 0.0
 var comfort_zoom := 1.0
 var comfort_boss_id := -1
+var intro_push := 0.0
+var arena_bounds := SPACE.BOUNDS
+var route_solids: Dictionary = {}
 var hud_obstacles: Array[Rect2] = []
 var visual_bounds: Dictionary = {}
 var framed_dimensions := Vector2.ZERO
@@ -40,6 +43,8 @@ var _escape_frame_hint := Vector2.ZERO
 var _escape_dangers: Array[Dictionary] = []
 var _escape_active: Array[Dictionary] = []
 var _escape_result: Dictionary = {}
+var _escape_arena := Rect2()
+var _escape_solid_hash := 0
 
 func reset() -> void:
 	initialized = false
@@ -51,6 +56,7 @@ func reset() -> void:
 	escape_needed = false
 	mode = "follow"
 	terminal_remaining = 0.0
+	intro_push = 0.0
 	comfort_zoom = 1.0
 	comfort_boss_id = -1
 	framed_dimensions = Vector2.ZERO
@@ -79,6 +85,8 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 	var next_safe_screen := Rect2(Vector2(32 * base_scale, top), Vector2(dimensions.x - 64 * base_scale, maxf(160 * base_scale, dimensions.y - top - bottom)))
 	var layout_changed := dimensions != framed_dimensions or next_safe_screen != framed_safe_screen or hud_obstacles != framed_hud_obstacles
 	if battle.paused and initialized and not layout_changed: return
+	arena_bounds = battle.arena_bounds
+	route_solids = battle.solid_obstacles
 	var paused_reframe: bool = battle.paused
 	# A paused resize is a projection update, never a presentation-time tick.
 	var step_delta := 0.0 if paused_reframe else maxf(0, delta)
@@ -134,7 +142,7 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 		var body: Rect2 = visual_bounds.get(boss.id, Rect2(boss.position + Vector2(-boss.radius - 24, -boss.body_height), Vector2((boss.radius + 24) * 2, boss.body_height + boss.radius))).grow(12)
 		requested_bounds = requested_bounds.merge(body)
 	for descriptor in relevant:
-		for point in THREATS.outline(descriptor): requested_bounds = requested_bounds.expand(SPACE.clamp_point(point, Vector2.ZERO))
+		for point in THREATS.outline(descriptor): requested_bounds = requested_bounds.expand(SPACE.clamp_point(point, Vector2.ZERO, arena_bounds))
 	if terminal_remaining > 0: mode = "victory"
 	if not relevant.is_empty(): mode = "warning"
 	# A full arena attack may exceed the readable zoom floor. Keep the controlled
@@ -157,6 +165,8 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 			elif primary.expand(boss.position).size.x <= capacity.x and primary.expand(boss.position).size.y <= capacity.y: required = primary.expand(boss.position)
 		focus_bounds = _contain(focus_bounds, required)
 	var wanted_zoom := clampf(minf(safe_screen.size.x / maxf(1, focus_bounds.size.x), safe_screen.size.y / maxf(1, focus_bounds.size.y)) / base_scale, minimum_zoom, MAX_ZOOM)
+	var ceremony := intro_push if boss != null and not reduced_motion and relevant.is_empty() else 0.0
+	wanted_zoom = minf(MAX_ZOOM, wanted_zoom * (1.0 + ceremony * .065))
 	if boss != null and bool(boss.current_action.get("major", false)) and boss.windup > 0:
 		wanted_zoom = minf(wanted_zoom, .91)
 		mode = "warning"
@@ -195,6 +205,7 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 		var weight := 1 - exp(-step_delta * (9.0 if wanted_zoom < zoom else 2.8))
 		zoom = lerpf(zoom, wanted_zoom, weight)
 		var wanted_center := focus_bounds.get_center() if boss != null or terminal_remaining > 0 or not relevant.is_empty() else player + Vector2(0, -20)
+		if ceremony > 0: wanted_center = wanted_center.lerp(boss.position - Vector2(0, boss.body_height * .4), ceremony * .15)
 		center = center.lerp(wanted_center, 1 - exp(-step_delta * 6.0))
 	var hard_fit := minf(safe_screen.size.x / maxf(1, hard_bounds.size.x), safe_screen.size.y / maxf(1, hard_bounds.size.y)) / base_scale
 	zoom = minf(zoom, maxf(minimum_zoom, hard_fit))
@@ -203,7 +214,9 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 	var projected := safe_screen.get_center() - center * scale
 	projected.x = clampf(projected.x, safe_screen.position.x - hard_bounds.position.x * scale, safe_screen.end.x - hard_bounds.end.x * scale) if hard_bounds.size.x * scale <= safe_screen.size.x else projected.x
 	projected.y = clampf(projected.y, safe_screen.position.y - hard_bounds.position.y * scale, safe_screen.end.y - hard_bounds.end.y * scale) if hard_bounds.size.y * scale <= safe_screen.size.y else projected.y
-	base_origin = projected.clamp(dimensions - SPACE.SIZE * scale, Vector2.ZERO)
+	var free_space := dimensions - arena_bounds.size * scale
+	var world_origin := free_space.max(Vector2.ZERO) * .5 - arena_bounds.position * scale
+	base_origin = projected.clamp(world_origin + free_space.min(Vector2.ZERO), world_origin)
 	# Near the physical boundary, allow only the gutter needed to expose the
 	# controlled body. A map clamp must not push the actor underneath the HUD.
 	base_origin.x = clampf(base_origin.x, safe_screen.position.x - hard_bounds.position.x * scale, safe_screen.end.x - hard_bounds.end.x * scale) if hard_bounds.size.x * scale <= safe_screen.size.x else base_origin.x
@@ -267,13 +280,16 @@ func _cached_escape(player: Vector2, dangers: Array[Dictionary], active: Array[D
 	# advance_presentation and refresh both frame the same simulation state.
 	# Cache only the pure route search, so pose/HUD/window changes still frame
 	# immediately. Detached values detect in-place descriptor edits at any clock.
-	if _escape_inputs_valid and player == _escape_player and move_speed == _escape_speed and frame_hint == _escape_frame_hint and dangers == _escape_dangers and active == _escape_active:
+	var solid_hash := hash(route_solids)
+	if _escape_inputs_valid and player == _escape_player and move_speed == _escape_speed and frame_hint == _escape_frame_hint and dangers == _escape_dangers and active == _escape_active and _escape_arena == arena_bounds and _escape_solid_hash == solid_hash:
 		return _escape_result
 	_escape_player = player
 	_escape_speed = move_speed
 	_escape_frame_hint = frame_hint
 	_escape_dangers = dangers.duplicate(true)
 	_escape_active = active.duplicate(true)
+	_escape_arena = arena_bounds
+	_escape_solid_hash = solid_hash
 	_escape_result = _escape(player, dangers, active, move_speed, frame_hint)
 	_escape_inputs_valid = true
 	return _escape_result
@@ -293,7 +309,8 @@ func _escape(player: Vector2, dangers: Array[Dictionary], active: Array[Dictiona
 	for ring in range(1, 7):
 		for sample in 24:
 			var point := player + Vector2.from_angle(TAU * sample / 24) * reach * ring / 6.0
-			if not Rect2(SPACE.PLAYER_MARGIN, SPACE.SIZE - SPACE.PLAYER_MARGIN * 2).has_point(point): continue
+			if not Rect2(arena_bounds.position + SPACE.PLAYER_MARGIN, arena_bounds.size - SPACE.PLAYER_MARGIN * 2).has_point(point): continue
+			if not route_solids.is_empty() and not SPACE.obstacle_contact(player, point, SPACE.PLAYER_RADIUS, route_solids).is_empty(): continue
 			var safe := true
 			for danger in dangers:
 				if GEOMETRY.contains_actor(danger, point, HURTBOX.RADIUS + 6.0): safe = false; break

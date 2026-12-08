@@ -15,6 +15,10 @@ var equipment_elite := false
 var spawn_remaining := 0.6
 var serial := 0
 var wave_cursor := 0
+var elite_cursor := 0
+var bounds := SPACE.BOUNDS
+var solids: Dictionary = {}
+var field_positions: Array[Vector2] = []
 var rng := RandomNumberGenerator.new()
 const FIELD_POSITIONS := SPACE.FIELD_POSITIONS
 
@@ -22,6 +26,10 @@ func _init(value: Dictionary, seed_value: int) -> void:
 	config = value.duplicate(true)
 	rng.seed = seed_value
 	configuration_error = "; ".join(STAGES.runtime_errors(config))
+	if not configuration_error.is_empty(): return
+	bounds.size = config.get("arena_size", SPACE.SIZE)
+	for solid in config.get("arena_solids", []): solids[solid.id] = solid
+	for point: Vector2 in FIELD_POSITIONS: field_positions.append(bounds.position + point * (bounds.size / SPACE.SIZE))
 
 func tick(delta: float, live_count: int, actor: Vector2, living: Array = [], actor_velocity: Vector2 = Vector2.ZERO) -> Array:
 	if not configuration_error.is_empty(): return []
@@ -29,9 +37,15 @@ func tick(delta: float, live_count: int, actor: Vector2, living: Array = [], act
 	var spawns: Array = []
 	if not boss_spawned and (elapsed >= config.boss_time or (elapsed>=float(config.get("boss_min_time",0.0)) and kills >= config.boss_kills)):
 		boss_spawned = true
-		var boss := spawn("boss", SPACE.challenge_position(actor))
+		var boss := spawn("boss", SPACE.challenge_position(actor, bounds))
 		if boss != null: spawns.append(boss)
 	if boss_spawned: return spawns
+	var elites: Array = config.get("encounter_elites", [])
+	while elite_cursor < elites.size() and elapsed >= float(elites[elite_cursor].at):
+		var elite := spawn(str(elites[elite_cursor].id), SPACE.challenge_position(actor, bounds))
+		if elite == null: return spawns
+		spawns.append(elite)
+		elite_cursor += 1
 	spawn_remaining -= delta
 	if spawn_remaining <= 0:
 		var wave: Dictionary = config.waves[0]
@@ -50,7 +64,7 @@ func tick(delta: float, live_count: int, actor: Vector2, living: Array = [], act
 		var count:=mini(int(wave.count),maxi(0,config.enemy_cap-live_count))
 		for i in count:
 			var point: Vector2
-			if not wave.has("formation"): point=SPACE.reinforcement(actor,rng)
+			if not wave.has("formation"): point=SPACE.reinforcement(actor,rng,bounds)
 			else:
 				var angle:=base_angle
 				if formation=="surround": angle+=TAU*i/maxi(1,count)+rng.randf_range(-.15,.15)
@@ -58,8 +72,8 @@ func tick(delta: float, live_count: int, actor: Vector2, living: Array = [], act
 				else: angle+=(float(i)/maxi(1,count-1)-.5)*float(wave.get("formation_spread",1.1))
 				var center: Vector2=actor+actor_velocity*float(wave.get("intercept_lead",1.0)) if formation=="intercept" else actor
 				var radius:=float(wave.get("spawn_radius",620.0))
-				point=SPACE.clamp_point(center+Vector2(cos(angle)*radius,sin(angle)*radius*.70),Vector2(45,45))
-				if point.distance_to(actor)<260: point=SPACE.reinforcement(actor,rng)
+				point=SPACE.clamp_point(center+Vector2(cos(angle)*radius,sin(angle)*radius*.70),Vector2(45,45),bounds)
+				if point.distance_to(actor)<260: point=SPACE.reinforcement(actor,rng,bounds)
 			var kind:=str(cycle[wave_cursor%cycle.size()])
 			var definition:=CATALOG.definition(kind)
 			var role:=str(definition.get("params",{}).get("role","melee"))
@@ -93,7 +107,18 @@ func spawn(kind: String, point: Vector2) -> RefCounted:
 	if enemy.rank != "boss": enemy.hp *= float(config.enemy_hp)
 	else: enemy.hp = float(config.boss_hp)
 	enemy.max_hp = enemy.hp
-	if enemy.rank == "boss": enemy.configure_form_budget(float(config.boss_hp))
+	if enemy.rank == "boss":
+		var poise: Array = config.get("boss_poise", [])
+		for i in mini(poise.size(), enemy.forms.size()): enemy.forms[i].max_poise = float(poise[i])
+		var recovery_scale := float(config.get("boss_recovery_scale", 1.0))
+		if recovery_scale != 1.0:
+			for form: Dictionary in enemy.forms:
+				for action: Dictionary in form.attacks: action.recovery = float(action.get("recovery", 1.0)) * recovery_scale
+		enemy.configure_form_budget(float(config.boss_hp))
+		if config.has("pillar_slam_mass"): enemy.params.pillar_slam_mass = float(config.pillar_slam_mass)
+	if bounds != SPACE.BOUNDS or not solids.is_empty():
+		enemy.position = SPACE.open_point(point, enemy.radius, solids, bounds)
+		enemy.anchor_position = enemy.position
 	enemy.damage *= float(config.enemy_damage)
 	return enemy
 

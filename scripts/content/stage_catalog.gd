@@ -1069,101 +1069,47 @@ const STAGES := {
 		"boss_min_time": 38.0
 	},
 	"B12": {
-		"boss_time": 110.0,
-		"boss_kills": 173,
-		"bonus_time": 200.0,
-		"spawn_interval": 0.648,
+		"arena_size": Vector2(2600, 1160),
+		"arena_solids": [
+			{"id":"cart_west", "kind":"cart", "a":Vector2(425, 320), "b":Vector2(505, 320), "radius":38.0},
+			{"id":"lamp_north", "kind":"stone_lantern", "a":Vector2(1040, 255), "b":Vector2(1040, 255), "radius":42.0},
+			{"id":"cart_east", "kind":"cart", "a":Vector2(1720, 270), "b":Vector2(1800, 270), "radius":40.0},
+			{"id":"lamp_east", "kind":"stone_lantern", "a":Vector2(2210, 710), "b":Vector2(2210, 710), "radius":46.0},
+			{"id":"cart_south", "kind":"cart", "a":Vector2(790, 865), "b":Vector2(870, 865), "radius":40.0},
+			{"id":"lamp_south", "kind":"stone_lantern", "a":Vector2(1480, 875), "b":Vector2(1480, 875), "radius":42.0}
+		],
+		"arena_props": [
+			{"id":"oil_west", "kind":"oil_jar", "position":Vector2(580, 685), "radius":23.0, "hp":65.0},
+			{"id":"oil_east", "kind":"oil_jar", "position":Vector2(1910, 548), "radius":23.0, "hp":65.0},
+			{"id":"oil_south", "kind":"oil_jar", "position":Vector2(1220, 827), "radius":23.0, "hp":65.0},
+			{"id":"oil_north", "kind":"oil_jar", "position":Vector2(1360, 302), "radius":23.0, "hp":65.0},
+			{"id":"ghost_west", "kind":"ghost_lantern", "position":Vector2(900, 485), "radius":19.0, "hp":38.0},
+			{"id":"ghost_east", "kind":"ghost_lantern", "position":Vector2(2030, 910), "radius":19.0, "hp":38.0},
+			{"id":"ghost_north", "kind":"ghost_lantern", "position":Vector2(1545, 360), "radius":19.0, "hp":38.0}
+		],
+		"boss_time": 102.0,
+		"boss_kills": 290,
+		"boss_min_time": 88.0,
+		"bonus_time": 155.0,
+		"spawn_interval": 0.91,
 		"enemy_cap": 80,
-		"boss_hp": 3600.0,
+		"boss_hp": 4400.0,
 		"boss_name": "瘟灯阵主·多手幡灯大巫",
 		"seed": 1712,
 		"enemy_hp": 1.9,
 		"enemy_damage": 1.518,
 		"boss_definition": "B12",
-		"field_elites": [
-			"L02",
-			"L05"
-		],
-		"action_budget": {
-			"major": 4,
-			"melee": 8
-		},
+		"field_elites": ["L02", "L05"],
+		"encounter_elites": [{"at":58.0, "id":"L05"}],
+		"action_budget": {"major":4, "melee":8},
 		"derivative_cap": 6,
 		"boss_derivative_cap": 4,
-		"role_caps": {
-			"support": 1,
-			"heavy": 3,
-			"ranged": 7
-		},
+		"role_caps": {"support":1, "heavy":4, "ranged":7},
 		"waves": [
-			{
-				"at": 0.0,
-				"count": 5,
-				"cycle": [
-					"E01",
-					"E01",
-					"E11",
-					"E01",
-					"E01",
-					"E11",
-					"E01",
-					"E01",
-					"E05"
-				],
-				"interval": 0.648,
-				"formation": "surround",
-				"spawn_radius": 620,
-				"formation_spread": 1.7,
-				"intercept_lead": 1.0
-			},
-			{
-				"at": 34.0,
-				"interval": 0.588,
-				"count": 6,
-				"cycle": [
-					"E01",
-					"E01",
-					"E08",
-					"E08",
-					"E01",
-					"E04",
-					"E01",
-					"E01",
-					"E06",
-					"E01",
-					"E01",
-					"E11"
-				],
-				"formation": "flank",
-				"spawn_radius": 620,
-				"formation_spread": 1.25,
-				"intercept_lead": 1.0
-			},
-			{
-				"at": 58.0,
-				"interval": 0.528,
-				"count": 6,
-				"cycle": [
-					"E01",
-					"E01",
-					"E08",
-					"E08",
-					"E01",
-					"E04",
-					"E01",
-					"E01",
-					"E06",
-					"E01",
-					"E01",
-					"E11"
-				],
-				"formation": "intercept",
-				"spawn_radius": 620,
-				"formation_spread": 1.7,
-				"intercept_lead": 1.0
-			}
-		],
-		"boss_min_time": 39.0
+			{"at":0.0, "count":5, "interval":0.91, "cycle":["E01", "E01", "E11", "E01", "E01", "E11"], "formation":"surround", "spawn_radius":540},
+			{"at":37.0, "count":5, "interval":0.96, "cycle":["E01", "E02", "E01", "E04", "E11", "E01", "E06", "E08"], "formation":"flank", "spawn_radius":555},
+			{"at":68.0, "count":6, "interval":1.05, "cycle":["E01", "E04", "E05", "E01", "E11", "E06", "E01", "E05", "E11"], "formation":"intercept", "spawn_radius":560, "formation_spread":1.6}
+		]
 	},
 	"B13": {
 		"boss_time": 105.0,
@@ -1666,6 +1612,17 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B18": {
+		"arena_size": Vector2(1900, 1500),
+		"arena_solids": [
+			{"id":"pillar_nw", "kind":"pillar", "a":Vector2(475, 465), "b":Vector2(475, 465), "radius":56.0},
+			{"id":"pillar_ne", "kind":"pillar", "a":Vector2(1425, 465), "b":Vector2(1425, 465), "radius":56.0},
+			{"id":"pillar_sw", "kind":"pillar", "a":Vector2(475, 1035), "b":Vector2(475, 1035), "radius":56.0},
+			{"id":"pillar_se", "kind":"pillar", "a":Vector2(1425, 1035), "b":Vector2(1425, 1035), "radius":56.0}
+		],
+		"phase_shock_push": 84.0,
+		"pillar_slam_mass": 3.1,
+		"boss_poise": [132.0, 164.0],
+		"boss_recovery_scale": 1.16,
 		"encounter_mode": "boss_duel",
 		"fields_enabled": false,
 		"boss_time": 0.0,
@@ -1673,7 +1630,7 @@ const STAGES := {
 		"bonus_time": 100.0,
 		"spawn_interval": 1.35,
 		"enemy_cap": 0,
-		"boss_hp": 7600.0,
+		"boss_hp": 12500.0,
 		"boss_name": "吕布",
 		"seed": 1718,
 		"enemy_hp": 2.5,
@@ -1720,6 +1677,29 @@ static func runtime_errors(value: Dictionary) -> Array[String]:
 		var elite := ENEMIES.definition(str(elite_id))
 		if elite.get("rank", "") != "field_elite": errors.append("invalid field elite " + str(elite_id))
 		for error in ENEMIES.runtime_errors(elite): errors.append(str(elite_id) + ": " + error)
+	for encounter in value.get("encounter_elites", []):
+		if duel or float(encounter.get("at", -1)) < 0 or ENEMIES.definition(str(encounter.get("id", ""))).get("rank") != "field_elite":
+			errors.append("invalid scheduled field elite")
+	if value.has("arena_size"):
+		var size: Vector2 = value.arena_size
+		if size.x < 600 or size.y < 450: errors.append("arena is too small")
+		var arena := Rect2(Vector2.ZERO, size)
+		var ids := {}
+		for solid in value.get("arena_solids", []):
+			if not solid.has_all(["id", "kind", "a", "b", "radius"]) or ids.has(solid.id):
+				errors.append("solid requires a unique id, capsule endpoints and radius")
+				continue
+			ids[solid.id] = true
+			var radius := float(solid.radius)
+			if radius <= 0 or not arena.grow(-radius).has_point(solid.a) or not arena.grow(-radius).has_point(solid.b):
+				errors.append("invalid solid placement " + str(solid.id))
+		for prop in value.get("arena_props", []):
+			if not prop.has_all(["id", "kind", "position", "radius", "hp"]) or ids.has(prop.id):
+				errors.append("prop requires a unique id, position, radius and health")
+				continue
+			ids[prop.id] = true
+			if prop.kind not in ["oil_jar", "ghost_lantern"] or float(prop.hp) <= 0 or float(prop.radius) <= 0 or not arena.grow(-float(prop.radius)).has_point(prop.position):
+				errors.append("invalid destructible prop " + str(prop.id))
 	var previous_time := -1.0
 	for wave in value.waves:
 		for key in ["at", "count", "cycle"]:

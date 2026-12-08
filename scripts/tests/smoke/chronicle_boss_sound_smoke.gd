@@ -2,6 +2,7 @@ extends SceneTree
 ## Bounded original PCM plus real player mute/pause/lifetime checks; no listening claim.
 const SOUND := preload("res://scripts/audio/boss_sound.gd")
 const FEEDBACK := preload("res://scripts/ui/chronicle/battle/boss_feedback.gd")
+const MIXER := preload("res://scripts/audio/combat_audio.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
 var checks := 0
 var failures := 0
@@ -35,17 +36,19 @@ func run() -> void:
 		var rms := sqrt(energy / count)
 		var tail_rms := sqrt(tail_energy / maxf(1,count * .2))
 		expect(absf(stream.get_length() - float(SOUND.DURATIONS[cue])) < 1.0 / SOUND.RATE, cue + " exact short duration")
-		expect(stream.get_length() <= .5 and stream.mix_rate == SOUND.RATE and not stream.stereo, cue + " bounded mono PCM")
+		var max_duration := 1.0 if cue.begins_with("intro_") else .5
+		expect(stream.get_length() <= max_duration and stream.mix_rate == SOUND.RATE and not stream.stereo, cue + " bounded mono PCM")
 		expect(peak > .10 and peak < .90 and rms > .015, cue + " audible signal with unclipped headroom")
-		expect(peak * FEEDBACK.MAX_VOICES * FEEDBACK.MAX_GAIN < .98, cue + " three-voice pool keeps full-volume PCM headroom")
+		expect(peak * MIXER.MASTER_GAIN < .55, cue + " full-volume voice preserves mixer headroom")
 		expect(stream.data.decode_s16(0) == 0 and abs(stream.data.decode_s16(stream.data.size() - 2)) < 100, cue + " click-free sample endpoints")
 		expect(tail_rms < rms * .55, cue + " decays before its endpoint")
-		measurements[cue] = {"seconds":stream.get_length(),"peak":peak,"rms":rms,"tail_rms":tail_rms,"sample_rate":stream.mix_rate,"original_synthesis":true,"listening_review":false,"max_voice_gain":FEEDBACK.MAX_GAIN,"three_voice_peak_bound":peak * FEEDBACK.MAX_VOICES * FEEDBACK.MAX_GAIN}
+		measurements[cue] = {"seconds":stream.get_length(),"peak":peak,"rms":rms,"tail_rms":tail_rms,
+			"sample_rate":stream.mix_rate,"original_synthesis":true,"listening_review":false,"mixer_voice_peak":peak * MIXER.MASTER_GAIN}
 		if not export_dir.is_empty(): expect(stream.save_to_wav(export_dir.path_join(cue + ".wav")) == OK, cue + " WAV export")
 	var feedback := FEEDBACK.new()
 	root.add_child(feedback)
 	await process_frame
-	expect(feedback.voices.is_empty(), "Boss visual adapter owns no competing audio pool")
+	expect(feedback.get_child_count() == 0, "Boss visual adapter owns no competing audio pool")
 	var old_volume := SETTINGS.load_sfx_volume()
 	feedback.consume([{"kind":"boss_phase","position":Vector2.ZERO}])
 	expect(feedback.marks.size()==1 and feedback.phase_remaining>0, "Boss transition retains visual timing under unified audio ownership")
@@ -53,9 +56,7 @@ func run() -> void:
 	feedback.advance(0.1,true,"")
 	expect(is_equal_approx(feedback.phase_remaining,remaining), "pause freezes Boss presentation timing")
 	feedback.clear()
-	var playing := false
-	for voice in feedback.voices: playing = playing or voice.playing or voice.stream != null
-	expect(not playing and feedback.sounds.is_empty(), "terminal cleanup releases playing and cached streams")
+	expect(feedback.marks.is_empty() and feedback.phase_cue.is_empty(), "terminal cleanup releases queued visual beats")
 	feedback.queue_free()
 	await process_frame
 	if DisplayServer.get_name() != "headless": await create_timer(.12).timeout

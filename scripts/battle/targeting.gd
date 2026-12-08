@@ -38,8 +38,12 @@ static func in_shape(enemies: Array, origin: Vector2, direction: Vector2, reach:
 	var result: Array = []
 	for enemy in enemies:
 		if enemy.dead or not enemy.targetable: continue
-		var offset: Vector2 = enemy.position - origin
-		if offset.length() > reach + enemy.radius: continue
-		if circle or (offset.dot(direction) >= -enemy.radius and (absf(offset.cross(direction)) < 22 + enemy.radius if narrow else offset.normalized().dot(direction) > 0.15)):
+		if matches_shape(enemy.position - origin, enemy.radius, direction, reach, narrow, circle):
 			result.append(enemy)
 	return result
+
+static func matches_shape(offset: Vector2, radius: float, direction: Vector2, reach: float, narrow: bool, circle: bool) -> bool:
+	if offset.length() > reach + radius: return false
+	if circle: return true
+	if offset.dot(direction) < -radius: return false
+	return absf(offset.cross(direction)) < 22 + radius if narrow else offset.normalized().dot(direction) > 0.15

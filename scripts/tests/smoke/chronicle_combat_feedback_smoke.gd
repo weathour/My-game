@@ -423,7 +423,7 @@ func boss_priority() -> void:
 	for index in f.audio.records.size():
 		if int(f.audio.records[index].get("priority",0))>=6: warning=true
 	expect(warning and f.audio.counters.voices_peak<=14, "Boss transition enters unified priority pool without exceeding shared budget")
-	expect(view.canvas.boss_feedback.voices.is_empty(), "Boss visual feedback no longer owns a competing audio pool")
+	expect(view.canvas.boss_feedback.get_child_count() == 0, "Boss visual feedback owns no competing audio pool")
 	f._sound("guard",5,1)
 	expect(f.audio.counters.started>0,"player guard remains audible through priority scheduling")
 	SETTINGS.save_sfx_volume(.65)

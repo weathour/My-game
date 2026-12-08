@@ -12,6 +12,7 @@ const ENEMIES := preload("res://scripts/battle/enemy_system.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
 const MECHANICS := preload("res://scripts/battle/combat_mechanics.gd")
 const DEFENSES := preload("res://scripts/battle/battle_defenses.gd")
+const PROPS := preload("res://scripts/battle/battle_props.gd")
 const LEVEL_HP_RECOVERY := 0.35
 const LEVEL_MP_RECOVERY := 0.45
 
@@ -29,7 +30,9 @@ var enemies: Array = []
 var projectiles: Array = []
 var pending_patterns: Array = []
 var spatial := SPATIAL.new()
+var arena_bounds := SPACE.BOUNDS
 var solid_obstacles: Dictionary = {}
+var props: RefCounted
 var defenses := DEFENSES.new()
 var _actor_previous_position := SPACE.CENTER
 var gems: Array = []
@@ -61,6 +64,10 @@ func _init(request: Dictionary) -> void:
 	roster = request.characters.duplicate(true)
 	equipment = request.equipment.duplicate(true)
 	director = DIRECTOR.new(request.stage, int(request.seed))
+	arena_bounds = director.bounds
+	solid_obstacles = director.solids
+	props = PROPS.new(director.config if director.configuration_error.is_empty() else {})
+	position = arena_bounds.get_center()
 	var bonuses := C.owned_bonuses(roster)
 	for id in members: characters[id] = CHARACTER.new(id, roster[id], C.attributes(id, int(roster[id].level), bonuses, equipment))
 	mechanics = MECHANICS.new(self)
@@ -98,12 +105,13 @@ func tick(delta: float, movement: Vector2) -> void:
 	enemy_slow_remaining = maxf(0, enemy_slow_remaining - delta)
 	if enemy_slow_remaining <= 0: enemy_slow = 0
 	var actor_movement_speed: float = (1 - enemy_slow) * actor.stats.move * (1.25 if actor.haste > 0 else 1.0)
-	position += movement.limit_length(1) * actor_movement_speed * delta
-	position = SPACE.clamp_point(position, SPACE.PLAYER_MARGIN)
+	var movement_start := position
+	move_player(position + movement.limit_length(1) * actor_movement_speed * delta)
 	var ordinary_count := 0
 	for enemy in enemies:
 		if not enemy.dead and enemy.parent_id == 0 and enemy.rank in ["ordinary", "heavy"]: ordinary_count += 1
-	enemies.append_array(director.tick(delta, ordinary_count, position, enemies, movement.limit_length(1)*actor_movement_speed))
+	var velocity := (position - movement_start) / delta if delta > 0 and not solid_obstacles.is_empty() else movement.limit_length(1) * actor_movement_speed
+	enemies.append_array(director.tick(delta, ordinary_count, position, enemies, velocity))
 	spatial.rebuild(enemies)
 	if _fail_configuration(): return
 	target_hold = maxf(0, target_hold - delta)
@@ -128,9 +136,10 @@ func tick(delta: float, movement: Vector2) -> void:
 	mechanics.step_displacement(delta)
 	_resolve_hits()
 	# Safety cancels already-issued hazards and salvos before they can advance.
-	_cancel_transition_sources()
+	_collect_form_events()
 	var transition_safe := _has_safe_transition()
-	var hostile := ENEMIES.step(enemies, position, delta, {"hazards":hazards, "patterns":pending_patterns, "spatial":spatial, "projectiles":projectiles, "actor_previous":_actor_previous_position, "config":director.config, "actor_speed":actor_movement_speed, "barriers":defenses.barriers})
+	var hostile := ENEMIES.step(enemies, position, delta, {"hazards":hazards, "patterns":pending_patterns, "spatial":spatial, "projectiles":projectiles, "actor_previous":_actor_previous_position, "config":director.config, "actor_speed":actor_movement_speed, "barriers":defenses.barriers,
+		"bounds":arena_bounds, "solids":solid_obstacles})
 	if not hostile.configuration_errors.is_empty():
 		director.configuration_error = "; ".join(hostile.configuration_errors)
 		_fail_configuration()
@@ -142,6 +151,7 @@ func tick(delta: float, movement: Vector2) -> void:
 			return
 		enemies.append(child)
 	events.append_array(hostile.events)
+	for key: String in hostile.broken_pillars: props.shatter_pillar(self, key)
 	for contact in hostile.barrier_blocks: defenses.block_enemy(self, contact)
 	for event in hostile.events:
 		if event.kind == "enemy_slow": enemy_slow = float(event.slow); enemy_slow_remaining = float(event.duration)
@@ -221,9 +231,9 @@ func tick(delta: float, movement: Vector2) -> void:
 		_finish("victory")
 		return
 	_update_gems(delta)
-	if director.field == -1:
+	if director.field == -1 and director.config.get("fields_enabled", true):
 		for i in 4:
-			if position.distance_to(DIRECTOR.FIELD_POSITIONS[i]) < 38: choose_field(i); break
+			if position.distance_to(director.field_positions[i]) < 38: choose_field(i); break
 	for i in range(effects.size() - 1, -1, -1):
 		effects[i].life -= delta
 		if effects[i].life <= 0: effects.remove_at(i)
@@ -235,9 +245,12 @@ func _process_switch() -> void:
 	for offset in range(1, members.size()):
 		var next := posmod(active + direction * offset, members.size())
 		if not characters[members[next]].dead:
+			var previous: String = current().id
 			active = next
 			switch_cooldown = 0.5
 			target_id = -1
+			add_presentation_fact({"kind":"active_switch", "previous":previous, "source":current().id,
+				"position":position, "direction":facing, "time":director.elapsed})
 			return
 
 func manual_cost(ability: Resource, id: String = "") -> float:
@@ -301,6 +314,8 @@ func _cast(ability: Resource, source: RefCounted, direct: bool, manual: bool = f
 	var target := TARGETS.nearest(candidates, position, INF if melee_shape else query_reach, target_id)
 	if bool(ability.params.get("cluster", false)):
 		target = TARGETS.cluster_anchor(enemies, position, query_reach, float(ability.params.radius))
+	if target == null and direct and (melee_shape or ability.kind == A.Kind.PROJECTILE):
+		target = props.nearest(position, query_reach, melee_shape)
 	cast_serial += 1
 	var cast := ABILITIES.activate(ability, source, position, target, facing, equipment, direct, cast_serial, mechanics.cost(ability, source, manual), manual)
 	if cast.has("error"):
@@ -347,6 +362,7 @@ func _execute_payload(cast: Dictionary) -> void:
 				var circle: bool = shape == "ring" if not shape.is_empty() else ability.kind == A.Kind.NOVA
 				for enemy in TARGETS.in_shape(enemies, cast.origin, cast.direction, cast.reach, narrow, circle):
 					_hits.append({"target":enemy, "context":context})
+				props.hit_shape(self, cast.origin, cast.direction, cast.reach, narrow, circle, context)
 	for id in sound_before:
 		var actor: RefCounted = characters[id]
 		var hp_delta: float = actor.hp-float(sound_before[id].hp)
@@ -384,19 +400,30 @@ func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array 
 		if p.hostile:
 			var actor_start: Vector2=position if bool(p.get("new_this_tick",false)) else _actor_previous_position
 			p.erase("new_this_tick")
-			if defenses.intercept(self, p, start, actor_start):
+			var radius := float(p.get("hit_radius", 4))
+			var cover := SPACE.obstacle_contact(start, p.position, radius, solid_obstacles, true) if not p.get("ignores_cover", false) and not solid_obstacles.is_empty() else {}
+			var cover_time := float(cover.get("fraction", INF))
+			if defenses.intercept(self, p, start, actor_start, cover_time):
 				projectiles.remove_at(i)
 				continue
-			if HURTBOX.contains_swept(start,p.position,float(p.get("hit_radius",4)),actor_start,position):
+			var actor_time := SPACE.circle_entry(start - HURTBOX.center(actor_start), p.position - HURTBOX.center(position), HURTBOX.RADIUS + radius)
+			if not cover.is_empty() and cover_time <= actor_time:
+				# One contact fact feeds subtle stone sparks; a dense salvo has no audio cost.
+				add_presentation_fact({"kind":"cover_block", "position":cover.position, "direction":cover.normal, "obstacle_id":cover.obstacle_id})
+				projectiles.remove_at(i)
+				continue
+			if actor_time < INF:
 				incoming.append(p.damage)
 				incoming_sources.append({"enemy_id":int(p.get("source_id", p.get("source", 0))), "attack":str(p.get("move_id", "projectile")), "move_id":str(p.get("move_id", "projectile")), "definition_id":str(p.get("definition_id","")), "form_index":int(p.get("form_index",0)), "action_serial":int(p.get("action_serial",0)), "position":p.position})
 				hit = true
 		else:
 			var first: RefCounted
 			var best := INF
+			var prop_contact: Dictionary = props.projectile_contact(start, p.position) if not props.items.is_empty() and p.get("context", {}).get("direct", false) else {"fraction":INF}
 			for enemy in enemies:
 				if enemy.dead or not enemy.targetable: continue
 				if Geometry2D.get_closest_point_to_segment(enemy.position, start, p.position).distance_to(enemy.position) <= enemy.radius + 5:
+					if SPACE.circle_entry(start - enemy.position, p.position - enemy.position, enemy.radius + 5) > prop_contact.fraction: continue
 					var distance: float = start.distance_squared_to(enemy.position)
 					if distance < best: first = enemy; best = distance
 			if first != null:
@@ -410,6 +437,9 @@ func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array 
 					"life":0.22, "color":"basic" if p.context.direct else "support", "source":p.context.source,
 					"ability":p.context.ability, "cast":p.context.cast, "direct":p.context.direct, "visual_time":director.elapsed,
 					"delivery":int(impact.get("delivery",0)), "target_id":first.damage_owner().id, "body_height":first.body_height, "secondary":bool(p.context.get("secondary",false))})
+				hit = true
+			elif prop_contact.fraction < INF:
+				props.hit_prop(self, prop_contact.prop, p.context)
 				hit = true
 		if hit or p.life <= 0: projectiles.remove_at(i)
 
@@ -457,7 +487,7 @@ func choose_field(index: int) -> bool:
 			actor.mp = minf(actor.stats.mp, actor.mp + actor.stats.mp * (0.6 + bonuses.get("supply_mp", 0.0)))
 		1: grant_experience(24.0, actor.id)
 		2, 3:
-			var elite: RefCounted = director.spawn("card_elite" if index == 2 else "equipment_elite", SPACE.challenge_position(position))
+			var elite: RefCounted = director.spawn("card_elite" if index == 2 else "equipment_elite", SPACE.challenge_position(position, arena_bounds))
 			if elite == null:
 				_fail_configuration()
 				return false
@@ -526,6 +556,15 @@ func _collect_form_events() -> void:
 		if enemy.phase_change_pending:
 			events.append(ENEMIES.phase_event(enemy))
 			enemy.phase_change_pending = false
+			var push := float(director.config.get("phase_shock_push", 0.0))
+			if enemy.kind == "boss" and push > 0:
+				for key: String in solid_obstacles.keys(): props.shatter_pillar(self, key)
+				var before := position
+				var direction: Vector2 = enemy.position.direction_to(position)
+				if direction == Vector2.ZERO: direction = Vector2.DOWN
+				move_player(position + direction * push)
+				add_presentation_fact({"kind":"phase_shockwave", "position":enemy.position, "player_from":before,
+					"player_to":position, "enemy_id":enemy.id, "damage":0.0})
 	_cancel_transition_sources()
 
 func _cancel_transition_sources() -> void:
@@ -553,6 +592,12 @@ func register_solid_obstacle(id: String, bounds: Rect2) -> void:
 
 func remove_solid_obstacle(id: String) -> void:
 	solid_obstacles.erase(id)
+
+func move_player(destination: Vector2) -> void:
+	position = SPACE.slide(position, destination, SPACE.PLAYER_RADIUS, solid_obstacles, arena_bounds, SPACE.PLAYER_MARGIN)
+
+func arena_presentation() -> Array[Dictionary]:
+	return props.presentation_states(solid_obstacles)
 
 func interrupt_enemy_action(enemy: RefCounted) -> void:
 	var body_ids := [enemy.id]

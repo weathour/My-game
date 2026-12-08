@@ -9,7 +9,7 @@ var barriers: Array = []
 
 func deploy(battle: RefCounted, cast: Dictionary) -> void:
 	var p: Dictionary = cast.ability.params
-	var point := SPACE.clamp_point(cast.origin + cast.direction * float(p.offset))
+	var point := SPACE.clamp_point(cast.origin + cast.direction * float(p.offset), Vector2(30, 30), battle.arena_bounds)
 	var barrier := {"key":"barrier:%s:%d" % [cast.context.source, cast.context.cast],
 		"source":cast.context.source, "ability":cast.context.ability, "cast":cast.context.cast,
 		"position":point, "direction":cast.direction, "half_extents":Vector2(p.half_depth, p.half_width),
@@ -60,7 +60,7 @@ func clear_in_path(battle: RefCounted, start: Vector2, finish: Vector2, radius: 
 		_report_clear(battle, projectile, point, context)
 		battle.projectiles.remove_at(i)
 
-func intercept(battle: RefCounted, projectile: Dictionary, start: Vector2, actor_start: Vector2) -> bool:
+func intercept(battle: RefCounted, projectile: Dictionary, start: Vector2, actor_start: Vector2, cover_time: float = INF) -> bool:
 	if not _clearable(projectile): return false
 	var actor: RefCounted = battle.current()
 	var windows: Dictionary = battle.mechanics.states[actor.id].windows
@@ -87,7 +87,7 @@ func intercept(battle: RefCounted, projectile: Dictionary, start: Vector2, actor
 	var guard_params: Dictionary = guard if support == null else support.params
 	if not guard_params.is_empty() and int(guard_params.get("charges", 0)) > 0 and relative_start.dot(relative_end - relative_start) < 0:
 		var intercept_time := SPACE.circle_entry(relative_start, relative_end, float(guard_params.radius) + radius)
-		if intercept_time < barrier_time and intercept_time <= impact:
+		if intercept_time < minf(barrier_time, cover_time) and intercept_time <= impact:
 			if support != null and battle._cast(support, companion, false): guard = windows.get("projectile_guard", {})
 			if not guard.is_empty():
 				var point := start.lerp(finish, intercept_time)
@@ -100,7 +100,7 @@ func intercept(battle: RefCounted, projectile: Dictionary, start: Vector2, actor
 					var direction := (point - HURTBOX.center(actor_point)).normalized()
 					battle.mechanics.projectile_counter(actor, guard, point, direction)
 				return true
-	if not contact.is_empty() and barrier_time <= impact:
+	if not contact.is_empty() and barrier_time < cover_time and barrier_time <= impact:
 		_report_clear(battle, projectile, contact.position, contact.barrier, contact.barrier.key)
 		return true
 	return false
@@ -111,7 +111,7 @@ func _clearable(projectile: Dictionary) -> bool:
 func _report_clear(battle: RefCounted, projectile: Dictionary, point: Vector2, context: Dictionary, barrier_key: String = "") -> void:
 	var velocity: Vector2 = projectile.velocity
 	battle.add_presentation_fact({"kind":"projectile_cleared", "source":context.source, "ability":context.ability,
-		"cast":context.cast, "position":point, "direction":velocity.normalized(), "barrier_key":barrier_key,
+		"cast":context.cast, "position":point, "direction":velocity.normalized(), "barrier_key":barrier_key, "off_field":context.source != battle.current().id,
 		"enemy_id":int(projectile.get("source_id", projectile.get("source", 0))), "definition_id":projectile.get("definition_id", ""),
 		"action_serial":projectile.get("action_serial", 0), "move_id":projectile.get("move_id", ""), "burst_index":projectile.get("burst_index", 0),
 		"bullet_index":projectile.get("bullet_index", -1), "radius":float(projectile.get("hit_radius", 4)), "time":battle.director.elapsed})

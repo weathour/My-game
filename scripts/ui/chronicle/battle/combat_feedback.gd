@@ -38,6 +38,7 @@ var paused := false
 var sfx_volume := .65
 var reduced_motion := false
 var reduced_flash := false
+var choreograph_boss := false
 var settings_clock := 0.0
 var suppressed_until := 0.0
 var boss_priority_until := 0.0
@@ -234,6 +235,7 @@ func _consume_audio(events: Array, battle: RefCounted) -> void:
 		var kind := str(event.get("kind", ""))
 		var owner := "enemy:"+str(event.get("target_id",event.get("target",event.get("enemy_id",event.get("id",0))))) if kind=="kill" else "enemy:"+str(event.get("enemy_id",event.get("id",0)))
 		if kind in ["boss_phase","kill","enemy_remove"]: audio.cancel_owner(owner,-1,"tell")
+		if kind == "stagger_break": audio.cancel_owner(owner, -1, "tell")
 		if kind in ["enemy_release","enemy_hazard_release"]: audio.cancel_owner(owner,int(event.get("action_serial",-1)),"tell")
 		var point: Vector2 = event.get("position",battle.position)
 		var cast := int(event.get("cast_id",event.get("cast",0)))
@@ -282,12 +284,12 @@ func _consume_audio(events: Array, battle: RefCounted) -> void:
 				var guarded := bool(event.get("guarded",false)) or (float(event.get("health_loss",0))<=0 and float(event.get("shield_absorbed",0))>0)
 				audio.play_cue(SOUND_CATALOG.global_cue("guard" if guarded else "hurt"),point,{"priority":5,"owner":"character:"+str(event.get("id","")),"stage":"hurt","category":"hurt"})
 		elif kind in ["boss_phase","boss_defeated"]:
-			var metadata := _enemy_metadata(event,battle)
-			var stage := "phase" if kind=="boss_phase" else "defeated"
-			var profile:=SOUND_CATALOG.boss_profile(str(metadata.get("definition_id","")),int(metadata.get("form_index",0)))
-			var options:=_profile_options(profile,"enemy:"+str(event.get("id",0)),0,stage)
-			options.priority=6;options.critical=true;options.category="boss"
-			_play_profile(profile,stage,point,options,{"definition":str(metadata.get("definition_id","")),"form":int(metadata.get("form_index",0)),"move":"boss_event"})
+			if choreograph_boss and kind == "boss_phase" and event.get("definition_id", "") == "B18" and float(event.get("transition_remaining", 0)) > 0:
+				audio.duck_for("boss", .06, .4)
+			elif choreograph_boss and kind == "boss_defeated":
+				audio.play_cue("finisher", point, {"stage":"defeated", "category":"boss", "priority":6})
+			else:
+				play_boss_event(event, battle)
 		elif kind in ["kill","xp_pickup","level","elite_defeated"]:
 			if kind=="kill" and (bool(event.get("target_is_boss",false)) or str(event.get("rank",""))=="boss" or str(event.get("definition_id","")).begins_with("B")): continue
 			var category := str({"kill":"death","xp_pickup":"pickup","level":"level","elite_defeated":"elite"}[kind])
@@ -302,6 +304,15 @@ func _consume_audio(events: Array, battle: RefCounted) -> void:
 			if "enemy:"+str(enemy.id)==record.owner and not enemy.dead and enemy.windup>0 and enemy.action_serial==int(record.serial) and enemy.form_index==int(record.get("form_index",enemy.form_index)): valid=true; break
 		if not valid: audio._stop_voice(index)
 	_sync_audio_counters()
+
+func play_boss_event(event: Dictionary, battle: RefCounted) -> void:
+	var metadata := _enemy_metadata(event, battle)
+	var stage := "phase" if event.kind == "boss_phase" else "defeated"
+	var profile := SOUND_CATALOG.boss_profile(str(metadata.get("definition_id", "")), int(metadata.get("form_index", 0)))
+	var options := _profile_options(profile, "enemy:" + str(event.get("id", 0)), 0, stage)
+	options.merge({"priority":6, "critical":true, "category":"boss"}, true)
+	_play_profile(profile, stage, event.get("position", battle.position), options,
+		{"definition":str(metadata.get("definition_id", "")), "form":int(metadata.get("form_index", 0)), "move":"boss_event"})
 
 func _character_category(source: String, ability: String) -> String:
 	var definition := COMBAT_CATALOG.definition(source)

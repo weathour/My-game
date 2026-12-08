@@ -2,6 +2,7 @@ extends SceneTree
 ## Mechanical contracts exercised through real battle ticks, casts and enemy releases.
 const BATTLE := preload("res://scripts/battle/battle_session.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
+const ENEMY := preload("res://scripts/content/enemy_catalog.gd")
 const A := preload("res://scripts/content/ability_definition.gd")
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
@@ -195,13 +196,16 @@ func boss_break_and_transition() -> void:
 	b = fixture(["JIA"], "B18")
 	boss = b.enemies[0]
 	boss.position = b.position + Vector2(150, 0)
-	near(boss.max_poise, rules.boss_poise.B18[0], "B18 human form has its own poise budget")
+	var authored := ENEMY.definition("B18")
+	for index in 2:
+		near(authored.forms[index].max_poise, rules.boss_poise.B18[index], "shared B18 form keeps VS1 poise")
+	near(boss.max_poise, b.director.config.boss_poise[0], "B18 duel uses its encounter poise budget")
 	probe(b, boss, 1000)
 	expect(boss.stagger_remaining > 0, "B18 human form is breakable")
 	boss.hp = 50
 	probe(b, boss, 1000, 2)
 	expect(boss.form_index == 1 and boss.phase_protected() and boss.stagger_remaining == 0, "B18 transition clears the old stagger")
-	near(boss.poise, rules.boss_poise.B18[1], "B18 war form starts with fresh poise")
+	near(boss.poise, b.director.config.boss_poise[1], "B18 war form starts with fresh poise")
 	var bank: float = boss.phase_damage_bank
 	probe(b, boss, 1000)
 	expect(boss.poise == boss.max_poise and boss.stagger_remaining == 0 and boss.phase_damage_bank > bank,

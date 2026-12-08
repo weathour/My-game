@@ -1,6 +1,7 @@
 extends SceneTree
 const CAMERA := preload("res://scripts/ui/chronicle/battle/boss_camera.gd")
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
+const SPACE := preload("res://scripts/battle/battle_space.gd")
 
 class CountingCamera extends "res://scripts/ui/chronicle/battle/boss_camera.gd":
 	var searches := 0
@@ -13,6 +14,8 @@ class CountingCamera extends "res://scripts/ui/chronicle/battle/boss_camera.gd":
 		return super._escape(player, dangers, active, move_speed, frame_hint)
 
 class FixtureBattle extends RefCounted:
+	var arena_bounds := SPACE.BOUNDS
+	var solid_obstacles: Dictionary = {}
 	var position := Vector2(1600, 900)
 	var paused := false
 	var enemies: Array = []

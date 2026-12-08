@@ -179,6 +179,9 @@ func receive_damage(amount: float) -> void:
 		observation_remaining = float(params.get("phase_observation_duration", 0.65))
 		phase_change_pending = true
 		interrupt_action()
+		knockback_velocity = Vector2.ZERO
+		knockback_context.clear()
+		wall_stun_remaining = 0
 		state = "transition"; cooldown = 0
 		# Old slows still expire naturally; they do not pause the transformation.
 	else:
