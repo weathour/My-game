@@ -8,7 +8,9 @@ Godot 4.6.2 实时肉鸽游戏。玩家操作贾苇索，携带至多两名可�
 
 从 [GitHub 仓库](https://github.com/weathour/My-game)获取项目，或[下载 main 分支 ZIP](https://github.com/weathour/My-game/archive/refs/heads/main.zip)。在仓库根目录用 Godot 4.6.2 打开 `project.godot` 并运行，标题页选择“启程白门楼”。首次打开需要导入资源；本机测试包和导入缓存不随仓库分发。
 
-菜单用 Tab／方向键、Enter 和 Esc；战斗用 WASD／方向键移动、Q／E 切人、J／K 使用当前人物的关键技能、Esc 暂停。普攻、常规技能和攻击方向自动处理。
+菜单用 Tab／方向键、Enter 和 Esc。战斗用 WASD／方向键移动，Space 或 Shift 瞬步闪避，Q／E 切人，J／K 使用当前人物的关键技能，Esc 暂停。
+
+瞬步耗魔 0，冷却 1.3 秒，约 0.18 秒内可穿过普通敌弹并避伤。绝闪最多返还 18 魔法、分别缩短 J／K 剩余冷却 1.5 秒，并在 2.5 秒内强化下一次直接攻击。前台自动普攻由两次快击和一次重斩组成。核心六人的普攻与 J／K 更快，切入时还会自动发动零耗魔登场技，每人冷却 4 秒。 [战斗与角色](docs/03_战斗系统与角色机制.md)
 
 正式进度使用 `user://chronicle_campaign_v1/`；项目保留 `survivor_like` 兼容标识和现有设置路径。清理工程时不要删除玩家数据或让已有存档不可见。
 

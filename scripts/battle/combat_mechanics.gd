@@ -5,6 +5,11 @@ const A := preload("res://scripts/content/ability_definition.gd")
 const TARGETS := preload("res://scripts/battle/targeting.gd")
 const RESOLVER := preload("res://scripts/battle/combat_resolver.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
+const PERFECT_MP := 18.0
+const PERFECT_REFUND := 1.5
+const EMPOWERMENT_DURATION := 2.5
+const EMPOWERMENT_DAMAGE := 1.35
+const EMPOWERMENT_REACH := 1.12
 var _battle: WeakRef
 var states: Dictionary = {}
 var curses: Dictionary = {}
@@ -74,6 +79,23 @@ func living_window(id: String, key: String) -> Dictionary:
 			return {}
 	return window
 
+func perfect_dodge(actor: RefCounted) -> float:
+	var before: float = actor.mp
+	actor.mp = minf(actor.stats.mp, actor.mp + PERFECT_MP)
+	for manual in C.definition(actor.id).manual:
+		var key := str(manual.id)
+		actor.cooldowns[key] = maxf(0, float(actor.cooldowns.get(key, 0)) - PERFECT_REFUND)
+	actor.empowerment_remaining = EMPOWERMENT_DURATION
+	return actor.mp - before
+
+func reward_basic_hit(id: String) -> void:
+	var actor: RefCounted = battle().characters[id]
+	if not actor.dead: actor.mp = minf(actor.stats.mp, actor.mp + float(C.definition(id).basic_hit_mp))
+
+func _empowers(ability: Resource, source: RefCounted) -> bool:
+	return source.empowerment_remaining > 0 and ability.damage_scale > 0 and (
+		ability.kind in [A.Kind.SWEEP, A.Kind.THRUST, A.Kind.PROJECTILE, A.Kind.NOVA])
+
 func query_reach(ability: Resource, source: RefCounted, direct: bool) -> float:
 	var reach: float = ability.reach
 	if ability.mechanic == "shield_strike":
@@ -81,7 +103,11 @@ func query_reach(ability: Resource, source: RefCounted, direct: bool) -> float:
 		reach += float(ability.params.get("reach_bonus", 80)) * minf(source.shield, cap) / cap
 	if direct:
 		var temper := living_window(source.id, "temper")
-		if not temper.is_empty(): reach += float(temper.get("reach_bonus", 50))
+		if not temper.is_empty() and ability.kind in [A.Kind.SWEEP, A.Kind.THRUST, A.Kind.PROJECTILE, A.Kind.NOVA]:
+			reach += float(temper.get("reach_bonus", 50))
+		if str(ability.id).ends_with("_basic") and source.combo_step == 3:
+			reach *= C.COMBO_FINISHER_REACH
+		if _empowers(ability, source): reach *= EMPOWERMENT_REACH
 	return reach
 
 func prepare(cast: Dictionary) -> Dictionary:
@@ -91,12 +117,17 @@ func prepare(cast: Dictionary) -> Dictionary:
 	var source: RefCounted = b.characters[cast.context.source]
 	var context: Dictionary = cast.context.duplicate()
 	var p: Dictionary = ability.params
+	var direct := bool(context.direct)
+	cast.reach = query_reach(ability, source, direct)
+	context.combo_step = 0
+	context.empowered = direct and _empowers(ability, source)
+	context.manual_slot = C.definition(source.id).manual.find(ability) if context.manual else -1
+	context.intro_kind = str(p.get("intro_kind", ""))
 	if ability.mechanic == "shield_strike":
 		var cap := maxf(0.01, float(p.get("shield_max", 30)))
 		var spent := minf(source.shield, cap)
 		source.shield -= spent
 		context.damage *= 1 + spent * float(p.get("shield_ratio", 0.06))
-		cast.reach += float(p.get("reach_bonus", 80)) * spent / cap
 		context.shield_spent = spent
 	elif ability.mechanic == "ammo_volley":
 		var spent := mini(int(states[source.id].ammo), int(p.get("max_spend", 4)))
@@ -112,7 +143,7 @@ func prepare(cast: Dictionary) -> Dictionary:
 			context.damage *= float(p.get("normal_multiplier", 0.4))
 		context.secondary = true
 		context.enchant = ""
-	if bool(context.direct):
+	if direct:
 		var windows: Dictionary = states[source.id].windows
 		if windows.has("rally"):
 			context.damage *= 1 + float(windows.rally.get("attack_multiplier", 0.15))
@@ -120,7 +151,6 @@ func prepare(cast: Dictionary) -> Dictionary:
 			if speed > 0 and bool(context.basic): source.cooldowns[str(ability.id)] /= 1 + speed
 		var temper := living_window(source.id, "temper")
 		if not temper.is_empty() and ability.kind in [A.Kind.SWEEP, A.Kind.THRUST, A.Kind.PROJECTILE, A.Kind.NOVA]:
-			cast.reach += float(temper.get("reach_bonus", 50))
 			context.splash_radius = float(temper.get("splash_radius", 45))
 			context.temper_source = temper.owner
 			context.temper_ability = temper.ability
@@ -129,6 +159,24 @@ func prepare(cast: Dictionary) -> Dictionary:
 			context.knockback += float(temper.get("knockback_bonus", 0))
 			context.spark_knockback = float(temper.get("spark_knockback", 0))
 			# A launch snapshots permission; swapping or a later expiry cannot retag it.
+		if bool(context.basic):
+			context.combo_step = source.combo_step
+			source.combo_step = source.combo_step % 3 + 1
+			source.combo_remaining = source.COMBO_RESET
+			if context.combo_step == 3:
+				context.damage *= C.COMBO_FINISHER_DAMAGE
+				context.knockback = float(context.knockback) * 1.5 + 65
+				context.poise_damage += 8.0
+				if ability.kind == A.Kind.THRUST:
+					cast.shape = "sweep"
+					context.ability_kind = A.Kind.SWEEP
+				source.cooldowns[str(ability.id)] *= C.COMBO_HEAVY_INTERVAL
+			else: source.cooldowns[str(ability.id)] *= C.COMBO_QUICK_INTERVAL
+		if context.empowered:
+			source.empowerment_remaining = 0.0
+			context.damage *= EMPOWERMENT_DAMAGE
+			context.knockback += 85.0
+			context.poise_damage += 7.0
 	if p.has("burst_scale"):
 		context.erase("temper_source")
 		context.erase("temper_ability")
@@ -140,27 +188,33 @@ func prepare(cast: Dictionary) -> Dictionary:
 	cast.context = context
 	return cast
 
+func _apply_window(actor: RefCounted, source: RefCounted, key: String, context: Dictionary, parameters: Dictionary) -> void:
+	var window := parameters.duplicate(true)
+	window.merge({"life":float(parameters.get("duration", 5)), "extended":0.0, "owner":source.id, "ability":context.ability,
+		"cast":int(context.cast), "attack":float(source.stats.attack), "charges":int(parameters.get("charges", 1))}, true)
+	if key == "rally":
+		states[actor.id].rallies.append(window)
+		_refresh_rally(states[actor.id])
+	else:
+		states[actor.id].windows[key] = window
+
 func special(cast: Dictionary) -> bool:
 	var b := battle()
 	var ability: Resource = cast.ability
 	var source: RefCounted = b.characters[cast.context.source]
 	var p: Dictionary = ability.params
 	var targets := receivers(source, ability.target_scope)
+	if p.has("intro_kind"):
+		if p.has("temper"): _apply_window(source, source, "temper", cast.context, p.temper)
+		if p.has("clear_radius"):
+			b.defenses.clear_in_path(b, cast.origin, cast.origin, float(p.clear_radius), cast.context)
+		if p.has("pull_distance"):
+			_pull_field({"position":cast.origin, "pull_speed":p.pull_distance, "radius":cast.reach,
+				"key":"intro:%d" % cast.context.cast, "source":source.id, "context":cast.context}, 1.0)
 	match ability.mechanic:
 		"guard", "temper", "rally", "projectile_guard":
 			for actor in targets:
-				var window: Dictionary = p.duplicate(true)
-				window.life = float(p.get("duration", 5))
-				window.extended = 0.0
-				window.owner = source.id
-				window.ability = str(ability.id)
-				window.cast = int(cast.context.cast)
-				window.attack = float(source.stats.attack)
-				window.charges = int(p.get("charges", 1))
-				if ability.mechanic == "rally":
-					states[actor.id].rallies.append(window)
-					_refresh_rally(states[actor.id])
-				else: states[actor.id].windows[ability.mechanic] = window
+				_apply_window(actor, source, ability.mechanic, cast.context, p)
 			if p.has("clear_radius"):
 				b.defenses.clear_in_path(b, cast.origin, cast.origin, float(p.clear_radius), cast.context)
 			return true
@@ -286,6 +340,10 @@ func secondary(context: Dictionary) -> Dictionary:
 	copy.erase("temper_ability")
 	copy.erase("temper_attack")
 	copy.erase("splash_radius")
+	copy.erase("combo_step")
+	copy.erase("empowered")
+	copy.erase("manual_slot")
+	copy.erase("intro_kind")
 	return copy
 
 func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
@@ -301,6 +359,9 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 	var form: int = enemy.form_index
 	RESOLVER.hit_enemy(enemy, context)
 	if not enemy.dead and enemy.form_index == form and not enemy.phase_protected():
+		var direction: Vector2 = context.get("impact_direction", Vector2.RIGHT)
+		if enemy.position != context.get("impact_origin", enemy.position) and int(context.get("ability_kind", -1)) != A.Kind.THRUST:
+			direction = (enemy.position - Vector2(context.impact_origin)).normalized()
 		if enemy.apply_poise_damage(float(context.get("poise_damage", 0))):
 			var b := battle()
 			b.interrupt_enemy_action(enemy)
@@ -308,10 +369,7 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 			b.add_presentation_fact({"kind":"stagger_break", "enemy_id":enemy.id, "rank":enemy.rank, "position":enemy.position,
 				"definition_id":enemy.definition_id, "form_index":enemy.form_index, "duration":enemy.stagger_remaining,
 				"vulnerability":enemy.STAGGER_VULNERABILITY, "source":str(context.source), "ability":str(context.ability),
-				"cast":int(context.cast), "time":b.director.elapsed})
-		var direction: Vector2 = context.get("impact_direction", Vector2.RIGHT)
-		if enemy.position != context.get("impact_origin", enemy.position) and int(context.get("ability_kind", -1)) != A.Kind.THRUST:
-			direction = (enemy.position - Vector2(context.impact_origin)).normalized()
+				"cast":int(context.cast), "time":b.director.elapsed, "direction":direction})
 		knockback(enemy, direction, float(context.get("knockback", 0)), context)
 		var mark: Dictionary = context.get("exposure", {})
 		if not mark.is_empty(): _apply_exposure(enemy.id, context, float(mark.multiplier), float(mark.duration))
@@ -662,6 +720,7 @@ func _place_field(cast: Dictionary) -> void:
 	var pull_speed := float(p.get("pull_speed", 0))
 	var position: Vector2 = cast.target_position if bool(p.get("cluster", false)) else cast.origin
 	var radius := float(p.get("radius", ability.reach))
+	if cast.context.get("empowered", false): radius *= EMPOWERMENT_REACH
 	var duration := float(p.get("duration", 6))
 	if pull_speed > 0:
 		context.exposure = {"multiplier":float(p.mark_multiplier), "duration":float(p.mark_duration)}

@@ -76,7 +76,13 @@ static func describe(view: Dictionary, slot: String, character_id: String) -> Di
 	if bool(p.get("cleanse", false)): _add(facts,"fact.cleanse")
 	if p.has("clear_radius"): _add(facts,"fact.clear_radius",{"radius":number(p.clear_radius)})
 	if p.has("burst_scale"): _add(facts,"fact.fire_burst",{"radius":number(p.burst_radius),"percent":number(100*p.burst_scale)})
+	if p.has("temper"): _add(details,"detail.intro_temper",{"seconds":number(p.temper.duration)})
+	if category == "basic":
+		_add(details,"detail.basic_finisher",{"damage":number(100*(C.COMBO_FINISHER_DAMAGE-1)),"reach":number(100*(C.COMBO_FINISHER_REACH-1))})
+		if float(definition.get("basic_hit_mp", 0)) > 0:
+			_add(facts,"fact.basic_hit_mp",{"amount":number(definition.basic_hit_mp)})
 	if category == "manual": result.trigger=text("trigger.manual",{"key":"K" if slot.to_lower()=="manual_k" else "J"})
+	elif category == "intro": result.trigger=text("trigger.intro",{"seconds":seconds})
 	elif category == "support":
 		var trait_key := str(definition.get("trait", ""))
 		if trait_key == "mark": result.trigger=text("trigger.mark",{"hits":int(definition.trait_params.get("hits",3)),"seconds":seconds})
@@ -192,6 +198,7 @@ static func _ability(id: String, slot: String, equipment: Dictionary, index: int
 	if definition.is_empty(): return null
 	match _slot(slot):
 		"basic": return C.basic(id,equipment)
+		"intro": return definition.intro
 		"support": return definition.support
 		"automatic": return definition.automatic[index] if index>=0 and index<definition.automatic.size() else null
 		"manual":
@@ -208,6 +215,7 @@ static func runtime_view(battle: RefCounted, id: String, slot: String, index: in
 	if not result.is_empty() and _slot(slot)=="basic" and battle.outcome.is_empty():
 		var windows: Dictionary = battle.mechanics.states[id].windows
 		if windows.has("rally"): result.cooldown /= 1.0+float(windows.rally.get("speed_multiplier",0))
+		result.cooldown *= C.COMBO_HEAVY_INTERVAL if actor.combo_step == 3 else C.COMBO_QUICK_INTERVAL
 	return result
 
 static func manual_model(battle: RefCounted, id: String, slot: int) -> Dictionary:

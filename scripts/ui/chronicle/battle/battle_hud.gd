@@ -17,6 +17,7 @@ var layout_key := ""
 var support_text := {}
 var _support_abilities := {}
 var _support_totals := {}
+var dodge_feedback_until := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,7 +52,14 @@ func _sync_height() -> void:
 	custom_minimum_size.y = presentation.custom_minimum_size.y
 
 func refresh() -> void:
-	if is_instance_valid(presentation): presentation.refresh()
+	if is_instance_valid(presentation):
+		presentation.dodge_feedback_until = dodge_feedback_until
+		presentation.refresh()
+
+func consume_events(events: Array) -> void:
+	for event: Dictionary in events:
+		if event.kind == "perfect_dodge": dodge_feedback_until = battle.director.elapsed + .8
+	consume_support_events(events)
 
 func consume_support_events(events: Array) -> void:
 	if _support_abilities.is_empty() or events.is_empty(): return

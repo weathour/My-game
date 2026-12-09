@@ -8,6 +8,16 @@ const MAX_VOICES := 14
 const RESERVED_WARNINGS := 2
 const MASTER_GAIN := 0.55
 const CATEGORIES := SETTINGS.AUDIO_CATEGORIES
+const ACTION_RATE := 22050
+const ACTION_CUES := {
+	"blade_contact":{"duration":.075, "tones":[924.0, 2510.0, 3960.0], "decay":49.0, "noise":.52, "body":0.0,
+		"gain_db":-8.0, "cooldown_sec":.065, "max_instances":2},
+	"heavy_contact":{"duration":.19, "tones":[173.0, 436.0, 1130.0], "decay":25.0, "noise":.34, "body":66.0,
+		"gain_db":-4.0, "cooldown_sec":.10, "max_instances":2},
+	"perfect_chime":{"duration":.32, "tones":[1046.5, 1568.0, 2093.0, 3136.0], "decay":12.0, "noise":.10, "body":0.0,
+		"gain_db":-3.0, "cooldown_sec":.16, "max_instances":1},
+}
+static var _action_streams := {}
 var voices: Array[AudioStreamPlayer] = []
 var streams := {}
 var records: Array[Dictionary] = []
@@ -36,6 +46,8 @@ var _duck_categories := {}
 
 func _ready() -> void:
 	rng.seed = 947181
+	for cue in ACTION_CUES:
+		if not _action_streams.has(cue): _action_streams[cue] = _make_action_stream(ACTION_CUES[cue])
 	_sfx_bus = "CombatSFX_%s" % get_instance_id()
 	AudioServer.add_bus()
 	var master := AudioServer.bus_count - 1
@@ -70,7 +82,8 @@ func play_cue(cue: String, point: Vector2, options: Dictionary = {}) -> bool:
 	if SETTINGS.load_sfx_gain(category) <= 0.0: return false
 	var spec := CATALOG.cue(cue)
 	var synthesized := spec.is_empty()
-	if synthesized: spec = ACCENTS.combat_cue(cue)
+	if synthesized: spec = ACTION_CUES.get(cue, {})
+	if synthesized and spec.is_empty(): spec = ACCENTS.combat_cue(cue)
 	if spec.is_empty(): counters.missing += 1; return false
 	var key := str(options.get("key", ""))
 	if not key.is_empty() and dedup.has(key): return false
@@ -104,7 +117,7 @@ func play_cue(cue: String, point: Vector2, options: Dictionary = {}) -> bool:
 	if paths.is_empty() and not synthesized: counters.missing += 1; return false
 	var path := "synth:" + cue if synthesized else str(paths[rng.randi_range(0, paths.size() - 1)])
 	if not streams.has(path):
-		if synthesized: streams[path] = ACCENTS.combat_stream(cue)
+		if synthesized: streams[path] = _action_streams.get(cue) if _action_streams.has(cue) else ACCENTS.combat_stream(cue)
 		elif ResourceLoader.exists(path): streams[path] = load(path)
 		else: counters.missing += 1; return false
 	var stream: AudioStream = streams[path]
@@ -131,6 +144,33 @@ func play_cue(cue: String, point: Vector2, options: Dictionary = {}) -> bool:
 	counters.voices_peak = maxi(counters.voices_peak, count)
 	if trace_enabled: trace_records.append({"kind":"audio_start","cue":cue,"category":cue,"volume_category":category,"path":path,"priority":priority,"voice":selected,"point":point,"clock":clock,"wall_usec":Time.get_ticks_usec(),"owner":records[selected].owner,"stage":records[selected].stage,"serial":records[selected].serial})
 	return true
+
+static func _make_action_stream(spec: Dictionary) -> AudioStreamWAV:
+	var duration: float = spec.duration
+	var count := int(duration * ACTION_RATE)
+	var bytes := PackedByteArray()
+	bytes.resize(count * 2)
+	var noise_rng := RandomNumberGenerator.new()
+	noise_rng.seed = 29537
+	var previous := 0.0
+	var body_phase := 0.0
+	for i in count:
+		var t := float(i) / ACTION_RATE
+		var noise := noise_rng.randf_range(-1, 1)
+		var sample := (noise - previous * .78) * float(spec.noise) * exp(-t * 115)
+		previous = noise
+		for band in spec.tones.size():
+			sample += sin(TAU * float(spec.tones[band]) * t) * exp(-t * float(spec.decay) * (1 + .19 * band)) * .17
+		if float(spec.body) > 0:
+			body_phase += TAU * (float(spec.body) + 74 * exp(-t * 38)) / ACTION_RATE
+			sample += sin(body_phase) * .63 * exp(-t * 23)
+		var fade := minf(1, t / .0018) * clampf((duration - t) / .018, 0, 1)
+		bytes.encode_s16(i * 2, roundi(clampf(sample * fade, -1, 1) * 30000))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = ACTION_RATE
+	stream.data = bytes
+	return stream
 
 func duck_for(category: String, gain: float, duration: float) -> void:
 	if not enabled or paused or SETTINGS.load_sfx_gain(category) <= 0: return

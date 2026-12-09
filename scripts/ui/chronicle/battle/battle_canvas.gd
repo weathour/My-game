@@ -349,16 +349,16 @@ func consume_events(events: Array) -> void:
 		boss_feedback.clear()
 	authored_effects.consume(events,battle)
 	for event: Dictionary in events:
-		if str(event.get("kind","")) == "ability_release": _record_actor_cast(event)
+		if event.kind in ["ability_release", "intro_strike"]: _record_actor_cast(event)
 	combat_feedback.consume(events, battle, camera.bounds)
 	if not battle.paused and battle.outcome != "failed":
-		impacts.consume(events, camera.bounds, combat_feedback.audio)
-		var switch_pose := {}
+		var pose := {}
 		for event in events:
-			if event.kind == "active_switch":
-				switch_pose = _actor_pose()
+			if event.kind in ["active_switch", "dash_travel"]:
+				pose = _actor_pose()
 				break
-		manifestations.consume(events, combat_feedback.audio, switch_pose, camera.bounds)
+		impacts.consume(events, camera.bounds, combat_feedback.audio, pose)
+		manifestations.consume(events, combat_feedback.audio, pose, camera.bounds)
 	enemy_effects.consume(events, battle)
 	zhang_liao_summons.consume(events,battle)
 	for event in events:
@@ -421,7 +421,7 @@ func _actor_pose() -> Dictionary:
 	var shape: Transform2D = actor_visual.transform * sprite.transform
 	var fit := shape.get_scale()
 	if sprite.flip_h: fit.x *= -1
-	return {"texture":texture, "offset":shape.origin, "fit":fit, "sprite_offset":sprite.offset}
+	return {"id":actor_kind, "texture":texture, "offset":shape.origin, "fit":fit, "sprite_offset":sprite.offset}
 
 func _record_actor_cast(effect: Dictionary) -> void:
 	if not bool(effect.get("direct",false)): return
@@ -430,6 +430,8 @@ func _record_actor_cast(effect: Dictionary) -> void:
 	actor_effects_seen[key] = battle.director.elapsed
 	var entry := effect.duplicate(true)
 	if entry.has("effect_kind"): entry.kind = entry.effect_kind
+	elif entry.kind == "intro_strike":
+		entry.kind = "cast" if entry.intro_kind in ["medicine", "bagua"] else "slash"
 	pending_actor_casts.append(entry)
 	while pending_actor_casts.size()>16: pending_actor_casts.pop_front()
 
@@ -574,7 +576,7 @@ func draw_foreground(painter: Node2D) -> void:
 	authored_effects.draw(painter, battle, origin, world_scale, get_theme_font("font"))
 	combat_feedback.draw(painter, origin, world_scale, get_theme_font("font"), size)
 	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
-	impacts.draw(painter, visible_world)
+	impacts.draw(painter, visible_world, origin, world_scale)
 	boss_feedback.draw(painter, origin, world_scale, impacts.reduced_motion, impacts.reduced_flash, battle)
 	var intro_avoid := Rect2()
 	if boss_feedback.intro_remaining > 0:

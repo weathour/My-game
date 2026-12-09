@@ -34,6 +34,8 @@ var mana_text: Label
 var experience: ProgressBar
 var mechanic_text: Label
 var mechanic_extra := 0.0
+var dash_label: Label
+var dodge_feedback_until := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -84,6 +86,8 @@ func _ready() -> void:
 	mechanic_text = _label("", Vector2(260, 113), 12)
 	mechanic_text.name = "active_mechanic_status"
 	experience = _bar(band, Vector2(260, 138), Vector2(500, 4), Color("b6a16a"))
+	dash_label = _label("", Vector2(489, 33), 13)
+	dash_label.name = "dash_status"
 	for i in 2:
 		var origin := Vector2(489 + i * 142, 57)
 		var icon := ICON.new()
@@ -196,6 +200,7 @@ func refresh() -> void:
 		mechanic_extra = extra
 		_layout()
 	var actor: RefCounted = battle.current()
+	MECHANIC.refresh_dash(dash_label, battle, dodge_feedback_until)
 	actor_name.text = "%s  Lv.%d" % [definitions[actor.id].name, actor.level]
 	var active_status: Dictionary = MECHANIC.build(battle, actor.id, definitions)
 	mechanic_text.text = active_status.text

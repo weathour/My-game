@@ -9,7 +9,7 @@ const DATA := {
       "mp": 90,
       "attack": 27,
       "armor": 7,
-      "speed": 1.45,
+      "speed": 1.82,
       "move": 215,
       "regen": 2.8
     },
@@ -19,7 +19,7 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 112,
-      "cooldown": 0.6896551724137931,
+      "cooldown": 0.5494505494505494,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
@@ -38,8 +38,8 @@ const DATA := {
         "kind": "NOVA",
         "power": 2.5,
         "reach": 155,
-        "cooldown": 5,
-        "mana_cost": 22,
+        "cooldown": 2.6,
+        "mana_cost": 17,
         "unlock_level": 1,
         "mechanic": "",
         "params": {},
@@ -56,8 +56,8 @@ const DATA := {
         "kind": "THRUST",
         "power": 4.5,
         "reach": 245,
-        "cooldown": 10,
-        "mana_cost": 36,
+        "cooldown": 5.5,
+        "mana_cost": 29,
         "unlock_level": 3,
         "mechanic": "expose",
         "params": {
@@ -72,6 +72,11 @@ const DATA := {
         "poise_damage": 88
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "踏锋横月", "kind": "SWEEP", "power": 1.55, "reach": 150,
+      "knockback": 490, "poise_damage": 21, "params": {"intro_kind": "crescent"}
+    },
     "automatic": [],
     "support": {},
     "owned": {},
@@ -271,7 +276,7 @@ const DATA := {
       "mp": 115,
       "attack": 22,
       "armor": 17,
-      "speed": 1,
+      "speed": 1.25,
       "move": 185,
       "regen": 2.8
     },
@@ -281,7 +286,7 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 145,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
@@ -300,8 +305,8 @@ const DATA := {
         "kind": "WARD",
         "power": 60,
         "reach": 114,
-        "cooldown": 14,
-        "mana_cost": 36,
+        "cooldown": 7.5,
+        "mana_cost": 32,
         "unlock_level": 1,
         "mechanic": "barrier",
         "params": {
@@ -322,8 +327,8 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.25,
         "reach": 218,
-        "cooldown": 11,
-        "mana_cost": 34,
+        "cooldown": 6.4,
+        "mana_cost": 28,
         "unlock_level": 8,
         "mechanic": "shield_charge",
         "params": {
@@ -338,6 +343,11 @@ const DATA := {
         "poise_damage": 92
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "盾震", "kind": "NOVA", "power": 1.15, "reach": 142,
+      "knockback": 560, "poise_damage": 38, "params": {"intro_kind": "shield"}
+    },
     "automatic": [],
     "support": {
       "id": "M03_support",
@@ -377,7 +387,7 @@ const DATA := {
       "mp": 160,
       "attack": 21,
       "armor": 5,
-      "speed": 1,
+      "speed": 1.25,
       "move": 195,
       "regen": 4.1
     },
@@ -387,7 +397,7 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 480,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
@@ -404,8 +414,8 @@ const DATA := {
         "kind": "NOVA",
         "power": 0.34,
         "reach": 520,
-        "cooldown": 12,
-        "mana_cost": 34,
+        "cooldown": 5.8,
+        "mana_cost": 27,
         "unlock_level": 1,
         "mechanic": "field",
         "params": {
@@ -428,8 +438,8 @@ const DATA := {
         "kind": "NOVA",
         "power": 2.85,
         "reach": 245,
-        "cooldown": 13,
-        "mana_cost": 40,
+        "cooldown": 7.0,
+        "mana_cost": 34,
         "unlock_level": 8,
         "mechanic": "vortex_detonate",
         "params": {},
@@ -440,6 +450,12 @@ const DATA := {
         "poise_damage": 31
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "八卦摄阵", "kind": "NOVA", "power": 0.5, "reach": 145,
+      "magic": true, "mechanic": "expose",
+      "params": {"intro_kind": "bagua", "pull_distance": 64, "multiplier": 0.16, "duration": 2.5}
+    },
     "automatic": [],
     "support": {
       "id": "M04_support",
@@ -938,7 +954,7 @@ const DATA := {
       "mp": 100,
       "attack": 26,
       "armor": 10,
-      "speed": 1.25,
+      "speed": 1.56,
       "move": 220,
       "regen": 2.8
     },
@@ -948,7 +964,7 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 120,
-      "cooldown": 0.8,
+      "cooldown": 0.641025641025641,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
@@ -965,8 +981,8 @@ const DATA := {
         "kind": "WARD",
         "power": 0,
         "reach": 185,
-        "cooldown": 9,
-        "mana_cost": 24,
+        "cooldown": 4.8,
+        "mana_cost": 19,
         "unlock_level": 1,
         "mechanic": "guard",
         "params": {
@@ -988,8 +1004,8 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.1,
         "reach": 210,
-        "cooldown": 8,
-        "mana_cost": 30,
+        "cooldown": 4.2,
+        "mana_cost": 24,
         "unlock_level": 5,
         "mechanic": "parry_dash",
         "params": {
@@ -1004,6 +1020,12 @@ const DATA := {
         "poise_damage": 37
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "拔刃截流", "kind": "NOVA", "power": 1.35, "reach": 128,
+      "knockback": 125, "poise_damage": 14,
+      "params": {"intro_kind": "draw_slash", "clear_radius": 132}
+    },
     "automatic": [],
     "support": {
       "id": "F02_support",
@@ -1044,7 +1066,7 @@ const DATA := {
       "mp": 145,
       "attack": 11,
       "armor": 3,
-      "speed": 1,
+      "speed": 1.25,
       "move": 200,
       "regen": 4
     },
@@ -1054,7 +1076,7 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 400,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
@@ -1071,8 +1093,8 @@ const DATA := {
         "kind": "HEAL",
         "power": 90,
         "reach": 150,
-        "cooldown": 10,
-        "mana_cost": 34,
+        "cooldown": 6.5,
+        "mana_cost": 29,
         "unlock_level": 1,
         "mechanic": "party_heal",
         "params": {
@@ -1091,8 +1113,8 @@ const DATA := {
         "kind": "WARD",
         "power": 95,
         "reach": 0,
-        "cooldown": 16,
-        "mana_cost": 42,
+        "cooldown": 7.5,
+        "mana_cost": 36,
         "unlock_level": 5,
         "mechanic": "",
         "params": {},
@@ -1102,6 +1124,12 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "玉息药波", "kind": "HEAL", "power": 14, "reach": 136,
+      "magic": true, "target_scope": "party",
+      "params": {"intro_kind": "medicine", "overheal_ratio": 1.0, "shield_cap_ratio": 0.35}
+    },
     "automatic": [],
     "support": {
       "id": "physician_support",
@@ -1527,7 +1555,7 @@ const DATA := {
       "mp": 100,
       "attack": 24,
       "armor": 9,
-      "speed": 1.05,
+      "speed": 1.32,
       "move": 195,
       "regen": 2.8
     },
@@ -1537,7 +1565,7 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 125,
-      "cooldown": 0.9523809523809523,
+      "cooldown": 0.7575757575757576,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
@@ -1556,8 +1584,8 @@ const DATA := {
         "kind": "WARD",
         "power": 0,
         "reach": 155,
-        "cooldown": 12,
-        "mana_cost": 30,
+        "cooldown": 5.2,
+        "mana_cost": 21,
         "unlock_level": 1,
         "mechanic": "temper",
         "params": {
@@ -1579,8 +1607,8 @@ const DATA := {
         "kind": "NOVA",
         "power": 3.4,
         "reach": 180,
-        "cooldown": 10,
-        "mana_cost": 32,
+        "cooldown": 5.8,
+        "mana_cost": 26,
         "unlock_level": 5,
         "mechanic": "expose",
         "params": {
@@ -1598,6 +1626,14 @@ const DATA := {
         "poise_damage": 68
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "入炉震锤", "kind": "NOVA", "power": 1.45, "reach": 133,
+      "knockback": 330, "poise_damage": 26,
+      "params": {"intro_kind": "forge", "burst_scale": 0.38, "burst_radius": 85, "burst_knockback": 125,
+        "temper": {"duration": 4.4, "reach_bonus": 38, "spark_scale": 0.36,
+          "splash_radius": 92, "knockback_bonus": 84, "spark_knockback": 190}}
+    },
     "automatic": [],
     "support": {
       "id": "F08_support",

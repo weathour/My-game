@@ -1,5 +1,11 @@
 extends RefCounted
-const KEYS := {"battle_left":[KEY_A, KEY_LEFT], "battle_right":[KEY_D, KEY_RIGHT], "battle_up":[KEY_W, KEY_UP], "battle_down":[KEY_S, KEY_DOWN], "battle_previous":[KEY_Q], "battle_next":[KEY_E], "battle_skill_one":[KEY_J], "battle_skill_two":[KEY_K], "battle_pause":[KEY_ESCAPE]}
+const KEYS := {
+	"battle_left":[KEY_A, KEY_LEFT], "battle_right":[KEY_D, KEY_RIGHT],
+	"battle_up":[KEY_W, KEY_UP], "battle_down":[KEY_S, KEY_DOWN],
+	"battle_previous":[KEY_Q], "battle_next":[KEY_E],
+	"battle_skill_one":[KEY_J], "battle_skill_two":[KEY_K],
+	"battle_dash":[KEY_SPACE, KEY_SHIFT], "battle_pause":[KEY_ESCAPE],
+}
 
 static func install() -> void:
 	for action in KEYS:

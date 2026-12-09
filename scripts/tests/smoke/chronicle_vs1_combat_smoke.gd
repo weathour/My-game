@@ -277,6 +277,8 @@ func projectile_counter_and_dash() -> void:
 	near(actor.shield, 10, "consumed counter shield expires without removing other shields")
 	b.projectiles.clear()
 	b.request_switch(1)
+	advance(b, 1)
+	# The entry attack resolves first. Use a fresh bullet to isolate the K path.
 	b.projectiles.append(bullet(start + Vector2(97, 0), Vector2.ZERO, 10))
 	b.request_skill(1)
 	events = advance(b, 1)

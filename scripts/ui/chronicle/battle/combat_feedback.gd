@@ -17,6 +17,8 @@ const MAX_NUMBERS := 6
 const MAX_VOICES := 14
 const VOICE_GAIN := .25
 const MAX_EVENT_GAIN := 1.0
+const INTRO_LAYERS := {"crescent":"heavy_blade.cast", "forge":"forge", "bagua":"wind.cast",
+	"shield":"heavy_contact", "draw_slash":"blade.cast", "medicine":"medicine"}
 const CATEGORIES := {"cast_blade":3, "hit_light":3, "hit_heavy":2, "guard":2, "death_ghost":3, "magic":3, "pickup":2, "level":2, "elite":2}
 const COOLDOWNS := {"cast_blade":.12, "hit_light":.065, "hit_heavy":.09, "guard":.14, "death_ghost":.11, "magic":.12, "pickup":.10, "level":.18, "elite":.30}
 var trace_enabled := false
@@ -249,16 +251,36 @@ func _consume_audio(events: Array, battle: RefCounted) -> void:
 			options.category = _character_category(source, ability)
 			options.key = "cast:%s:%d" % [source,cast]
 			if bool(event.get("manual",false)): options.priority=5; options.critical=true
-			_play_profile(profile,"cast",point,options,{"owner":source,"ability":ability})
+			if str(event.get("intro_kind", "")).is_empty():
+				_play_profile(profile,"cast",point,options,{"owner":source,"ability":ability})
 		elif kind in ["damage_dealt", "ability_effect"]:
 			var counter := str(event.get("ability",""))=="guard_counter"
 			if (bool(event.get("secondary",false)) or bool(event.get("periodic",false))) and not counter: continue
+			if not str(event.get("intro_kind", "")).is_empty(): continue
 			var profile := SOUND_CATALOG.character(source,str(event.get("ability","")),int(cast_kinds.get(str(source)+":"+str(cast),-1)))
 			var options := _profile_options(profile,"character:"+source,cast,"impact")
 			options.category = _character_category(source, str(event.get("ability","")))
 			options.key = "impact:%s:%d" % [source,cast]
 			if counter: options.key += ":delivery:"+str(event.get("delivery",0))
 			_play_profile(profile,"impact",point,options,{"owner":source,"ability":str(event.get("ability",""))})
+			if kind == "damage_dealt" and event.get("direct", false):
+				var slot := int(event.get("manual_slot", -1))
+				var heavy := int(event.get("combo_step", 0)) == 3 or slot == 1 or bool(event.get("empowered", false))
+				var blade := int(event.get("ability_kind", -1)) in [ABILITY.Kind.SWEEP, ABILITY.Kind.THRUST]
+				if heavy or blade or slot == 0:
+					options.merge({"key":"layer:" + str(options.key), "stage":"contact_layer", "priority":3 if heavy else 2}, true)
+					audio.play_cue("heavy_contact" if heavy else "blade_contact", point, options)
+		elif kind == "dash_start":
+			audio.play_cue("dash.cast", point, {"category":"player_skill", "stage":"dash", "priority":2, "gain_db":-6})
+		elif kind == "perfect_dodge":
+			audio.play_cue("perfect_chime", point, {"category":"player_skill", "stage":"perfect_dodge", "priority":5,
+				"owner":"character:" + source, "key":"dodge:%d" % int(event.get("presentation_id", 0))})
+		elif kind == "intro_strike":
+			var options := {"category":"player_skill", "stage":"intro_strike", "priority":4, "owner":"character:" + source,
+				"serial":cast, "key":"intro:%s:%d" % [source, cast]}
+			audio.play_cue("weapon_entry", point, options)
+			options.merge({"key":"layer:" + str(options.key), "stage":"intro_layer", "priority":3}, true)
+			audio.play_cue(str(INTRO_LAYERS.get(event.intro_kind, "")), point, options)
 		elif kind in ["enemy_tell","enemy_release","enemy_hazard_release","player_hit"]:
 			var metadata := _enemy_metadata(event,battle)
 			var profile := SOUND_CATALOG.enemy(str(metadata.get("definition_id","")),int(metadata.get("form_index",0)),str(metadata.get("move_id","")))

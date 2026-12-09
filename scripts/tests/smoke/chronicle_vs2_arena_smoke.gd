@@ -187,13 +187,15 @@ func covered_dashes() -> void:
 		var lamp: Dictionary = b.solid_obstacles.lamp_south
 		b.position = lamp.a - Vector2(lamp.radius + SPACE.PLAYER_RADIUS + .1, 0)
 		var start: Vector2 = b.position
+		# Introduce the test target after the incoming fighter's free strike.
+		b.request_switch(1)
+		step(b)
 		var mob: RefCounted = b.director.spawn("E01", lamp.a + Vector2(lamp.radius + 17, 0))
 		mob.hp = 1000
 		mob.max_hp = 1000
 		mob.cooldown = 1000
 		b.enemies.append(mob)
 		var ability: Resource = C.definition(id).manual[1]
-		b.request_switch(1)
 		b.request_skill(1)
 		var events := step(b)
 		expect(facts(events, "cast").any(func(event): return event.ability == ability.id)

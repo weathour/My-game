@@ -20,6 +20,8 @@ var rows: Array = []
 var experience: ProgressBar
 var experience_label: Label
 var switch_label: Label
+var dash_label: Label
+var dodge_feedback_until := 0.0
 var band_height := 170.0
 const WIDTH := 1008.0
 
@@ -77,6 +79,11 @@ func _ready() -> void:
 	switch_label = T.label("", 13, Color("d9ccae"))
 	switch_label.position = Vector2(715, 132)
 	band.add_child(switch_label)
+	dash_label = T.label("", 13, T.LIGHT)
+	dash_label.name = "dash_status"
+	dash_label.add_theme_color_override("font_outline_color", Color("152019"))
+	dash_label.add_theme_constant_override("outline_size", 3)
+	band.add_child(dash_label)
 	resized.connect(_layout)
 	_layout()
 	refresh()
@@ -147,7 +154,9 @@ func refresh() -> void:
 		for j in range(1, 4): _skill(entry.slots[j], skills[j], actor, active, j, base_height)
 	experience.position.y = y
 	experience_label.position.y = y + 10
-	switch_label.position.y = y - 2
+	switch_label.position.y = y + 10
+	dash_label.position = Vector2(435, y + 10)
+	MECHANIC.refresh_dash(dash_label, battle, dodge_feedback_until)
 	var next_height := maxf(170, y + 36)
 	if not is_equal_approx(next_height, band_height):
 		band_height = next_height

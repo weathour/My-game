@@ -117,7 +117,9 @@ func fixture(count: int) -> void:
 	var audio: Array = []
 	for trace in f.trace_records:
 		if trace.kind == "audio_start":
-			var stream: AudioStreamWAV = load(trace.path)
+			var stream: AudioStreamWAV = f.audio.streams.get(trace.path)
+			expect(stream != null and not stream.data.is_empty(), "recorded cue resolves to the mixer PCM stream")
+			if stream == null or stream.data.is_empty(): continue
 			var peak := 0.0
 			for i in stream.data.size()/2: peak = maxf(peak,absf(float(stream.data.decode_s16(i*2))/32768))
 			var first := 0
@@ -125,7 +127,7 @@ func fixture(count: int) -> void:
 				if absf(float(stream.data.decode_s16(i*2))/32768) >= peak * .5: first = i; break
 			var onset_ms := float(first) * 1000 / stream.mix_rate
 			audio.append({"category":trace.category,"path":trace.path,"schedule_after_input_ms":(trace.wall_usec-input_usec)/1000.0,"half_peak_onset_ms":onset_ms})
-			if not baseline and (str(trace.category).ends_with(".impact") or trace.category=="feedback.guard"):
+			if not baseline and (str(trace.category).ends_with(".impact") or trace.category=="feedback.guard" or trace.stage=="contact_layer"):
 				var first_audible := 0
 				for i in stream.data.size()/2:
 					if absf(float(stream.data.decode_s16(i*2))/32768)>=maxf(0.001,peak*0.05): first_audible=i; break

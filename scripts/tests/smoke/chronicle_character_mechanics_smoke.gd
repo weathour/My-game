@@ -129,14 +129,15 @@ func payments_and_refunds() -> void:
 	var command: Resource = C.definition("F10").manual[0]
 	var actor: RefCounted = b.characters.JIA
 	var initial: float = actor.mp
+	var sweep_refund: float = sweep.mana_cost * .4
 	paid(b, "JIA", sweep)
-	near(initial - actor.mp, 22, "first cast receives no relay discount")
-	near(b.mechanic_status("F04").value, 8.8, "refund ledger uses first actual debit")
+	near(initial - actor.mp, sweep.mana_cost, "first cast receives no relay discount")
+	near(b.mechanic_status("F04").value, sweep_refund, "refund ledger uses first actual debit")
 	var commander: RefCounted = b.characters.F10
 	var before: float = commander.mp
 	paid(b, "F10", command)
 	near(before - commander.mp, command.mana_cost * 0.65, "different actual caster pays discounted MP")
-	near(b.mechanic_status("F04").value, (22 + command.mana_cost * 0.65) * 0.4, "refund uses discounted debit, not nominal price")
+	near(b.mechanic_status("F04").value, (sweep.mana_cost + command.mana_cost * 0.65) * 0.4, "refund uses discounted debit, not nominal price")
 	commander.cooldowns.erase(str(command.id))
 	before = commander.mp
 	paid(b, "F10", command)
@@ -147,8 +148,8 @@ func payments_and_refunds() -> void:
 	var settle: Resource = C.definition("F04").manual[0]
 	var merchant_mp: float = b.characters.F04.mp
 	paid(b, "F04", settle)
-	near(actor.mp - jia_before, 8.8, "settle advances original payer's remaining balance")
-	near(commander.mp - command_before, balance - 8.8, "settle never retargets ally refund to currently controlled merchant")
+	near(actor.mp - jia_before, sweep_refund, "settle advances original payer's remaining balance")
+	near(commander.mp - command_before, balance - sweep_refund, "settle never retargets ally refund to currently controlled merchant")
 	near(b.mechanic_status("F04").value, 0, "settled accounts have no unpaid duplicate")
 	expect(b.characters.F04.mp < merchant_mp, "settle still pays its own MP")
 	var after_settle: float = actor.mp
@@ -353,7 +354,7 @@ func temper_and_fields() -> void:
 	paid(rallies, "JIA", speed_buff)
 	var normal := A.make("speed_fixture_basic", "basic", A.Kind.NOVA, 0, 150, 0)
 	rallies._cast(normal, rallies.characters.JIA, true)
-	near(rallies.characters.JIA.cooldowns.speed_fixture_basic, 1.0 / rallies.characters.JIA.stats.speed / 1.5, "rally speed changes only basic interval")
+	near(rallies.characters.JIA.cooldowns.speed_fixture_basic, .9 / rallies.characters.JIA.stats.speed / 1.5, "rally speed changes the first combo interval")
 	var paid_attack := skill("unchanged_manual_cd", "", {}, A.Kind.NOVA)
 	paid(rallies, "JIA", paid_attack)
 	near(rallies.characters.JIA.cooldowns.unchanged_manual_cd, paid_attack.cooldown, "attack speed never shortens paid skill cooldown")
@@ -473,7 +474,8 @@ func ties_and_timed_loops() -> void:
 		if row.kind == "mechanic": echoes += 1
 		else: actual_paid += row.paid
 	expect(echoes == 2, "real tick scheduler consumes exactly two echo charges, including paid merchant settlement")
-	expect(actual_paid > 28 + 22 + 22, "actual loop contains separately paid merchant and original casts")
+	var sweep_price: float = C.definition("JIA").manual[0].mana_cost
+	expect(actual_paid > 28 + 2 * sweep_price, "actual loop contains separately paid merchant and original casts")
 	expect(echo.mechanic_status("F11").value == 0, "later paid cast cannot obtain a third echo")
 	expect(echo.mechanic_status("F04").value > 0, "later real paid cast creates a new bounded refund account")
 
@@ -486,8 +488,8 @@ func ties_and_timed_loops() -> void:
 	expect(paid_rows.size() == 3, "three scheduled real paid skills execute with their actual cooldowns")
 	if paid_rows.size() == 3:
 		near(paid_rows[0].paid, 28, "real scheduler original Emma cost")
-		near(paid_rows[1].paid, 14.3, "real scheduler different payer discount")
-		near(paid_rows[2].paid, 22, "real scheduler same payer does not discount again")
+		near(paid_rows[1].paid, sweep_price * .65, "real scheduler different payer discount")
+		near(paid_rows[2].paid, sweep_price, "real scheduler same payer does not discount again")
 
 	var spend := timed_fixture(["JIA", "F03", "F07"])
 	spend.characters.JIA.hp -= 20

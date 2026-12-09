@@ -110,17 +110,20 @@ static func motion_contact(start: Vector2, finish: Vector2, radius: float, solid
 	best.position = clamp_point(start.lerp(finish, best.fraction), Vector2.ONE * radius, bounds)
 	return best
 
-static func slide(start: Vector2, finish: Vector2, radius: float, solids: Dictionary, bounds: Rect2, margin: Vector2, steering: Dictionary = {}) -> Vector2:
-	if solids.is_empty(): return clamp_point(finish, margin, bounds)
+# Seed trace with start to record the actual swept path through slide contacts.
+static func slide(start: Vector2, finish: Vector2, radius: float, solids: Dictionary, bounds: Rect2, margin: Vector2, steering: Dictionary = {}, trace: Array[Vector2] = []) -> Vector2:
 	var point := start
 	var step := finish - start
 	for iteration in 3:
 		var clipped := clamp_point(point + step, margin, bounds)
-		var hit := obstacle_contact(point, clipped, radius, solids)
-		if hit.is_empty(): return clipped
+		var hit := {} if solids.is_empty() else obstacle_contact(point, clipped, radius, solids)
+		if hit.is_empty():
+			if not trace.is_empty(): trace.append(clipped)
+			return clipped
 		var normal: Vector2 = hit.normal
 		var remaining: Vector2 = (clipped - point) * (1.0 - float(hit.fraction))
-		point = hit.position + normal * CONTACT_GAP
+		point = clamp_point(hit.position + normal * CONTACT_GAP, margin, bounds)
+		if not trace.is_empty(): trace.append(point)
 		step = remaining.slide(normal)
 		if not steering.is_empty():
 			var tangent := normal.orthogonal()

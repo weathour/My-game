@@ -160,14 +160,14 @@ func _physics_process(delta: float) -> void:
 		completed.emit(battle.result.duplicate(true))
 	_present_messages(battle.events)
 	_publish_music_context()
-	hud.consume_support_events(battle.events)
+	hud.consume_events(battle.events)
 	canvas.consume_events(battle.events)
 	battle.events.clear()
 	_sync_camera_obstacles()
 	canvas.advance_presentation(delta)
 	if not battle.paused:
 		message_time -= delta
-	canvas.refresh(direction.length_squared() > 0)
+	canvas.refresh(direction.length_squared() > 0 or battle.dash_remaining > 0)
 	refresh()
 	if battle.outcome == "failed" and not sent:
 		sent = true
@@ -383,6 +383,14 @@ func _modal(title: String, detail: String) -> VBoxContainer:
 	column.add_child(T.label(title, 24 if compact else 30, T.INK, true))
 	column.add_child(T.paragraph(detail, T.MUTED, 14 if compact else 16))
 	return column
+
+func _input(event: InputEvent) -> void:
+	# Space also accepts focused menu buttons. During play it belongs to dash
+	# even if the mouse last put focus on the pause button.
+	if battle == null or battle.paused or not battle.outcome.is_empty(): return
+	if event.is_action_pressed("battle_dash"):
+		battle.request_dash()
+		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("battle_pause"):

@@ -50,7 +50,7 @@ func nearest(origin: Vector2, reach: float, melee: bool) -> RefCounted:
 func hit_shape(battle: RefCounted, origin: Vector2, direction: Vector2, reach: float, narrow: bool, circle: bool, context: Dictionary, cover: Dictionary = {}) -> void:
 	if not bool(context.get("direct", false)): return
 	for prop in items:
-		if prop.hp > 0 and (prop.position == origin or TARGETS.matches_shape(prop.position - origin, prop.radius, direction, reach, narrow, circle)):
+		if prop.hp > 0 and TARGETS.matches_shape(prop.position - origin, prop.radius, direction, reach, narrow, circle, bool(context.get("empowered", false))):
 			if SPACE.obstacle_contact(origin, prop.position, 0, cover, true).is_empty():
 				hit_prop(battle, prop, context)
 
@@ -70,7 +70,8 @@ func hit_prop(battle: RefCounted, prop: Prop, original: Dictionary) -> void:
 	prop.hp = maxf(0, prop.hp - float(original.damage))
 	if prop.hp > 0: return
 	var fact := {"kind":"prop_break", "prop_id":prop.key, "prop_kind":prop.kind, "position":prop.position,
-		"radius":prop.radius, "source":original.source, "cast":original.cast, "time":battle.director.elapsed}
+		"radius":prop.radius, "source":original.source, "cast":original.cast, "time":battle.director.elapsed,
+		"direction":original.get("impact_direction", Vector2.ZERO)}
 	if prop.kind == "oil_jar":
 		var context: Dictionary = battle.delivery_context(battle.mechanics.secondary(original))
 		context.merge({"damage":112.0, "knockback":465.0, "slow":0.0, "duration":0.0, "impact_origin":prop.position,

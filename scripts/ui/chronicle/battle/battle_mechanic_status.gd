@@ -1,4 +1,14 @@
 extends RefCounted
+
+static func refresh_dash(label: Label, battle: RefCounted, feedback_until: float) -> void:
+	var ready := is_zero_approx(float(battle.dash_cooldown))
+	var empowered: bool = battle.current().empowerment_remaining > 0
+	var perfect: bool = battle.director.elapsed < feedback_until
+	var status := "就绪" if ready else "%.1fs" % maxf(.1, battle.dash_cooldown)
+	if battle.dash_remaining > 0: status = "瞬步中"
+	var suffix := "  ·  绝闪强化" if empowered else "  ·  绝闪" if perfect else ""
+	label.text = "Space 闪避  %s%s" % [status, suffix]
+	label.modulate = Color("ffe1a3") if empowered or perfect else Color.WHITE if ready else Color("c7bcaa")
 ## Display-only adapter for attempt-scoped state; no inventory, timer or cost rules here.
 static func build(battle: RefCounted, id: String, definitions: Dictionary) -> Dictionary:
 	var state: Dictionary = battle.mechanic_status(id)

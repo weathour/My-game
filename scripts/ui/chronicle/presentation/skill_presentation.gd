@@ -3,6 +3,7 @@ extends RefCounted
 const PROFILES := preload("res://scripts/ui/chronicle/presentation/skill_presentation_profiles.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
+const ACTION_EFFECTS := preload("res://scripts/ui/chronicle/presentation/player_action_effects.gd")
 const SLOW_COLOR := Color("a6dce9",.65)
 const EXPOSE_COLOR := Color("e8bd88",.6)
 const TEMPER_COLOR := Color("e4b57b",.65)
@@ -224,8 +225,31 @@ func _draw_release(painter: Node2D, entry: Dictionary, origin: Vector2, scale: f
 	var radius:=maxf(16,float(entry.get("footprint_radius",entry.get("radius",25))))
 	var angle:=direction.angle()
 	var kind:=str(entry.get("kind","cast"))
+	var direct := bool(entry.get("direct", false))
+	var step := int(entry.get("combo_step", 0))
+	var slot := int(entry.get("manual_slot", -1))
+	var narrow := bool(entry.get("narrow", false))
+	var empowered := bool(entry.get("empowered", false))
 	painter.draw_set_transform(origin+ground*scale,0,Vector2.ONE*scale)
-	if kind=="ring":
+	if direct and slot == 1 and kind in ["slash", "ring"]:
+		ACTION_EFFECTS.fractures(painter, Vector2.ZERO, angle, radius * (.92 + .08 * age), Color(profile._accent_color), alpha * .72)
+	if direct and (step == 3 or (kind == "slash" and not narrow) or (slot == 0 and kind == "ring")):
+		var broad := step == 3 or slot >= 0 or empowered
+		var sweep_range := minf(112, float(entry.get("reach", radius))) if kind == "cast" else radius
+		var sweep_radius := sweep_range * (.86 + .14 * age)
+		var lift := Vector2(0, -32)
+		var sweep_angle := angle + (.20 - age * .45 if step == 2 else -.25 + age * .52)
+		var ink := Color(profile._palette_color).lerp(ACTION_EFFECTS.GOLD, .46 if empowered else .14)
+		var width := 23.0 if broad else 10.0
+		ACTION_EFFECTS.crescent(painter, lift, sweep_angle, sweep_radius, 1.32 if broad else 1.02, width, ink, alpha)
+		if broad:
+			ACTION_EFFECTS.crescent(painter, lift + Vector2(0, 7), sweep_angle - .22, sweep_radius * .86, 1.1, 8, ink, alpha * .47)
+		if kind == "ring":
+			ACTION_EFFECTS.crescent(painter, lift, sweep_angle + PI, sweep_radius * .92, 1.20, 15, ink, alpha * .72)
+	elif direct and kind == "slash" and narrow and str(profile.weapon) not in ["bow", "crossbow"]:
+		ACTION_EFFECTS.thrust(painter, Vector2(0, -32), angle, radius * (1.0 - age * .12),
+			19.0 if slot == 1 or empowered else 9.0, Color(profile._palette_color), alpha)
+	elif kind=="ring":
 		var r:=radius*(.94 if reduced else .82+age*.18)
 		painter.draw_arc(Vector2.ZERO,r,0,TAU,48,Color(color,color.a*.45),1.8,true)
 		var count:=6+int(profile.signature)%5
@@ -351,6 +375,10 @@ func _draw_contact(painter: Node2D, entry: Dictionary, origin: Vector2, scale: f
 	if str(entry.get("mechanic",""))=="curse_cashout":
 		for i in 3:painter.draw_arc(Vector2.ZERO,8+(1-age)*(10+i*5),i*TAU/3,i*TAU/3+1.25,12,color,2,true)
 	if not secondary:
+		if bool(entry.get("direct", false)):
+			var heavy := int(entry.get("combo_step", 0)) == 3 or int(entry.get("manual_slot", -1)) >= 0 or bool(entry.get("empowered", false))
+			ACTION_EFFECTS.sparks(painter, Vector2.ZERO, 0, .36 if reduced else age, alpha,
+				Color(profile._accent_color), 11 if heavy else 5, 56 if heavy else 31)
 		painter.draw_line(Vector2(-8,-9),Vector2(9,8),Color(1,.96,.82,alpha*.65),2,true)
 		painter.draw_line(Vector2(-6,9),Vector2(7,-8),color,2,true)
 

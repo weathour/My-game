@@ -60,8 +60,9 @@ func clear_in_path(battle: RefCounted, start: Vector2, finish: Vector2, radius: 
 		_report_clear(battle, projectile, point, context)
 		battle.projectiles.remove_at(i)
 
-func intercept(battle: RefCounted, projectile: Dictionary, start: Vector2, actor_start: Vector2, cover_time: float = INF) -> bool:
-	if not _clearable(projectile): return false
+func intercept_time(battle: RefCounted, projectile: Dictionary, start: Vector2, actor_start: Vector2,
+		cover_time: float, actor_path: Array, impact: float, pierced: bool) -> float:
+	if not _clearable(projectile): return INF
 	var actor: RefCounted = battle.current()
 	var guard: Dictionary = battle.mechanics.living_window(actor.id, "projectile_guard")
 	var support: Resource
@@ -75,35 +76,35 @@ func intercept(battle: RefCounted, projectile: Dictionary, start: Vector2, actor
 			support = candidate
 			companion = member
 			break
-	if barriers.is_empty() and guard.is_empty() and support == null: return false
+	if barriers.is_empty() and guard.is_empty() and support == null: return INF
 	var finish: Vector2 = projectile.position
 	var radius := float(projectile.get("hit_radius", 4))
 	var relative_start := start - HURTBOX.center(actor_start)
 	var relative_end := finish - HURTBOX.center(battle.position)
-	var impact := SPACE.circle_entry(relative_start, relative_end, HURTBOX.RADIUS + radius)
 	var contact := SPACE.barrier_contact(start, finish, radius, barriers, true)
 	var barrier_time := float(contact.get("fraction", INF))
 	var guard_params: Dictionary = guard if support == null else support.params
-	if not guard_params.is_empty() and int(guard_params.get("charges", 0)) > 0 and relative_start.dot(relative_end - relative_start) < 0:
-		var intercept_time := SPACE.circle_entry(relative_start, relative_end, float(guard_params.radius) + radius)
-		if intercept_time < minf(barrier_time, cover_time) and intercept_time <= impact:
+	var approaching := relative_start.dot(relative_end - relative_start) < 0 or (not actor_path.is_empty() and impact < INF)
+	if not guard_params.is_empty() and int(guard_params.get("charges", 0)) > 0 and approaching:
+		var guard_time := HURTBOX.sweep_time(start, finish, float(guard_params.radius) + radius - HURTBOX.RADIUS, actor_start, battle.position, actor_path)
+		if guard_time < minf(barrier_time, cover_time) and guard_time <= impact:
 			if support != null and battle._cast(support, companion, false):
 				guard = battle.mechanics.living_window(actor.id, "projectile_guard")
 			if not guard.is_empty():
-				var point := start.lerp(finish, intercept_time)
+				var point := start.lerp(finish, guard_time)
 				guard.charges -= 1
 				var context := {"source":guard.owner, "ability":guard.ability, "cast":guard.cast}
 				_report_clear(battle, projectile, point, context)
 				if not guard.get("countered", false):
 					guard.countered = true
-					var actor_point := actor_start.lerp(battle.position, intercept_time)
+					var actor_point := HURTBOX.path_position(actor_path, guard_time, actor_start.lerp(battle.position, guard_time))
 					var direction := (point - HURTBOX.center(actor_point)).normalized()
 					battle.mechanics.projectile_counter(actor, guard, point, direction)
-				return true
-	if not contact.is_empty() and barrier_time < cover_time and barrier_time <= impact:
+				return guard_time
+	if not contact.is_empty() and barrier_time < cover_time and (barrier_time <= impact or pierced):
 		_report_clear(battle, projectile, contact.position, contact.barrier, contact.barrier.key)
-		return true
-	return false
+		return barrier_time
+	return INF
 
 func _clearable(projectile: Dictionary) -> bool:
 	return bool(projectile.get("hostile", false)) and bool(projectile.get("clearable", true))

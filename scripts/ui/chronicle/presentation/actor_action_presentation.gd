@@ -39,9 +39,10 @@ func begin(sprite: AnimatedSprite2D, effect: Dictionary, clip: StringName, is_ma
 	last_clip = String(clip)
 	var profile: Dictionary = effect.get("profile", {})
 	motion = str(profile.get("motion", effect.get("action", "slash")))
+	if effect.get("intro_kind", "") == "crescent": motion = "leap"
 	direction = effect.get("direction", Vector2.RIGHT)
 	manual = is_manual
-	duration = .28 if manual else .19
+	duration = .28 if manual else .23 if int(effect.get("combo_step", 0)) == 3 or motion == "leap" else .19
 	elapsed = 0.0
 	accent = Color(str(profile.get("accent", "f1d3a0")))
 	reduced_motion = SETTINGS.comfort_enabled("reduced_motion")
@@ -58,7 +59,9 @@ func advance(sprite: AnimatedSprite2D, delta: float) -> void:
 	var pixels_per_unit := body_height / 80.0
 	var displacement := Vector2.ZERO
 	if not reduced_motion:
-		if motion in ["thrust", "dash"]:
+		if motion == "leap":
+			displacement = Vector2(direction.x * 5, -13) * envelope
+		elif motion in ["thrust", "dash"]:
 			displacement.x = direction.x * 2.0 * envelope
 		elif motion == "shoot":
 			displacement.x = -direction.x * 1.6 * envelope

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "characters": {
     "JIA": {
-      "overview": "普攻轻推近敌，横扫把敌群打散；用破阵刺穿重敌的架势，再追击易伤目标。",
+      "overview": "以前两段普攻贴身压制，第三段重斩击退敌人。切入时跃斩开路，横扫清群，破阵刺穿重敌的架势。",
       "tags": [
         "近战",
         "击退",
@@ -284,6 +284,7 @@
     "playstyle": "玩法特点",
     "character_overview": "玩法特点",
     "foreground": "出场作战",
+    "switch_intro": "切人登场技",
     "mechanics": "额外机制",
     "extra_mechanic": "额外机制",
     "expand_details": "展开细节",
@@ -300,6 +301,24 @@
     "owned": "持有加成"
   },
   "abilities": {
+    "JIA_intro": {
+      "summary": "跃起横斩，将前方敌人推开。"
+    },
+    "F08_intro": {
+      "summary": "落锤震起火花，击退近敌并为自己刷新淬刃。"
+    },
+    "M04_intro": {
+      "summary": "以八卦阵心牵拢近敌，给命中且存活的敌人加上易伤标记。"
+    },
+    "M03_intro": {
+      "summary": "盾震推开周围敌人，削减架势。"
+    },
+    "F02_intro": {
+      "summary": "拔剑扫过身边，斩落可拦截的敌弹并伤到近敌。"
+    },
+    "F03_intro": {
+      "summary": "药波治疗存活的编队成员，溢出的治疗转为各自的护盾。"
+    },
     "JIA_basic": {
       "summary": "轻推前方近敌。"
     },
@@ -712,11 +731,12 @@
       "summary": "强化出场角色的直接攻击伤害与普攻速度。"
     },
     "JIA_basic:THRUST": {
-      "summary": "装备长枪时改用直线突刺，轻推命中的近敌。"
+      "summary": "装备长枪时，前两段直线突刺，第三段挥枪横扫。"
     }
   },
   "templates": {
     "category.basic": "自动普攻",
+    "category.intro": "切人登场技",
     "category.automatic": "常规自动技",
     "category.manual": "手动技能",
     "category.support": "后台支援",
@@ -735,7 +755,8 @@
     "scope.party": "所有存活编队成员",
     "scope.lowest_hp": "生命比例最低的存活编队成员",
     "scope.lowest_mp": "魔法比例最低的存活编队成员",
-    "trigger.basic": "出场时自动攻击目标，不耗魔法。",
+    "trigger.basic": "前台自动三段连击，耗魔 0。",
+    "trigger.intro": "用 Q／E 切到本人时自动发动。各人独立冷却 {seconds} 秒，耗魔 0。",
     "trigger.automatic": "出场时满足解锁与冷却条件后自动尝试，不耗魔法。",
     "trigger.manual": "按 {key} 使用；须满足等级、魔法、冷却和该招的目标条件。",
     "trigger.support": "配置、存活且处于后台时，每 {seconds} 秒尝试支援，不耗魔法。",
@@ -750,6 +771,9 @@
     "fact.cooldown": "冷却 {seconds} 秒",
     "fact.cost": "{amount} 魔法",
     "fact.unlock": "{level} 级解锁",
+    "fact.basic_hit_mp": "每次普攻命中最多恢复 {amount} 魔法。",
+    "detail.basic_finisher": "前两段衔接较快。第三段伤害提高 {damage}%，攻击距离增加 {reach}%，击退和削势也更强。约 2.2 秒未发动普攻后回到第一段。",
+    "detail.intro_temper": "登场获得 {seconds} 秒淬刃，可延伸直接攻击并带出火花。",
     "fact.range": "{shape}",
     "fact.echo_record": "本次技能替换旧记录，可回响 {charges} 次，持续 {seconds} 秒。",
     "condition.echo_record": "本人配置、存活且在后台时，其他存活队友实际耗魔施放手动技能会消耗一次记录。",
@@ -783,7 +807,7 @@
     "detail.rally": "同类强化取最强，不相加。",
     "condition.dash_forward": "沿自动选定目标的方向向前突进。",
     "condition.dash_back": "朝自动选定目标的反方向后撤。",
-    "detail.dash": "位移本身不提供无敌。",
+    "detail.dash": "该技能的位移期间仍可承伤。",
     "fact.field": "阵地持续 {seconds} 秒，每 {interval} 秒造成施放者攻击力 {percent}% 的基础伤害。",
     "fact.field_heal": "出场角色在阵内时，{scope}每次恢复 {amount} 生命。",
     "fact.field_mana": "出场角色在阵内时，{scope}每次恢复 {amount} 魔法。",

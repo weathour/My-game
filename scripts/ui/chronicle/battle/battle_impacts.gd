@@ -6,6 +6,7 @@ const IMPORTANT := ["heavy", "field_elite", "boss"]
 const MAX_MARKS := 32
 const POISE_GOLD := Color("f0ca80")
 const POISE_BROKEN := Color("efbbff")
+const ACTION_EFFECTS := preload("res://scripts/ui/chronicle/presentation/player_action_effects.gd")
 const FLASH := """
 shader_type canvas_item;
 render_mode unshaded;
@@ -19,6 +20,7 @@ var marks: Array[Dictionary] = []
 var flash_material: ShaderMaterial
 var reduced_motion := false
 var reduced_flash := false
+var dash_stamp := -INF
 
 func advance(delta: float, paused: bool, low_motion: bool, low_flash: bool) -> void:
 	reduced_motion = low_motion
@@ -31,12 +33,25 @@ func advance(delta: float, paused: bool, low_motion: bool, low_flash: bool) -> v
 	for index in range(marks.size() - 1, -1, -1):
 		if clock - float(marks[index].start) >= float(marks[index].life): marks.remove_at(index)
 
-func consume(events: Array, visible_world: Rect2, audio: Node) -> void:
+func consume(events: Array, visible_world: Rect2, audio: Node, pose: Dictionary = {}) -> void:
 	var cover_count := 0
 	for event: Dictionary in events:
 		var point: Vector2 = event.get("position", Vector2.ZERO)
 		if visible_world.has_area() and not visible_world.grow(170).has_point(point) and event.get("rank", "") != "boss": continue
 		match str(event.get("kind", "")):
+			"dash_start":
+				dash_stamp = -INF
+			"dash_travel":
+				if reduced_motion or clock - dash_stamp < .028: continue
+				dash_stamp = clock
+				var trace := event.duplicate()
+				trace.position = event.origin
+				if pose.get("id", "") == event.id: trace.pose = pose
+				_mark("dash", trace, .13, 0)
+			"perfect_dodge":
+				_mark("perfect_dodge", event, .28, 0)
+			"intro_strike":
+				_mark("intro_strike", event, .32, 0)
 			"damage_dealt":
 				if event.get("periodic", false) or event.get("secondary", false) or event.get("ability", "") == "curse_dot": continue
 				var heavy: bool = event.get("manual", false) and event.get("direct", false) and event.get("rank", "") in IMPORTANT
@@ -64,6 +79,19 @@ func consume(events: Array, visible_world: Rect2, audio: Node) -> void:
 				cover_count += 1
 				_mark("cover", event, .15, 0)
 
+static func shake_strength(event: Dictionary) -> float:
+	match str(event.get("kind", "")):
+		"stagger_break": return 6.0
+		"wall_slam": return 5.0
+		"prop_break": return 5.0 if event.get("prop_kind", "") == "oil_jar" else 0.0
+		"damage_dealt":
+			if not event.get("direct", false) or event.get("secondary", false): return 0.0
+			match int(event.get("manual_slot", -1)):
+				1: return 5.0
+				0: return 3.5
+			if int(event.get("combo_step", 0)) == 3: return 2.0
+	return 0.0
+
 func _contact(event: Dictionary, freeze_frames: int, flash_frames: int) -> void:
 	var target := int(event.get("target_id", event.get("enemy_id", 0)))
 	var hit: Dictionary = hits.get(target, {"frozen_until":0.0, "flash_until":0.0, "recoil_at":0.0, "frames":0, "direction":Vector2.ZERO})
@@ -83,13 +111,16 @@ func _mark(kind: String, event: Dictionary, life: float, hold_frames: int) -> vo
 			if not marks[i].important:
 				oldest = i
 				break
-		if oldest == -1: return
+		if oldest == -1:
+			if kind not in ["perfect_dodge", "intro_strike"]: return
+			oldest = 0
 		marks.remove_at(oldest)
 	marks.append({"kind":kind, "point":event.position, "start":clock, "life":life, "hold":hold_frames * FRAME,
 		"radius":float(event.get("radius", 36.0)), "height":float(event.get("body_height", 80.0)),
 		"direction":event.get("direction", Vector2.UP), "destination":event.get("destination", event.position),
-		"seed":int(event.get("enemy_id", event.get("presentation_id", 0))),
-		"important":kind in ["break", "pillar", "oil_jar", "ghost_lantern"] or event.get("rank", "") in IMPORTANT})
+		"seed":int(event.get("enemy_id", event.get("presentation_id", 0))), "intro_kind":event.get("intro_kind", ""),
+		"pose":event.get("pose", {}),
+		"important":kind in ["break", "pillar", "oil_jar", "ghost_lantern", "perfect_dodge", "intro_strike"] or event.get("rank", "") in IMPORTANT})
 
 func pose_frozen(enemy_id: int) -> bool:
 	return not reduced_motion and hits.has(enemy_id) and float(hits[enemy_id].frozen_until) >= clock - .00001 and int(hits[enemy_id].frames) > 0
@@ -125,7 +156,7 @@ static func poise(enemy: RefCounted, clock_time: float, low_flash: bool, low_mot
 	if not broken and enemy.poise_immunity_remaining > 0: color = Color("b2a684")
 	return {"ratio":clampf(ratio, 0, 1), "color":color, "broken":broken}
 
-func draw(painter: CanvasItem, visible: Rect2) -> void:
+func draw(painter: CanvasItem, visible: Rect2, origin: Vector2, scale: float) -> void:
 	for mark in marks:
 		var point: Vector2 = mark.point
 		if not visible.grow(maxf(165, mark.radius)).has_point(point): continue
@@ -134,6 +165,24 @@ func draw(painter: CanvasItem, visible: Rect2) -> void:
 		var motion := 0.44 if reduced_motion else maxf(0.0, clock - float(mark.start) - float(mark.hold)) / maxf(.01, float(mark.life) - float(mark.hold))
 		var brightness := .62 if reduced_flash else 1.0
 		match mark.kind:
+			"dash":
+				if reduced_motion: continue
+				var pose: Dictionary = mark.pose
+				if not pose.is_empty():
+					var texture: Texture2D = pose.texture
+					var dimensions := texture.get_size()
+					painter.draw_set_transform(origin + (point + Vector2(pose.offset)) * scale, 0, Vector2(pose.fit) * scale)
+					painter.draw_texture_rect(texture, Rect2(Vector2(pose.sprite_offset) - dimensions * .5, dimensions), false,
+						Color("a8d4ec", fade * .25 * brightness))
+					painter.draw_set_transform(origin, 0, Vector2.ONE * scale)
+				var direction: Vector2 = mark.direction
+				for i in 3:
+					var tip := point + Vector2(0, -18 - i * 11)
+					painter.draw_line(tip - direction * (32 + i * 7), tip, Color("bddeed", fade * .44 * brightness), 2, true)
+			"perfect_dodge":
+				ACTION_EFFECTS.dodge(painter, point, mark.direction, motion, fade * brightness)
+			"intro_strike":
+				ACTION_EFFECTS.intro(painter, point, mark.direction, mark.radius, mark.intro_kind, motion, fade * brightness)
 			"break":
 				var color := Color("ffdcb0" if reduced_flash else "eed2ff", fade * brightness)
 				var radius := lerpf(44, 112, motion)
@@ -181,3 +230,4 @@ func draw(painter: CanvasItem, visible: Rect2) -> void:
 func clear() -> void:
 	hits.clear()
 	marks.clear()
+	dash_stamp = -INF

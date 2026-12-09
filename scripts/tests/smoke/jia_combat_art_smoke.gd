@@ -131,15 +131,22 @@ func run() -> void:
 	view.canvas.refresh(true)
 	expect(actor.weapon == "spear" and actor.sprite.animation == &"spear-run", "equipped spear changes held weapon and locomotion")
 	b.current().cooldowns.clear()
+	b.current().combo_remaining = 0.0
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
 	expect(actor.sprite.animation == &"spear-attack", "spear attack uses distinct authored pose")
 	var thrust: Dictionary = b.effects.back()
-	expect(thrust.narrow and thrust.radius == 180, "spear trail retains actual narrow reach")
+	expect(thrust.combo_step == 1 and thrust.narrow and thrust.radius == 180, "opening spear trail retains its narrow reach")
 	b.set_paused(true)
 	view.canvas.refresh(false)
 	await capture("spear-attack-paused")
 	b.set_paused(false)
+	for _swing in 2:
+		b.current().cooldowns.JIA_basic = 0.0
+		b.tick(0,Vector2.ZERO)
+	var finisher: Dictionary = b.effects.back()
+	expect(finisher.combo_step == 3 and not finisher.narrow and is_equal_approx(finisher.radius, 180 * 1.18),
+		"spear finisher sends a broader trail with the extended reach")
 	b.current().cooldowns.clear()
 	b.request_skill(1)
 	b.tick(0,Vector2.ZERO)

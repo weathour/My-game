@@ -14,6 +14,7 @@ static func build(data: Dictionary, characters: Dictionary, id: String) -> Dicti
 	model.overview = str(character_info.get("overview", ""))
 	model.tags = character_info.get("tags", []).duplicate()
 	model.basic_info = INFO.describe(model.basic, "basic", id)
+	model.intro_info = INFO.describe(model.intro, "intro", id)
 	model.automatic_info = []
 	for ability in model.automatic: model.automatic_info.append(INFO.describe(ability, "automatic", id))
 	model.manual_info = []

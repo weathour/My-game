@@ -22,6 +22,7 @@ func advance(delta: float, paused: bool, reduced_motion: bool, reduced_flash: bo
 
 func consume(events: Array, audio: Node, actor_pose: Dictionary, visible: Rect2) -> void:
 	var metal_count := 0
+	var has_intro := events.any(func(event): return event.get("kind", "") == "intro_strike")
 	for event: Dictionary in events:
 		var kind := str(event.get("kind", ""))
 		var point: Vector2 = event.get("position", Vector2.ZERO)
@@ -32,7 +33,7 @@ func consume(events: Array, audio: Node, actor_pose: Dictionary, visible: Rect2)
 				var data := event.duplicate()
 				data.merge(actor_pose)
 				_add("switch", data, .12)
-				_cue(audio, "weapon_entry", point, "player_skill", 3)
+				if not has_intro: _cue(audio, "weapon_entry", point, "player_skill", 3)
 			"barrier_block", "projectile_cleared":
 				if source == "M03" and (kind == "barrier_block" or not str(event.get("barrier_key", "")).is_empty()):
 					if metal_count >= 5: continue

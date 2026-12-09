@@ -7,6 +7,11 @@ const IDS := ["JIA", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "F0
 const INITIAL_POOL := ["N01", "N04", "N07", "N13", "N16", "N17"]
 const OWNED_CAPS := {"hp":180.0, "mp":100.0, "attack":15.0, "armor":20.0, "speed":0.35, "move":35.0, "regen":1.2, "supply_hp":0.3, "supply_mp":0.3}
 const GROWTH := {"hp":16.0, "mp":5.0, "attack":3.0, "armor":0.5}
+const INTRO_COOLDOWN := 4.0
+const COMBO_FINISHER_REACH := 1.18
+const COMBO_FINISHER_DAMAGE := 1.35
+const COMBO_QUICK_INTERVAL := 0.9
+const COMBO_HEAVY_INTERVAL := 1.2
 const STAT_LABELS := {"hp":"生命上限", "mp":"魔法上限", "attack":"攻击", "armor":"防御", "speed":"每秒普攻次数", "move":"移速", "regen":"每秒回魔", "supply_hp":"补给回血比例", "supply_mp":"补给回魔比例"}
 const EQUIPMENT := [
 	{"id":"plain_blade", "name":"旧铁刀", "slot":"weapon", "effect":"主角普攻：近身横斩", "detail":"宽幅横扫；辅助保留自己的攻击形态。", "mark":"刀"},
@@ -46,7 +51,16 @@ static func _build() -> void:
 		for spec in kit.manual: manuals.append(_skill(spec))
 		for spec in kit.automatic: automatic.append(_skill(spec))
 		var support: Resource = _skill(kit.support) if not kit.support.is_empty() else null
+		var intro: Resource
+		if kit.has("intro"):
+			var spec := {"id":id + "_intro", "cooldown":INTRO_COOLDOWN, "mana_cost":0.0, "unlock_level":1,
+				"mechanic":"", "target_scope":"self", "slow":0.0, "duration":0.0, "magic":false}
+			spec.merge(kit.intro, true)
+			spec.params = spec.params.duplicate(true)
+			spec.params.requires_target = false
+			intro = _skill(spec)
 		var item := {"name":kit.name, "entry_level":kit.entry_level, "base":kit.base.duplicate(true), "basic":_skill(kit.basic), "manual":manuals, "automatic":automatic, "support":support,
+			"intro":intro, "basic_hit_mp":float(kit.get("basic_hit_mp", 0)),
 			"owned":kit.owned.duplicate(true), "trait":kit.trait, "trait_params":kit.trait_params.duplicate(true), "back_text":"", "owned_text":""}
 		item.owned_text = _owned_description(item.owned)
 		item.back_text = _back_description(item)
@@ -96,7 +110,7 @@ static func basic(id: String, equipment: Dictionary) -> Resource:
 	definition(id)
 	if id == "JIA" and equipment.get("weapon", "") == "long_spear":
 		if _spear_basic == null:
-			_spear_basic = A.make("JIA_basic", "突刺", A.Kind.THRUST, 1.15, 180, 1.0 / 1.45)
+			_spear_basic = A.make("JIA_basic", "突刺", A.Kind.THRUST, 1.15, 180, 1.0 / definition(id).base.speed)
 			_spear_basic.knockback = 112.0
 			_spear_basic.poise_damage = 6.0
 		return _spear_basic
@@ -209,4 +223,4 @@ static func character_details(id: String, level: int, bonuses: Dictionary = {}, 
 	var automatic: Array = []
 	for ability in def.manual: manuals.append(_ability_view(ability,level,stats.attack))
 	for ability in def.automatic: automatic.append(_ability_view(ability,level,stats.attack))
-	return {"id":id,"name":def.name,"entry_level":entry_level(id),"level":level,"stats":stats,"base_stats":def.base.duplicate(true),"growth":growth(id),"basic":_ability_view(basic(id,equipment),level,stats.attack,stats.speed),"automatic":automatic,"manual":manuals,"support":_ability_view(def.support,level,stats.attack),"trait":def.trait,"trait_params":def.trait_params.duplicate(true),"trait_description":trait_description(id),"back_text":def.back_text,"owned_text":def.owned_text,"owned":def.owned.duplicate(true)}
+	return {"id":id,"name":def.name,"entry_level":entry_level(id),"level":level,"stats":stats,"base_stats":def.base.duplicate(true),"growth":growth(id),"basic":_ability_view(basic(id,equipment),level,stats.attack,stats.speed),"automatic":automatic,"manual":manuals,"intro":_ability_view(def.intro,level,stats.attack),"support":_ability_view(def.support,level,stats.attack),"trait":def.trait,"trait_params":def.trait_params.duplicate(true),"trait_description":trait_description(id),"back_text":def.back_text,"owned_text":def.owned_text,"owned":def.owned.duplicate(true)}

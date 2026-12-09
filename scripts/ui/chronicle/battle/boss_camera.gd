@@ -4,9 +4,11 @@ const SPACE := preload("res://scripts/battle/battle_space.gd")
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const GEOMETRY := preload("res://scripts/battle/enemy_geometry.gd")
 const THREATS := preload("res://scripts/ui/chronicle/presentation/enemy_threat_view.gd")
+const IMPACTS := preload("res://scripts/ui/chronicle/battle/battle_impacts.gd")
 const MIN_ZOOM := .60
 const MAX_ZOOM := 1.0
 const MAX_OWNER_HOPS := 8
+const IMPACT_DURATION := .135
 var center := Vector2.ZERO
 var zoom := 1.0
 var scale := 1.0
@@ -23,6 +25,9 @@ var initialized := false
 var clock := 0.0
 var trauma := 0.0
 var shake := Vector2.ZERO
+var impact_direction := Vector2.ZERO
+var impact_pixels := 0.0
+var impact_clock := 0.0
 var mode := "follow"
 var terminal_point := Vector2.ZERO
 var terminal_remaining := 0.0
@@ -51,6 +56,8 @@ func reset() -> void:
 	zoom = MAX_ZOOM
 	trauma = 0.0
 	shake = Vector2.ZERO
+	impact_pixels = 0.0
+	impact_clock = 0.0
 	safe_route.clear()
 	escape_valid = false
 	escape_needed = false
@@ -68,7 +75,13 @@ func reset() -> void:
 	_escape_result.clear()
 
 func consume(events: Array) -> void:
+	var strongest := 0.0
+	var direction := Vector2.ZERO
 	for event in events:
+		var pixels := IMPACTS.shake_strength(event)
+		if pixels > strongest:
+			strongest = pixels
+			direction = event.get("direction", Vector2.UP)
 		match str(event.get("kind", "")):
 			"boss_impact":
 				# Sustained firing must not shake the view while threading bullet gaps.
@@ -78,12 +91,21 @@ func consume(events: Array) -> void:
 				trauma = maxf(trauma, .68)
 				terminal_point = event.get("position", Vector2.ZERO)
 				terminal_remaining = .48
+	if strongest > 0:
+		impact_direction = Vector2.UP if direction.is_zero_approx() else direction.normalized()
+		impact_pixels = strongest
+		# Start decay when the next projection can actually display the impulse.
+		impact_clock = INF
 
 func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motion: bool, top: float = 82.0, bottom: float = 150.0) -> void:
 	if dimensions.x <= 1 or dimensions.y <= 1: return
 	var base_scale := minf(dimensions.x / 1280.0, dimensions.y / 720.0)
 	var next_safe_screen := Rect2(Vector2(32 * base_scale, top), Vector2(dimensions.x - 64 * base_scale, maxf(160 * base_scale, dimensions.y - top - bottom)))
 	var layout_changed := dimensions != framed_dimensions or next_safe_screen != framed_safe_screen or hud_obstacles != framed_hud_obstacles
+	if reduced_motion:
+		impact_pixels = 0.0
+		shake = Vector2.ZERO
+		origin = base_origin
 	if battle.paused and initialized and not layout_changed: return
 	arena_bounds = battle.arena_bounds
 	route_solids = battle.solid_obstacles
@@ -91,6 +113,7 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 	# A paused resize is a projection update, never a presentation-time tick.
 	var step_delta := 0.0 if paused_reframe else maxf(0, delta)
 	clock += step_delta
+	if not paused_reframe and impact_clock == INF: impact_clock = clock
 	terminal_remaining = maxf(0, terminal_remaining - step_delta)
 	trauma = maxf(0, trauma - step_delta * 2.6)
 	# Preserve the approved 32.4px body floor (72 world px * .45 screen scale).
@@ -238,7 +261,11 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 	base_origin = base_origin.round()
 	bounds = Rect2(-base_origin / scale, dimensions / scale)
 	if not paused_reframe:
-		shake = Vector2.ZERO if reduced_motion else Vector2(sin(clock * 87) + sin(clock * 43 + 1.2) * .4, sin(clock * 71 + 2.1)) * trauma * trauma * 5 * base_scale
+		if not reduced_motion:
+			var rumble := Vector2(sin(clock * 87) + sin(clock * 43 + 1.2) * .4, sin(clock * 71 + 2.1)) * trauma * trauma * 5
+			var age := clampf((clock - impact_clock) / IMPACT_DURATION, 0, 1)
+			var impulse := impact_direction * impact_pixels * cos(age * TAU) * pow(1 - age, 2)
+			shake = (rumble + impulse).limit_length(6.0) * base_scale
 	origin = base_origin + shake.round()
 	framed_dimensions = dimensions
 	framed_safe_screen = safe_screen

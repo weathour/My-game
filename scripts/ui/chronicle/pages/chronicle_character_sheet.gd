@@ -293,6 +293,7 @@ func _build_abilities() -> void:
 	for index in model.automatic.size(): _ability(model.automatic[index],model.automatic_info[index],"常规自动","automatic_%d" % index)
 	for index in model.manual.size(): _ability(model.manual[index],model.manual_info[index],"J" if index == 0 else "K","manual_%d" % index)
 	if model.manual.size() < 2: _words("K · " + _ui("not_equipped","未配备"),"character_ability_manual_1",T.MUTED,14)
+	_ability(model.intro,model.intro_info,_ui("switch_intro","切人登场技"),"intro")
 	if not model.trait_info.is_empty():
 		_section(_ui("mechanics","额外机制"))
 		var trait_block := T.column(content)

@@ -51,7 +51,7 @@ func run() -> void:
 
 func check_coverage() -> void:
 	var copy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(INFO.COPY_PATH))
-	expect(copy.get("schema_version")==1 and copy.characters.size()==38 and copy.abilities.size()==138,"38 playstyles and137 abilities plus explicit spear variant")
+	expect(copy.get("schema_version")==1 and copy.characters.size()==38 and copy.abilities.size()==144,"38 playstyles, 137 original abilities, six intros and explicit spear variant")
 	for path in [
 		"res://scripts/ui/chronicle/battle/battle_skill_tooltip.gd",
 		"res://scripts/ui/chronicle/battle/battle_skill_inspector.gd",
@@ -59,6 +59,7 @@ func check_coverage() -> void:
 		var script := load(path) as Script
 		expect(script != null and script.can_instantiate(), "shipped skill inspection module loads " + path.get_file())
 	var ability_ids := {};var manual_count := 0;var no_k := 0;var support_count := 0;var auto_count := 0;var trait_count := 0
+	var intro_count := 0
 	for id in C.IDS:
 		var info := INFO.character(id)
 		expect(not info.overview.strip_edges().is_empty() and not info.tags.is_empty(),"complete overview/tags "+id)
@@ -70,6 +71,7 @@ func check_coverage() -> void:
 		for index in kit.manual.size():entries.append(["manual_j" if index==0 else "manual_k",kit.manual[index]]);manual_count+=1
 		if kit.manual.size()==1:no_k+=1
 		if not kit.support.is_empty():entries.append(["support",kit.support]);support_count+=1
+		if not kit.intro.is_empty():entries.append(["intro",kit.intro]);intro_count+=1
 		for entry in entries:
 			var view: Dictionary = entry[1];var before := view.duplicate(true);var model := INFO.describe(view,entry[0],id)
 			expect(not ability_ids.has(view.id),"ability belongs to exactly one character/slot "+view.id);ability_ids[view.id]=true
@@ -81,7 +83,7 @@ func check_coverage() -> void:
 		if not str(kit.trait).is_empty():
 			trait_count+=1;expect(not trait_info.summary.is_empty() and not trait_info.facts.is_empty() and not trait_info.conditions.is_empty() and not trait_info.details.is_empty(),"configured trait boundaries complete "+id)
 		else:expect(trait_info.summary.is_empty() and trait_info.facts.is_empty(),"no fabricated trait "+id)
-	expect(ability_ids.size()==137 and manual_count==61 and no_k==15 and support_count==37 and auto_count==1 and trait_count==10 and C.definition("F03").trait == "rescue",
+	expect(ability_ids.size()==143 and intro_count==6 and manual_count==61 and no_k==15 and support_count==37 and auto_count==1 and trait_count==10 and C.definition("F03").trait == "rescue",
 		"roster slot counts stay stable and the physician adds one emergency trait")
 	var spear := C.character_details("JIA",10,{}, {"weapon":"long_spear"})
 	expect(spear.basic.kind=="THRUST" and INFO.describe(spear.basic,"basic","JIA").summary==copy.abilities["JIA_basic:THRUST"].summary,"Jia spear uses explicit variant explanation")
@@ -141,11 +143,12 @@ func check_availability_and_readonly() -> void:
 	b.current().dead=false;b.current().level=10
 	b.mechanics.last_payer="F11"
 	var discounted := INFO.manual_model(b,"JIA",0)
-	expect(is_equal_approx(discounted.cost,14.3) and discounted.nominal_cost==22,"actual35percent relay discount14.3 separate from nominal22")
-	b.characters.F10.dead=true;expect(INFO.manual_model(b,"JIA",0).cost==22,"dead provider cannot grant discount")
+	var nominal: float = C.definition("JIA").manual[0].mana_cost
+	expect(is_equal_approx(discounted.cost, .65 * nominal) and discounted.nominal_cost == nominal, "actual relay discount stays separate from nominal cost")
+	b.characters.F10.dead=true;expect(INFO.manual_model(b,"JIA",0).cost==nominal,"dead provider cannot grant discount")
 	b.characters.F10.dead=false
 	b.equipment.weapon="long_spear";expect(INFO.runtime_view(b,"JIA","basic").kind=="THRUST","equipment changes real basic projection")
-	b.mechanics.states.JIA.windows.rally={"speed_multiplier":.25};expect(is_equal_approx(INFO.runtime_view(b,"JIA","basic").cooldown,1.0/b.current().stats.speed/1.25),"active rally changes actual basic interval")
+	b.mechanics.states.JIA.windows.rally={"speed_multiplier":.25};expect(is_equal_approx(INFO.runtime_view(b,"JIA","basic").cooldown,.9/b.current().stats.speed/1.25),"active rally changes the first combo interval")
 	b._finish("failed");before=snapshot(b)
 	expect(INFO.manual_model(b,"JIA",0).state=="ended" and snapshot(b)==before,"terminal cleared mechanics safely query without reactivation")
 	var single := fixture(["JIA","N07"]);single.characters.N07.dead=true

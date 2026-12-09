@@ -13,6 +13,7 @@ static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary
 	var barriers: Array = world.get("barriers", [])
 	var bounds: Rect2 = world.get("bounds", SPACE.BOUNDS)
 	var solids: Dictionary = world.get("solids", {})
+	var actor_path: Array = world.get("actor_path", [])
 	var grid: RefCounted=world.get("spatial")
 	if grid==null: grid=SPATIAL.new();grid.rebuild(enemies)
 	var hostile_count:=0
@@ -46,7 +47,7 @@ static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary
 			else: used.melee+=1
 	used.major=major_groups.size()
 	PATTERNS.advance(pending,enemies,HURTBOX.center(actor),delta,result)
-	_update_hazards(hazards, enemies, actor, delta, result)
+	_update_hazards(hazards, enemies, actor, delta, result, actor_path)
 	for enemy in enemies:
 		if enemy.dead: continue
 		enemy.age += delta
@@ -87,13 +88,15 @@ static func step(enemies: Array, actor: Vector2, delta: float, world: Dictionary
 				if not escort.dead and escort.parent_id == enemy.id and escort.definition_id == "D01" and escort.position.distance_to(enemy.position) <= 220:
 					enemy.protection_remaining = 5; enemy.rule_cooldown = 8; break
 		if enemy.active_remaining > 0:
-			_advance_charge(enemy, actor, delta, enemies, result, world.get("actor_previous", actor), barriers, solids)
+			_advance_charge(enemy, actor, delta, enemies, result, world.get("actor_previous", actor), barriers, solids, actor_path)
 			continue
 		# A committed warning never follows the controlled actor.
 		if enemy.windup > 0:
+			var release_time := clampf(enemy.windup / delta, 0, 1) if delta > 0 else 1.0
 			enemy.windup = maxf(0, enemy.windup - delta)
 			if not enemy.telegraph.is_empty(): enemy.telegraph.remaining = enemy.windup
-			if enemy.windup <= 0: _release(enemy, actor, enemies, hazards, result, config, pending, solids)
+			if enemy.windup <= 0:
+				_release(enemy, HURTBOX.path_position(actor_path, release_time, actor), enemies, hazards, result, config, pending, solids, release_time)
 			continue
 		enemy.cooldown = maxf(0, enemy.cooldown - delta)
 		if enemy.cooldown > 0:
@@ -246,7 +249,7 @@ static func _initialize(enemy: RefCounted, enemies: Array, result: Dictionary, c
 	if enemy.elite_rule_id == "L03" and _derivative_room(enemies, result, config) > 0: result.spawns.append({"definition_id":"D01", "position":enemy.position + Vector2(75, 0), "parent_id":enemy.id})
 	if enemy.definition_id == "B10": result.spawns.append({"definition_id":"B10_R", "position":enemy.position + Vector2(0, 150), "parent_id":enemy.id, "hp_owner_id":enemy.id})
 
-static func _release(enemy: RefCounted, actor: Vector2, enemies: Array, hazards: Array, result: Dictionary, config: Dictionary, pending: Array = [], solids: Dictionary = {}) -> void:
+static func _release(enemy: RefCounted, actor: Vector2, enemies: Array, hazards: Array, result: Dictionary, config: Dictionary, pending: Array = [], solids: Dictionary = {}, contact_fraction: float = 1.0) -> void:
 	var action: Dictionary = enemy.current_action
 	if action.is_empty() or enemy.telegraph.is_empty():
 		result.configuration_errors.append("Enemy %s released without an authored action and warning" % enemy.definition_id)
@@ -288,7 +291,7 @@ static func _release(enemy: RefCounted, actor: Vector2, enemies: Array, hazards:
 			for child in enemies:
 				if not child.dead and child.parent_id == enemy.id and child.definition_id == "D03": anchors += 1
 			geometry.shape = "ring_gap" # The opening was frozen at warning admission.
-			if GEOMETRY.contains_actor(geometry, actor): _record_hit(result, geometry)
+			if GEOMETRY.contains_actor(geometry, actor): _record_hit(result, geometry, contact_fraction)
 		"pot":
 			for i in range(hazards.size() - 1, -1, -1):
 				if hazards[i].owner_id == enemy.id and str(hazards[i].get("kind", "")) == "pot": hazards.remove_at(i)
@@ -299,7 +302,7 @@ static func _release(enemy: RefCounted, actor: Vector2, enemies: Array, hazards:
 			enemy.params.collaboration_index = int(enemy.params.get("collaboration_index", 0)) + 1
 			result.events.append({"kind":"collaboration", "id":enemy.id, "visual_id":visual, "origin":geometry.origin, "duration":1.6})
 			if visual == "M03_WAR":
-				if GEOMETRY.contains_actor(geometry, actor): _record_hit(result, geometry)
+				if GEOMETRY.contains_actor(geometry, actor): _record_hit(result, geometry, contact_fraction)
 			else:
 				var array_tell: Dictionary = geometry.duplicate(true)
 				array_tell.phase = "tell"; array_tell.warning_policy="area";array_tell.projectile_only=false;array_tell.kind = "collaboration_array"; array_tell.remaining = 0.9; array_tell.total = 0.9
@@ -311,7 +314,7 @@ static func _release(enemy: RefCounted, actor: Vector2, enemies: Array, hazards:
 				enemy.active_remaining = enemy.active_total; enemy.active_hit = false
 				geometry.remaining = enemy.active_total; geometry.total = enemy.active_total
 				enemy.telegraph = geometry; enemy.state = "active"
-			elif GEOMETRY.contains_actor(geometry, actor): _record_hit(result, geometry)
+			elif GEOMETRY.contains_actor(geometry, actor): _record_hit(result, geometry, contact_fraction)
 			if kind == "hook":
 				geometry.kind = "slow_strip"; geometry.remaining = minf(2, float(action.get("duration", 1.5))); geometry.total = geometry.remaining; geometry.until = 0.0; geometry.interval = 0.3; geometry.slow = float(action.get("slow", 0.25)); geometry.phase = "active"
 				hazards.append(geometry)
@@ -360,17 +363,20 @@ static func _summon(enemy: RefCounted, action: Dictionary, enemies: Array, resul
 		result.spawns.append({"definition_id":spawn_id, "position":SPACE.clamp_point(enemy.position + Vector2.RIGHT.rotated((enemy.spawned_total + i) * 2.4) * 70, Vector2(30, 30)), "parent_id":enemy.id})
 		enemy.spawned_total += 1
 
-static func _update_hazards(hazards: Array, enemies: Array, actor: Vector2, delta: float, result: Dictionary) -> void:
+static func _update_hazards(hazards: Array, enemies: Array, actor: Vector2, delta: float, result: Dictionary, actor_path: Array) -> void:
 	var active_owners: Dictionary={}
 	for source in enemies:
 		if not source.dead: active_owners[source.id]=true
 	for i in range(hazards.size() - 1, -1, -1):
 		var hazard: Dictionary = hazards[i]
 		if not active_owners.has(int(hazard.owner_id)): hazards.remove_at(i);continue
+		var due := float(hazard.remaining) if hazard.phase == "tell" else float(hazard.until)
+		var fraction := clampf(due / delta, 0, 1) if delta > 0 else 1.0
+		var actor_point := HURTBOX.path_position(actor_path, fraction, actor)
 		hazard.remaining -= delta
 		if hazard.phase == "tell":
 			if hazard.remaining <= 0:
-				if str(hazard.get("kind",""))!="pot_marker" and GEOMETRY.contains_actor(hazard,actor): _record_hit(result,hazard)
+				if str(hazard.get("kind",""))!="pot_marker" and GEOMETRY.contains_actor(hazard,actor_point): _record_hit(result,hazard,fraction,"area")
 				var released_geometry: Dictionary = hazard.duplicate(true)
 				released_geometry.phase = "active"
 				result.events.append({"kind":"enemy_hazard_release", "id":int(hazard.owner_id), "enemy_id":int(hazard.owner_id), "definition_id":str(hazard.get("sound_definition_id","")), "form_index":int(hazard.get("sound_form_index",0)), "move_id":str(hazard.get("move_id","")), "position":hazard.origin, "major":bool(hazard.get("sound_major",false)), "action_serial":int(hazard.get("action_serial", 0)), "geometry":released_geometry})
@@ -380,9 +386,9 @@ static func _update_hazards(hazards: Array, enemies: Array, actor: Vector2, delt
 		else:
 			hazard.until -= delta
 			if hazard.until <= 0 and hazard.remaining > 0:
-				if GEOMETRY.contains_actor(hazard, actor):
+				if GEOMETRY.contains_actor(hazard, actor_point):
 					if str(hazard.get("kind", "")) == "slow_strip": result.events.append({"kind":"enemy_slow", "duration":0.4, "slow":float(hazard.get("slow", 0.25))})
-					else: _record_hit(result, hazard)
+					else: _record_hit(result, hazard, fraction, "area")
 				hazard.until += hazard.interval
 			if hazard.remaining <= 0: hazards.remove_at(i)
 
@@ -414,7 +420,7 @@ static func _shared_recovery(enemy: RefCounted, enemies: Array) -> void:
 			body.cooldown = enemy.cooldown
 			body.state = "recovery"
 
-static func _advance_charge(enemy: RefCounted, actor: Vector2, delta: float, enemies: Array, result: Dictionary, actor_previous: Vector2, barriers: Array, solids: Dictionary = {}) -> void:
+static func _advance_charge(enemy: RefCounted, actor: Vector2, delta: float, enemies: Array, result: Dictionary, actor_previous: Vector2, barriers: Array, solids: Dictionary = {}, actor_path: Array = []) -> void:
 	var g: Dictionary = enemy.telegraph
 	var travel: Vector2 = g.direction * float(g.length)
 	var start: Vector2 = g.origin + travel * (1 - enemy.active_remaining / enemy.active_total)
@@ -437,9 +443,13 @@ static func _advance_charge(enemy: RefCounted, actor: Vector2, delta: float, ene
 			if _is_pillar(solid) and not SPACE.solid_entry(start, enemy.position, enemy.radius, solid, true).is_empty():
 				result.broken_pillars.append(key)
 	g.remaining = enemy.active_remaining
-	var actor_end := actor if contact.is_empty() else actor_previous.lerp(actor, contact.fraction)
-	if not enemy.active_hit and HURTBOX.contains_swept(start, swept_end, float(g.half_width), actor_previous, actor_end):
-		_record_hit(result, g); enemy.active_hit = true
+	if not enemy.active_hit:
+		var until := float(contact.get("fraction", 1.0))
+		var actor_end := actor_previous.lerp(actor, until)
+		var contact_time := HURTBOX.sweep_time(start, swept_end, float(g.half_width), actor_previous, actor_end, actor_path, until)
+		if contact_time < INF:
+			_record_hit(result, g, contact_time, "melee")
+			enemy.active_hit = true
 	if not contact.is_empty(): enemy.interrupt_action()
 	if enemy.active_remaining <= 0:
 		enemy.telegraph = {}; enemy.state = "recovery"
@@ -471,9 +481,11 @@ static func phase_event(enemy: RefCounted) -> Dictionary:
 	return {"kind":"boss_phase", "id":enemy.id, "enemy_id":enemy.id, "position":enemy.position, "phase":enemy.form_index,
 		"form_index":enemy.form_index, "definition_id":enemy.definition_id, "form_count":enemy.form_count, "form_name":enemy.form_name, "transition_remaining":enemy.transition_remaining}
 
-static func _record_hit(result: Dictionary, geometry: Dictionary) -> void:
+static func _record_hit(result: Dictionary, geometry: Dictionary, contact_fraction: float = 1.0, threat_kind: String = "") -> void:
+	if threat_kind.is_empty(): threat_kind = "melee" if geometry.get("shape", "") in ["line", "sector"] else "area"
 	result.hits.append(float(geometry.damage))
-	result.hit_sources.append({"enemy_id":int(geometry.get("owner_id", 0)), "attack":str(geometry.get("move_id", geometry.get("action_id", ""))), "move_id":str(geometry.get("move_id", "")), "definition_id":str(geometry.get("sound_definition_id","")), "form_index":int(geometry.get("sound_form_index",0)), "action_serial":int(geometry.get("action_serial",0)), "position":geometry.get("origin", Vector2.ZERO)})
+	result.hit_sources.append({"enemy_id":int(geometry.get("owner_id", 0)), "attack":str(geometry.get("move_id", geometry.get("action_id", ""))), "move_id":str(geometry.get("move_id", "")), "definition_id":str(geometry.get("sound_definition_id","")), "form_index":int(geometry.get("sound_form_index",0)), "action_serial":int(geometry.get("action_serial",0)), "position":geometry.get("origin", Vector2.ZERO),
+		"threat_kind":threat_kind, "contact_fraction":contact_fraction})
 
 static func sound_event(kind: String, enemy: RefCounted, geometry: Dictionary) -> Dictionary:
 	return {"kind":kind,"id":enemy.id,"enemy_id":enemy.id,"definition_id":enemy.definition_id,"form_index":enemy.form_index,"rank":enemy.rank,"position":geometry.get("origin",enemy.position),"move_id":str(geometry.get("move_id",enemy.current_action.get("id",""))),"action_serial":enemy.action_serial,"major":bool(enemy.current_action.get("major",false)),"geometry":geometry.duplicate(true)}

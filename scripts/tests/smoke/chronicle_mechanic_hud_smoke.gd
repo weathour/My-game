@@ -193,7 +193,9 @@ func check_actual_support() -> void:
 	var blocked := {}
 	b.mechanics.receive_hit(jia, 20, b.equipment, blocked)
 	expect(float(blocked.shield_absorbed) > 3 and view.hud.support_text.F10.inline == "支援累计 加盾 3", "shield total is the amount actually granted, independent of absorption")
-	await layouts("actual-refund-and-shield", {}, {"F04":{SETTINGS.HUD_LAYOUT_SIMPLE:"累计 回魔3 伤害25", SETTINGS.HUD_LAYOUT_TEAM_BAND:"支援累计 回魔3 伤害25"}, "F10":"支援累计 加盾 3"})
+	var refund := roundi(float(C.definition("JIA").manual[0].mana_cost) * .4 / 3)
+	var details := "回魔%d 伤害25" % refund
+	await layouts("actual-refund-and-shield", {}, {"F04":{SETTINGS.HUD_LAYOUT_SIMPLE:"累计 " + details, SETTINGS.HUD_LAYOUT_TEAM_BAND:"支援累计 " + details}, "F10":"支援累计 加盾 3"})
 	jia.stats.mp = 30000.0
 	b.mechanics.refunds.append({"owner":"F04", "payer":"JIA", "cast":1, "ability":"JIA_sweep", "balance":14000.0, "portion":14000.0, "interval":1.0, "until":0.1, "life":1.0})
 	b.characters.F04.stats.attack = 20000.0
@@ -236,7 +238,7 @@ func run() -> void:
 		view.hud.set_layout(key)
 		await refresh()
 		var words: String = view.hud.presentation.skills[0].state.text if key == SETTINGS.HUD_LAYOUT_SIMPLE else view.hud.presentation.rows[0].slots[2].label.text
-		expect(words.contains("14.3") and not words.contains("缺") and not words.contains("不足"), "HUD uses actual affordable relay price in " + key)
+		expect(words.contains(String.num(price, 1)) and not words.contains("缺") and not words.contains("不足"), "HUD uses actual affordable relay price in " + key)
 	b.characters.F04.dead = true
 	b.characters.F04.hp = 0
 	await layouts("fallen-refund", {"F04":"待返"})

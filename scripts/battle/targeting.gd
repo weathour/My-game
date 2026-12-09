@@ -34,16 +34,16 @@ static func cluster_anchor(enemies: Array, origin: Vector2, reach: float, radius
 			best_distance = distance
 	return best
 
-static func in_shape(enemies: Array, origin: Vector2, direction: Vector2, reach: float, narrow: bool, circle: bool) -> Array:
+static func in_shape(enemies: Array, origin: Vector2, direction: Vector2, reach: float, narrow: bool, circle: bool, cleave: bool = false) -> Array:
 	var result: Array = []
 	for enemy in enemies:
 		if enemy.dead or not enemy.targetable: continue
-		if matches_shape(enemy.position - origin, enemy.radius, direction, reach, narrow, circle):
+		if matches_shape(enemy.position - origin, enemy.radius, direction, reach, narrow, circle, cleave):
 			result.append(enemy)
 	return result
 
-static func matches_shape(offset: Vector2, radius: float, direction: Vector2, reach: float, narrow: bool, circle: bool) -> bool:
+static func matches_shape(offset: Vector2, radius: float, direction: Vector2, reach: float, narrow: bool, circle: bool, cleave: bool = false) -> bool:
 	if offset.length() > reach + radius: return false
-	if circle: return true
+	if circle or offset.is_zero_approx(): return true
 	if offset.dot(direction) < -radius: return false
-	return absf(offset.cross(direction)) < 22 + radius if narrow else offset.normalized().dot(direction) > 0.15
+	return absf(offset.cross(direction)) < (34 if cleave else 22) + radius if narrow else offset.normalized().dot(direction) > (0.0 if cleave else 0.15)
