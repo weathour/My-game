@@ -1,7 +1,7 @@
 extends Node
 ## Presentation clock and camera cues. BattleSession never waits for these beats.
-const THREATS := preload("res://scripts/ui/chronicle/presentation/enemy_threat_view.gd")
 const FONT := preload("res://scripts/ui/shared/ui_theme.gd")
+const SKILL_EFFECTS := preload("res://scripts/ui/chronicle/presentation/boss_skill_effects.gd")
 const INTRO_DURATION := 1.02
 const FINISH_DURATION := .35
 const PHASE_GAP := .40
@@ -11,6 +11,7 @@ const INTRO := {
 }
 var clock := 0.0
 var marks: Array[Dictionary] = []
+var skill_effects := SKILL_EFFECTS.new()
 var victory_remaining := 0.0
 var phase_remaining := 0.0
 var intro_remaining := 0.0
@@ -33,9 +34,10 @@ static func is_war_transition(event: Dictionary) -> bool:
 static func major_recovery(enemy: RefCounted) -> bool:
 	return enemy.state == "recovery" and enemy.cooldown > 0 and bool(enemy.current_action.get("major", false))
 
-func consume(events: Array) -> void:
+func consume(events: Array, poses: Dictionary = {}) -> void:
 	for event in events:
 		var kind := str(event.get("kind", ""))
+		skill_effects.consume(event, clock, poses.get(int(event.get("enemy_id", -1)), {}))
 		var point: Vector2 = event.get("position", Vector2.ZERO)
 		var duration := .24
 		var geometry: Dictionary = event.get("geometry", {})
@@ -51,8 +53,6 @@ func consume(events: Array) -> void:
 					duration = .95
 					phase_cue = {"at":clock + PHASE_GAP, "event":event.duplicate(true)}
 				phase_remaining = duration
-			"boss_impact":
-				if not THREATS.is_area_impact(geometry): continue
 			"boss_defeated":
 				marks.clear()
 				intro_remaining = 0
@@ -69,6 +69,7 @@ func advance(delta: float, is_paused: bool, outcome: String) -> Dictionary:
 	if paused: return {}
 	if outcome == "failed": clear(); return {}
 	clock += maxf(0, delta)
+	skill_effects.advance(clock)
 	intro_remaining = maxf(0, intro_remaining - delta)
 	victory_remaining = maxf(0, victory_remaining - delta)
 	phase_remaining = maxf(0, phase_remaining - delta)
@@ -82,6 +83,7 @@ func advance(delta: float, is_paused: bool, outcome: String) -> Dictionary:
 
 func clear() -> void:
 	marks.clear()
+	skill_effects.clear()
 	phase_cue.clear()
 	intro_remaining = 0
 	victory_remaining = 0
@@ -111,11 +113,6 @@ func draw(painter: Node2D, origin: Vector2, scale: float, reduced_motion: bool, 
 			var foot: Vector2 = source.position
 			painter.draw_arc(foot, source.radius + 11, 0, TAU, 32, Color("8d362f", alpha), 7, true)
 			painter.draw_arc(foot, source.radius + 11, 0, TAU, 32, color, 2.8, true)
-		elif mark.kind == "boss_impact":
-			var outline := THREATS.impact_outline(mark.geometry)
-			if outline.size() > 2:
-				outline.append(outline[0])
-				painter.draw_polyline(outline, color, 3 if reduced_flash else 5, true)
 		else:
 			var extent := 190.0 if mark.kind == "boss_phase" and war_form else 122.0
 			var radius := extent * .62 if reduced_motion else lerpf(36, extent, 1 - pow(1 - age, 3))

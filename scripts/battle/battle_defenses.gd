@@ -107,7 +107,7 @@ func intercept_time(battle: RefCounted, projectile: Dictionary, start: Vector2, 
 	return INF
 
 func _clearable(projectile: Dictionary) -> bool:
-	return bool(projectile.get("hostile", false)) and bool(projectile.get("clearable", true))
+	return bool(projectile.get("hostile", false)) and bool(projectile.get("clearable", true)) and not bool(projectile.get("dispelled", false))
 
 func _report_clear(battle: RefCounted, projectile: Dictionary, point: Vector2, context: Dictionary, barrier_key: String = "") -> void:
 	var velocity: Vector2 = projectile.velocity

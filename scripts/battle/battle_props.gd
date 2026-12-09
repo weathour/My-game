@@ -5,6 +5,9 @@ const TARGETS := preload("res://scripts/battle/targeting.gd")
 const A := preload("res://scripts/content/ability_definition.gd")
 const OIL_RADIUS := 154.0
 const GHOST_MP := 15.0
+const PLAGUE_RADIUS := 27.0
+const PLAGUE_HP := 155.0
+const PLAGUE_LIMIT := 2
 
 class Prop:
 	extends RefCounted
@@ -14,20 +17,27 @@ class Prop:
 	var position: Vector2
 	var radius: float
 	var hp: float
+	var owner_id := 0
 
 var items: Array[Prop] = []
 var rubble: Dictionary = {}
+var _next_id := -2
 
 func _init(config: Dictionary) -> void:
 	for descriptor: Dictionary in config.get("arena_props", []):
-		var prop := Prop.new()
-		prop.id = -2 - items.size()
-		prop.key = descriptor.id
-		prop.kind = descriptor.kind
-		prop.position = descriptor.position
-		prop.radius = descriptor.radius
-		prop.hp = descriptor.hp
-		items.append(prop)
+		_add(descriptor.id, descriptor.kind, descriptor.position, descriptor.radius, descriptor.hp)
+
+func _add(key: String, kind: String, point: Vector2, radius: float, hp: float) -> Prop:
+	var prop := Prop.new()
+	prop.id = _next_id
+	_next_id -= 1
+	prop.key = key
+	prop.kind = kind
+	prop.position = point
+	prop.radius = radius
+	prop.hp = hp
+	items.append(prop)
+	return prop
 
 func spawn_footprints() -> Dictionary:
 	var footprints := {}
@@ -36,10 +46,11 @@ func spawn_footprints() -> Dictionary:
 			footprints[prop.key] = {"a":prop.position, "b":prop.position, "radius":prop.radius}
 	return footprints
 
-func nearest(origin: Vector2, reach: float, melee: bool) -> RefCounted:
+func nearest(origin: Vector2, reach: float, melee: bool, kind: String = "") -> RefCounted:
 	var best: Prop
 	var distance := INF
 	for prop in items:
+		if not kind.is_empty() and prop.kind != kind: continue
 		var gap := prop.position.distance_squared_to(origin)
 		if prop.hp <= 0 or gap > pow(reach + (prop.radius if melee else 0.0), 2): continue
 		if gap < distance:
@@ -67,12 +78,15 @@ func projectile_contact(start: Vector2, finish: Vector2) -> Dictionary:
 
 func hit_prop(battle: RefCounted, prop: Prop, original: Dictionary) -> void:
 	if prop.hp <= 0: return
+	if prop.kind == "plague_lantern" and not original.get("direct", false): return
 	prop.hp = maxf(0, prop.hp - float(original.damage))
 	if prop.hp > 0: return
 	var fact := {"kind":"prop_break", "prop_id":prop.key, "prop_kind":prop.kind, "position":prop.position,
 		"radius":prop.radius, "source":original.source, "cast":original.cast, "time":battle.director.elapsed,
 		"direction":original.get("impact_direction", Vector2.ZERO)}
-	if prop.kind == "oil_jar":
+	if prop.kind == "plague_lantern":
+		battle.plague_backlash(prop.owner_id, prop.key, prop.position, original)
+	elif prop.kind == "oil_jar":
 		var context: Dictionary = battle.delivery_context(battle.mechanics.secondary(original))
 		context.merge({"damage":112.0, "knockback":465.0, "slow":0.0, "duration":0.0, "impact_origin":prop.position,
 			"damage_type":A.DamageType.MAGIC, "ability_kind":A.Kind.NOVA}, true)
@@ -88,6 +102,48 @@ func hit_prop(battle: RefCounted, prop: Prop, original: Dictionary) -> void:
 		fact.destination = battle.position
 	battle.add_presentation_fact(fact)
 
+func plague_sites(boss: RefCounted, actor: Vector2, bounds: Rect2, solids: Dictionary) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var approach: Vector2 = boss.position.direction_to(actor)
+	if approach.is_zero_approx(): approach = Vector2.DOWN
+	var occupied := solids.merged(spawn_footprints())
+	for side in [-1.0, 1.0]:
+		if points.size() >= PLAGUE_LIMIT - boss.plague_lanterns: break
+		var preferred: Vector2 = boss.position + approach * 112.0 + approach.orthogonal() * side * 186.0
+		for attempt in 25:
+			var radius := 0.0 if attempt == 0 else 68.0 + floorf((attempt - 1) / 8.0) * 67.0
+			var offset := Vector2.from_angle(attempt * TAU / 8.0) * radius
+			var point := SPACE.clamp_point(preferred + offset, Vector2.ONE * 72.0, bounds)
+			if point.distance_to(actor) < 74.0 or point.distance_to(boss.position) < 112.0: continue
+			if not SPACE.obstacle_contact(point, point, PLAGUE_RADIUS + 24.0, occupied, true).is_empty(): continue
+			points.append(point)
+			occupied["plague_site_%d" % points.size()] = {"a":point, "b":point, "radius":PLAGUE_RADIUS + 40.0}
+			break
+	return points
+
+func summon_plague_lanterns(boss: RefCounted, sites: Array, hazards: Array) -> void:
+	# Broken lanterns leave their scorch via the release event. Retire their
+	# targeting entries so repeated replenishment has a constant budget.
+	for index in range(items.size() - 1, -1, -1):
+		if items[index].kind == "plague_lantern" and items[index].hp <= 0: items.remove_at(index)
+	for point: Vector2 in sites:
+		if boss.plague_lanterns >= PLAGUE_LIMIT: break
+		var prop := _add("plague_%d_%d" % [boss.id, -_next_id], "plague_lantern", point, PLAGUE_RADIUS, PLAGUE_HP)
+		prop.owner_id = boss.id
+		boss.plague_lanterns += 1
+		var tether := {"kind":"plague_tether", "phase":"active", "shape":"line", "vfx":"plague_lantern",
+			"owner_id":boss.id, "action_serial":boss.action_serial, "prop_id":prop.key,
+			"sound_definition_id":boss.definition_id, "sound_form_index":boss.form_index,
+			"move_id":"plague_lanterns", "origin":boss.position, "anchor":point,
+			"direction":boss.position.direction_to(point), "length":boss.position.distance_to(point),
+			"half_width":13.0, "damage":boss.damage * .43, "arming":.48, "persistent":true,
+			"continuous":true, "until":0.0, "interval":.73, "remaining":1.0, "total":1.0}
+		hazards.append(tether)
+
+func remove_owner_lanterns(owner_id: int) -> void:
+	for index in range(items.size() - 1, -1, -1):
+		if items[index].owner_id == owner_id: items.remove_at(index)
+
 func shatter_pillar(battle: RefCounted, key: String) -> void:
 	var solid: Dictionary = battle.solid_obstacles.get(key, {})
 	if solid.get("kind", "") != "pillar": return
@@ -102,8 +158,10 @@ func presentation_states(solids: Dictionary) -> Array[Dictionary]:
 		var solid = solids[key]
 		if solid is Dictionary: states.append(solid)
 	for prop in items:
+		if prop.kind == "plague_lantern" and prop.hp <= 0: continue
 		states.append({"id":prop.key, "kind":prop.kind, "a":prop.position, "b":prop.position,
-			"radius":prop.radius, "broken":prop.hp <= 0})
+			"radius":prop.radius, "broken":prop.hp <= 0,
+			"health_ratio":prop.hp / PLAGUE_HP if prop.kind == "plague_lantern" else 1.0})
 	for key in rubble:
 		var piece: Dictionary = rubble[key].duplicate()
 		piece.broken = true

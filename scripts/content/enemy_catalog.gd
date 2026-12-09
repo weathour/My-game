@@ -2011,98 +2011,37 @@ const DEFINITIONS := {
 	"B12": {
 		"id": "B12",
 		"name": "瘟灯阵主·多手幡灯大巫",
-		"behavior_id": "F",
+		"behavior_id": "plague_witch",
 		"rank": "boss",
 		"visual_id": "B12",
 		"hp": 3600,
 		"damage": 65.56,
-		"speed": 42,
+		"speed": 48,
 		"radius": 40,
 		"xp": 30,
 		"body_height": 202,
 		"attacks": [
-			{
-				"id": "anchor",
-				"action": "anchor",
-				"shape": "ring_gap",
-				"range": 520,
-				"windup": 1.7,
-				"recovery": 0.952,
-				"damage_scale": 1.0,
-				"radius": 520,
-				"gap_angle": 0.0,
-				"gap_width": 1.65,
-				"spawn_id": "D03",
-				"spawn_count": 2,
-				"limit": 2,
-				"major": true,
-				"warning_policy": "area",
-				"inner_radius": 100,
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 40,
-					"speed": 175,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 3,
-					"burst_interval": 0.34,
-					"angle_step": 0.08,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.1,
-					"gap_angle_offset": 0.65
-				}
-			},
-			{
-				"id": "pulse",
-				"action": "pulse",
-				"shape": "ring_gap",
-				"range": 520,
-				"windup": 1.7,
-				"recovery": 1.344,
-				"damage_scale": 1.0,
-				"radius": 520,
-				"gap_angle": 0.0,
-				"gap_width": 1.65,
-				"major": true,
-				"warning_policy": "area",
-				"inner_radius": 100,
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 40,
-					"speed": 175,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 3,
-					"burst_interval": 0.34,
-					"angle_step": 0.08,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.1,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"plague_lanterns", "title":"招魂瘟灯阵", "action":"summon", "shape":"union",
+				"range":1100.0, "windup":1.05, "recovery":.72, "damage_scale":0.0,
+				"major":true, "vfx":"plague_lantern"},
+			{"id":"lantern_wall", "title":"鬼巷推灯墙", "action":"pulse", "shape":"union",
+				"range":1200.0, "windup":1.12, "recovery":1.17, "damage_scale":.71,
+				"major":true, "vfx":"lantern_wall"},
+			{"id":"soul_wisp", "title":"噬魂追踪妖火", "action":"fan", "shape":"disc",
+				"range":1050.0, "radius":68.0, "windup":.82, "recovery":1.54, "damage_scale":.64,
+				"major":true, "vfx":"soul_wisp", "warning_policy":"none",
+				"projectile_pattern":{"kind":"fan", "count":3, "spread":1.05, "speed":208.0, "life":3.7,
+					"hit_radius":9.0, "bullet_style":"soul_wisp", "bullet_color":"9ef4bc",
+					"homing_time":1.28, "turn_speed":1.62}}
 		],
-		"params": {
-			"role": "boss",
-			"command_limit": 3,
-			"spawn_limit": 4,
-			"anchor_limit": 2,
-			"max_poise": 140
-		},
+		"params": {"role":"boss", "max_poise":140, "lantern_reduction":.22},
 		"elite_rule_id": "",
-		"description": "多手鬼巫布下可攻击灯锚，改变周围安全通路。",
+		"description": "阵主用两盏瘟灯系出鬼火连线，每盏替他减伤 22%。他会错排推来两列灯墙，并放出三团追踪妖火。",
 		"counterplay": [
-			"破坏灯锚，扩大可移动空间。",
-			"穿过已有缺口，直接攻击阵主。"
+			"亲手击碎瘟灯，沿断线反噬阵主 9% 最大生命、削去 35% 最大架势，并熄灭附近妖火。",
+			"走两列灯墙的错位缺口，或瞬步穿过灯墙与连线。蕾娜可斩灭妖火，高顺可列盾拦截。"
 		],
-		"palette": [
-			"72694f",
-			"c5ad79",
-			"9a4838"
-		]
+		"palette": ["72694f", "c5ad79", "9a4838"]
 	},
 	"B13": {
 		"id": "B13",
@@ -2383,10 +2322,10 @@ const DEFINITIONS := {
 			"role": "boss"
 		},
 		"elite_rule_id": "",
-		"description": "吕布独自持戟迎战，以横扫、突进和落戟交替进攻。",
+		"description": "温侯吕布独守白门楼。人形执画戟连斩，庭柱震碎后化作四臂鬼神。",
 		"counterplay": [
-			"横移避开突进路线，离开落戟标记。",
-			"避过戟刃横扫，趁收势接近反击。"
+			"顺着连斩的节奏瞬步，避开钉地雷火和冲锋预警。",
+			"穿过火缝、避开残影，五戟齐爆后趁他力竭反击。"
 		],
 		"palette": [
 			"72694f",

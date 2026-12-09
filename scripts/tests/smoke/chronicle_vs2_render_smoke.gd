@@ -223,7 +223,7 @@ func courtyard() -> void:
 		and music.records.any(func(record): return record.get("stage") == "tell" and record.get("category") == "boss"),
 		"confirmed major tell carries the highlighted windup and priority cue")
 	await capture("courtyard-windup")
-	frame(ceili(boss.windup / DT) + 1)
+	for _beat in 3: frame(ceili(boss.windup / DT - .000001))
 	expect(boss.state == "recovery" and view.boss_poise_label.text == "收势", "released major move opens a readable recovery window")
 	boss.poise = 1
 	b.request_skill(0)

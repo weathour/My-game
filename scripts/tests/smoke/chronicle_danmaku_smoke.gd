@@ -68,12 +68,12 @@ func controlled_core() -> void:
 	for origin: Vector2 in [foot,core]:
 		enemy.current_action=marker_action;enemy.telegraph=marker.duplicate(true);enemy.telegraph.origin=origin
 		var out:={"hits":[],"hit_sources":[],"projectiles":[],"effects":[],"spawns":[],"events":[],"configuration_errors":[],"barrier_blocks":[]}
-		E._release(enemy,foot,[enemy],[],out,battle.director.config)
+		E._release(enemy, foot, [enemy], [], out, battle.director.config, [], {}, 1.0, battle.arena_bounds)
 		expect(out.hits.size()==(1 if origin==core else 0),"small warned area hits core rather than foot: "+str(origin==core))
 		enemy.position=origin-Vector2(60,0);enemy.active_total=.2;enemy.active_remaining=.2;enemy.active_hit=false
 		enemy.telegraph={"origin":enemy.position,"direction":Vector2.RIGHT,"length":120.0,"half_width":4.0,"damage":10.0}
 		out.hits.clear();out.hit_sources.clear()
-		E._advance_charge(enemy,foot,.2,[enemy],out,foot,[])
+		E._advance_charge(enemy, foot, .2, out, foot, [], {}, [])
 		expect(out.hits.size()==(1 if origin==core else 0),"moving charge agrees with the warned line at the core: "+str(origin==core))
 	battle._finish("failed")
 func spawning() -> void:
@@ -154,7 +154,7 @@ func actual_patterns() -> void:
 	boss.current_action=action;boss.action_serial=11;boss.telegraph=G.descriptor(boss,action,battle.position)
 	var out:={"hits":[],"hit_sources":[],"projectiles":[],"effects":[],"spawns":[],"events":[],"configuration_errors":[],"projectile_room":1200}
 	var pending: Array=[]
-	E._release(boss,battle.position,[boss],[],out,battle.director.config,pending)
+	E._release(boss, battle.position, [boss], [], out, battle.director.config, pending, {}, 1.0, battle.arena_bounds)
 	expect(out.projectiles.size()>20 and pending.size()==2,"real melee release can attach a delayed ring train")
 	var releases:=0
 	for event in out.events:

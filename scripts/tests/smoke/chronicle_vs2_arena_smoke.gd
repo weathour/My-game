@@ -4,6 +4,7 @@ const C := preload("res://scripts/content/combat_catalog.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const GEOMETRY := preload("res://scripts/battle/enemy_geometry.gd")
+const ENEMIES := preload("res://scripts/battle/enemy_system.gd")
 const DT := 1.0 / 60
 var checks := 0
 var failures := 0
@@ -282,7 +283,7 @@ func pillars() -> void:
 		and b.solid_obstacles.has(intact.id), "a human-form manual sweep can use a solid pillar as a wall-slam anchor")
 	expect(contacts.size() == 1 and contacts[0].damage > 0 and contacts[0].stun_remaining == 0 and boss.stagger_remaining == 0
 		and boss.windup > 0 and not boss.telegraph.is_empty(), "a pillar slam damages B18 without applying wall stun or canceling his windup")
-	boss.current_action = boss.actions[1]
+	boss.current_action = boss.actions[2]
 	boss.telegraph = GEOMETRY.descriptor(boss, boss.current_action, b.position, b.arena_bounds)
 	boss.windup = boss.telegraph.total
 	var charge_origin: Vector2 = boss.position
@@ -312,10 +313,10 @@ func pillars() -> void:
 		b.solid_obstacles[pillar.id] = pillar
 		b.props.rubble.erase(pillar.id)
 		boss.position = pillar.a - Vector2(215, 0)
-		b.position = pillar.a + Vector2(172, 36)
+		b.position = pillar.a + Vector2(0 if move_index == 0 else 172, 36)
 		var action: Dictionary = boss.actions[move_index]
 		boss.current_action = action
-		boss.telegraph = GEOMETRY.descriptor(boss, action, b.position, b.arena_bounds)
+		boss.telegraph = ENEMIES._warning(boss, action, b.position, b.arena_bounds, b.solid_obstacles)
 		boss.windup = DT
 		boss.state = "tell"
 		breaks = facts(step(b, 34), "prop_break")

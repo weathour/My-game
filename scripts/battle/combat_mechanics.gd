@@ -363,13 +363,7 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 		if enemy.position != context.get("impact_origin", enemy.position) and int(context.get("ability_kind", -1)) != A.Kind.THRUST:
 			direction = (enemy.position - Vector2(context.impact_origin)).normalized()
 		if enemy.apply_poise_damage(float(context.get("poise_damage", 0))):
-			var b := battle()
-			b.interrupt_enemy_action(enemy)
-			enemy.state = "stagger"
-			b.add_presentation_fact({"kind":"stagger_break", "enemy_id":enemy.id, "rank":enemy.rank, "position":enemy.position,
-				"definition_id":enemy.definition_id, "form_index":enemy.form_index, "duration":enemy.stagger_remaining,
-				"vulnerability":enemy.STAGGER_VULNERABILITY, "source":str(context.source), "ability":str(context.ability),
-				"cast":int(context.cast), "time":b.director.elapsed, "direction":direction})
+			battle().begin_stagger(enemy, context, direction)
 		knockback(enemy, direction, float(context.get("knockback", 0)), context)
 		var mark: Dictionary = context.get("exposure", {})
 		if not mark.is_empty(): _apply_exposure(enemy.id, context, float(mark.multiplier), float(mark.duration))

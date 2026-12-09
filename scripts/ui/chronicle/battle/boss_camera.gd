@@ -85,7 +85,11 @@ func consume(events: Array) -> void:
 		match str(event.get("kind", "")):
 			"boss_impact":
 				# Sustained firing must not shake the view while threading bullet gaps.
-				if THREATS.is_area_impact(event.get("geometry", {})): trauma = minf(.72, trauma + .42)
+				var geometry: Dictionary = event.get("geometry", {})
+				if THREATS.is_area_impact(geometry):
+					var strength := float({"lantern_wall":.15, "sky_halberd":.18, "sky_detonation":.65,
+						"charge_end":.49, "overhead":.52}.get(geometry.get("vfx", ""), .42))
+					trauma = minf(.72, trauma + strength)
 			"boss_phase": trauma = maxf(trauma, .48)
 			"boss_defeated":
 				trauma = maxf(trauma, .68)
@@ -139,7 +143,7 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 		if float(hazard.get("damage", 1)) <= 0: continue
 		if str(hazard.get("phase", "")) != "tell": active.append(hazard)
 	for descriptor in battle.telegraphs:
-		if float(descriptor.get("damage", 1)) <= 0 or THREATS.warning_policy(descriptor) != "area": continue
+		if float(descriptor.get("damage", 1)) <= 0 or THREATS.warning_policy(descriptor) != "area" or not THREATS.visible(descriptor): continue
 		if framing_owner(descriptor, living_sources) == 0: continue
 		if GEOMETRY.contains_actor(descriptor, player, 100): relevant.append(descriptor)
 	for hazard in active:
@@ -165,7 +169,8 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 		var body: Rect2 = visual_bounds.get(boss.id, Rect2(boss.position + Vector2(-boss.radius - 24, -boss.body_height), Vector2((boss.radius + 24) * 2, boss.body_height + boss.radius))).grow(12)
 		requested_bounds = requested_bounds.merge(body)
 	for descriptor in relevant:
-		for point in THREATS.outline(descriptor): requested_bounds = requested_bounds.expand(SPACE.clamp_point(point, Vector2.ZERO, arena_bounds))
+		for outline: PackedVector2Array in THREATS.outlines(descriptor):
+			for point in outline: requested_bounds = requested_bounds.expand(SPACE.clamp_point(point, Vector2.ZERO, arena_bounds))
 	if terminal_remaining > 0: mode = "victory"
 	if not relevant.is_empty(): mode = "warning"
 	# A full arena attack may exceed the readable zoom floor. Keep the controlled

@@ -2,6 +2,8 @@ extends SceneTree
 ## External script: run against the shared exported PCK from an empty directory.
 const ART := preload("res://scripts/ui/chronicle/presentation/battle_art.gd")
 const PROFILE := preload("res://scripts/ui/chronicle/presentation/skill_presentation_profiles.gd")
+const ENEMY := preload("res://scripts/content/enemy_catalog.gd")
+const BOSS_SOUND := preload("res://scripts/audio/boss_sound.gd")
 var checks := 0
 var failures := 0
 
@@ -70,7 +72,8 @@ func run() -> void:
 		var moves:=0
 		for enemy in profiles.enemy_actions:
 			for form in profiles.enemy_actions[enemy]: moves+=profiles.enemy_actions[enemy][form].size()
-		expect(abilities==137 and moves==81,"export contains every character ability and unique enemy action profile")
+		expect(abilities == 137 and moves == 90, "export includes 137 character abilities and 81 baseline plus nine VS3B enemy profiles")
+		verify_signature_audio(profiles.enemy_actions, skill_bank.cues)
 	var environments_path := "res://assets/data/chronicle/battle_environments.json"
 	expect(FileAccess.file_exists(environments_path), "raw environment manifest packed")
 	if FileAccess.file_exists(environments_path):
@@ -89,6 +92,20 @@ func run() -> void:
 	await verify_skill_presentation_pack()
 	await process_frame
 	finish()
+
+func verify_signature_audio(profiles: Dictionary, bank: Dictionary) -> void:
+	for id in ["B12", "B18"]:
+		var definition := ENEMY.definition(id)
+		var forms: Array = definition.get("forms", [definition])
+		for index in forms.size():
+			for action: Dictionary in forms[index].attacks:
+				var row: Dictionary = profiles.get(id, {}).get(str(index), {}).get(action.id, {})
+				var cues := [row.get("tell", ""), row.get("release", ""), row.get("impact", "")]
+				cues.append_array(row.get("release_by_vfx", {}).values())
+				for cue: String in cues:
+					var stream: AudioStreamWAV = null if bank.has(cue) else BOSS_SOUND.combat_stream(cue)
+					expect(bank.has(cue) or (stream != null and stream.get_length() > .02),
+						"packed signature cue resolves %s/%s/%s" % [id, action.id, cue])
 
 func verify_skill_presentation_pack() -> void:
 	var profile_path := "res://assets/data/chronicle/skill_presentation_profiles.json"

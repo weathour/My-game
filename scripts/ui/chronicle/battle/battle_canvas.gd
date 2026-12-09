@@ -344,7 +344,11 @@ func consume_events(events: Array) -> void:
 	if not presentation_events.get_connections().is_empty(): presentation_events.emit(events.duplicate(true))
 	if not battle.paused and battle.outcome != "failed":
 		camera.consume(events)
-		if boss_feedback != null: boss_feedback.consume(events)
+		var poses := {}
+		for event: Dictionary in events:
+			if event.kind == "boss_motion" and not poses.has(event.enemy_id):
+				poses[event.enemy_id] = _boss_pose(event.enemy_id)
+		if boss_feedback != null: boss_feedback.consume(events, poses)
 	elif battle.outcome == "failed" and boss_feedback != null:
 		boss_feedback.clear()
 	authored_effects.consume(events,battle)
@@ -373,8 +377,9 @@ func consume_events(events: Array) -> void:
 					if child.parent_id == int(event.id) and not child.targetable and enemy_views.has(child.id):
 						var apparition: Node2D = enemy_views[child.id].node
 						if apparition.has_method("play_release"): apparition.play_release(geometry, battle.director.elapsed)
-			geometry["view_until"] = battle.director.elapsed + .18
-			released_threats.append(geometry)
+			if event.get("rank", "") != "boss":
+				geometry["view_until"] = battle.director.elapsed + .18
+				released_threats.append(geometry)
 
 func _update_transients() -> void:
 	for index in range(death_views.size() - 1, -1, -1):
@@ -422,6 +427,18 @@ func _actor_pose() -> Dictionary:
 	var fit := shape.get_scale()
 	if sprite.flip_h: fit.x *= -1
 	return {"id":actor_kind, "texture":texture, "offset":shape.origin, "fit":fit, "sprite_offset":sprite.offset}
+
+func _boss_pose(enemy_id: int) -> Dictionary:
+	if not enemy_views.has(enemy_id): return {}
+	var visual: Node2D = enemy_views[enemy_id].node
+	var sprite := visual.get("sprite") as Sprite2D
+	if sprite == null or sprite.texture == null: return {}
+	var frame_size := sprite.texture.get_size() / Vector2(sprite.hframes, sprite.vframes)
+	var source := Rect2(Vector2(sprite.frame_coords) * frame_size, frame_size)
+	var transform_to_actor := visual.transform * sprite.transform
+	var rect := transform_to_actor * sprite.get_rect()
+	if sprite.flip_h: rect.size.x *= -1.0
+	return {"texture":sprite.texture, "rect":rect, "region":source}
 
 func _record_actor_cast(effect: Dictionary) -> void:
 	if not bool(effect.get("direct",false)): return
@@ -498,6 +515,8 @@ func _draw() -> void:
 	if atmosphere.pool != null:
 		atmosphere.draw(self, origin, world_scale, size, battle.arena_presentation(), boss_feedback.clock, impacts.reduced_motion, war_depth)
 	var visible_world := Rect2(-origin / world_scale, size / world_scale)
+	boss_feedback.skill_effects.draw_ground(self, battle, visible_world, boss_feedback.clock,
+		impacts.reduced_motion, impacts.reduced_flash)
 	manifestations.draw_deployments(self, battle.presentation_states(), visible_world)
 	var font := get_theme_font("font")
 	var names := ["补给", "修习", "选卡精英", "装备精英"]
@@ -578,6 +597,8 @@ func draw_foreground(painter: Node2D) -> void:
 	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
 	impacts.draw(painter, visible_world, origin, world_scale)
 	boss_feedback.draw(painter, origin, world_scale, impacts.reduced_motion, impacts.reduced_flash, battle)
+	boss_feedback.skill_effects.draw_releases(painter, visible_world, boss_feedback.clock,
+		impacts.reduced_motion, impacts.reduced_flash)
 	var intro_avoid := Rect2()
 	if boss_feedback.intro_remaining > 0:
 		var body: Rect2 = camera.visual_bounds.get(boss_feedback.intro_boss_id, Rect2())
@@ -588,6 +609,12 @@ func draw_foreground(painter: Node2D) -> void:
 	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
 	# Persistent threats render over every body, so even the final Boss cannot conceal them.
 	if battle.outcome.is_empty():
+		var poses := {}
+		for descriptor: Dictionary in battle.telegraphs:
+			if descriptor.has("phantom_origin") or descriptor.get("phantom", false):
+				poses[descriptor.owner_id] = _boss_pose(descriptor.owner_id)
+		boss_feedback.skill_effects.draw_live(painter, battle, visible_world, boss_feedback.clock,
+			impacts.reduced_motion, impacts.reduced_flash, poses, battle.arena_presentation() if stage_id == "B12" else [])
 		for descriptor in battle.hazards:
 			if str(descriptor.get("phase", "active")) != "tell": THREATS.draw(painter, descriptor, true, world_scale, visible_world)
 		for descriptor in battle.telegraphs: THREATS.draw(painter, descriptor, false, world_scale, visible_world)

@@ -47,6 +47,7 @@ var transition_remaining := 0.0
 var observation_remaining := 0.0
 var phase_damage_bank := 0.0
 var phase_change_pending := false
+var plague_lanterns := 0
 var age := 0.0
 var id := 0
 var kind := ""
@@ -114,8 +115,9 @@ func damage_owner() -> RefCounted:
 func phase_protected() -> bool:
 	return transition_remaining > 0 or observation_remaining > 0
 
-func apply_poise_damage(amount: float) -> bool:
-	if amount <= 0 or max_poise <= 0 or stagger_remaining > 0 or poise_immunity_remaining > 0 or phase_protected(): return false
+func apply_poise_damage(amount: float, ignore_immunity: bool = false) -> bool:
+	if amount <= 0 or max_poise <= 0 or stagger_remaining > 0 or phase_protected(): return false
+	if poise_immunity_remaining > 0 and not ignore_immunity: return false
 	poise = maxf(0, poise - amount)
 	if poise > 0: return false
 	stagger_remaining = STAGGER_DURATION
@@ -179,7 +181,9 @@ func _apply_form(index: int) -> void:
 
 ## All already-calculated damage, including curse pools, crosses the form boundary.
 ## The bounded observation window preserves a visible second form for burst teams.
-func receive_damage(amount: float) -> void:
+func receive_damage(amount: float, bypass_lanterns: bool = false) -> void:
+	if plague_lanterns > 0 and not bypass_lanterns:
+		amount *= 1.0 - plague_lanterns * float(params.get("lantern_reduction", 0.0))
 	if transition_remaining > 0 or observation_remaining > 0:
 		phase_damage_bank += maxf(0, amount)
 		return

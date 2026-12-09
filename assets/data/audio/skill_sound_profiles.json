@@ -1919,6 +1919,48 @@
     },
     "B12": {
       "0": {
+        "plague_lanterns": {
+          "family": "arcane",
+          "tell": "arcane.tell",
+          "release": "occult_ritual",
+          "impact": "arcane.impact",
+          "gain_db": 1,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "瘟灯成阵，低音与泛音错落起声"
+        },
+        "lantern_wall": {
+          "family": "arcane",
+          "tell": "arcane.tell",
+          "release": "occult_wall",
+          "impact": "arcane.impact",
+          "gain_db": 1,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "两列灯墙起势，低音颤动"
+        },
+        "soul_wisp": {
+          "family": "arcane",
+          "tell": "arcane.tell",
+          "release": "occult_wisp",
+          "impact": "arcane.impact",
+          "gain_db": 1,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "三团妖火脱手，高音回旋"
+        },
         "anchor": {
           "family": "arcane",
           "tell": "arcane.tell",
@@ -2327,6 +2369,51 @@
     },
     "B18": {
       "0": {
+        "halberd_triple": {
+          "family": "heavy_blade",
+          "tell": "heavy_blade.tell",
+          "release": "halberd_clang",
+          "impact": "heavy_blade.impact",
+          "gain_db": 1,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "画戟左右扫与劈地"
+        },
+        "halberd_anchor": {
+          "family": "earth",
+          "tell": "earth.tell",
+          "release": "halberd_plant",
+          "impact": "earth.impact",
+          "gain_db": 1,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "落戟钉石和拔戟横扫",
+          "release_by_vfx": {
+            "halberd_recall": "halberd_reap"
+          }
+        },
+        "warlord_charge": {
+          "family": "heavy_blade",
+          "tell": "dash.tell",
+          "release": "dash.cast",
+          "impact": "heavy_blade.impact",
+          "gain_db": 1,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "持戟突进，落脚震地"
+        },
         "halberd_sweep": {
           "family": "heavy_blade",
           "tell": "heavy_blade.tell",
@@ -2385,6 +2472,54 @@
         }
       },
       "1": {
+        "cross_fissure": {
+          "family": "heavy_blade",
+          "tell": "heavy_blade.tell",
+          "release": "halberd_reap",
+          "impact": "heavy_blade.impact",
+          "gain_db": 3,
+          "pitch_scale": 0.82,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "双戟交击后火缝延烧"
+        },
+        "phantom_pincer": {
+          "family": "heavy_blade",
+          "tell": "dash.tell",
+          "release": "dash.cast",
+          "impact": "heavy_blade.impact",
+          "gain_db": 3,
+          "pitch_scale": 0.82,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "吕布和残影先后突进",
+          "release_by_vfx": {
+            "phantom_charge": "halberd_reap"
+          }
+        },
+        "sky_halberd_array": {
+          "family": "earth",
+          "tell": "earth.tell",
+          "release": "halberd_plant",
+          "impact": "earth.impact",
+          "gain_db": 3,
+          "pitch_scale": 0.82,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "design_basis": "五柄落戟蓄雷后齐爆",
+          "release_by_vfx": {
+            "sky_detonation": "sky_detonation"
+          }
+        },
         "demon_fourfold": {
           "family": "heavy_blade",
           "tell": "heavy_blade.tell",

@@ -40,16 +40,29 @@ static func warning_policy(g: Dictionary) -> String:
 static func is_area_impact(g: Dictionary) -> bool:
 	return not g.is_empty() and not bool(g.get("projectile_only", false)) and warning_policy(g) == "area" and float(g.get("damage", 1)) > 0
 
-static func impact_outline(g: Dictionary) -> PackedVector2Array:
-	return outline(g) if is_area_impact(g) else PackedVector2Array()
+static func outlines(g: Dictionary) -> Array[PackedVector2Array]:
+	var result: Array[PackedVector2Array] = []
+	if g.get("shape", "") != "union":
+		result.append(outline(g))
+	else:
+		for part: Dictionary in g.get("parts", []): result.append_array(outlines(part))
+	return result
 
 static func visible(g: Dictionary) -> bool:
+	if g.get("phase", "") == "tell" and float(g.get("remaining", 0.0)) > float(g.get("warning_lead", INF)) + .00001:
+		return false
 	return warning_policy(g) != "none"
 
 ## Conservative bounds of the exact outline. Sectors and gaps use their full
 ## enclosing disc so clipped edges and off-screen origins remain visible.
 static func outline_bounds(g: Dictionary) -> Rect2:
 	var center: Vector2 = g.get("origin", Vector2.ZERO)
+	if g.get("shape", "") == "union":
+		var parts: Array = g.get("parts", [])
+		var bounds := Rect2(center, Vector2.ZERO)
+		if not parts.is_empty(): bounds = outline_bounds(parts[0])
+		for index in range(1, parts.size()): bounds = bounds.merge(outline_bounds(parts[index]))
+		return bounds
 	if g.get("shape", "disc") == "line":
 		var direction: Vector2 = g.get("direction", Vector2.RIGHT)
 		var end := center + direction * float(g.get("length", 240))
@@ -60,11 +73,18 @@ static func outline_bounds(g: Dictionary) -> Rect2:
 
 static func draw(painter: CanvasItem, g: Dictionary, active: bool, world_scale: float, visible_world: Rect2) -> void:
 	var policy := warning_policy(g)
-	if policy == "none": return
+	if not visible(g): return
 	var phase := str(g.get("phase", "active" if active else "tell"))
-	var amount := clampf(1 - float(g.get("remaining", 0)) / maxf(.001, float(g.get("total", 1))), 0, 1)
+	var total := minf(float(g.get("total", 1)), float(g.get("warning_lead", INF)))
+	var amount := clampf(1 - float(g.get("remaining", 0)) / maxf(.001, total), 0, 1)
 	var supportive: bool = str(g.get("action_id", "")) in ["heal", "command", "summon"]
 	var color := Color("9dccb4") if supportive else Color("ffc075") if phase == "tell" else Color("ff7759")
+	match str(g.get("kind", g.get("vfx", ""))):
+		"plague_tether":
+			color = Color("91eeb7", .55 if float(g.get("arming", 0)) > 0 else .92)
+		"lantern_wall": color = Color("a9e5b8") if phase == "tell" else Color("b7e9b3")
+		"ground_fissure": color = Color("ed705f")
+		"sky_detonation": color = Color("ffd191")
 	var center: Vector2 = g.get("origin", Vector2.ZERO)
 	var stroke := 1.5 / maxf(.25, world_scale)
 	if policy == "aim":
@@ -81,14 +101,32 @@ static func draw(painter: CanvasItem, g: Dictionary, active: bool, world_scale: 
 	var bounds := outline_bounds(g)
 	if phase == "tell": bounds = bounds.merge(Rect2(center - Vector2.ONE * 9, Vector2.ONE * 18))
 	if not visible_world.intersects(bounds.grow(3.0 * stroke)): return
+	_draw_area(painter, g, color, stroke, phase == "tell", amount, visible_world)
+
+static func _draw_area(painter: CanvasItem, g: Dictionary, color: Color, stroke: float, telling: bool,
+		amount: float, visible_world: Rect2) -> void:
+	if g.get("shape", "") == "union":
+		for part: Dictionary in g.get("parts", []):
+			if visible_world.intersects(outline_bounds(part).grow(stroke * 3)):
+				_draw_area(painter, part, color, stroke, telling, amount, visible_world)
+		return
+	var center: Vector2 = g.get("origin", Vector2.ZERO)
+	if g.get("shape", "") == "ring":
+		var radius := float(g.radius)
+		var inner := float(g.inner_radius)
+		painter.draw_arc(center, (radius + inner) * .5, 0, TAU, 64, Color(color, .11), radius - inner, true)
+		for edge in [inner, radius]:
+			painter.draw_arc(center, edge, 0, TAU, 64, Color("20141b", .84), stroke * 2.5, true)
+			painter.draw_arc(center, edge, 0, TAU, 64, color, stroke, true)
+		return
 	var points := outline(g)
 	if points.size() < 3: return
 	# Danger edges outrank decoration. Low-opacity interiors leave overlapping
 	# patterns, the controlled dot and solid projectiles readable at high density.
-	painter.draw_colored_polygon(points, Color(color, .035 + .035 * amount if phase == "tell" else .09))
+	painter.draw_colored_polygon(points, Color(color, color.a * (.035 + .035 * amount if telling else .075)))
 	var closed := points.duplicate()
 	closed.append(points[0])
 	painter.draw_polyline(closed, Color("21181b", .70), stroke * 2.5, true)
-	painter.draw_polyline(closed, Color(color, .92), stroke, true)
-	if phase == "tell":
+	painter.draw_polyline(closed, Color(color, color.a * .92), stroke, true)
+	if telling and g.get("shape", "") != "line":
 		painter.draw_arc(center, 9, -PI / 2, -PI / 2 + TAU * amount, 20, color, stroke, true)

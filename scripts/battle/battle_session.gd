@@ -156,7 +156,7 @@ func tick(delta: float, movement: Vector2) -> void:
 	_collect_form_events()
 	var transition_safe := _has_safe_transition()
 	var hostile := ENEMIES.step(enemies, position, delta, {"hazards":hazards, "patterns":pending_patterns, "spatial":spatial, "projectiles":projectiles, "actor_previous":_actor_previous_position, "actor_path":_actor_path, "config":director.config, "actor_speed":actor_movement_speed, "barriers":defenses.barriers,
-		"bounds":arena_bounds, "solids":solid_obstacles})
+		"bounds":arena_bounds, "solids":solid_obstacles, "props":props})
 	if not hostile.configuration_errors.is_empty():
 		director.configuration_error = "; ".join(hostile.configuration_errors)
 		_fail_configuration()
@@ -167,6 +167,8 @@ func tick(delta: float, movement: Vector2) -> void:
 			_fail_configuration()
 			return
 		enemies.append(child)
+	for ritual: Dictionary in hostile.lantern_rituals:
+		props.summon_plague_lanterns(ritual.boss, ritual.sites, hazards)
 	events.append_array(hostile.events)
 	for key: String in hostile.broken_pillars: props.shatter_pillar(self, key)
 	for contact in hostile.barrier_blocks: defenses.block_enemy(self, contact)
@@ -399,8 +401,13 @@ func _cast(ability: Resource, source: RefCounted, direct: bool, manual: bool = f
 		target = TARGETS.nearest(candidates, position, INF if melee_shape else query_reach, target_id)
 		if bool(ability.params.get("cluster", false)):
 			target = TARGETS.cluster_anchor(enemies, position, query_reach, float(ability.params.radius))
-		if target == null and direct and (melee_shape or ability.kind == A.Kind.PROJECTILE):
-			target = props.nearest(position, query_reach, melee_shape)
+		if direct and (melee_shape or ability.kind == A.Kind.PROJECTILE):
+			if target == null:
+				target = props.nearest(position, query_reach, melee_shape)
+			elif director.config.boss_definition == "B12":
+				var lantern: RefCounted = props.nearest(position, query_reach, melee_shape, "plague_lantern")
+				if lantern != null and position.distance_squared_to(lantern.position) < position.distance_squared_to(target.position):
+					target = lantern
 	cast_serial += 1
 	var cast := ABILITIES.activate(ability, source, position, target, facing, equipment, direct, cast_serial, mechanics.cost(ability, source, manual), manual)
 	if cast.has("error"):
@@ -495,7 +502,17 @@ func _execute_payload(cast: Dictionary) -> void:
 func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array = []) -> void:
 	for i in range(projectiles.size() - 1, -1, -1):
 		var p: Dictionary = projectiles[i]
+		if p.get("dispelled", false):
+			projectiles.remove_at(i)
+			continue
 		var start: Vector2 = p.position
+		var tracking := minf(delta, float(p.get("homing_remaining", 0.0)))
+		if tracking > 0:
+			var heading: Vector2 = p.velocity
+			var toward := start.direction_to(HURTBOX.center(position))
+			var turn := clampf(heading.angle_to(toward), -float(p.turn_speed) * tracking, float(p.turn_speed) * tracking)
+			p.velocity = heading.rotated(turn)
+			p.homing_remaining -= tracking
 		p.position += p.velocity * delta
 		p.life -= delta
 		var hit := false
@@ -548,6 +565,44 @@ func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array 
 				props.hit_prop(self, prop_contact.prop, p.context)
 				hit = true
 		if hit or p.life <= 0: projectiles.remove_at(i)
+
+func plague_backlash(owner_id: int, prop_id: String, origin: Vector2, context: Dictionary) -> void:
+	for index in range(hazards.size() - 1, -1, -1):
+		if hazards[index].get("prop_id", "") == prop_id: hazards.remove_at(index)
+	for boss in enemies:
+		if boss.id != owner_id or boss.dead: continue
+		boss.plague_lanterns = maxi(0, boss.plague_lanterns - 1)
+		var cleared := 0
+		for wisp: Dictionary in projectiles:
+			if wisp.get("move_id", "") != "soul_wisp" or int(wisp.get("source_id", 0)) != owner_id or wisp.get("dispelled", false):
+				continue
+			var point: Vector2 = wisp.position
+			if point.distance_squared_to(origin) > 310.0 * 310.0 and point.distance_squared_to(boss.position) > 310.0 * 310.0:
+				continue
+			# A ranged shatter can happen during the projectile iteration.
+			wisp.dispelled = true
+			cleared += 1
+		var prior_hp: float = boss.hp
+		var prior_poise: float = boss.poise
+		var direction := origin.direction_to(boss.position)
+		boss.receive_damage(boss.max_hp * .09, true)
+		if not boss.dead and boss.apply_poise_damage(boss.max_poise * .35, true):
+			begin_stagger(boss, context, direction)
+		add_presentation_fact({"kind":"lantern_backlash", "prop_id":prop_id, "enemy_id":boss.id,
+			"position":boss.position, "origin":origin, "direction":direction, "time":director.elapsed,
+			"hp_damage":prior_hp - boss.hp, "poise_damage":prior_poise - boss.poise, "wisps_cleared":cleared})
+		if boss.dead:
+			_last_damage_feedback[boss.id] = {"source":context.source, "ability":context.ability,
+				"cast":context.cast, "cast_id":context.cast, "direct":true, "direction":direction}
+		break
+
+func begin_stagger(enemy: RefCounted, context: Dictionary, direction: Vector2) -> void:
+	interrupt_enemy_action(enemy)
+	enemy.state = "stagger"
+	add_presentation_fact({"kind":"stagger_break", "enemy_id":enemy.id, "rank":enemy.rank, "position":enemy.position,
+		"definition_id":enemy.definition_id, "form_index":enemy.form_index, "duration":enemy.stagger_remaining,
+		"vulnerability":enemy.STAGGER_VULNERABILITY, "source":str(context.source), "ability":str(context.ability),
+		"cast":int(context.cast), "time":director.elapsed, "direction":direction})
 
 func _update_gems(delta: float) -> void:
 	for i in range(gems.size() - 1, -1, -1):
@@ -635,6 +690,7 @@ func _finish(value: String) -> void:
 	hazards.clear()
 	telegraphs.clear()
 	for enemy in enemies:
+		if enemy.plague_lanterns > 0: props.remove_owner_lanterns(enemy.id)
 		enemy.telegraph.clear(); enemy.windup = 0; enemy.active_remaining = 0; enemy.state = "removed"; enemy.death_reason = "combat_end"
 	effects.clear()
 	_hits.clear()
@@ -658,7 +714,9 @@ func _refresh_telegraphs() -> void:
 func _cleanup_sources() -> void:
 	var dead_ids := {}
 	for enemy in enemies:
-		if enemy.dead: dead_ids[enemy.id] = true
+		if enemy.dead:
+			dead_ids[enemy.id] = true
+			if enemy.plague_lanterns > 0: props.remove_owner_lanterns(enemy.id)
 	for enemy in enemies:
 		if enemy.hp_owner != null:
 			enemy.hp = enemy.hp_owner.hp
@@ -669,6 +727,10 @@ func _cleanup_sources() -> void:
 		if dead_ids.has(int(hazards[i].owner_id)): hazards.remove_at(i)
 	for index in range(pending_patterns.size()-1,-1,-1):
 		if dead_ids.has(int(pending_patterns[index].source_id)): pending_patterns.remove_at(index)
+	# Also retire a wisp cleared after its own turn by a later ranged hit.
+	if director.config.boss_definition == "B12":
+		for index in range(projectiles.size() - 1, -1, -1):
+			if projectiles[index].get("dispelled", false): projectiles.remove_at(index)
 	_refresh_telegraphs()
 
 func _collect_form_events() -> void:
@@ -734,7 +796,8 @@ func interrupt_enemy_action(enemy: RefCounted) -> void:
 				body.interrupt_action()
 				body_ids.append(body.id)
 	for i in range(hazards.size() - 1, -1, -1):
-		if hazards[i].owner_id in body_ids and hazards[i].phase == "tell": hazards.remove_at(i)
+		if hazards[i].owner_id in body_ids and (hazards[i].phase == "tell" or hazards[i].get("held", false)):
+			hazards.remove_at(i)
 	for i in range(pending_patterns.size() - 1, -1, -1):
 		if pending_patterns[i].source_id in body_ids: pending_patterns.remove_at(i)
 

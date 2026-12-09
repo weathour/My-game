@@ -79,13 +79,14 @@ func all_geometry(id: String) -> void:
 		for action in boss.actions:
 			authored_moves += 1
 			var minimum_warning := .9 if str(action.action) in ["shot","fan"] else 1.1
+			if id == "B18": minimum_warning = .70 if action.id == "halberd_triple" else 1.0
 			expect(float(action.windup) >= minimum_warning and float(action.recovery) >= .48, id + " readable tell and authored reset " + str(action.id))
 			for point in points:
 				boss.position = SPACE.clamp_point(point + (SPACE.CENTER - point).normalized() * 150, Vector2.ONE * boss.radius)
 				if boss.position == point: boss.position += Vector2(-150,0)
 				var actual: Dictionary = action.duplicate(true)
 				if actual.action == "collaboration": actual.shape = "line"
-				var g: Dictionary = G.descriptor(boss, actual, point)
+				var g := S._warning(boss, actual, point, SPACE.BOUNDS, {}) if id == "B18" else G.descriptor(boss, actual, point)
 				var admitted: bool = S._has_exit(g, [], [], point, float(b.current().stats.move))
 				expect(admitted, id + " form " + str(form) + " " + str(action.id) + " reachable at " + str(point))
 				var origin: Vector2 = g.origin

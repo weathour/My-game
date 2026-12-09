@@ -109,7 +109,7 @@ if [[ -n "$GODOT_BIN" ]]; then
     fi
     # Pixel assertions and actual music playback need a real display; CI
     # supplies Xvfb. Dummy still decodes/mixes audio without a hardware device.
-    if [[ "$name" == *_render_smoke || "$name" == "chronicle_vs3_action_smoke" || "$name" == "chronicle_music_smoke" || "$name" == "chronicle_music_playback_smoke" || "$name" == "chronicle_skill_audio_smoke" || "$name" == "chronicle_combat_feedback_smoke" || "$name" == "chronicle_party_drag_smoke" ]]; then
+    if [[ "$name" == *_render_smoke || "$name" == chronicle_vs3_* || "$name" == "chronicle_music_smoke" || "$name" == "chronicle_music_playback_smoke" || "$name" == "chronicle_skill_audio_smoke" || "$name" == "chronicle_combat_feedback_smoke" || "$name" == "chronicle_party_drag_smoke" ]]; then
       display_args=(--rendering-method gl_compatibility --audio-driver Dummy)
       if command -v xvfb-run >/dev/null 2>&1; then
         runner=(xvfb-run --auto-servernum)

@@ -291,6 +291,10 @@ func show_entry(id: String) -> void:
 			if float(value.damage) > 0: combat.add_child(T.label("攻击  %d" % int(value.damage), 15, WORDS))
 			if float(value.speed) > 0: combat.add_child(T.label("移速  %d" % int(value.speed), 15, WORDS))
 		combat.add_child(_rule())
+		var signature_moves := PackedStringArray()
+		for action: Dictionary in value.attacks:
+			if action.has("title"): signature_moves.append(str(action.title))
+		if not signature_moves.is_empty(): combat.add_child(T.paragraph("  ／  ".join(signature_moves), WORDS, 15))
 		for line in value.counterplay: combat.add_child(T.paragraph(str(line), MUTED, 15))
 	portrait.texture = ART.enemy_portrait(str(value.visual_id))
 	_clear(animation_stage)

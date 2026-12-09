@@ -214,7 +214,9 @@ func refresh() -> void:
 				if poise_fill.bg_color != poise.color: poise_fill.bg_color = poise.color
 			if enemy.form_count > 1:
 				var state_text := " · 变身中" if enemy.transition_remaining > 0 else ""
-				boss_text = "%s · %s  %d/%d%s" % [battle.director.config.boss_name, "人形" if enemy.form_index == 0 else enemy.form_name, enemy.form_index + 1, enemy.form_count, state_text]
+				var form: String = enemy.form_name if enemy.definition_id == "B18" or enemy.form_index > 0 else "人形"
+				boss_text = "%s · %s  %d/%d%s" % [battle.director.config.boss_name, form, enemy.form_index + 1, enemy.form_count, state_text]
+			if enemy.plague_lanterns > 0: boss_text += " · 瘟灯减伤 %d%%" % (22 * enemy.plague_lanterns)
 			break
 	boss_label.text = boss_text
 	hud.refresh()

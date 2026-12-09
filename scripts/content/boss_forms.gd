@@ -52,17 +52,17 @@ const FORM_COPY := {
 	],
 	"B18": [
 		{
-			"description": "吕布独自持戟迎战，以横扫、突进和落戟交替进攻。",
+			"description": "画戟三连由左扫、进身右扫接劈地重斩。吕布还会掷戟钉地、瞬身拔戟，或沿预警直线冲锋。",
 			"counterplay": [
-				"横移避开突进路线，离开落戟标记。",
-				"避过戟刃横扫，趁收势接近反击。"
+				"前两斩可用瞬步争取绝闪。第三斩落地后，趁吕布收势还击。",
+				"避开落戟和钉地雷火，退到拔戟横扫圈外。冲锋时向侧面离开预警。"
 			]
 		},
 		{
-			"description": "四臂鬼神相挥戟横扫、长冲，以环形震击与落戟覆盖大片战场。",
+			"description": "庭柱尽碎后，吕布以双戟斩出交叉火缝，并与残影错拍夹击。末招依次钉下五柄巨戟，蓄雷后齐爆。",
 			"counterplay": [
-				"沿环形震击的缺口移动，或退出震击范围。",
-				"避开长冲路线与落戟标记，趁吕布收势反击。"
+				"瞬步穿过火缝。先避吕布，再看残影的斜向冲锋线。",
+				"躲开五处落点，在起雷时移入爆圈之间的空地。齐爆后可趁吕布力竭抢攻。"
 			]
 		}
 	]
@@ -699,125 +699,31 @@ const FORM_DEFINITIONS := {
 	],
 	"B18": [
 		{
-			"name": "吕布",
+			"name": "温侯无双",
 			"max_poise": 145,
 			"body_height": 144,
 			"radius": 34,
-			"speed": 70,
+			"speed": 92,
 			"attacks": [
-				{
-					"id": "halberd_sweep",
-					"action": "slam",
-					"shape": "sector",
-					"range": 366.0,
-					"windup": 1.294,
-					"recovery": 1.102,
-					"damage_scale": 1.0,
-					"major": true,
-					"radius": 366.0,
-					"spread": 2.5,
-					"warning_policy": "area",
-					"secondary_pattern": {
-						"kind": "ring",
-						"count": 32,
-						"speed": 180,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 2,
-						"burst_interval": 0.34,
-						"angle_step": 0.12,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"gap_width": 1.0,
-						"gap_angle_offset": 0.65
-					}
-				},
-				{
-					"id": "halberd_charge",
-					"action": "charge",
-					"shape": "line",
-					"range": 820,
-					"windup": 1.15,
-					"recovery": 1.218,
-					"damage_scale": 1.15,
-					"major": true,
-					"length": 820,
-					"half_width": 57.599999999999994,
-					"warning_policy": "area",
-					"secondary_pattern": {
-						"kind": "fan",
-						"count": 23,
-						"speed": 205,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 2,
-						"burst_interval": 0.34,
-						"angle_step": 0.14,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"spread": 4.0
-					}
-				},
-				{
-					"id": "halberd_fall",
-					"action": "marker",
-					"shape": "marker",
-					"range": 1050,
-					"windup": 1.2,
-					"recovery": 1.276,
-					"damage_scale": 1.1,
-					"major": true,
-					"radius": 203.0,
-					"warning_policy": "area",
-					"marker_count": 3,
-					"marker_spacing": 324.8,
-					"marker_delay": 0.18,
-					"secondary_pattern": {
-						"kind": "ring",
-						"count": 34,
-						"speed": 175,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 2,
-						"burst_interval": 0.34,
-						"angle_step": 0.1,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"gap_width": 1.1,
-						"gap_angle_offset": 0.65
-					}
-				},
-				{
-					"id": "halberd_finish",
-					"action": "slam",
-					"shape": "sector",
-					"range": 427.0,
-					"windup": 1.509,
-					"recovery": 1.914,
-					"damage_scale": 1.2,
-					"major": true,
-					"radius": 427.0,
-					"spread": 2.8,
-					"warning_policy": "area",
-					"secondary_pattern": {
-						"kind": "ring",
-						"count": 32,
-						"speed": 180,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 2,
-						"burst_interval": 0.34,
-						"angle_step": 0.12,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"gap_width": 1.0,
-						"gap_angle_offset": 0.65
-					}
-				}
+				{"id":"halberd_triple", "title":"画戟三连绝杀", "action":"slam", "shape":"sector",
+					"range":340.0, "radius":340.0, "spread":2.12, "aim_offset":-.24,
+					"windup":.72, "recovery":1.65, "damage_scale":.84, "major":true, "vfx":"cleave",
+					"followups":[
+						{"radius":365.0, "spread":2.36, "aim_offset":.24, "windup":1.31,
+							"damage_scale":.98, "advance":94.0, "advance_time":.30},
+						{"shape":"line", "length":535.0, "half_width":46.0, "aim_offset":0.0,
+							"windup":1.02, "damage_scale":1.25, "vfx":"overhead"}
+					]},
+				{"id":"halberd_anchor", "title":"掷戟钉地 · 瞬身拔戟", "action":"marker", "shape":"marker",
+					"range":1060.0, "radius":108.0, "windup":1.06, "recovery":1.72,
+					"damage_scale":.98, "major":true, "vfx":"halberd_anchor",
+					"followups":[
+						{"action":"slam", "shape":"disc", "radius":174.0, "windup":1.8, "warning_lead":1.04,
+							"advance_time":.18, "damage_scale":1.12, "vfx":"halberd_recall"}
+					]},
+				{"id":"warlord_charge", "title":"霸王裂地冲锋", "action":"charge", "shape":"line",
+					"range":965.0, "length":965.0, "half_width":49.0, "charge_speed":1650.0,
+					"windup":1.04, "recovery":1.28, "damage_scale":1.24, "major":true, "vfx":"charge"}
 			]
 		},
 		{
@@ -825,151 +731,24 @@ const FORM_DEFINITIONS := {
 			"max_poise": 182,
 			"body_height": 248,
 			"radius": 46,
-			"speed": 80,
+			"speed": 92,
 			"attacks": [
-				{
-					"id": "demon_fourfold",
-					"action": "slam",
-					"shape": "sector",
-					"range": 500.2,
-					"windup": 1.768,
-					"recovery": 0.48,
-					"damage_scale": 1.15,
-					"major": true,
-					"radius": 500.2,
-					"spread": 2.8,
-					"warning_policy": "area",
-					"secondary_pattern": {
-						"kind": "ring",
-						"count": 44,
-						"speed": 195,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 2,
-						"burst_interval": 0.34,
-						"angle_step": 0.12,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"gap_width": 1.0,
-						"gap_angle_offset": 0.65
-					}
-				},
-				{
-					"id": "demon_skybreaker",
-					"action": "charge",
-					"shape": "line",
-					"range": 1175.0,
-					"windup": 1.25,
-					"recovery": 0.48,
-					"damage_scale": 1.25,
-					"major": true,
-					"length": 1175.0,
-					"half_width": 81.6,
-					"warning_policy": "area",
-					"secondary_pattern": {
-						"kind": "fan",
-						"count": 31,
-						"speed": 205,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 3,
-						"burst_interval": 0.34,
-						"angle_step": 0.14,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"spread": 4.0
-					}
-				},
-				{
-					"id": "demon_quake",
-					"action": "pulse",
-					"shape": "ring_gap",
-					"range": 624.0,
-					"windup": 1.8,
-					"recovery": 0.58,
-					"damage_scale": 1.15,
-					"major": true,
-					"radius": 624.0,
-					"inner_radius": 105,
-					"gap_width": 1.75,
-					"gap_angle": 0.9,
-					"warning_policy": "area",
-					"secondary_pattern": {
-						"kind": "ring",
-						"count": 44,
-						"speed": 185,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 3,
-						"burst_interval": 0.34,
-						"angle_step": 0.1,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"gap_width": 1.0,
-						"gap_angle_offset": 0.65
-					}
-				},
-				{
-					"id": "demon_heavenfall",
-					"action": "marker",
-					"shape": "marker",
-					"range": 1050,
-					"windup": 1.524,
-					"recovery": 0.522,
-					"damage_scale": 1.2,
-					"major": true,
-					"radius": 272.59999999999997,
-					"warning_policy": "area",
-					"marker_count": 5,
-					"marker_spacing": 436.16,
-					"marker_delay": 0.18,
-					"secondary_pattern": {
-						"kind": "ring",
-						"count": 44,
-						"speed": 175,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 2,
-						"burst_interval": 0.34,
-						"angle_step": 0.1,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"gap_width": 1.1,
-						"gap_angle_offset": 0.65
-					}
-				},
-				{
-					"id": "demon_final_cleave",
-					"action": "slam",
-					"shape": "sector",
-					"range": 550,
-					"windup": 1.944,
-					"recovery": 2.146,
-					"damage_scale": 1.35,
-					"major": true,
-					"radius": 550,
-					"spread": 3.1,
-					"warning_policy": "area",
-					"secondary_pattern": {
-						"kind": "ring",
-						"count": 44,
-						"speed": 195,
-						"life": 5.0,
-						"hit_radius": 4.5,
-						"burst_count": 2,
-						"burst_interval": 0.34,
-						"angle_step": 0.12,
-						"angle_offset": 0.0,
-						"aim_each_burst": false,
-						"bullet_style": "orb",
-						"gap_width": 1.0,
-						"gap_angle_offset": 0.65
-					}
-				}
+				{"id":"cross_fissure", "title":"十字焚天裂地斩", "action":"slam", "shape":"union",
+					"range":1250.0, "half_width":29.0, "windup":1.14, "recovery":1.32,
+					"damage_scale":1.13, "major":true, "vfx":"cross_fissure"},
+				{"id":"phantom_pincer", "title":"鬼神残影双路夹击", "action":"charge", "shape":"line",
+					"range":1000.0, "length":875.0, "half_width":51.0, "charge_speed":1700.0,
+					"windup":1.03, "recovery":1.56, "damage_scale":1.12, "major":true, "vfx":"charge",
+					"followups":[
+						{"phantom":true, "length":645.0, "half_width":44.0, "charge_speed":1550.0,
+							"windup":1.32, "damage_scale":.94, "vfx":"phantom_charge"}
+					]},
+				{"id":"sky_halberd_array", "title":"天穹落戟绝阵", "action":"marker", "shape":"marker",
+					"range":1350.0, "radius":98.0, "windup":1.06, "recovery":2.68, "damage_scale":.81,
+					"major":true, "vfx":"sky_halberd", "plant_interval":.23, "charge_time":1.4,
+					"followups":[
+						{"shape":"union", "radius":160.0, "damage_scale":1.43, "vfx":"sky_detonation"}
+					]}
 			]
 		}
 	]

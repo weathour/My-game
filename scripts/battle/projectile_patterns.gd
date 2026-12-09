@@ -60,6 +60,9 @@ static func emit(entry: Dictionary, actor: Vector2, result: Dictionary) -> void:
 			"new_this_tick":true,"hit_radius":clampf(float(pattern.get("hit_radius",5.0)),.5,16.0),"warning_policy":"none","bullet_style":str(pattern.get("bullet_style","orb")),
 			"clearable":bool(pattern.get("clearable", true)), "bullet_index":index}
 		if pattern.has("bullet_color"): bullet.bullet_color=pattern.bullet_color
+		if pattern.has("homing_time"):
+			bullet.homing_remaining = float(pattern.homing_time)
+			bullet.turn_speed = float(pattern.turn_speed)
 		result.projectiles.append(bullet)
 
 static func _inherit(pattern: Dictionary, action: Dictionary) -> Dictionary:

@@ -45,7 +45,8 @@ func present(enemy: RefCounted, elapsed: float, is_paused: bool) -> void:
 	var wanted := "move" if moving else "idle"
 	telling = enemy.state == "tell"
 	if telling:
-		wanted = _clip_for_action(str(enemy.current_action.get("id", enemy.current_action.get("action", enemy.attack))), int(enemy.telegraph.get("attack_step", 0)))
+		var action := str(enemy.current_action.get("id", enemy.current_action.get("action", enemy.attack)))
+		wanted = _clip_for_geometry(enemy.telegraph, action)
 	elif elapsed < action_until or enemy.state == "active":
 		wanted = action_clip
 	if wanted != clip_name or (enemy.action_serial != last_serial and telling):
@@ -72,7 +73,7 @@ func confirm_hit(elapsed: float, direction: Vector2, low_flash: bool, low_motion
 func play_release(geometry: Dictionary, elapsed: float) -> void:
 	clock = elapsed
 	telling = false
-	var key := _clip_for_action(str(geometry.get("action_id", "")), int(geometry.get("attack_step", 0)))
+	var key := _clip_for_geometry(geometry, str(geometry.get("action_id", "")))
 	action_clip = key
 	_select(key, elapsed)
 	var clip: Dictionary = metadata.get("clips", {}).get(clip_name, {})
@@ -107,6 +108,12 @@ func _clip_for_action(action_id: String, step: int = 0) -> String:
 	var mapped := str(routes.get(action_id + "@" + str(posmod(step, 2)), routes.get(action_id, "")))
 	if not mapped.is_empty() and metadata.get("clips", {}).has(mapped): return mapped
 	return "special" if action_id in ["charge", "pot", "pulse", "summon", "anchor", "command", "heal", "collaboration"] else "attack"
+
+func _clip_for_geometry(g: Dictionary, fallback: String) -> String:
+	if not str(g.get("vfx", "")).is_empty():
+		fallback = str({"plague_lantern":"pulse", "lantern_wall":"pulse", "soul_wisp":"swipe",
+			"cross_fissure":"swipe", "sky_detonation":"slam"}.get(g.vfx, g.action_id))
+	return _clip_for_action(fallback, int(g.get("attack_step", 0)))
 
 func _is_action_clip(key: String) -> bool:
 	return key not in ["idle", "move", "hit"] and metadata.get("clips", {}).has(key)

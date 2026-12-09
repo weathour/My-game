@@ -285,6 +285,9 @@ func _consume_audio(events: Array, battle: RefCounted) -> void:
 			var metadata := _enemy_metadata(event,battle)
 			var profile := SOUND_CATALOG.enemy(str(metadata.get("definition_id","")),int(metadata.get("form_index",0)),str(metadata.get("move_id","")))
 			var stage := "tell" if kind=="enemy_tell" else "impact" if kind=="player_hit" else "release"
+			var style := str(event.get("geometry", {}).get("vfx", ""))
+			var accent := str(profile.get(stage + "_by_vfx", {}).get(style, ""))
+			if not accent.is_empty(): profile[stage] = accent
 			var options := _profile_options(profile,"enemy:"+str(metadata.get("enemy_id",0)),int(event.get("action_serial",metadata.get("action_serial",0))),stage)
 			options.key = "%s:%s:%s" % [options.owner,options.serial,stage] if stage=="release" else "%s:%s:%s:%s" % [options.owner,options.serial,stage,event.get("kind","")]
 			options.form_index=int(metadata.get("form_index",0))
@@ -305,6 +308,22 @@ func _consume_audio(events: Array, battle: RefCounted) -> void:
 			if kind=="player_hit":
 				var guarded := bool(event.get("guarded",false)) or (float(event.get("health_loss",0))<=0 and float(event.get("shield_absorbed",0))>0)
 				audio.play_cue(SOUND_CATALOG.global_cue("guard" if guarded else "hurt"),point,{"priority":5,"owner":"character:"+str(event.get("id","")),"stage":"hurt","category":"hurt"})
+		elif kind == "lantern_backlash":
+			audio.play_cue("occult_backlash", point, {"priority":5, "stage":"backlash", "category":"boss",
+				"key":"backlash:" + str(event.prop_id)})
+		elif kind == "boss_impact":
+			var g: Dictionary = event.get("geometry", {})
+			var cue := ""
+			match str(g.get("vfx", "")):
+				"charge_end": cue = "charge_ground"
+				"overhead": cue = "halberd_plant"
+				"sky_halberd":
+					var marker := int(g.get("marker_index", 0))
+					if marker > 0: cue = "sky_charge" if marker == 4 else "halberd_plant"
+			if not cue.is_empty():
+				audio.play_cue(cue, point, {"priority":4, "stage":"boss_contact", "category":"boss", "owner":owner,
+					"serial":int(event.get("action_serial", -1)), "key":"boss_contact:%s:%d:%d" %
+					[owner, int(event.get("action_serial", -1)), int(g.get("marker_index", 0))]})
 		elif kind in ["boss_phase","boss_defeated"]:
 			if choreograph_boss and kind == "boss_phase" and event.get("definition_id", "") == "B18" and float(event.get("transition_remaining", 0)) > 0:
 				audio.duck_for("boss", .06, .4)

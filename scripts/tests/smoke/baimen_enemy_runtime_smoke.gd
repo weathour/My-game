@@ -52,10 +52,11 @@ func all_actions() -> void:
 		var authored: Array = enemy.actions.duplicate(true)
 		var follower := add(b, "E01", Vector2(-30, 60))
 		follower.cooldown = 10000; follower.speed = 0
+		var world := {"hazards":b.hazards, "config":b.director.config, "props":b.props}
 		for index in authored.size():
 			enemy.actions = [authored[index]]
 			enemy.attack_index = 0; enemy.cooldown = 0; enemy.windup = 0; enemy.position = b.position - Vector2(minf(80, float(authored[index].range) * 0.5), 0)
-			var result: Dictionary = S.step(b.enemies, b.position, 0.01, {"hazards":b.hazards, "config":b.director.config})
+			var result: Dictionary = S.step(b.enemies, b.position, 0.01, world)
 			expect(enemy.windup > 0, id + " action enters actual warning " + str(index))
 			if enemy.windup <= 0: continue
 			if float(enemy.telegraph.damage) > 0:
@@ -69,6 +70,9 @@ func all_actions() -> void:
 			S.step(b.enemies, b.position + Vector2(0, 20), 0.1, {"hazards":b.hazards, "config":b.director.config})
 			expect(enemy.telegraph.origin == locked, id + " warning stays locked")
 			result = S.step(b.enemies, b.position, enemy.windup + 0.001, {"hazards":b.hazards, "config":b.director.config})
+			for _beat in authored[index].get("followups", []).size():
+				expect(enemy.windup > 0, id + " followup has its own warning")
+				S.step(b.enemies, b.position, enemy.windup + 0.001, world)
 			if enemy.attack == "charge":
 				var start: Vector2 = enemy.position
 				expect(enemy.state == "active" and enemy.active_remaining > 0, id + " charge has active movement")
@@ -186,11 +190,11 @@ func phase_and_team_sequences() -> void:
 			var action: Dictionary = S._next_action(boss)
 			sequence.append(action.id)
 			if form == 1 and index < boss.actions.size() - 1:
-				expect(float(action.recovery) >= 0.48 and float(action.recovery) <= 1.0, "war form intermediate beats sustain pressure")
+				expect(float(action.recovery) >= 1.0 and float(action.recovery) <= 2.0, "war form intermediate beats sustain pressure")
 			else: expect(float(action.recovery) >= 1.0, "human beats and war finisher have real recovery")
 		var longest_intermediate := 0.0
 		for action in boss.actions.slice(0,-1): longest_intermediate=maxf(longest_intermediate,float(action.recovery))
-		expect(float(boss.actions[-1].recovery)>longest_intermediate,"both forms reserve their longest recovery for the finisher")
+		if form == 1: expect(float(boss.actions[-1].recovery)>longest_intermediate,"war form reserves its longest recovery for the array")
 		signatures.append(str(sequence))
 	expect(signatures[0] != signatures[1], "two forms use distinct authored sequences")
 	var pointblank_slam := {"shape":"disc", "origin":b.position, "radius":190, "remaining":1.5}
@@ -211,14 +215,17 @@ func phase_and_team_sequences() -> void:
 		var phase_boss := add(phase_battle, "B18", Vector2(-40, 0))
 		phase_boss._apply_form(form)
 		var releases: Array = []
-		var beats: int = phase_boss.actions.size()
+		var expected := []
+		for action: Dictionary in phase_boss.actions:
+			for beat in 1 + action.get("followups", []).size():
+				expected.append([action.id, beat])
 		for frame in 5000:
 			var actor: Vector2 = phase_boss.position + Vector2(40, 0)
 			var output: Dictionary = S.step(phase_battle.enemies, actor, 0.02, {"config":phase_battle.director.config})
 			for event in output.events:
-				if event.kind == "enemy_release": releases.append(event.geometry.move_id)
-			if releases.size() >= beats: break
-		expect(releases.size() == beats, "form %s actual timed sequence releases all %s beats" % [form, beats])
+				if event.kind == "enemy_release": releases.append([event.geometry.move_id, event.geometry.beat])
+			if releases.size() >= expected.size(): break
+		expect(releases == expected, "form %s releases every signature beat in order" % form)
 		near(phase_boss.cooldown, float(phase_boss.actions[-1].recovery), "form final beat commits full authored recovery")
 		phase_battle._finish("failed")
 	var cap_battle := fixture()
@@ -329,7 +336,7 @@ func charge_boundary_geometry() -> void:
 		for index in origins.size():
 			var b := fixture("B18")
 			var boss: RefCounted = b.director.spawn("boss", origins[index])
-			boss.radius = body_radius; boss.initialized = true; boss.cooldown = 0; boss.attack_index = 1
+			boss.radius = body_radius; boss.initialized = true; boss.cooldown = 0; boss.attack_index = 2
 			var actor: Vector2 = actors[index]
 			var world := {"config":b.director.config, "actor_speed":215.0, "bounds":b.arena_bounds, "solids":b.solid_obstacles}
 			S.step([boss], actor, 0.01, world)

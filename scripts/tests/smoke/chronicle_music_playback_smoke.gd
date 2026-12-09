@@ -69,7 +69,7 @@ func run() -> void:
 	var active: AudioStreamPlayer = music._active
 	music.set_cue("final_battle", 0.65)
 	expect(music._active == active and music._outgoing == null, "same battle cue never replaces or crossfades its actual voice")
-	await settle(0.2)
+	await wait_for_position(music, before_form + 0.08)
 	expect(music.get_saved_playback_position() > before_form + 0.08, "same-song form transition continues actual playback")
 	music.set_cue("campaign_road", 0.65)
 	await settle(0.1)
@@ -79,7 +79,7 @@ func run() -> void:
 	expect(music.paused_by_script and music._active.stream_paused and music._outgoing.stream_paused, "pause freezes both actual crossfade voices")
 	expect(is_equal_approx(music.get_saved_playback_position(), paused_position), "pause preserves authoritative playback position")
 	music.resume_music()
-	await settle()
+	await wait_for_position(music, paused_position + 0.05)
 	expect(music.get_saved_playback_position() > paused_position + 0.05, "resume advances from paused position")
 	music.context_id = "page:world"
 	music.pause_music()
@@ -91,7 +91,7 @@ func run() -> void:
 		expect(shell.music_preview.stream is AudioStreamOggVorbis and shell.music_preview.playing and shell.music_preview.get_playback_position() > 0.04, "music room decodes and advances the Touhou recording: " + cue)
 		expect(not shell.music_preview.stream.loop, "music room preview remains one-shot: " + cue)
 	shell.play_track(shell.music_tracks.find("aftermath"))
-	await settle(0.2)
+	await wait_for_preview(shell.music_preview, "aftermath", 0.05)
 	expect(shell.music_preview.playing and shell.music_preview.get_playback_position() > 0.05, "music room preview decodes and advances actual chapter Ogg")
 	expect(is_equal_approx(shell.music_preview.volume_linear, 0.25), "preview honors saved music volume")
 	var pause := shell.frame.find_child("music_pause", true, false) as Button
@@ -102,7 +102,7 @@ func run() -> void:
 	expect(shell.music_preview.stream_paused and absf(shell.music_preview.get_playback_position() - preview_paused) <= 0.025, "music room pause freezes actual preview position")
 	pause = shell.frame.find_child("music_pause", true, false) as Button
 	pause.pressed.emit()
-	await settle(0.15)
+	await wait_for_preview(shell.music_preview, "aftermath", preview_paused + 0.05)
 	expect(not shell.music_preview.stream_paused and shell.music_preview.get_playback_position() > preview_paused + 0.05, "music room resumes its preview from paused position (%.3f -> %.3f; paused=%s playing=%s)" % [preview_paused, shell.music_preview.get_playback_position(), shell.music_preview.stream_paused, shell.music_preview.playing])
 	BGM.save_music_muted(true)
 	await settle(0.04)
@@ -147,14 +147,14 @@ func run() -> void:
 	print("CHRONICLE_MUSIC_PLAYBACK_SMOKE ", "PASS" if failures == 0 else "FAIL", " checks=", checks, " failures=", failures, " display=", DisplayServer.get_name())
 	quit(1 if failures else 0)
 
-func wait_for_preview(preview: AudioStreamPlayer, cue: String) -> void:
+func wait_for_preview(preview: AudioStreamPlayer, cue: String, threshold: float = 0.04) -> void:
 	# SceneTreeTimer can consume a long process delta before the audio thread
 	# advances. Require the same real playback evidence within a wall-clock bound.
 	var started := Time.get_ticks_msec()
 	var deadline := started + 1500
-	while not (preview.stream is AudioStreamOggVorbis and preview.playing and preview.get_playback_position() > 0.04) and Time.get_ticks_msec() < deadline:
+	while not (preview.stream is AudioStreamOggVorbis and preview.playing and preview.get_playback_position() > threshold) and Time.get_ticks_msec() < deadline:
 		await process_frame
-	if not (preview.stream is AudioStreamOggVorbis and preview.playing and preview.get_playback_position() > 0.04):
+	if not (preview.stream is AudioStreamOggVorbis and preview.playing and preview.get_playback_position() > threshold):
 		print("PREVIEW_WAIT_TIMEOUT ", JSON.stringify({"cue":cue, "elapsed_ms":Time.get_ticks_msec() - started, "stream_type":preview.stream.get_class() if preview.stream else "null", "playing":preview.playing, "position":preview.get_playback_position()}))
 
 func wait_for_position(music: AudioStreamPlayer, threshold: float) -> void:
