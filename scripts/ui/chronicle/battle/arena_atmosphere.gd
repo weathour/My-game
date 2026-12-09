@@ -1,6 +1,7 @@
 extends RefCounted
 ## Scene dressing; these silhouettes and lights never produce collision.
 const ART := preload("res://scripts/ui/chronicle/presentation/battle_art.gd")
+const SPACE := preload("res://scripts/battle/battle_space.gd")
 const INK := Color("181822")
 const MORTAR := Color("493b3d")
 const ASH := Color("d8a792")
@@ -138,10 +139,11 @@ func _eaves(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bool)
 func _ramparts(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bool, war_depth: float) -> void:
 	var width := arena.size.x
 	var height := arena.size.y
-	painter.draw_rect(Rect2(0, 0, width, 58), Color("29242d"))
-	painter.draw_rect(Rect2(0, height - 48, width, 48), Color("2e262c"))
-	painter.draw_rect(Rect2(0, 0, 42, height), Color("342c30"))
-	painter.draw_rect(Rect2(width - 42, 0, 42, height), Color("342c30"))
+	var court := SPACE.courtyard_floor(arena)
+	painter.draw_rect(Rect2(0, 0, width, court.position.y), Color("29242d"))
+	painter.draw_rect(Rect2(0, court.end.y, width, height - court.end.y), Color("2e262c"))
+	painter.draw_rect(Rect2(0, 0, court.position.x, height), Color("342c30"))
+	painter.draw_rect(Rect2(court.end.x, 0, width - court.end.x, height), Color("342c30"))
 	# Staked pennants around the inner court stay visible from the duel floor.
 	for point in [Vector2(width * .16, 373), Vector2(width * .84, 373), Vector2(width * .16, height - 292), Vector2(width * .84, height - 292)]:
 		if not visible.grow(145).has_point(point): continue

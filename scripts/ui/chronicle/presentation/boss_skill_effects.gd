@@ -98,12 +98,13 @@ func draw_ground(p: CanvasItem, battle: RefCounted, view: Rect2, clock: float, l
 		var g := hazard
 		if g.get("kind", "") == "ground_fissure" and view.intersects(THREATS.outline_bounds(g).grow(20)):
 			var alpha := clampf(float(g.remaining) / .56, .22, 1.0) * opacity
-			_vein(p, g.origin, g.origin + g.direction * g.length, 33.0, int(g.action_serial), tick, alpha)
+			var court: Rect2 = g.court_floor
+			_vein(p, g.origin, g.origin + g.direction * g.length, 33.0, int(g.action_serial), tick, alpha, court.grow(-6.0))
 			var length: float = g.length
 			for index in int(length / 68.0):
 				var at: Vector2 = g.origin + g.direction * ((index + .5) * 68.0)
-				if view.grow(38.0).has_point(at):
-					_flame(p, at, .46 + .22 * _seed(index), tick, index, CRIMSON, GOLD, alpha * .67)
+				if view.grow(80.0).has_point(at):
+					_flame(p, at, .46 + .22 * _seed(index), tick, index, CRIMSON, GOLD, alpha * .67, at.y - court.position.y)
 	for trace in traces:
 		if not view.grow(70).has_point(trace.point): continue
 		var alpha := clampf(1.0 - (clock - trace.born) / .29, 0, 1) * opacity
@@ -130,7 +131,8 @@ func draw_live(p: CanvasItem, battle: RefCounted, view: Rect2, clock: float, low
 						for index in ceili(float(part.length) / 84.0) + 1:
 							var at: Vector2 = part.origin + Vector2.DOWN * minf(index * 84.0, float(part.length))
 							if view.grow(112.0).has_point(at):
-								_flame(p, at, 1.08, tick, index + int(g.row) * 13, JADE, VIOLET, opacity)
+								var rise := at.y - float(g.gap_high) if at.y > float(g.gap_high) else INF
+								_flame(p, at, 1.08, tick, index + int(g.row) * 13, JADE, VIOLET, opacity, rise)
 				_wall_gap(p, g, opacity)
 			"planted_halberd", "sky_halberd":
 				if not view.grow(334).has_point(g.origin): continue
@@ -213,10 +215,14 @@ func draw_releases(p: CanvasItem, view: Rect2, clock: float, low_motion: bool, l
 				_dust(p, at, direction, .38 if low_motion else age / .44, fade)
 				_sparks(p, at, direction, age, fade, mark.seed, 21, BRASS, low_motion, true)
 			"cross_fissure":
+				var court: Rect2 = g.court_floor
+				var spark_bounds := court.grow(-6.0)
 				for part: Dictionary in g.parts:
-					_streak(p, part.origin, part.origin + part.direction * part.length, 83.0, fade * maxf(0.0, 1.0 - age / .30))
-					_sparks(p, at, part.direction, age, fade, mark.seed, 17, GOLD, low_motion)
-				_column(p, at, 250 * _rise(age, low_motion), 116, CRIMSON, fade)
+					_streak(p, part.origin, part.origin + part.direction * part.length, float(part.half_width) * 1.45,
+						fade * maxf(0.0, 1.0 - age / .30))
+					_sparks(p, at, part.direction, age, fade, mark.seed, 17, GOLD, low_motion, false, spark_bounds)
+				var column_width := minf(116.0, minf(at.x - court.position.x, court.end.x - at.x))
+				_column(p, at, minf(250 * _rise(age, low_motion), at.y - court.position.y), column_width, CRIMSON, fade)
 			"sky_detonation":
 				for part: Dictionary in g.parts:
 					if not view.grow(310).has_point(part.origin): continue
@@ -229,7 +235,8 @@ func draw_releases(p: CanvasItem, view: Rect2, clock: float, low_motion: bool, l
 			"lantern_wall":
 				for row: Dictionary in g.parts:
 					for part: Dictionary in row.parts:
-						_miasma(p, part.origin + Vector2.DOWN * float(part.length) * .5, age, fade, mark.seed, low_motion)
+						var band := Vector2(-INF, row.gap_low) if part.origin.y < row.gap_low else Vector2(row.gap_high, INF)
+						_miasma(p, part.origin + Vector2.DOWN * float(part.length) * .5, age, fade, mark.seed, low_motion, band)
 			"soul_wisp": _miasma(p, at, age, fade, mark.seed, low_motion)
 			"salvo": _sparks(p, at, direction, age, fade, mark.seed, 10, GOLD, low_motion)
 			_: _shock(p, at, minf(310.0, float(g.get("radius", 110))), age, fade, low_motion)
@@ -298,7 +305,8 @@ static func _shock(p: CanvasItem, at: Vector2, size: float, age: float, alpha: f
 		_blade_band(p, at, radius + 3.5, angle + .03, .9, 7.2, Color(GOLD, alpha * .84))
 		_blade_band(p, at, radius * .72, angle - .19, .88, 13.0, Color(CRIMSON, alpha * .66))
 
-static func _vein(p: CanvasItem, start: Vector2, finish: Vector2, width: float, seed: int, tick: float, alpha: float) -> void:
+static func _vein(p: CanvasItem, start: Vector2, finish: Vector2, width: float, seed: int, tick: float, alpha: float,
+		clip: Rect2 = Rect2()) -> void:
 	var length := start.distance_to(finish)
 	if length < .5: return
 	var direction := start.direction_to(finish)
@@ -317,6 +325,7 @@ static func _vein(p: CanvasItem, start: Vector2, finish: Vector2, width: float, 
 		p.draw_line(last, end, Color(CRIMSON, alpha * heat), 3.1 * bite, true)
 		if index % 3 == 1:
 			var split := last + direction * 24.0 + side * signf(noise) * width * 1.33
+			if clip.has_area(): split = split.clamp(clip.position, clip.end)
 			p.draw_polyline(PackedVector2Array([last, last.lerp(split, .57) - direction * 11, split]), Color(INK, alpha * .84), 4.4, true)
 			p.draw_line(last, last.lerp(end, .53), Color(GOLD, alpha * heat), 1.45, true)
 		last = end
@@ -361,7 +370,7 @@ static func _halberd(p: CanvasItem, at: Vector2, size: float, alpha: float) -> v
 		head + Vector2(46, 38) * size, head + Vector2(56, 60) * size, head + Vector2(17, 36) * size]), Color(BLOOD, alpha * .83))
 
 static func _sparks(p: CanvasItem, at: Vector2, direction: Vector2, age: float, alpha: float, seed: int, count: int,
-		color: Color, low_motion: bool, rubble: bool = false) -> void:
+		color: Color, low_motion: bool, rubble: bool = false, clip: Rect2 = Rect2()) -> void:
 	for index in (mini(7, count) if low_motion else count):
 		var spread := (_seed(seed * 13 + index) - .5) * (TAU if rubble else 2.9)
 		var heading := direction.rotated(spread)
@@ -372,7 +381,9 @@ static func _sparks(p: CanvasItem, at: Vector2, direction: Vector2, age: float, 
 		if rubble and index % 3 == 0:
 			_diamond(p, point + Vector2(0, 22) * t, Vector2(length * .39, length * .26), Color(INK, alpha))
 		else:
-			p.draw_line(point, point - heading * length, Color(color if index % 4 < 2 else CRIMSON, alpha * .88), 1.4 + index % 3, true)
+			var tail := point - heading * length
+			if clip.has_area() and not (clip.has_point(point) and clip.has_point(tail)): continue
+			p.draw_line(point, tail, Color(color if index % 4 < 2 else CRIMSON, alpha * .88), 1.4 + index % 3, true)
 
 static func _dust(p: CanvasItem, at: Vector2, direction: Vector2, progress: float, alpha: float) -> void:
 	var side := direction.orthogonal()
@@ -417,17 +428,23 @@ static func _lightning(p: CanvasItem, a: Vector2, b: Vector2, tick: float, seed:
 static func _wall_gap(p: CanvasItem, row: Dictionary, alpha: float) -> void:
 	var center: Vector2 = row.origin
 	var sign_x := float(row.sweep)
-	for offset in [-69.0, 69.0]:
-		var at := center + Vector2(0, offset)
+	for edge in [float(row.gap_low) + 10.0, float(row.gap_high) - 10.0]:
+		var at := Vector2(center.x, edge)
 		for step in 2:
 			var point := at + Vector2(sign_x * (step * 20 - 7), 0)
 			p.draw_polyline(PackedVector2Array([point + Vector2(-sign_x * 10, -9), point + Vector2(sign_x * 3, 0),
 				point + Vector2(-sign_x * 10, 9)]), Color(MINT, alpha * (.81 - step * .26)), 2.1, true)
 
-static func _flame(p: CanvasItem, at: Vector2, size: float, clock: float, seed: int, color: Color, edge: Color, alpha: float) -> void:
+static func _flame(p: CanvasItem, at: Vector2, size: float, clock: float, seed: int, color: Color, edge: Color, alpha: float,
+		max_rise: float = INF) -> void:
+	var spark_lift := 8.0
+	var spark_radius := 6.0
+	var height := 84.0 + 8.0 * sin(clock * 3 + seed)
+	size = minf(size, (max_rise - spark_lift) / (height + spark_radius))
+	if size <= 0.0: return
+	height *= size
 	var twist := sin(clock * 5.1 + seed * 1.7) * 12 * size
 	var bend := sin(clock * 3.2 - seed * .7) * 16 * size
-	var height := (84.0 + 8.0 * sin(clock * 3 + seed)) * size
 	_diamond(p, at, Vector2(37, 12) * size, Color(INK, alpha * .6))
 	var waist := at + Vector2(twist, -height * .30)
 	var curl := at + Vector2(bend, -height * .65)
@@ -440,8 +457,8 @@ static func _flame(p: CanvasItem, at: Vector2, size: float, clock: float, seed: 
 		curl, waist + Vector2(6, 0) * size, at + Vector2(8, 0) * size]), Color(color, alpha * .91))
 	for i in 3:
 		var phase := fposmod(_seed(seed + i * 16) + clock * (.54 + i * .06), 1.0)
-		var spark := at + Vector2(sin(phase * 9 + i) * 24 * size, -phase * height - 8)
-		_diamond(p, spark, Vector2(3.4, 6.0) * size, Color(edge if i == 0 else color, (1.0 - phase) * alpha))
+		var spark := at + Vector2(sin(phase * 9 + i) * 24 * size, -phase * height - spark_lift)
+		_diamond(p, spark, Vector2(3.4, spark_radius) * size, Color(edge if i == 0 else color, (1.0 - phase) * alpha))
 
 static func _lantern(p: CanvasItem, prop: Dictionary, tick: float, alpha: float) -> void:
 	var at: Vector2 = prop.a
@@ -467,12 +484,14 @@ static func _lantern(p: CanvasItem, prop: Dictionary, tick: float, alpha: float)
 	health.size.x *= float(prop.health_ratio)
 	p.draw_rect(health, Color(JADE))
 
-static func _miasma(p: CanvasItem, at: Vector2, age: float, alpha: float, seed: int, low_motion: bool) -> void:
+static func _miasma(p: CanvasItem, at: Vector2, age: float, alpha: float, seed: int, low_motion: bool,
+		band: Vector2 = Vector2(-INF, INF)) -> void:
 	var t := .16 if low_motion else age
 	for index in (5 if low_motion else 12):
 		var angle := _seed(index + seed * 7) * TAU
 		var point := at + Vector2.from_angle(angle) * (17 + t * (64 + _seed(index * 32) * 167)) - Vector2(0, 130 * t)
 		var size := (12.0 + index % 5 * 3.0) * (.8 + t)
+		if point.y - size * 1.47 < band.x or point.y + size * 1.47 > band.y: continue
 		_diamond(p, point, Vector2(size, size * 1.47), Color(VIOLET if index % 3 == 1 else JADE, alpha * .29))
 		_diamond(p, point, Vector2(size * .24, size * .47), Color(MINT, alpha * .78))
 

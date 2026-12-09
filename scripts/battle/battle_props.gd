@@ -140,9 +140,10 @@ func summon_plague_lanterns(boss: RefCounted, sites: Array, hazards: Array) -> v
 			"continuous":true, "until":0.0, "interval":.73, "remaining":1.0, "total":1.0}
 		hazards.append(tether)
 
-func remove_owner_lanterns(owner_id: int) -> void:
+func remove_owner_lanterns(owner: RefCounted) -> void:
 	for index in range(items.size() - 1, -1, -1):
-		if items[index].owner_id == owner_id: items.remove_at(index)
+		if items[index].owner_id == owner.id: items.remove_at(index)
+	owner.plague_lanterns = 0
 
 func shatter_pillar(battle: RefCounted, key: String) -> void:
 	var solid: Dictionary = battle.solid_obstacles.get(key, {})

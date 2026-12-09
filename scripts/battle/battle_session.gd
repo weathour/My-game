@@ -183,7 +183,13 @@ func tick(delta: float, movement: Vector2) -> void:
 	_update_projectiles(delta, incoming, incoming_sources)
 	# All already-issued impacts resolve before terminal state. Rendering never budgets damage.
 	_resolve_hits()
-	for incoming_index in incoming.size():
+	var incoming_order := range(incoming.size())
+	if incoming_order.size() > 1:
+		incoming_order.sort_custom(func(a: int, b: int) -> bool:
+			var first := float(incoming_sources[a].get("contact_fraction", 1.0))
+			var second := float(incoming_sources[b].get("contact_fraction", 1.0))
+			return a < b if first == second else first < second)
+	for incoming_index in incoming_order:
 		if transition_safe or _has_safe_transition(): continue
 		var threat: Dictionary = incoming_sources[incoming_index]
 		if bool(threat.get("dash_pierce", true)) and _dash_protects(float(threat.get("contact_fraction", 1))):
@@ -346,6 +352,10 @@ func _resolve_hits() -> void:
 	while index < _hits.size():
 		var hit: Dictionary = _hits[index]
 		index += 1
+		# Intro sparks and prop bursts inherit the same line of sight as the strike.
+		if hit.context.has("intro_cover_origin") and not hit.context.has("wall_contact"):
+			if not SPACE.obstacle_contact(hit.context.intro_cover_origin, hit.target.position, 0, solid_obstacles, true).is_empty():
+				continue
 		var receiver: RefCounted = hit.target.damage_owner()
 		var group := str(hit.context.get("delivery", -index)) + ":" + str(receiver.id)
 		if deliveries.has(group): continue
@@ -432,6 +442,7 @@ func _execute_payload(cast: Dictionary) -> void:
 		sound_before[id] = {"hp":actor.hp,"mp":actor.mp,"shield":actor.shield}
 	var ability: Resource = cast.ability
 	var context: Dictionary = delivery_context(cast.context)
+	var intro_kind := str(context.get("intro_kind", ""))
 	context.impact_origin = cast.origin
 	context.impact_direction = cast.direction
 	cast = cast.duplicate()
@@ -457,13 +468,16 @@ func _execute_payload(cast: Dictionary) -> void:
 				var cleave := bool(context.get("empowered", false))
 				var origin: Vector2 = cast.get("effect_origin", cast.origin)
 				context.impact_origin = origin
-				var cover := solid_obstacles if cast.has("dash_end") else {}
-				if not cover.is_empty():
+				var dash_strike := cast.has("dash_end")
+				var melee_intro := intro_kind in ["crescent", "forge", "shield", "draw_slash"]
+				if melee_intro and not solid_obstacles.is_empty(): context.intro_cover_origin = origin
+				var cover := solid_obstacles if dash_strike or melee_intro else {}
+				if dash_strike and not cover.is_empty():
 					var end: Vector2 = cast.origin + cast.direction * cast.reach
 					var contact := SPACE.obstacle_contact(cast.origin, end, 0, cover, true)
 					if not contact.is_empty(): cast.reach *= float(contact.fraction)
 				for enemy in TARGETS.in_shape(enemies, origin, cast.direction, cast.reach, narrow, circle, cleave):
-					if SPACE.obstacle_contact(origin, enemy.position, 0, cover, true).is_empty():
+					if not dash_strike or SPACE.obstacle_contact(origin, enemy.position, 0, cover, true).is_empty():
 						_hits.append({"target":enemy, "context":context})
 				props.hit_shape(self, origin, cast.direction, cast.reach, narrow, circle, context, cover)
 	for id in sound_before:
@@ -473,9 +487,9 @@ func _execute_payload(cast: Dictionary) -> void:
 		var shield_delta: float = actor.shield-float(sound_before[id].shield)
 		if hp_delta>0 or mp_delta>0 or shield_delta>0:
 			add_presentation_fact({"kind":"ability_effect","source":source.id,"ability":str(ability.id),"cast":context.cast,"cast_id":context.cast,"delivery":int(context.get("delivery",0)),"secondary":bool(context.get("secondary",false)),"recipient":id,"position":cast.origin,"hp_delta":maxf(0,hp_delta),"mp_delta":maxf(0,mp_delta),"shield_delta":maxf(0,shield_delta),"direct":bool(context.direct),"intro_kind":str(context.get("intro_kind",""))})
-	if not str(context.get("intro_kind", "")).is_empty():
+	if not intro_kind.is_empty():
 		add_presentation_fact({"kind":"intro_strike", "id":source.id, "source":source.id, "ability":context.ability,
-			"cast":context.cast, "intro_kind":context.intro_kind, "origin":cast.origin, "position":cast.get("effect_origin", cast.origin),
+			"cast":context.cast, "intro_kind":intro_kind, "origin":cast.origin, "position":cast.get("effect_origin", cast.origin),
 			"direction":cast.direction, "radius":cast.reach, "time":director.elapsed, "direct":true, "ability_kind":ability.kind})
 		return
 	var direct: bool = context.direct
@@ -690,7 +704,7 @@ func _finish(value: String) -> void:
 	hazards.clear()
 	telegraphs.clear()
 	for enemy in enemies:
-		if enemy.plague_lanterns > 0: props.remove_owner_lanterns(enemy.id)
+		if enemy.plague_lanterns > 0: props.remove_owner_lanterns(enemy)
 		enemy.telegraph.clear(); enemy.windup = 0; enemy.active_remaining = 0; enemy.state = "removed"; enemy.death_reason = "combat_end"
 	effects.clear()
 	_hits.clear()
@@ -716,7 +730,7 @@ func _cleanup_sources() -> void:
 	for enemy in enemies:
 		if enemy.dead:
 			dead_ids[enemy.id] = true
-			if enemy.plague_lanterns > 0: props.remove_owner_lanterns(enemy.id)
+			if enemy.plague_lanterns > 0: props.remove_owner_lanterns(enemy)
 	for enemy in enemies:
 		if enemy.hp_owner != null:
 			enemy.hp = enemy.hp_owner.hp

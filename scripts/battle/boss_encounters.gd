@@ -3,6 +3,7 @@ extends RefCounted
 const SPACE := preload("res://scripts/battle/battle_space.gd")
 const GEOMETRY := preload("res://scripts/battle/enemy_geometry.gd")
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
+const FISSURE_ARM_LENGTH := 625.0
 
 static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bounds: Rect2,
 		solids: Dictionary, props: RefCounted, previous: Dictionary = {}) -> Dictionary:
@@ -37,11 +38,15 @@ static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bound
 				_advance_at_end(g, enemy.position, previous.origin, float(action.advance_time))
 		"cross_fissure":
 			g.origin = SPACE.clamp_point(HURTBOX.center(actor), Vector2.ONE * 95.0, bounds)
+			var court := SPACE.courtyard_floor(bounds)
+			# Leave room for the stroked outline outside the collision capsule.
+			var strike_bounds := court.grow(-8.0)
+			g.court_floor = court
 			g.parts = []
 			for angle in [-.68, .68]:
 				var heading := Vector2.from_angle(angle)
-				var back := GEOMETRY.bounded_ray_length(g.origin, -heading, INF, g.half_width, bounds)
-				var forward := GEOMETRY.bounded_ray_length(g.origin, heading, INF, g.half_width, bounds)
+				var back := GEOMETRY.bounded_ray_length(g.origin, -heading, FISSURE_ARM_LENGTH, g.half_width, strike_bounds)
+				var forward := GEOMETRY.bounded_ray_length(g.origin, heading, FISSURE_ARM_LENGTH, g.half_width, strike_bounds)
 				g.parts.append({"shape":"line", "origin":g.origin - heading * back, "direction":heading,
 					"length":back + forward, "half_width":g.half_width})
 		"phantom_pincer":
@@ -109,6 +114,7 @@ static func lasting_hazards(enemy: RefCounted, g: Dictionary, hazards: Array, bo
 			for part: Dictionary in g.parts:
 				var fissure := part.duplicate()
 				fissure.merge(_provenance(g), true)
+				fissure.court_floor = g.court_floor
 				fissure.merge({"kind":"ground_fissure", "phase":"active", "continuous":true,
 					"damage":enemy.damage * .47, "remaining":3.5, "total":3.5, "until":.38, "interval":.62})
 				hazards.append(fissure)

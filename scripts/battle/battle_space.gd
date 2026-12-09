@@ -9,6 +9,9 @@ const PLAYER_MARGIN := Vector2(55, 65)
 const FIELD_POSITIONS := [Vector2(440, 320), Vector2(2760, 320), Vector2(440, 1480), Vector2(2760, 1480)]
 const CONTACT_GAP := 0.06
 
+static func courtyard_floor(bounds: Rect2) -> Rect2:
+	return bounds.grow_individual(-42.0, -58.0, -42.0, -48.0)
+
 static func clamp_point(point: Vector2, margin: Vector2 = Vector2(30, 30), bounds: Rect2 = BOUNDS) -> Vector2:
 	return point.clamp(bounds.position + margin, bounds.end - margin)
 

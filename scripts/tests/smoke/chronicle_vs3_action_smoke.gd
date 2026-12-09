@@ -32,14 +32,15 @@ func expect(ok: bool, message: String) -> void:
 func near(actual: float, expected: float, message: String) -> void:
 	expect(absf(actual - expected) < .001, "%s (actual %.4f expected %.4f)" % [message, actual, expected])
 
-func request(members: Array) -> Dictionary:
-	var stage := C.stage("B01")
-	stage.boss_time = 1000.0
-	stage.boss_kills = 1000
+func request(members: Array, stage_id: String = "B01") -> Dictionary:
+	var stage := C.stage(stage_id)
+	if stage_id == "B01":
+		stage.boss_time = 1000.0
+		stage.boss_kills = 1000
 	var records := {}
 	for id in members: records[id] = C.record(id, 8)
 	return {"attempt_id":"white-gate-vs3a", "members":members, "characters":records, "equipment":{},
-		"stage":stage, "seed":4321, "node":{"id":"B01", "name":"白门楼动作检查"}}
+		"stage":stage, "seed":4321, "node":{"id":stage_id, "name":"白门楼动作检查"}}
 
 func isolate(b: RefCounted) -> void:
 	b.director.spawn_remaining = 1000
@@ -50,8 +51,8 @@ func isolate(b: RefCounted) -> void:
 		var support: Resource = C.definition(id).support
 		if support != null: actor.cooldowns[str(support.id)] = 1000
 
-func battle(members: Array = ["JIA"]) -> RefCounted:
-	var b := BATTLE.new(request(members))
+func battle(members: Array = ["JIA"], stage_id: String = "B01") -> RefCounted:
+	var b := BATTLE.new(request(members, stage_id))
 	isolate(b)
 	return b
 
@@ -133,6 +134,36 @@ func verify_dash() -> void:
 	near(actor.mp, 30.0, "dash itself never spends magic or awards magic on a whiff")
 	expect(not actor.snapshot().has("combo_step") and not actor.snapshot().has("empowerment_remaining"),
 		"transient action timers are absent from the campaign snapshot")
+
+func verify_contact_order() -> void:
+	for reversed in [false, true]:
+		var b := battle()
+		var actor: RefCounted = b.current()
+		actor.mp = 0.0
+		var core := HURTBOX.center(b.position)
+		var early := bullet(core + Vector2(53, 0))
+		var late := bullet(core + Vector2(330.5, 0))
+		late.velocity = Vector2(-500, 0)
+		b.projectiles = [late, early] if reversed else [early, late]
+		b.request_dash()
+		b.tick(.30, Vector2.ZERO)
+		var label := "reversed" if reversed else "forward"
+		var dodges := facts(b.events, "perfect_dodge")
+		var damage := facts(b.events, "damage_taken")
+		expect(dodges.size() == 1 and damage.size() == 1, label + " order awards the dodge and takes the late hit")
+		if dodges.size() == 1 and damage.size() == 1:
+			near(dodges[0].position.x - core.x, 45.0, label + " dodge resolves at fraction .15")
+			near(damage[0].contact_fraction, .95, label + " hit resolves at fraction .95")
+			expect(b.events.find(dodges[0]) < b.events.find(damage[0]), label + " facts follow contact time")
+		near(actor.mp, 18.0, label + " order grants the exact Perfect Dodge reward")
+
+	var b := battle()
+	var core := HURTBOX.center(b.position)
+	b.projectiles = [bullet(core), bullet(core, false)]
+	b.request_dash()
+	b.tick(.04, Vector2.RIGHT)
+	expect(facts(b.events, "player_hit").size() == 1 and facts(b.events, "perfect_dodge").is_empty(),
+		"equal fractions retain collection order and the first hit sets hurt lock")
 
 func verify_empowered_skill() -> void:
 	var b := battle(["JIA", "M04"])
@@ -340,6 +371,37 @@ func verify_intros() -> void:
 		dead.tick(0, Vector2.ZERO)
 		expect(dead.current().id == "JIA" and facts(dead.events, "intro_strike").is_empty(), "Q/E cannot trigger a dead member's intro")
 
+func verify_intro_cover() -> void:
+	for stage_id: String in ["B12", "B18"]:
+		var obstacle_id := "cart_west" if stage_id == "B12" else "pillar_nw"
+		for id: String in ["JIA", "F08", "M03", "F02"]:
+			var b := battle(["JIA", "F08" if id == "JIA" else id], stage_id)
+			b.enemies.clear()
+			var obstacle: Dictionary = b.solid_obstacles[obstacle_id]
+			var cap: Vector2 = obstacle.b
+			var radius: float = obstacle.radius
+			b.position = cap + Vector2(radius * .7, radius + 14)
+			b.facing = Vector2.UP
+			var covered := foe(b, Vector2(0, -2 * (radius + 14)))
+			var exposed := foe(b, cap + Vector2(radius + 24, -20) - b.position)
+			var covered_prop: RefCounted = b.props._add("covered_intro", "ghost_lantern", covered.position, 19, 1000)
+			var exposed_prop: RefCounted = b.props._add("exposed_intro", "ghost_lantern",
+				cap + Vector2(radius + 51, 18), 19, 1000)
+			var intro: Resource = C.definition(id).intro
+			var label := id + " at " + obstacle_id
+			expect(b.position.distance_to(covered.position) <= intro.reach + covered.radius
+				and b.position.distance_to(covered_prop.position) <= intro.reach + covered_prop.radius,
+				label + " covered fixtures are in reach")
+			b.active = 1 if id == "JIA" else 0
+			b.request_switch(-1 if id == "JIA" else 1)
+			b.tick(0, Vector2.ZERO)
+			expect(facts(b.events, "intro_strike", str(intro.id)).size() == 1, label + " triggers the intro on switch")
+			expect(covered.hp == covered.max_hp and covered_prop.hp == 1000, label + " blocks enemy and prop damage")
+			expect(exposed.hp < exposed.max_hp and exposed_prop.hp < 1000, label + " hits both exposed targets")
+			if id == "F08":
+				expect(covered.position.distance_to(exposed.position) < float(intro.params.burst_radius)
+					and facts(b.events, "spark_burst", str(intro.id)).size() == 1, label + " tests sparks reaching the cover")
+
 func press(code: Key) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = code
@@ -481,10 +543,12 @@ func run() -> void:
 	expect(ProjectSettings.globalize_path("user://").begins_with("/tmp/"), "settings and saves use isolated storage")
 	if failures: quit(1); return
 	verify_dash()
+	verify_contact_order()
 	verify_empowered_skill()
 	verify_obstacles_and_melee()
 	verify_combo()
 	verify_intros()
+	verify_intro_cover()
 	await verify_presentation()
 	print("CHRONICLE_VS3_ACTION_SMOKE ", "PASS" if failures == 0 else "FAIL", " checks=", checks, " failures=", failures)
 	quit(0 if failures == 0 else 1)

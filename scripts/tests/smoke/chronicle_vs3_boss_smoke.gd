@@ -7,6 +7,7 @@ const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const RESOLVER := preload("res://scripts/battle/combat_resolver.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
 const ENEMIES := preload("res://scripts/battle/enemy_system.gd")
+const SIGNATURES := preload("res://scripts/battle/boss_encounters.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
 const THREATS := preload("res://scripts/ui/chronicle/presentation/enemy_threat_view.gd")
 const THEME := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
@@ -167,6 +168,25 @@ func verify_plague() -> void:
 	release(b, boss)
 	expect(boss.plague_lanterns == 2 and active_hazards(b, "plague_tether").size() == 2, "later ritual replenishes only the missing lantern")
 
+func verify_lantern_cleanup() -> void:
+	for terminal: String in ["victory", "failed"]:
+		var b := BATTLE.new(request("B12"))
+		var boss := isolate(b)
+		place(b, boss, Vector2(1190, 427), Vector2(1300, 640))
+		tell(b, boss, 0)
+		release(b, boss)
+		expect(boss.plague_lanterns == 2 and active_hazards(b, "plague_tether").size() == 2, terminal + " starts with live lanterns")
+		if terminal == "victory":
+			boss.receive_damage(boss.hp, true)
+		else:
+			b.current().hp = 1.0
+			b.projectiles.append({"hostile":true, "position":HURTBOX.center(b.position), "velocity":Vector2.ZERO,
+				"life":1.0, "damage":1000.0})
+		tick(b)
+		expect(b.outcome == terminal and boss.plague_lanterns == 0, terminal + " resets the owner's lantern count")
+		expect(b.hazards.is_empty() and b.props.items.all(func(prop): return prop.owner_id != boss.id),
+			terminal + " removes the lantern props and tethers")
+
 func verify_wall() -> void:
 	var b := BATTLE.new(request("B12"))
 	var boss := isolate(b)
@@ -314,6 +334,13 @@ func verify_war_form() -> void:
 	place(b, boss, Vector2(738, 733), Vector2(1000, 798))
 	var cross := tell(b, boss, 0)
 	expect(cross.parts.size() == 2 and GEOMETRY.contains_actor(cross, b.position), "cross tell comprises both burning footprints")
+	var court := SPACE.courtyard_floor(b.arena_bounds)
+	for part: Dictionary in cross.parts:
+		expect(court.encloses(THREATS.outline_bounds(part).grow(7.0)), "warning capsule and stroke fit inside the ramparts")
+	var corner: Vector2 = b.arena_bounds.position + SPACE.PLAYER_MARGIN
+	var edge := SIGNATURES.warning(boss, boss.actions[0], corner, b.arena_bounds, b.solid_obstacles, b.props)
+	expect(edge.parts.all(func(part): return court.encloses(THREATS.outline_bounds(part).grow(7.0))),
+		"a corner cast clips the entire warning capsule inside the wall art")
 	expect(ENEMIES._has_exit(cross, [], [], b.position, b.current().stats.move, [], b.arena_bounds), "cross has a reachable walking exit")
 	b.position = Vector2(cross.origin) + Vector2(0, 132) + CORE_OFFSET
 	var hp: float = b.current().hp
@@ -321,6 +348,9 @@ func verify_war_form() -> void:
 	near(b.current().hp, hp, "off-cross position stays safe through release")
 	var flames := active_hazards(b, "ground_fissure")
 	expect(flames.size() == 2 and is_equal_approx(flames[0].remaining, 3.5), "both strips burn for 3.5 seconds")
+	for index in flames.size():
+		expect(THREATS.outline_bounds(flames[index]) == THREATS.outline_bounds(cross.parts[index]),
+			"burning capsule stays within the warned court footprint")
 	boss.cooldown = 3000
 	tick(b, 25)
 	var end: Vector2 = cross.origin + cross.parts[0].direction * 265.0
@@ -443,6 +473,12 @@ func capture(label: String) -> void:
 func cue(name: String) -> bool:
 	return view.canvas.combat_feedback.trace_records.any(func(row): return row.get("cue", "") == name)
 
+func expect_cross_visible(parts: Array, label: String) -> void:
+	var scale: float = view.canvas.world_scale
+	var visible := Rect2(-view.canvas.origin / scale, Vector2(viewport.size) / scale).grow(-3.0 / scale)
+	expect(parts.size() == 2 and parts.all(func(part): return visible.encloses(THREATS.outline_bounds(part))),
+		label + " fits both outlined capsules in the native viewport")
+
 func unmount() -> void:
 	var mixer: Node = view.canvas.combat_feedback.audio
 	var buses: Array = mixer._bus_names.duplicate()
@@ -495,10 +531,14 @@ func render_bosses(dimensions: Vector2i) -> void:
 	await capture("b18-halberd-anchor")
 	war_form(b, boss)
 	place(b, boss, Vector2(769, 621), Vector2(1001, 759))
-	tell(b, boss, 0)
+	var cross := tell(b, boss, 0)
+	tick(b, 22)
+	expect_cross_visible(cross.parts, "cross warning")
+	await capture("b18-cross-warning")
 	b.position += Vector2(0, 127)
 	release(b, boss)
 	tick(b, 13)
+	expect_cross_visible(active_hazards(b, "ground_fissure"), "burning cross")
 	await capture("b18-cross-fissure")
 	boss.cooldown = 3000
 	tick(b, 221)
@@ -557,6 +597,7 @@ func render_bosses(dimensions: Vector2i) -> void:
 
 func run() -> void:
 	verify_plague()
+	verify_lantern_cleanup()
 	verify_wall()
 	verify_wisps()
 	verify_triple()
