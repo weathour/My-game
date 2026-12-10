@@ -18,7 +18,7 @@ const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const IMPACTS := preload("res://scripts/ui/chronicle/battle/battle_impacts.gd")
 const MANIFESTATIONS := preload("res://scripts/ui/chronicle/battle/battle_manifestations.gd")
 const ATMOSPHERE := preload("res://scripts/ui/chronicle/battle/arena_atmosphere.gd")
-const JIA_EFFECTS := preload("res://scripts/ui/chronicle/presentation/jia_effects.gd")
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 const AUTHORED_EFFECTS := preload("res://scripts/ui/chronicle/presentation/authored_battle_effects.gd")
 const SPRITE_BOUNDS := preload("res://scripts/ui/chronicle/presentation/battle_sprite_bounds.gd")
 var battle: RefCounted
@@ -38,9 +38,12 @@ var moving := false
 var actor_moving := false
 var actors: Node2D
 var enemy_views: Dictionary = {}
-var effect_frames: Dictionary = {}
+var vfx := VFX.new()
+var ground_vfx: Node2D
+var ground_glow: Node2D
+var foreground_vfx: Node2D
+var foreground_glow: Node2D
 var foreground: Foreground
-var jia_effects: RefCounted
 var authored_effects: RefCounted
 var last_seen_cast := 0
 var pending_actor_casts: Array[Dictionary] = []
@@ -88,25 +91,33 @@ func _ready() -> void:
 	enemy_effects = ENEMY_EFFECTS.new()
 	zhang_liao_summons = ZHANG_LIAO_SUMMONS.new(enemy_effects)
 	if stage_id == "B17": zhang_liao_summons.warmup()
-	jia_effects = JIA_EFFECTS.new()
 	authored_effects = AUTHORED_EFFECTS.new()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	clip_contents = true
+	# The canvas itself draws the arena and atmosphere first. All danger,
+	# hostile projectile cores and the player's red dot share the top painter.
+	ground_vfx = vfx.make_base("ground_vfx", vfx.ground)
+	ground_vfx.z_index = 1
+	add_child(ground_vfx)
+	ground_glow = vfx.make_glow("ground_glow", vfx.ground)
+	ground_glow.z_index = 2
+	add_child(ground_glow)
 	actors = Node2D.new()
+	actors.name = "actors"
 	actors.y_sort_enabled = true
+	actors.z_index = 3
 	add_child(actors)
+	foreground_vfx = vfx.make_base("foreground_vfx", vfx.foreground)
+	foreground_vfx.z_index = 4
+	add_child(foreground_vfx)
+	foreground_glow = vfx.make_glow("foreground_glow", vfx.foreground)
+	foreground_glow.z_index = 5
+	add_child(foreground_glow)
 	foreground = Foreground.new()
 	foreground.canvas = self
-	foreground.z_index = 2
+	foreground.z_index = 6
 	add_child(foreground)
-	for pair in [["slash", ART.SLASH], ["ring", ART.NOVA], ["cast", ART.FIELD]]:
-		# These scenes contain presentation only. Keep their authored SpriteFrames,
-		# rendering against the battle clock so pause and cleanup are exact.
-		var template: Node = pair[1].instantiate()
-		var sprite := template.find_children("*", "AnimatedSprite2D", true, false)[0] as AnimatedSprite2D
-		effect_frames[pair[0]] = {"frames":sprite.sprite_frames, "animation":sprite.animation}
-		template.free()
 
 func refresh(is_moving: bool) -> void:
 	if actors == null: return
@@ -234,6 +245,7 @@ func refresh(is_moving: bool) -> void:
 		actor_visual.scale *= 32.4 / (controlled_body.size.y * world_scale)
 	killed_views.clear()
 	combat_feedback.contacts.clear()
+	_sync_vfx()
 	queue_redraw()
 	foreground.queue_redraw()
 
@@ -343,7 +355,7 @@ func consume_events(events: Array) -> void:
 	# Optional read-only telemetry before BattleView clears the simulation batch.
 	if not presentation_events.get_connections().is_empty(): presentation_events.emit(events.duplicate(true))
 	if not battle.paused and battle.outcome != "failed":
-		camera.consume(events)
+		camera.consume(events, SETTINGS.comfort_enabled("reduced_motion"))
 		var poses := {}
 		for event: Dictionary in events:
 			if event.kind == "boss_motion" and not poses.has(event.enemy_id):
@@ -469,41 +481,19 @@ func _present_casts() -> void:
 	if actor_visual.has_method("present_cast"): actor_visual.present_cast(selected)
 	elif actor_visual.has_method("play_attack"): actor_visual.play_attack(selected.direction,bool(selected.manual))
 
-func _jia_contact_texture(effect: Dictionary) -> Texture2D:
-	# These strips grow into their brightest contact on frame 1. Damage is already
-	# settled: render that contact now, then only the authored dissipating tail.
-	var key := "sweep" if effect.kind == "ring" else "thrust" if effect.get("narrow", false) else "slash"
-	var index := mini(3, 1 + int(clampf(1.0 - float(effect.life) / .22, 0.0, 1.0) * 4))
-	return jia_effects.frames[key][index]
-
-func _draw_authored_effect(painter: Node2D, effect: Dictionary) -> void:
-	# New enemy releases use their actual descriptor, rather than a misleading generic full disc.
-	if effect.get("hostile", false) and not str(effect.get("visual_id", "")).is_empty(): return
-	var color := Color("da7753") if effect.get("hostile", false) else Color("92cbe0") if effect.get("color") == "support" else Color.WHITE
-	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
-	if effect.kind == "line":
-		painter.draw_line(effect.origin, effect.end, color, 12, true)
-		return
-	if not effect_frames.has(effect.kind): return
-	var data: Dictionary = effect_frames[effect.kind]
-	var frames: SpriteFrames = data.frames
-	var count := frames.get_frame_count(data.animation)
-	var frame := mini(count - 1, int(clampf(1.0 - effect.life / .22, 0.0, 1.0) * count))
-	var texture := frames.get_frame_texture(data.animation, frame)
-	if effect.get("source", "") == "JIA" and effect.kind in ["ring", "slash"]:
-		texture = _jia_contact_texture(effect)
-	var radius: float = effect.radius
-	var dimension := Vector2.ONE * radius * 2
-	var angle := 0.0
-	var point: Vector2 = effect.origin
-	if effect.kind == "slash":
-		angle = effect.direction.angle()
-		point += effect.direction * radius * .5
-		dimension = Vector2(radius, 32 if effect.narrow else radius * 1.4)
-	var strength := .35 if effect.kind == "ring" else .55 if effect.get("direct", false) else .20
-	color.a = minf(strength, effect.life * 8 * strength)
-	painter.draw_set_transform(origin + point * world_scale, angle, Vector2.ONE * world_scale)
-	painter.draw_texture_rect(texture, Rect2(-dimension * .5, dimension), false, color)
+func _sync_vfx() -> void:
+	var visible := Rect2(-origin / world_scale, size / world_scale)
+	vfx.begin_frame(boss_feedback.clock, SETTINGS.comfort_enabled("reduced_motion"), SETTINGS.comfort_enabled("reduced_flash"))
+	if battle.outcome != "failed":
+		manifestations.collect(vfx, authored_effects.skill.states.values(), visible)
+		authored_effects.collect(vfx, battle, visible)
+		impacts.collect(vfx, visible)
+	for layer in [ground_vfx, ground_glow, foreground_vfx, foreground_glow]:
+		layer.position = origin
+		layer.scale = Vector2.ONE * world_scale
+		layer.queue_redraw()
+	for layer in [ground_glow, foreground_glow]:
+		for pass_layer: Node2D in layer.get_children(): pass_layer.queue_redraw()
 
 func _draw() -> void:
 	if battle == null: return
@@ -517,7 +507,6 @@ func _draw() -> void:
 	var visible_world := Rect2(-origin / world_scale, size / world_scale)
 	boss_feedback.skill_effects.draw_ground(self, battle, visible_world, boss_feedback.clock,
 		impacts.reduced_motion, impacts.reduced_flash)
-	manifestations.draw_deployments(self, battle.presentation_states(), visible_world)
 	var font := get_theme_font("font")
 	var names := ["补给", "修习", "选卡精英", "装备精英"]
 	for i in (4 if battle.director.config.get("fields_enabled", true) else 0):
@@ -549,12 +538,7 @@ func draw_foreground(painter: Node2D) -> void:
 	if battle == null: return
 	var draw_started := Time.get_ticks_usec() if performance_trace_enabled else 0
 	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
-	# Projectile simulation and the minimap still include the entire arena. Only
-	# commands whose full artwork cannot touch the viewport are omitted. 96 world
-	# pixels cover the -32 height offset, longest 68px strip and 27px trail; the
-	# extra screen-space allowance covers outlined hostile collision cores.
 	var visible_world := Rect2(-origin / world_scale, size / world_scale)
-	var projectile_view := visible_world.grow(96.0 + 8.0 / world_scale)
 	zhang_liao_summons.draw(painter,battle,visible_world)
 	enemy_effects.draw(painter, battle, visible_world)
 	manifestations.draw_traces(painter, origin, world_scale)
@@ -580,19 +564,8 @@ func draw_foreground(painter: Node2D) -> void:
 			if poise.broken:
 				var fractured := gauge.position + Vector2(width * .5, -.7)
 				painter.draw_line(fractured, fractured + Vector2(-2.5, gauge.size.y + 1.4), Color("17131a"), 2.2, true)
-	for p in battle.projectiles:
-		if p.get("hostile", false): continue
-		if not projectile_view.grow(float(p.get("hit_radius", 5.0))).has_point(p.position): continue
-		if authored_effects.draw_projectile(painter, p, origin, world_scale): continue
-		var color := Color("ed957d") if p.hostile else Color("a9ddff") if not p.context.direct else Color.WHITE
-		var texture: Texture2D = ART.BOLTS[int(battle.director.elapsed * 14) % ART.BOLTS.size()]
-		painter.draw_set_transform(origin + p.position * world_scale, p.velocity.angle(), Vector2.ONE * world_scale)
-		painter.draw_texture_rect(texture, Rect2(-16, -8, 32, 16), false, color)
-	for effect in battle.effects:
-		if not AUTHORED_EFFECTS.style(effect).is_empty(): continue
-		# Keep Jia's dedicated contact strips. All roster effects have explicit profiles.
-		if str(effect.get("source","")) == "JIA" or str(effect.get("source","")) == "": _draw_authored_effect(painter, effect)
-	authored_effects.draw(painter, battle, origin, world_scale, get_theme_font("font"))
+	authored_effects.skill.draw(painter, battle, origin, world_scale, get_theme_font("font"),
+		vfx.reduced_motion, vfx.reduced_flash, visible_world.grow(96.0))
 	combat_feedback.draw(painter, origin, world_scale, get_theme_font("font"), size)
 	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
 	impacts.draw(painter, visible_world, origin, world_scale)

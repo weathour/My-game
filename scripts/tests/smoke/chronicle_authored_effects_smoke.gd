@@ -119,14 +119,14 @@ func run() -> void:
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
 	expect(effects_for(b,"F11_basic").size() == 1 and effects_for(b,"emma_ice").size() == 1,"successful basic and unlocked automatic have separate descriptors")
-	expect(FX.style(b.projectiles[0].context) == "magic" and FX.style(b.projectiles[1].context) == "ice","ordinary magic and ice retain different launch identities")
+	expect(FX.projectile_sheet(b.projectiles[0].context) == FX.VFX.COMET and FX.projectile_sheet(b.projectiles[1].context) == FX.VFX.FROST,"ordinary magic and ice retain different launch identities")
 	var before := snapshot(b)
 	view.canvas.refresh(false)
 	view.canvas.authored_effects.sync(b)
 	expect(before == snapshot(b),"drawing and repeated refresh cannot modify damage, mana, cooldown or projectile state")
-	var transient_count: int = view.canvas.authored_effects.transients.size()
+	var transient_count: int = view.canvas.authored_effects.skill.transients.size()
 	view.canvas.refresh(false)
-	expect(view.canvas.authored_effects.transients.size() == transient_count,"repeated refresh deduplicates the same cast")
+	expect(view.canvas.authored_effects.skill.transients.size() == transient_count,"repeated refresh deduplicates the same cast")
 	b.current().mp = 0
 	b.request_skill(1)
 	b.tick(0,Vector2.ZERO)
@@ -145,21 +145,21 @@ func run() -> void:
 	b.set_paused(true)
 	view.canvas.refresh(false)
 	before = snapshot(b)
-	var fx_before: Array = view.canvas.authored_effects.transients.duplicate(true)
-	var clock: float = view.canvas.authored_effects.clock
-	var frame: int = view.canvas.authored_effects.frame_index("wave",clock)
+	var fx_before: Array = view.canvas.authored_effects.skill.transients.duplicate(true)
+	var clock: float = view.canvas.authored_effects.skill.clock
+	var poses: Array = view.canvas.vfx.foreground.duplicate(true)
 	b.tick(1,Vector2.RIGHT)
 	await frames(8)
 	view.canvas.refresh(false)
-	expect(before == snapshot(b) and clock == view.canvas.authored_effects.clock,"pause freezes battle positions, projectiles and presentation clock")
-	expect(fx_before == view.canvas.authored_effects.transients and frame == view.canvas.authored_effects.frame_index("wave",view.canvas.authored_effects.clock),"pause freezes VFX lifetime and frame")
+	expect(before == snapshot(b) and clock == view.canvas.authored_effects.skill.clock,"pause freezes battle positions, projectiles and presentation clock")
+	expect(fx_before == view.canvas.authored_effects.skill.transients and poses == view.canvas.vfx.foreground,"pause freezes VFX lifetime and frame")
 	await capture("emma-magic-ice-star-flight")
 	b.set_paused(false)
 	b.tick(.1,Vector2.ZERO)
 	view.canvas.refresh(false)
 	b.tick(.1,Vector2.ZERO)
 	view.canvas.refresh(false)
-	expect(view.canvas.authored_effects.clock > clock,"resume continues the existing battle-time animation")
+	expect(view.canvas.authored_effects.skill.clock > clock,"resume continues the existing battle-time animation")
 	expect(enemy.hp < 10000 and not effects_for(b,"emma_star",true).is_empty(),"actual projectile collision produces star impact at its target")
 	if not effects_for(b,"emma_star",true).is_empty():
 		expect(effects_for(b,"emma_star",true)[0].origin == enemy.position,"impact anchored to real hit target")
@@ -168,13 +168,13 @@ func run() -> void:
 	await capture("emma-spell-impacts")
 	b.set_paused(false)
 	b.effects.clear()
-	view.canvas.authored_effects.transients.clear()
+	view.canvas.authored_effects.skill.transients.clear()
 	b.current().cooldowns.emma_frost = 0
 	b.request_skill(0)
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
 	var frost: Dictionary = effects_for(b,"emma_frost")[0]
-	expect(frost.radius == 190 and FX.style(frost) == "frost","frost ring uses actual 190-unit radius")
+	expect(frost.radius == 190 and FX.SKILL.vfx_sheet(frost) == FX.VFX.FROST,"frost ring uses actual 190-unit radius")
 	b.set_paused(true)
 	view.canvas.refresh(false)
 	await capture("emma-frost-radius")
@@ -203,7 +203,7 @@ func run() -> void:
 	view.canvas.actor_visual = real_actor
 	spy.free()
 	b.effects.clear()
-	view.canvas.authored_effects.transients.clear()
+	view.canvas.authored_effects.skill.transients.clear()
 	b.current().cooldowns.physician_heal = 0
 	b.current().hp = 20
 	b.current().mp = b.current().stats.mp
@@ -213,7 +213,7 @@ func run() -> void:
 	view.canvas.refresh(false)
 	var heal: Dictionary = effects_for(b,"physician_heal").back()
 	expect(b.current().hp == minf(b.current().stats.hp,hp_before + 90 + 5 * 1.5),"party treatment heals the injured current actor by its approved amount")
-	expect(heal.beneficiaries == ["JIA", "F11", "F03"] and heal.origin == b.position and FX.style(heal) == "heal", "party heal identifies every actual living recipient and their shared position")
+	expect(heal.beneficiaries == ["JIA", "F11", "F03"] and heal.origin == b.position and FX.SKILL.vfx_sheet(heal) == FX.VFX.LOTUS, "party heal identifies every actual living recipient and their shared position")
 	b.request_skill(1)
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
@@ -229,7 +229,7 @@ func run() -> void:
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
 	b.effects.clear()
-	view.canvas.authored_effects.transients.clear()
+	view.canvas.authored_effects.skill.transients.clear()
 	b.characters.JIA.hp = 20
 	b.characters.F03.cooldowns.physician_support = 0
 	b.tick(0,Vector2.ZERO)
@@ -243,12 +243,12 @@ func run() -> void:
 	b.request_switch(1)
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
-	var count: int = view.canvas.authored_effects.transients.size()
+	var count: int = view.canvas.authored_effects.skill.transients.size()
 	view.canvas.refresh(false)
-	expect(view.canvas.authored_effects.transients.size() == count,"switching back does not replay cached effects")
+	expect(view.canvas.authored_effects.skill.transients.size() == count,"switching back does not replay cached effects")
 	b._finish("failed")
 	view.canvas.refresh(false)
-	expect(b.effects.is_empty() and b.projectiles.is_empty() and view.canvas.authored_effects.transients.is_empty(),"battle outcome clears descriptors, projectiles and presentation tails")
+	expect(b.effects.is_empty() and b.projectiles.is_empty() and view.canvas.authored_effects.skill.transients.is_empty(),"battle outcome clears descriptors, projectiles and presentation tails")
 	await fixture(["JIA","F07"])
 	b = view.battle
 	b.active = 1
@@ -261,7 +261,7 @@ func run() -> void:
 	await capture("bandit-left-slash")
 	b.set_paused(false)
 	b.effects.clear()
-	view.canvas.authored_effects.transients.clear()
+	view.canvas.authored_effects.skill.transients.clear()
 	b.request_skill(0)
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
@@ -271,7 +271,7 @@ func run() -> void:
 	await capture("bandit-ring-sweep")
 	b.set_paused(false)
 	b.effects.clear()
-	view.canvas.authored_effects.transients.clear()
+	view.canvas.authored_effects.skill.transients.clear()
 	b.request_skill(1)
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
@@ -285,7 +285,7 @@ func run() -> void:
 	b.tick(0,Vector2.ZERO)
 	view.canvas.refresh(false)
 	var support_slash: Dictionary = effects_for(b,"bandit_support").back()
-	expect(not support_slash.direct and support_slash.radius == 150 and FX.style(support_slash) == "sword","bandit background support keeps its own sword arc and real reach")
+	expect(not support_slash.direct and support_slash.radius == 150 and FX.SKILL.vfx_sheet(support_slash) == FX.VFX.WARLORD,"bandit background support keeps its own sword arc and real reach")
 	# Independently compare every simulation tick with and without renderer sync.
 	var reference: RefCounted = BATTLE.new(request(["JIA","F11","F03"]))
 	var presented: RefCounted = BATTLE.new(request(["JIA","F11","F03"]))
@@ -305,9 +305,9 @@ func run() -> void:
 		renderer.sync(presented)
 		same = same and snapshot(reference) == snapshot(presented)
 	expect(same,"90-tick damage, resource, cooldown and targeting parity with renderer enabled")
-	expect(renderer.clips.wave.textures.size() == 6 and renderer.clips.fan.textures.size() == 8,"legacy authored frames extracted without legacy scene instances")
-	expect(renderer.clips.wave.bounds.size.x < 250 and renderer.clips.field.bounds.size.y < 300,"transparent gutters removed before sizing")
-	expect(FX.style({"source":"JIA"}).is_empty() and FX.style({"source":"N07"}).is_empty(),"Jia and other unadapted characters retain their dedicated/fallback effects")
+	expect(FX.SKILL.vfx_sheet({"source":"JIA","ability":"JIA_basic"}) == FX.VFX.WARLORD
+		and FX.SKILL.vfx_sheet({"source":"N07","ability":"N07_basic"}) == FX.VFX.COMET,
+		"both Jia and non-core ranged characters resolve packed VFX")
 	if not capture_dir.is_empty() and DisplayServer.get_name() != "headless":
 		await fixture(["JIA","F11"])
 		view.battle.active = 1

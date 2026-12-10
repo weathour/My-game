@@ -230,6 +230,9 @@ func courtyard() -> void:
 	frame()
 	expect(boss.stagger_remaining == 2.5 and canvas.impacts.pose_frozen(boss.id) and int(canvas.impacts.hits[boss.id].frames) == 8
 		and cue("poise_shatter"), "live poise break cancels the tell and stages the full shatter beat")
+	var base_scale := minf(viewport.size.x / 1280.0, viewport.size.y / 720.0)
+	expect(canvas.camera.shake.length() > 0 and canvas.camera.shake.length() <= 2.6 * base_scale + .0001,
+		"live poise break keeps the actual camera displacement within the VFX1 cap")
 	expect(view.boss_poise_label.text == "破势 ×1.45" and view.boss_poise.value > .98
 		and view.boss_poise.get_global_rect().position.y > view.boss_bar.get_global_rect().position.y,
 		"boss stagger timer and multiplier sit beneath HP")

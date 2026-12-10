@@ -44,19 +44,6 @@ static func render_profile(source: String, ability: String, kind_override: int =
 	var row := profile(source,ability,kind_override)
 	row._palette_color = Color(str(row.palette))
 	row._accent_color = Color(str(row.accent))
-	var direct_style := ""
-	var support_style := ""
-	if source == "F11":
-		direct_style = {"emma_frost":"frost","emma_ice":"ice","emma_star":"star"}.get(ability,"magic")
-		support_style = direct_style if ability in ["emma_frost","emma_ice","emma_star"] else "support_magic"
-	elif source == "F03":
-		direct_style = "heal" if ability in ["physician_heal","physician_support"] else "ward" if ability == "physician_ward" else "medicine"
-		support_style = direct_style
-	elif source == "F07":
-		direct_style = {"bandit_sweep":"sweep","bandit_thrust":"thrust"}.get(ability,"sword")
-		support_style = direct_style
-	row._direct_style = direct_style
-	row._support_style = support_style
 	var count := 3+int(row.signature)%5
 	var outline: Array[Vector2] = []
 	var angles: Array[float] = []
@@ -71,12 +58,6 @@ static func render_profile(source: String, ability: String, kind_override: int =
 		marks.append(Vector2.from_angle(i*.8))
 	outline.make_read_only();angles.make_read_only();marks.make_read_only();mark_angles.make_read_only()
 	row._glyph_outline=outline;row._glyph_angles=angles;row._glyph_marks=marks;row._glyph_mark_angles=mark_angles
-	var primary: Array[Vector2]=[]
-	var secondary: Array[Vector2]=[]
-	for i in 5: primary.append(Vector2.from_angle(i*TAU/5+float(row.signature)*.21))
-	for i in 3: secondary.append(Vector2.from_angle(i*TAU/3+float(row.signature)*.21))
-	primary.make_read_only();secondary.make_read_only()
-	row._contact_primary=primary;row._contact_secondary=secondary
 	row.make_read_only()
 	if _render_count<MAX_RENDER_PROFILES:
 		if not _render_cache.has(source): _render_cache[source]={}

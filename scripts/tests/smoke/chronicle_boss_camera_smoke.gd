@@ -200,9 +200,9 @@ func run() -> void:
 		var paused_initial: RefCounted = CAMERA.new()
 		paused_initial.consume([{"kind":"boss_defeated", "position":boss.position}])
 		paused_initial.update(battle, Vector2(1280,720), 2.0, false, 72, 150)
-		expect(paused_initial.initialized and paused_initial.clock == 0 and paused_initial.terminal_remaining == .48 and paused_initial.trauma == .68 and paused_initial.shake == Vector2.ZERO, "first paused initialization fits without aging terminal feedback")
+		expect(paused_initial.initialized and paused_initial.clock == 0 and paused_initial.terminal_remaining == .48 and paused_initial.trauma == .42 and paused_initial.shake == Vector2.ZERO, "first paused initialization fits without aging terminal feedback")
 		paused_initial.update(battle, Vector2(960,540), 2.0, false, 72, 150)
-		expect(paused_initial.clock == 0 and paused_initial.terminal_remaining == .48 and paused_initial.trauma == .68, "paused resize preserves nonzero terminal lifetime")
+		expect(paused_initial.clock == 0 and paused_initial.terminal_remaining == .48 and paused_initial.trauma == .42, "paused resize preserves nonzero terminal lifetime")
 		viewport.size = dimensions
 		await frames(5)
 		view._layout_hud()

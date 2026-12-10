@@ -1,5 +1,6 @@
 extends RefCounted
 ## Friendly projections read deployment and contact facts. They sit beneath danger.
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 const SWORD := preload("res://assets/players/baimen-women/F02/attack.png")
 const HEALER := preload("res://assets/players/baimen-women/F03/cast.png")
 const FORGE := preload("res://assets/players/baimen-women/F08/cast.png")
@@ -73,93 +74,51 @@ func _add(kind: String, event: Dictionary, life: float) -> void:
 	if traces.size() >= MAX_TRACES: traces.pop_front()
 	traces.append(trace)
 
-func draw_deployments(painter: CanvasItem, states: Array[Dictionary], visible: Rect2) -> void:
-	for state in states:
-		if state.kind not in ["barrier", "vortex_zone"]: continue
+func collect(vfx: RefCounted, states: Array, visible: Rect2) -> void:
+	for state: Dictionary in states:
+		if str(state.kind) not in ["barrier", "vortex_zone"]: continue
 		var point: Vector2 = state.position
 		var radius: float = state.radius
 		if not visible.grow(radius + 80).has_point(point): continue
-		match str(state.kind):
-			"barrier":
-				if state.source == "M03": _wall(painter, state)
-			"vortex_zone":
-				if state.source == "M04": _bagua(painter, point, radius, minf(1, float(state.remaining) * 4))
+		var fade := minf(1.0, float(state.remaining) * 4.0)
+		if state.kind == "barrier":
+			var flank: Vector2 = Vector2(state.direction).orthogonal()
+			for panel in 3:
+				var anchor := point + flank * radius * (panel - 1) * .61 + Vector2(0, -25)
+				vfx.sprite(VFX.BASTION, anchor, Vector2(radius * .67, 93), 0, 0, .66 * fade, true,
+					Color.WHITE, VFX.Playback.HOLD)
+		else:
+			vfx.sprite(VFX.BAGUA, point, Vector2(radius * 2.68, radius * 2.12), 0, 0, .40 * fade, true,
+				Color.WHITE, VFX.Playback.HOLD)
+	for trace in traces:
+		var age := _age(trace)
+		var alpha := minf(1.0, (1.0 - age) * 2.0)
+		var point: Vector2 = trace.position
+		var direction: Vector2 = trace.get("direction", Vector2.RIGHT)
+		match str(trace.variant):
+			"parry":
+				vfx.sprite(VFX.IAIJUTSU, point + Vector2(0, -10), Vector2(137, 91), (-direction).angle(), age, alpha)
+			"parry_spark":
+				vfx.sprite(VFX.IAIJUTSU, point, Vector2(52, 36), direction.angle(), age, alpha)
+			"iron_spark":
+				vfx.sprite(VFX.HIT, point, Vector2(61, 49), direction.angle(), age, alpha, false, Color("d9eabb"))
+			"medicine":
+				vfx.sprite(VFX.LOTUS, point, Vector2(170, 150), 0, age, alpha, true)
+			"forge", "cleave":
+				var extent := clampf(float(trace.get("radius", 80)), 60, 160)
+				vfx.sprite(VFX.FORGE, point, Vector2(extent * 1.7, extent * 1.39), 0, age, alpha * .86, true)
 
-func _wall(painter: CanvasItem, state: Dictionary) -> void:
-	var point: Vector2 = state.position
-	var forward: Vector2 = state.direction
-	var flank := forward.orthogonal()
-	var fade := minf(1, float(state.remaining) * 4)
-	var width: float = state.half_extents.y
-	var depth: float = state.half_extents.x
-	var floor := PackedVector2Array([point - flank * width - forward * depth, point + flank * width - forward * depth,
-		point + flank * width + forward * depth, point - flank * width + forward * depth])
-	painter.draw_colored_polygon(floor, Color("4fc5b8", .22 * fade))
-	floor.append(floor[0])
-	painter.draw_polyline(floor, Color("9be5d2", .65 * fade), 2.2, true)
-	for panel in 5:
-		var half := width / 5.0
-		var base := point + flank * (panel - 2) * half * 2
-		# Keep panels legible edge-on while the outlined footprint stays exact.
-		var face := Vector2(flank.x, flank.y * .5)
-		if absf(face.x) < .28: face.x = .28
-		var left := base - face * (half - 2)
-		var right := base + face * (half - 2)
-		var top := Vector2(0, -49 - (2 - absi(panel - 2)) * 7)
-		var plate := PackedVector2Array([left + top, right + top, right - Vector2(0, 12),
-			base + Vector2(0, 3), left - Vector2(0, 12)])
-		painter.draw_colored_polygon(plate, Color("25393c", fade * .92))
-		plate.append(plate[0])
-		painter.draw_polyline(plate, Color("8db5ab", fade * .93), 3.0, true)
-		painter.draw_line(left + top + Vector2(0, 6), right + top + Vector2(0, 6), Color("dcf3c1", fade * .9), 1.8, true)
-		var sigil := base + top * .54
-		painter.draw_circle(sigil, 8.0, Color("121f22", fade))
-		painter.draw_arc(sigil, 6.5, 0, TAU, 8, Color("c5deb0", fade), 1.4, true)
-		painter.draw_line(sigil + Vector2(0, -3), sigil + Vector2(0, 3), Color("e5efbe", fade), 1.5, true)
-
-func _bagua(painter: CanvasItem, point: Vector2, radius: float, fade: float) -> void:
-	var rotation := PI / 8.0 if low_motion else PI / 8.0 + clock * .28
-	var octagon := PackedVector2Array()
-	var inner := PackedVector2Array()
-	painter.draw_circle(point, radius, Color("366aa7", fade * .09))
-	for corner in 8:
-		var angle := rotation + corner * TAU / 8
-		var ray := Vector2.from_angle(angle)
-		var across := ray.orthogonal()
-		octagon.append(point + ray * radius)
-		inner.append(point + ray * radius * .70)
-		# Three broken or solid bars are the eight trigrams.
-		for line in 3:
-			var glyph := point + ray * radius * (.76 + line * .043)
-			var span := radius * .067
-			var color := Color("c5ccf4", fade * .72)
-			if corner & (1 << line):
-				painter.draw_line(glyph - across * span, glyph + across * span, color, 2.2, true)
-			else:
-				painter.draw_line(glyph - across * span, glyph - across * span * .24, color, 2.2, true)
-				painter.draw_line(glyph + across * span * .24, glyph + across * span, color, 2.2, true)
-	octagon.append(octagon[0])
-	inner.append(inner[0])
-	painter.draw_polyline(octagon, Color("7e9acb", fade * .62), 3, true)
-	painter.draw_polyline(inner, Color("a6bde7", fade * .44), 1.6, true)
-	painter.draw_arc(point, radius * .21, rotation, rotation + TAU, 30, Color("b8aafa", fade * .68), 2, true)
-	for i in 14:
-		var fraction := float(i) * .071 if low_motion else fposmod(float(i) * .137 - clock * .83, 1)
-		var ray := Vector2.from_angle(float(i) * 2.4 + rotation)
-		var outer := point + ray * radius * (.19 + .8 * fraction)
-		var inner_point := outer.lerp(point, .27).lerp(outer + ray.orthogonal() * 20, .24)
-		painter.draw_line(outer, inner_point, Color("a8cbff", sin(PI * fraction) * fade * .42), 2, true)
+func _age(trace: Dictionary) -> float:
+	return clampf((clock - float(trace.at)) / float(trace.life), 0, 1)
 
 func draw_traces(painter: CanvasItem, origin: Vector2, scale: float) -> void:
 	var energy := .61 if low_flash else .95
 	for trace in traces:
-		var t := clampf((clock - float(trace.at)) / float(trace.life), 0, 1)
-		var fade := 1.0 - t
-		var motion := .34 if low_motion else t
+		var age := _age(trace)
+		var fade := 1.0 - age
 		var point: Vector2 = trace.position
 		var direction: Vector2 = trace.get("direction", Vector2.RIGHT)
-		painter.draw_set_transform(origin, 0, Vector2.ONE * scale)
-		match trace.variant:
+		match str(trace.variant):
 			"switch":
 				if not trace.has("texture"): continue
 				var offset: Vector2 = trace.offset
@@ -167,41 +126,18 @@ func draw_traces(painter: CanvasItem, origin: Vector2, scale: float) -> void:
 				var texture: Texture2D = trace.texture
 				var extent := texture.get_size()
 				for silhouette in (1 if low_motion else 2):
-					var drift := Vector2.ZERO if low_motion else direction * (9 + silhouette * 17) * motion
+					var drift := Vector2.ZERO if low_motion else direction * (9 + silhouette * 17) * age
 					painter.draw_set_transform(origin + (point + offset - drift) * scale, 0, fit * scale)
 					painter.draw_texture_rect(texture, Rect2(-extent * .5 + Vector2(trace.sprite_offset), extent),
 						false, Color("c7e8f4", fade * energy * (.45 - silhouette * .18)))
 			"parry":
-				var side := -direction if direction != Vector2.ZERO else Vector2.RIGHT
+				var side := -direction if not direction.is_zero_approx() else Vector2.RIGHT
 				_silhouette(painter, SWORD, point - side * 24 + Vector2(0, 20), side, Color("b5d2f6", fade * .59), origin, scale)
-				var angle := side.angle() + PI * .5
-				painter.draw_arc(point, 31 + 26 * motion, angle - 1.14, angle + 1.28, 22, Color("e7edfb", fade * energy), 3.7, true)
-				_sparks(painter, point, side, fade * energy, motion, Color("c8f2fc"), 8)
-			"parry_spark", "iron_spark":
-				_sparks(painter, point, direction, fade * energy, motion, Color("fae1ad" if trace.variant == "iron_spark" else "c8f2fc"), 6)
 			"medicine":
 				_silhouette(painter, HEALER, point + Vector2(-67, 13), Vector2.RIGHT, Color("99ebcf", fade * .63), origin, scale)
-				var radius := 30 + 82 * motion
-				painter.draw_circle(point, radius, Color("66d4b1", fade * .093))
-				painter.draw_arc(point, radius, 0, TAU, 48, Color("9fe9cf", fade * energy), 2.7, true)
-				painter.draw_arc(point, 34, .12, TAU - .12, 48, Color("cbf9ec", fade * .82), 3.3, true)
-				for i in 4:
-					var tip := point + Vector2.from_angle(.25 + i * TAU / 4) * radius
-					painter.draw_circle(tip, 3, Color("c1f1da", fade * energy))
-			"forge", "cleave":
-				var pivot: Vector2 = trace.get("origin", point)
-				var side := direction if direction != Vector2.ZERO else Vector2.RIGHT
-				if trace.variant == "forge":
-					_silhouette(painter, FORGE, point - side * 31 + Vector2(0, 12), side, Color("ffc18c", fade * .52), origin, scale)
-					pivot = point
-				var radius := clampf(pivot.distance_to(point), 42, 145)
-				if trace.variant == "cleave":
-					painter.draw_arc(pivot, radius, side.angle() - .88, side.angle() + .88, 28, Color("db551f", fade * energy), 6, true)
-					painter.draw_arc(pivot, radius - 2.2, side.angle() - .56, side.angle() + .71, 24, Color("ffd299", fade * energy), 2.2, true)
-				for i in (7 if trace.variant == "cleave" else 2):
-					var ray := side.rotated((i - 3) * .23)
-					var contact := pivot + ray * radius if trace.variant == "cleave" else point
-					_sparks(painter, contact + Vector2(0, -10), ray, fade * energy, motion, Color("ffb05e"), 4)
+			"forge":
+				var side := direction if not direction.is_zero_approx() else Vector2.RIGHT
+				_silhouette(painter, FORGE, point - side * 31 + Vector2(0, 12), side, Color("ffc18c", fade * .52), origin, scale)
 
 func _silhouette(painter: CanvasItem, sheet: Texture2D, point: Vector2, direction: Vector2, color: Color, origin: Vector2, scale: float) -> void:
 	# Existing authored action contact frame, anchored as the live character is.
@@ -211,12 +147,6 @@ func _silhouette(painter: CanvasItem, sheet: Texture2D, point: Vector2, directio
 	painter.draw_set_transform(origin + point * scale, 0, Vector2(-1 if direction.x < 0 else 1, 1) * scale)
 	painter.draw_texture_rect_region(sheet, destination, source, color)
 	painter.draw_set_transform(origin, 0, Vector2.ONE * scale)
-
-func _sparks(painter: CanvasItem, point: Vector2, direction: Vector2, fade: float, motion: float, color: Color, count: int) -> void:
-	for i in count:
-		var ray := Vector2.from_angle(i * 2.39996 + direction.angle())
-		var front := point + ray * (8 + 32 * motion * float(2 + i % 4) / 5)
-		painter.draw_line(front, front + ray * (3 + i % 4 * 2), Color(color, fade), 1.6, true)
 
 func clear() -> void:
 	traces.clear()

@@ -178,7 +178,7 @@ func run() -> void:
 	battle._finish("failed")
 	view.canvas.advance_presentation(.01)
 	view.canvas.refresh(false)
-	expect(battle.effects.is_empty() and view.canvas.authored_effects.transients.is_empty() and view.canvas.authored_effects.skill.transients.is_empty(), "terminal failure clears authored effects")
+	expect(battle.effects.is_empty() and view.canvas.authored_effects.skill.transients.is_empty(), "terminal failure clears authored effects")
 	var final_actor: WeakRef = weakref(actor)
 	view.queue_free()
 	viewport.queue_free()

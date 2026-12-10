@@ -440,14 +440,12 @@ func verify_pause_switch_and_cleanup() -> void:
 	var cast_snapshot: Dictionary = view.canvas.actor_visual.call("presentation_snapshot")
 	expect(int(cast_snapshot.get("successful_presentations", 0)) == 1 and not str(cast_snapshot.get("last_presentation_id", "")).is_empty(), "actual paid JIA cast reaches the live actor once with presentation identity")
 	var elapsed_before: float = battle.director.elapsed
-	var visuals_before: int = view.canvas.authored_effects.transients.size()
 	var skill_visuals_before: int = view.canvas.authored_effects.skill.transients.size()
 	battle.paused = true
 	for _i in 4: battle.tick(.25, Vector2.RIGHT)
 	view.canvas.refresh(false)
 	view.canvas.advance_presentation(.25)
 	expect(is_equal_approx(battle.director.elapsed, elapsed_before), "paused simulation clock does not advance")
-	expect(view.canvas.authored_effects.transients.size() == visuals_before, "paused cast visual lifetime freezes with battle time")
 	expect(view.canvas.authored_effects.skill.transients.size() == skill_visuals_before, "new skill release/contact visuals freeze on the same paused clock")
 	battle.paused = false
 	battle.request_switch(1)
@@ -469,7 +467,7 @@ func verify_pause_switch_and_cleanup() -> void:
 	battle._finish("failed")
 	view.canvas.refresh(false)
 	view.canvas.advance_presentation(0.1)
-	expect(view.canvas.authored_effects.transients.is_empty() and view.canvas.authored_effects.skill.transients.is_empty(), "terminal failure clears legacy and new skill presentation transients")
+	expect(view.canvas.authored_effects.skill.transients.is_empty(), "terminal failure clears all skill presentation transients")
 	expect(view.canvas.authored_effects.skill.states.is_empty(), "terminal failure clears projected status presentation states")
 	view.canvas.combat_feedback.clear()
 	view.canvas.authored_effects.clear()

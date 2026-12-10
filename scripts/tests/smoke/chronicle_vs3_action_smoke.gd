@@ -490,7 +490,7 @@ func verify_presentation() -> void:
 	expect(facts(confirmed, "dash_start").size() == 2 and facts(confirmed, "perfect_dodge").size() == 1, "physical Shift works as the alternate dash key")
 	expect(feedback.trace_records.any(func(row): return row.cue == "perfect_chime"), "perfect dodge has a distinct metallic chime")
 	expect(view.canvas.impacts.marks.any(func(mark): return mark.kind == "dash") and view.canvas.impacts.marks.any(func(mark): return mark.kind == "perfect_dodge"),
-		"dash trail and dodge ring follow confirmed facts")
+		"dash trail and dodge glint follow confirmed facts")
 	for dimensions in [Vector2i(1280, 720), Vector2i(960, 540)]:
 		for layout in [SETTINGS.HUD_LAYOUT_SIMPLE, SETTINGS.HUD_LAYOUT_TEAM_BAND]:
 			await check_hud(dimensions, layout)
@@ -502,10 +502,24 @@ func verify_presentation() -> void:
 	b.current().cooldowns.JIA_basic = 0.0
 	view._physics_process(1.0 / 60)
 	watch_playbacks(feedback, playbacks)
-	near(view.canvas.camera.shake.x, 2.0 * viewport.size.x / 1280.0, "combo-3 applies its full first-frame horizontal kick")
-	expect(is_zero_approx(view.canvas.camera.shake.y), "confirmed combo-3 impact shakes along its direction")
+	expect(view.canvas.camera.shake == Vector2.ZERO, "confirmed combo-3 applies no camera shake")
 	expect(feedback.trace_records.any(func(row): return row.cue == "heavy_contact"), "finisher layers a heavy contact transient")
+	enemy.position = b.position + Vector2(101, 0)
+	b.current().mp = b.current().stats.mp
+	b.current().cooldowns.jia_sweep = 0.0
+	b.request_skill(0)
+	view._physics_process(0)
+	expect(not facts(confirmed, "damage_dealt", "jia_sweep").is_empty() and view.canvas.camera.shake == Vector2.ZERO,
+		"confirmed J contact carries local feedback without camera shake")
+	enemy.position = b.position + Vector2(101, 0)
+	b.current().mp = b.current().stats.mp
+	b.current().cooldowns.jia_break = 0.0
+	b.request_skill(1)
+	view._physics_process(0)
+	watch_playbacks(feedback, playbacks)
 	var shaken: Vector2 = view.canvas.camera.shake
+	var base_scale := minf(viewport.size.x / 1280.0, viewport.size.y / 720.0)
+	near(shaken.length(), 1.6 * base_scale, "confirmed K makes a single restrained camera nudge")
 	var clock: float = view.canvas.impacts.clock
 	view.toggle_pause()
 	view._physics_process(.1)

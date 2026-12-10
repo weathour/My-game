@@ -4,6 +4,7 @@ const VIEW := preload("res://scripts/ui/chronicle/battle/battle_view.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
 const ENEMY_ACTOR := preload("res://scripts/ui/chronicle/presentation/enemy_actor.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 var checks := 0
 var failures := 0
 var baseline := false
@@ -100,11 +101,13 @@ func fixture(count: int) -> void:
 		if row.kind == "damage_dealt" and row.ability == "jia_sweep": damage_time = row.time; damage_total += row.amount; damage_count += 1
 	expect(cast_time == damage_time and damage_count == count,"manual successful cast and all damage settle same simulation tick")
 	expect(pose_frame == 1 and marks_first > 0,"actor contact pose and confirmed marks exist before first draw")
+	var vfx_frame := 0
 	if not baseline:
-		for effect in b.effects:
-			if effect.get("source", "") == "JIA" and effect.kind in ["ring","slash"]:
-				var key := "sweep" if effect.kind == "ring" else "thrust" if effect.get("narrow", false) else "slash"
-				expect(view.canvas._jia_contact_texture(effect) == view.canvas.jia_effects.frames[key][1],"JIA VFX main contact frame exists on the settled tick")
+		var contact: int = VFX.sheets()[VFX.WARLORD].contact
+		var arcs: Array = view.canvas.vfx.foreground.filter(func(stamp): return stamp.id == VFX.WARLORD)
+		vfx_frame = -1 if arcs.is_empty() else int(arcs[0].frame)
+		expect(arcs.size() >= 2 and arcs.all(func(stamp): return stamp.frame == contact),
+			"Jia's full sweep submits the packed contact pose on the settled tick")
 	var render_usec := refresh_end
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
@@ -160,5 +163,5 @@ func fixture(count: int) -> void:
 	if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
 	var live_draw_usec := Time.get_ticks_usec()
 	view.set_physics_process(false); live_input_armed = false
-	observations.append({"enemies":count,"seed":1701,"live_input_to_batch_ms":(live_batch_usec-live_input_usec)/1000.0,"live_input_to_refresh_sample_ms":(live_refresh_usec-live_input_usec)/1000.0,"live_input_to_first_draw_ms":(live_draw_usec-live_input_usec)/1000.0,"input_to_batch_ms":(first_batch_usec-input_usec)/1000.0,"first_tick_cpu_ms":(refresh_end-tick_start)/1000.0,"input_to_refresh_ms":(refresh_end-input_usec)/1000.0,"input_to_first_draw_ms":(render_usec-input_usec)/1000.0,"actor_contact_frame":pose_frame,"jia_vfx_first_frame":1 if not baseline else 0,"cast_sim_time":cast_time,"damage_sim_time":damage_time,"damage_count":damage_count,"damage_total":damage_total,"marks_on_first_draw":marks_first,"ordinary_health_bars_first_draw":bars_first,"whole_body_hit_clips":hit_bodies,"audio":audio,"physics_p50_ms":timings[45],"physics_p95_ms":timings[85],"physics_max_ms":timings[-1],"pipeline_boundary":"Input handler to tick/refresh/draw. Dummy output is not measured acoustic device latency; PCM onset is measured relative to play scheduling."})
+	observations.append({"enemies":count,"seed":1701,"live_input_to_batch_ms":(live_batch_usec-live_input_usec)/1000.0,"live_input_to_refresh_sample_ms":(live_refresh_usec-live_input_usec)/1000.0,"live_input_to_first_draw_ms":(live_draw_usec-live_input_usec)/1000.0,"input_to_batch_ms":(first_batch_usec-input_usec)/1000.0,"first_tick_cpu_ms":(refresh_end-tick_start)/1000.0,"input_to_refresh_ms":(refresh_end-input_usec)/1000.0,"input_to_first_draw_ms":(render_usec-input_usec)/1000.0,"actor_contact_frame":pose_frame,"jia_vfx_first_frame":vfx_frame,"cast_sim_time":cast_time,"damage_sim_time":damage_time,"damage_count":damage_count,"damage_total":damage_total,"marks_on_first_draw":marks_first,"ordinary_health_bars_first_draw":bars_first,"whole_body_hit_clips":hit_bodies,"audio":audio,"physics_p50_ms":timings[45],"physics_p95_ms":timings[85],"physics_max_ms":timings[-1],"pipeline_boundary":"Input handler to tick/refresh/draw. Dummy output is not measured acoustic device latency; PCM onset is measured relative to play scheduling."})
 	view.free(); await process_frame

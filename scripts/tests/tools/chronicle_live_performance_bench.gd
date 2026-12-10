@@ -120,7 +120,7 @@ func _record_population(report: Dictionary) -> void:
 		"actor_nodes":view.canvas.actors.get_child_count(), "texture_bounds_cache_entries":_opaque_bounds_cache_entries(),
 		"skill_transients":view.canvas.authored_effects.skill.transients.size(),
 		"skill_states":view.canvas.authored_effects.skill.states.size(),
-		"authored_transients":view.canvas.authored_effects.transients.size(),
+		"vfx_stamps":view.canvas.vfx.ground.size() + view.canvas.vfx.foreground.size(),
 	}
 	report.population_samples.append({"frame":report.population_sample_frame,"counts":current,
 		"skill_counters":view.canvas.authored_effects.skill.counters.duplicate(true)})
@@ -132,7 +132,7 @@ func _update_population_max(report: Dictionary) -> void:
 		"hazards":battle.hazards.size(),"telegraphs":battle.telegraphs.size(),"pending_patterns":battle.pending_patterns.size(),
 		"gems":battle.gems.size(),"enemy_views":view.canvas.enemy_views.size(),"texture_bounds_cache_entries":_opaque_bounds_cache_entries(),
 		"skill_transients":view.canvas.authored_effects.skill.transients.size(),"skill_states":view.canvas.authored_effects.skill.states.size(),
-		"authored_transients":view.canvas.authored_effects.transients.size()}
+		"vfx_stamps":view.canvas.vfx.ground.size() + view.canvas.vfx.foreground.size()}
 	for key in current:
 		if current[key] == null: continue
 		report.population_max[key] = maxi(int(report.population_max.get(key,0)), int(current[key]))

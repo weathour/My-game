@@ -4,12 +4,34 @@ const B := preload("res://scripts/battle/battle_session.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
 const P := preload("res://scripts/ui/chronicle/presentation/skill_presentation_profiles.gd")
 const V := preload("res://scripts/ui/chronicle/presentation/skill_presentation.gd")
+const FX := preload("res://scripts/ui/chronicle/presentation/authored_battle_effects.gd")
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 class DrawProbe:
 	extends Node2D
 	var battle: RefCounted
 	var visual: RefCounted
 	var draws:=0
 	var caption: String=""
+	var vfx := VFX.new()
+	var layers: Array[Node2D] = []
+
+	func _ready() -> void:
+		layers.assign([vfx.make_base("ground_vfx", vfx.ground), vfx.make_glow("ground_glow", vfx.ground),
+			vfx.make_base("foreground_vfx", vfx.foreground), vfx.make_glow("foreground_glow", vfx.foreground)])
+		for layer in layers:
+			layer.position = Vector2(-1000, -600)
+			add_child(layer)
+
+	func refresh() -> void:
+		vfx.begin_frame(visual.clock, false, false)
+		visual.collect(vfx, battle, Rect2())
+		for projectile in battle.projectiles:
+			if not projectile.get("hostile", false): FX.collect_projectile(vfx, projectile, visual.clock)
+		for layer in layers:
+			layer.queue_redraw()
+			for pass_layer: Node2D in layer.get_children(): pass_layer.queue_redraw()
+		queue_redraw()
+
 	func _draw() -> void:
 		if battle==null or visual==null:return
 		if not caption.is_empty():
@@ -20,7 +42,6 @@ class DrawProbe:
 			draw_string(ThemeDB.fallback_font,Vector2(24,32),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,20,Color("eee5ce"))
 			draw_string(ThemeDB.fallback_font,Vector2(24,58),"Current production universal VFX layer; cross guides = fixture foot anchors; static successful payload",HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("bcbba7"))
 		visual.draw(self,battle,Vector2(-1000,-600),1.0,ThemeDB.fallback_font,false,false)
-		for projectile in battle.projectiles:visual.draw_projectile(self,projectile,Vector2(-1000,-600),1.0)
 		draws+=1
 class SheetProbe:
 	extends Node2D
@@ -117,7 +138,7 @@ func run() -> void:
 				var count: int=v.transients.size();v.consume(b.events,b);v.sync(b)
 				expect(v.transients.size()==count,"refresh never duplicates facts "+str(ability.id))
 				if capture_native:probe.caption="%s / %s / %s" % [id,slot,str(ability.id)]
-				probe.battle=b;probe.visual=v;probe.queue_redraw();await process_frame
+				probe.battle=b;probe.visual=v;probe.refresh();await process_frame
 				if capture_native:
 					await RenderingServer.frame_post_draw
 					var image:=viewport.get_texture().get_image()
@@ -168,7 +189,7 @@ func run() -> void:
 	probe.battle=null;probe.visual=null;viewport.free()
 	if capture_native:
 		await save_sheets()
-		var report:={"scope":"Current single-frame coverage of the production universal skill VFX helper after 137 real successful ability payloads; no actor models, ground, legacy Jia strips or 13 legacy authored base layers. Full scene/lifecycle/pressure are separate acceptance.","renderer_sha256":FileAccess.get_sha256("res://scripts/ui/chronicle/presentation/skill_presentation.gd"),"profile_sha256":FileAccess.get_sha256("res://assets/data/chronicle/skill_presentation_profiles.json"),"captures":captures,"sheets":sheets,"sheet_source_regions":{"effect":[200,65,880,560]},"sheet_benefit_labels":"QA FACT rows from original index benefit_facts, not a second runtime image","display_server":DisplayServer.get_name(),"rendering_method":RenderingServer.get_current_rendering_method(),"checks":checks,"failures":failures}
+		var report:={"scope":"Current single-frame coverage of the production universal skill VFX helper after 137 real successful ability payloads; art and glow passes rendered without actor models or arena ground. Full scene/lifecycle/pressure are separate acceptance.","renderer_sha256":FileAccess.get_sha256("res://scripts/ui/chronicle/presentation/skill_presentation.gd"),"profile_sha256":FileAccess.get_sha256("res://assets/data/chronicle/skill_presentation_profiles.json"),"captures":captures,"sheets":sheets,"sheet_source_regions":{"effect":[200,65,880,560]},"sheet_benefit_labels":"QA FACT rows from original index benefit_facts, not a second runtime image","display_server":DisplayServer.get_name(),"rendering_method":RenderingServer.get_current_rendering_method(),"checks":checks,"failures":failures}
 		var file:=FileAccess.open(capture_dir.path_join("index.json"),FileAccess.WRITE);file.store_string(JSON.stringify(report,"  "));file.close()
 	print("SKILL_PRESENTATION_DRAW_CALLS ",draw_count)
 	print("SKILL_PRESENTATION_UNIT ","PASS" if failures==0 else "FAIL"," checks=",checks," failures=",failures," abilities=",covered)

@@ -68,6 +68,7 @@ python3 scripts/tests/checks/check_jia_campaign_art.py
 python3 scripts/tests/checks/check_jia_lord_epilogue_scope.py
 python3 scripts/tests/checks/check_zhang_liao_summon_art.py
 python3 scripts/tools/build_battle_sprite_bounds.py --check
+python3 scripts/tools/pack_chronicle_vfx_sheets.py --check
 
 if [[ -n "$GODOT_BIN" ]]; then
   echo "== Godot asset import =="
@@ -109,7 +110,7 @@ if [[ -n "$GODOT_BIN" ]]; then
     fi
     # Pixel assertions and actual music playback need a real display; CI
     # supplies Xvfb. Dummy still decodes/mixes audio without a hardware device.
-    if [[ "$name" == *_render_smoke || "$name" == chronicle_vs3_* || "$name" == "chronicle_music_smoke" || "$name" == "chronicle_music_playback_smoke" || "$name" == "chronicle_skill_audio_smoke" || "$name" == "chronicle_combat_feedback_smoke" || "$name" == "chronicle_party_drag_smoke" ]]; then
+    if [[ "$name" == *_render_smoke || "$name" == chronicle_vs3_* || "$name" == "chronicle_vfx_art_smoke" || "$name" == "chronicle_music_smoke" || "$name" == "chronicle_music_playback_smoke" || "$name" == "chronicle_skill_audio_smoke" || "$name" == "chronicle_combat_feedback_smoke" || "$name" == "chronicle_party_drag_smoke" ]]; then
       display_args=(--rendering-method gl_compatibility --audio-driver Dummy)
       if command -v xvfb-run >/dev/null 2>&1; then
         runner=(xvfb-run --auto-servernum)

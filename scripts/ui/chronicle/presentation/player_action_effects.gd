@@ -1,115 +1,116 @@
 extends RefCounted
-## World-space player effects, drawn below hostile warnings and the hurtbox.
-const SILVER := Color("ecfbff")
-const GOLD := Color("ffd68c")
-const STEEL := Color("82bed7")
+## Stages world-space art against the same release origin, aim and reach as combat.
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
+const AIR := Vector2(0, -32)
 
-static func crescent(painter: CanvasItem, center: Vector2, angle: float, radius: float, spread: float, width: float, color: Color, alpha: float) -> void:
-	var edge := PackedVector2Array()
-	var inside := PackedVector2Array()
-	for i in 25:
-		var t := float(i) / 24
-		var ray := Vector2.from_angle(angle + lerpf(-spread, spread, t))
-		var taper := pow(maxf(.01, sin(PI * t)), .8)
-		edge.append(center + ray * radius)
-		inside.append(center + ray * (radius - width * taper))
-	var band := edge.duplicate()
-	inside.reverse()
-	band.append_array(inside)
-	painter.draw_colored_polygon(band, Color(color, alpha * .57))
-	painter.draw_polyline(edge, Color(SILVER.lerp(color, .36), alpha), clampf(width * .20, 1.5, 4.8), true)
-	painter.draw_polyline(inside, Color(color, alpha * .56), 1.5, true)
+static func release(vfx: RefCounted, entry: Dictionary, sheet: String, age: float, alpha: float) -> void:
+	var point: Vector2 = entry.get("origin", Vector2.ZERO)
+	var direction: Vector2 = entry.get("direction", Vector2.RIGHT)
+	var radius := maxf(24, float(entry.get("footprint_radius", entry.get("radius", 30))))
+	var ring := str(entry.kind) == "ring"
+	var manual := bool(entry.get("manual", false))
+	var third_hit := int(entry.get("combo_step", 0)) == 3
+	var empowered := bool(entry.get("empowered", false))
+	var tint := Color.WHITE.lerp(Color(entry.profile._palette_color), .26)
+	var motion_age := 0.0 if vfx.reduced_motion else age
+	var end: Vector2 = entry.get("position_after", point)
+	var reach := maxf(25, float(entry.get("reach", radius)))
+	if str(entry.profile.motion) == "dash" or str(entry.get("mechanic", "")) in ["shield_charge", "parry_dash"]:
+		# The cast fact supplies the actual resolved endpoint after cover checks.
+		var travel := point.distance_to(end)
+		if travel > 16:
+			if sheet == VFX.IAIJUTSU:
+				vfx.sprite(sheet, point.lerp(end, .5) + AIR, Vector2(travel * 1.24, 62), direction.angle(), age, alpha * .38)
+			else:
+				vfx.sprite(VFX.THRUST, point + AIR, Vector2(travel * 1.52, 62), direction.angle(), age, alpha * .52)
+			point = end
+	match sheet:
+		VFX.WARLORD, VFX.IAIJUTSU:
+			var sweep := radius if str(entry.kind) in ["slash", "ring"] else clampf(reach * .58, 72, 115)
+			var angle_offset := .17 if int(entry.get("combo_step", 0)) == 2 else -.11
+			var turn := (angle_offset + motion_age * .25) if sheet == VFX.WARLORD else 0.0
+			var width := sweep * (1.26 if third_hit or empowered else 1.10)
+			var height := sweep * (1.70 if third_hit or empowered else 1.38)
+			if sheet == VFX.IAIJUTSU:
+				width = sweep * (1.48 if manual or third_hit else 1.22)
+				height = sweep * .83
+			blade(vfx, sheet, point, direction, sweep, Vector2(width, height), turn, age, alpha, tint)
+			if ring:
+				blade(vfx, sheet, point, -direction, sweep, Vector2(width, height) * .95, turn, age, alpha * .77, tint)
+		VFX.THRUST:
+			var lanes := 1 + mini(3, int(entry.get("ammo_spent", 0))) if str(entry.profile.weapon) in ["bow", "crossbow"] else 1
+			var lift := 68.0 if manual or third_hit or empowered else 50.0
+			for lane in lanes:
+				var spread := (float(lane) - (lanes - 1) * .5) * 11.0
+				vfx.sprite(sheet, point + AIR + direction.orthogonal() * spread, Vector2(reach * 1.53, lift),
+					direction.angle(), age, alpha * (1.0 - lane * .12), false, tint)
+			if entry.source == "JIA" and manual:
+				blade(vfx, VFX.WARLORD, point, direction, reach * .40, Vector2(95, 116), .22, age, alpha * .62, Color.WHITE)
+		VFX.FORGE:
+			var extent := clampf(radius, 58, 205) if ring else clampf(reach * .60, 67, 103)
+			var center := point if ring else point + direction * (extent * .59 if str(entry.kind) == "slash" else 18.0)
+			vfx.sprite(sheet, center, Vector2(extent * 2.05, extent * 1.48), 0, age, alpha, true, tint)
+		VFX.BAGUA:
+			var extent := clampf(radius, 44, 290)
+			vfx.sprite(sheet, point, Vector2(extent * 2.56, extent * 2.08), 0, age, alpha * .70, true, tint)
+		VFX.BASTION:
+			var extent := clampf(radius * .76, 86, 160)
+			var face := point + direction * (minf(reach * .40, 86) if str(entry.kind) == "slash" else 29.0)
+			vfx.sprite(sheet, face + AIR, Vector2(extent * 1.15, extent), 0, age, alpha, false, tint)
+		VFX.LOTUS:
+			var extent := clampf(radius * .95, 112, 180)
+			vfx.sprite(sheet, point, Vector2(extent, extent), 0, age, alpha, true, tint)
+		VFX.FROST, VFX.MIASMA:
+			var area := clampf(radius * 2.12, 72, 380) if ring else clampf(radius, 58, 108)
+			var center := point if ring else point + direction * 25
+			vfx.sprite(sheet, center, Vector2(area, area * (.76 if sheet == VFX.FROST else .58)), 0, age, alpha, true, tint)
+		VFX.THUNDER:
+			# The star has a travelling body. The full vertical strike belongs to its contact.
+			var comet := str(entry.get("ability", "")) == "emma_star"
+			if comet:
+				vfx.sprite(VFX.COMET, point + AIR + direction * 25, Vector2(82, 75), direction.angle(), age, alpha, false, tint)
+			else:
+				vfx.sprite(sheet, point + direction * 34, Vector2(91, 140), 0, age, alpha, false, tint)
+		_:
+			var bolt_size := Vector2(86, 77) if third_hit or empowered else Vector2(69, 62)
+			vfx.sprite(sheet, point + AIR + direction * (24 if str(entry.kind) == "cast" else 15), bolt_size,
+				direction.angle(), age, alpha, false, tint)
 
-static func thrust(painter: CanvasItem, center: Vector2, angle: float, reach: float, width: float, color: Color, alpha: float) -> void:
-	var ray := Vector2.from_angle(angle)
-	var flank := ray.orthogonal() * width
-	var tip := center + ray * reach
-	var points := PackedVector2Array([center, center + ray * reach * .38 - flank, tip, center + ray * reach * .38 + flank])
-	painter.draw_colored_polygon(points, Color(color, alpha * .42))
-	points.append(center)
-	painter.draw_polyline(points, Color(color, alpha * .79), 2.5, true)
-	painter.draw_line(center + ray * reach * .13, tip, Color(SILVER, alpha * .93), 2.6, true)
+static func blade(vfx: RefCounted, sheet: String, point: Vector2, direction: Vector2, reach: float,
+		dimensions: Vector2, turn: float, age: float, alpha: float, tint: Color = Color.WHITE) -> void:
+	vfx.sprite(sheet, point + AIR + direction * (reach * .52), dimensions,
+		direction.angle() + turn, age, alpha, false, tint)
 
-static func fractures(painter: CanvasItem, center: Vector2, angle: float, radius: float, color: Color, alpha: float) -> void:
-	for i in 5:
-		var ray := Vector2.from_angle(angle + (i - 2) * .53)
-		var first := center + ray * radius * .10
-		var bend := center + ray.rotated(.12) * radius * (.40 + .06 * (i % 3))
-		var tip := center + ray * radius * (.79 + .09 * (i % 3))
-		var crack := PackedVector2Array([first, bend, tip])
-		painter.draw_polyline(crack, Color("221818", alpha * .88), 5.5, true)
-		painter.draw_polyline(crack, Color(color, alpha * .67), 1.8, true)
-
-static func sparks(painter: CanvasItem, center: Vector2, angle: float, age: float, alpha: float, color: Color, count: int, reach: float = 44) -> void:
-	for i in count:
-		var spread := (float(i % 7) - 3.0) * .29 + (i / 7.0) * .09
-		var ray := Vector2.from_angle(angle + spread)
-		var tip := center + ray * (7 + age * reach * (.46 + float(i % 5) * .14))
-		var tail := tip - ray * (5 + (i % 4) * 3)
-		painter.draw_line(tail, tip, Color(color, alpha * .88), 1.5 + float(i % 3) * .55, true)
-		if i % 3 == 0: painter.draw_circle(tip, 1.8, Color(SILVER, alpha))
-
-static func dodge(painter: CanvasItem, point: Vector2, direction: Vector2, age: float, alpha: float) -> void:
-	var center := point + Vector2(0, -32)
-	var radius := lerpf(20, 63, age)
-	var angle := direction.angle()
-	for i in 4:
-		var a := angle + i * TAU / 4
-		painter.draw_arc(center, radius, a + .14, a + 1.24, 16, Color(GOLD, alpha), 3.6, true)
-		painter.draw_arc(center, radius - 4, a + .22, a + 1.15, 16, Color(SILVER, alpha * .91), 2.0, true)
-		var ray := Vector2.from_angle(a)
-		painter.draw_line(center + ray * (radius - 7), center + ray * (radius + 7), Color(SILVER, alpha), 1.8, true)
-
-static func intro(painter: CanvasItem, point: Vector2, direction: Vector2, radius: float, kind: String, age: float, alpha: float) -> void:
-	var angle := direction.angle()
-	var radius_now := radius * (.65 + .35 * age)
+static func intro(vfx: RefCounted, point: Vector2, direction: Vector2, radius: float, kind: String, age: float, alpha: float) -> void:
 	match kind:
 		"crescent":
-			var air := point + Vector2(0, -32 - 22 * (1 - age))
-			crescent(painter, air, angle - .24 + .42 * age, radius_now, 1.26, 24, GOLD, alpha)
-			crescent(painter, air + Vector2(0, 9), angle + .24, radius_now * .83, .92, 9, STEEL, alpha * .68)
+			blade(vfx, VFX.WARLORD, point, direction, radius, Vector2(radius * 1.29, radius * 1.67), -.24, age, alpha)
+			blade(vfx, VFX.WARLORD, point + Vector2(0, 13), direction, radius * .82,
+				Vector2(radius * 1.04, radius * 1.34), .26, age, alpha * .42)
 		"forge":
-			fractures(painter, point, angle, radius_now, Color("ff8d50"), alpha)
-			for i in 5:
-				sparks(painter, point, i * TAU / 5, age, alpha, Color("ffaf58"), 5, radius * .8)
-			painter.draw_arc(point, radius_now * .92, 0, TAU, 48, Color("ffc782", alpha * .55), 3.8, true)
+			vfx.sprite(VFX.FORGE, point, Vector2(radius * 2.0, radius * 1.5), 0, age, alpha, true)
 		"bagua":
-			var octagon := PackedVector2Array()
-			var edge := radius * (1.0 - age * .23)
-			for i in 8:
-				var ray := Vector2.from_angle((i + .5) * TAU / 8)
-				octagon.append(point + ray * edge)
-				var across := ray.orthogonal()
-				for line in 3:
-					var mark := point + ray * edge * (.74 + .06 * line)
-					var ink := Color("c7bdff", alpha * .86)
-					if i & (1 << line):
-						painter.draw_line(mark - across * 10, mark + across * 10, ink, 2, true)
-					else:
-						painter.draw_line(mark - across * 10, mark - across * 3, ink, 2, true)
-						painter.draw_line(mark + across * 3, mark + across * 10, ink, 2, true)
-				var arrow := point + ray * edge * (.60 - age * .32)
-				painter.draw_polyline(PackedVector2Array([arrow + ray * 9 - across * 6, arrow, arrow + ray * 9 + across * 6]), Color("a5d5ff", alpha), 2, true)
-			octagon.append(octagon[0])
-			painter.draw_polyline(octagon, Color("a2b4fb", alpha), 3.2, true)
+			vfx.sprite(VFX.BAGUA, point, Vector2(radius * 2.52, radius * 1.97), 0, age, alpha, true)
 		"shield":
-			for i in 6:
-				var a := angle + i * TAU / 6
-				var left := point + Vector2.from_angle(a - .40) * radius_now
-				var right := point + Vector2.from_angle(a + .40) * radius_now
-				var face := point + Vector2.from_angle(a) * radius_now * .89
-				painter.draw_polyline(PackedVector2Array([left, face, right]), Color("bce3ca", alpha), 5.0, true)
-			painter.draw_arc(point, radius_now * .63, 0, TAU, 32, Color(STEEL, alpha * .54), 2, true)
+			vfx.sprite(VFX.BASTION, point + AIR + direction * radius * .26, Vector2.ONE * radius * 1.36, 0, age, alpha)
 		"draw_slash":
-			for side in [-1, 1]:
-				var tip := point + Vector2(0, -33) - direction * radius_now * .46
-				thrust(painter, tip, angle + side * .44, radius_now * 1.2, 11, STEEL if side == 1 else SILVER, alpha)
-			crescent(painter, point + Vector2(0, -28), angle + .65, radius_now * .92, 1.17, 11, STEEL, alpha * .70)
+			blade(vfx, VFX.IAIJUTSU, point, direction, radius, Vector2(radius * 1.63, radius), 0, age, alpha)
 		"medicine":
-			for i in 2:
-				painter.draw_arc(point, radius_now * (.65 + i * .31), 0, TAU, 48, Color("8ce8bb", alpha * (.62 - i * .16)), 3.0, true)
-			for i in 7:
-				var ray := Vector2.from_angle(i * TAU / 7)
-				var leaf := point + ray * radius_now * .65 + Vector2(0, -10 - age * 29)
-				painter.draw_line(leaf + Vector2(-6, 0), leaf + Vector2(6, 0), Color("bcffd1", alpha), 2, true)
-				painter.draw_line(leaf + Vector2(0, -6), leaf + Vector2(0, 6), Color("bcffd1", alpha), 2, true)
+			vfx.sprite(VFX.LOTUS, point, Vector2(172, 148), 0, age, alpha, true)
+
+static func contact(vfx: RefCounted, entry: Dictionary, sheet: String, age: float, alpha: float) -> void:
+	var height := clampf(float(entry.get("body_height", 64)) * .45, 24, 96)
+	var point: Vector2 = entry.origin
+	var aim: Vector2 = entry.get("direction", Vector2.RIGHT)
+	var heavy := int(entry.get("combo_step", 0)) == 3 or bool(entry.get("manual", false)) or bool(entry.get("empowered", false))
+	var secondary := bool(entry.get("secondary", false))
+	var extent := 32.0 if secondary else 81.0 if heavy else 51.0
+	var tint := Color.WHITE.lerp(Color(entry.profile._accent_color), .32)
+	if sheet == VFX.THUNDER:
+		vfx.sprite(sheet, point, Vector2(87, 132), 0, age, alpha)
+	elif sheet in [VFX.FROST, VFX.MIASMA, VFX.FORGE, VFX.LOTUS]:
+		var low := sheet in [VFX.MIASMA, VFX.FORGE]
+		var center := point if low else point - Vector2(0, height)
+		vfx.sprite(sheet, center, Vector2(extent * 1.3, extent), 0, age, alpha, low, tint)
+	else:
+		vfx.sprite(VFX.HIT, point - Vector2(0, height), Vector2(extent, extent * .78), aim.angle(), age, alpha, false, tint)

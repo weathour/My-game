@@ -6,6 +6,7 @@ const IMPORTANT := ["heavy", "field_elite", "boss"]
 const MAX_MARKS := 32
 const POISE_GOLD := Color("f0ca80")
 const POISE_BROKEN := Color("efbbff")
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 const ACTION_EFFECTS := preload("res://scripts/ui/chronicle/presentation/player_action_effects.gd")
 const FLASH := """
 shader_type canvas_item;
@@ -57,7 +58,6 @@ func consume(events: Array, visible_world: Rect2, audio: Node, pose: Dictionary 
 				var heavy: bool = event.get("manual", false) and event.get("direct", false) and event.get("rank", "") in IMPORTANT
 				var frames := 5 if heavy and event.get("rank") == "boss" else 4 if heavy else 0
 				_contact(event, frames, 3 if heavy else 2)
-				if heavy: _mark("heavy", event, .19, frames)
 			"wall_slam":
 				_contact(event, 4, 3)
 				_mark("wall", event, .29, 4)
@@ -71,6 +71,7 @@ func consume(events: Array, visible_world: Rect2, audio: Node, pose: Dictionary 
 				if bool(event.get("living", true)): _mark("death", event, .35 if event.get("rank", "") == "boss" else .31, 0)
 			"boss_defeated":
 				_contact(event, 7, 3)
+				_mark("finish", event, .35, 0)
 			"prop_break":
 				var kind := str(event.get("prop_kind", ""))
 				_mark(kind, event, .53 if kind != "pillar" else .77, 0)
@@ -81,15 +82,13 @@ func consume(events: Array, visible_world: Rect2, audio: Node, pose: Dictionary 
 
 static func shake_strength(event: Dictionary) -> float:
 	match str(event.get("kind", "")):
-		"stagger_break": return 6.0
-		"wall_slam": return 5.0
-		"prop_break": return 5.0 if event.get("prop_kind", "") == "oil_jar" else 0.0
+		"stagger_break": return 2.4
+		"wall_slam": return 1.1
+		"prop_break": return 1.8 if event.get("prop_kind", "") == "oil_jar" else 0.0
 		"damage_dealt":
 			if not event.get("direct", false) or event.get("secondary", false): return 0.0
-			match int(event.get("manual_slot", -1)):
-				1: return 5.0
-				0: return 3.5
-			if int(event.get("combo_step", 0)) == 3: return 2.0
+			if int(event.get("combo_step", 0)) == 3: return 0.0
+			if int(event.get("manual_slot", -1)) == 1: return 1.6
 	return 0.0
 
 func _contact(event: Dictionary, freeze_frames: int, flash_frames: int) -> void:
@@ -120,7 +119,7 @@ func _mark(kind: String, event: Dictionary, life: float, hold_frames: int) -> vo
 		"direction":event.get("direction", Vector2.UP), "destination":event.get("destination", event.position),
 		"seed":int(event.get("enemy_id", event.get("presentation_id", 0))), "intro_kind":event.get("intro_kind", ""),
 		"pose":event.get("pose", {}),
-		"important":kind in ["break", "pillar", "oil_jar", "ghost_lantern", "perfect_dodge", "intro_strike"] or event.get("rank", "") in IMPORTANT})
+		"important":kind in ["break", "finish", "pillar", "oil_jar", "ghost_lantern", "perfect_dodge", "intro_strike"] or event.get("rank", "") in IMPORTANT})
 
 func pose_frozen(enemy_id: int) -> bool:
 	return not reduced_motion and hits.has(enemy_id) and float(hits[enemy_id].frozen_until) >= clock - .00001 and int(hits[enemy_id].frames) > 0
@@ -156,7 +155,37 @@ static func poise(enemy: RefCounted, clock_time: float, low_flash: bool, low_mot
 	if not broken and enemy.poise_immunity_remaining > 0: color = Color("b2a684")
 	return {"ratio":clampf(ratio, 0, 1), "color":color, "broken":broken}
 
+func collect(vfx: RefCounted, visible: Rect2) -> void:
+	for mark in marks:
+		var point: Vector2 = mark.point
+		if not visible.grow(maxf(185, mark.radius)).has_point(point): continue
+		var age := clampf((clock - float(mark.start)) / float(mark.life), 0, 1)
+		var fade := minf(1.0, (1.0 - age) * 2.0)
+		var direction: Vector2 = mark.direction
+		var air := point - Vector2(0, clampf(mark.height * .45, 29, 91))
+		match mark.kind:
+			"dash":
+				if not reduced_motion:
+					vfx.sprite(VFX.THRUST, point + Vector2(0, -25) - direction * 40, Vector2(102, 41),
+						direction.angle(), age, fade * .25)
+			"perfect_dodge":
+				vfx.sprite(VFX.DODGE, point + Vector2(0, -32), Vector2(132, 139), direction.angle(), age, fade)
+			"intro_strike":
+				ACTION_EFFECTS.intro(vfx, point, direction, mark.radius, mark.intro_kind, age, fade)
+			"break", "finish":
+				var extent := clampf(mark.height * .79, 127, 210)
+				var held_age := maxf(0, clock - float(mark.start) - float(mark.hold)) / maxf(.01, float(mark.life) - float(mark.hold))
+				vfx.sprite(VFX.SHATTER, air, Vector2.ONE * extent, 0, held_age, fade)
+			"wall", "cover":
+				vfx.sprite(VFX.HIT, air if mark.kind == "wall" else point, Vector2(67, 52),
+					direction.angle(), age, fade * .83)
+			"oil_jar":
+				var radius: float = mark.radius
+				vfx.sprite(VFX.OIL, point, Vector2(radius * 1.72, radius * 1.52), 0, age, fade)
+				vfx.sprite(VFX.FORGE, point, Vector2(radius * 2.0, radius * 1.28), 0, age, fade * .67, true)
+
 func draw(painter: CanvasItem, visible: Rect2, origin: Vector2, scale: float) -> void:
+	painter.draw_set_transform(origin, 0, Vector2.ONE * scale)
 	for mark in marks:
 		var point: Vector2 = mark.point
 		if not visible.grow(maxf(165, mark.radius)).has_point(point): continue
@@ -175,23 +204,6 @@ func draw(painter: CanvasItem, visible: Rect2, origin: Vector2, scale: float) ->
 					painter.draw_texture_rect(texture, Rect2(Vector2(pose.sprite_offset) - dimensions * .5, dimensions), false,
 						Color("a8d4ec", fade * .25 * brightness))
 					painter.draw_set_transform(origin, 0, Vector2.ONE * scale)
-				var direction: Vector2 = mark.direction
-				for i in 3:
-					var tip := point + Vector2(0, -18 - i * 11)
-					painter.draw_line(tip - direction * (32 + i * 7), tip, Color("bddeed", fade * .44 * brightness), 2, true)
-			"perfect_dodge":
-				ACTION_EFFECTS.dodge(painter, point, mark.direction, motion, fade * brightness)
-			"intro_strike":
-				ACTION_EFFECTS.intro(painter, point, mark.direction, mark.radius, mark.intro_kind, motion, fade * brightness)
-			"break":
-				var color := Color("ffdcb0" if reduced_flash else "eed2ff", fade * brightness)
-				var radius := lerpf(44, 112, motion)
-				for segment in 6:
-					var angle := segment * TAU / 6
-					painter.draw_arc(point, radius, angle + .08, angle + .86, 10, color, 3.2, true)
-					var ray := Vector2.from_angle(angle + .42)
-					painter.draw_polyline(PackedVector2Array([point + ray * (radius * .43), point + ray * radius,
-						point + ray.rotated(.14) * (radius * 1.17)]), color, 2, true)
 			"death":
 				var height := minf(235, mark.height)
 				for i in (14 if mark.important else 8):
@@ -206,26 +218,12 @@ func draw(painter: CanvasItem, visible: Rect2, origin: Vector2, scale: float) ->
 				painter.draw_arc(destination, 27 + 18 * motion, 0, TAU, 36, Color("9ff5d5", fade * brightness), 2.4, true)
 				painter.draw_circle(wisp, 8.5, Color("55cdb3", fade * .32))
 				painter.draw_circle(wisp, 3.6, Color("c0ffdf", fade * brightness))
-			"heavy":
-				var center := point - Vector2(0, minf(64, mark.height * .32))
-				var direction: Vector2 = mark.direction
-				for i in 5:
-					var ray := direction.rotated((i - 2) * .46)
-					var tip := center + ray * (15 + 18 * motion)
-					painter.draw_line(tip, tip + ray * (5 + i % 3 * 3), Color("ffd79c", fade * brightness), 2, true)
-			"wall", "cover", "pillar", "oil_jar":
-				var oil: bool = mark.kind == "oil_jar"
-				var pillar: bool = mark.kind == "pillar"
-				var extent := float(mark.radius) if oil else 80.0 if pillar else 43.0
-				var color := Color("ffb168" if oil else "ead0a9")
-				if oil:
-					painter.draw_circle(point, extent * (.42 + .58 * motion), Color("dd541e", fade * .17))
-					painter.draw_arc(point, extent * (.55 + .45 * motion), 0, TAU, 60, Color(color, fade * brightness), 3, true)
-				for i in (15 if oil or pillar else 6):
+			"pillar":
+				for i in 15:
 					var ray := Vector2.from_angle(i * 2.39996 + float(mark.seed))
-					var start := point + ray * extent * (.13 + motion * (.38 + .4 * float(i % 4) / 4))
-					painter.draw_line(start, start + ray * (5 + i % 4 * 3), Color(color, fade * brightness), 2.5 if oil or pillar else 1.7, true)
-					if pillar: painter.draw_circle(start + Vector2(0, -20), 5 + i % 6, Color("b1a291", fade * .18))
+					var start := point + ray * 80 * (.13 + motion * (.38 + .4 * float(i % 4) / 4))
+					painter.draw_line(start, start + ray * (5 + i % 4 * 3), Color("ead0a9", fade * brightness), 2.5, true)
+					painter.draw_circle(start + Vector2(0, -20), 5 + i % 6, Color("b1a291", fade * .18))
 
 func clear() -> void:
 	hits.clear()

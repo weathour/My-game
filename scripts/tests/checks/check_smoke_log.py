@@ -27,6 +27,7 @@ REQUIRED_SUCCESS = {
     "chronicle_music_pack_smoke": "CHRONICLE_MUSIC_PACK_SMOKE PASS",
     "chronicle_story_pack_smoke": "CHRONICLE_STORY_PACK_SMOKE PASS",
     "chronicle_combat_feedback_pack_smoke": "CHRONICLE_COMBAT_FEEDBACK_PACK_SMOKE PASS",
+    "chronicle_vfx_pack_smoke": "CHRONICLE_VFX_PACK_SMOKE PASS",
     "chronicle_music_playback_smoke": "CHRONICLE_MUSIC_PLAYBACK_SMOKE PASS",
     "chronicle_audio_settings_render_smoke": "CHRONICLE_AUDIO_SETTINGS_RENDER_SMOKE PASS",
     "chronicle_skill_audio_smoke": "CHRONICLE_SKILL_AUDIO_SMOKE PASS",
@@ -37,6 +38,7 @@ REQUIRED_SUCCESS = {
     "chronicle_vs2_launchers_smoke": "CHRONICLE_VS2_LAUNCHERS_SMOKE PASS",
     "chronicle_vs2_render_smoke": "CHRONICLE_VS2_RENDER_SMOKE PASS",
     "chronicle_vs3_action_smoke": "CHRONICLE_VS3_ACTION_SMOKE PASS",
+    "chronicle_vfx_art_smoke": "CHRONICLE_VFX_ART_SMOKE PASS",
 }
 # Match the test, exact preceding marker and exact error together. Never
 # blanket-ignore ERROR, /proc errors, or arbitrary lines after a fault marker.
