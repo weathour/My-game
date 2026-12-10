@@ -16,13 +16,16 @@ func expect(ok: bool, label: String) -> void:
 
 func run() -> void:
 	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
-	expect(manifest is Dictionary and manifest.get("version") == 1 and manifest.sheets.size() == 15, "VFX manifest is inside the export")
+	expect(manifest is Dictionary and manifest.get("version") == 1 and manifest.get("transparent_padding") == 4
+		and manifest.sheets.size() == 25, "both VFX waves and their gutter metadata are inside the export")
 	var library := load(LIBRARY) as Script
 	expect(library != null, "shared VFX loader is inside the export")
 	if library != null:
 		var instance: RefCounted = library.new()
 		var sheets: Dictionary = instance.sheets()
-		expect(sheets.size() == 15, "all imported textures resolve inside the pack")
+		expect(sheets.size() == 25 and sheets.has("enemy_hostile_orb")
+			and sheets.keys().filter(func(id): return id.begins_with("boss_")).size() == 9,
+			"all player, boss and enemy textures resolve inside the pack")
 		for entry: Dictionary in sheets.values():
 			var image: Image = entry.texture.get_image()
 			expect(image.get_size() == Vector2i(entry.cell) * Vector2i(entry.frames, 1) and image.detect_alpha() == Image.ALPHA_BIT,

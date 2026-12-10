@@ -2,6 +2,7 @@ extends RefCounted
 ## Scene dressing; these silhouettes and lights never produce collision.
 const ART := preload("res://scripts/ui/chronicle/presentation/battle_art.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 const INK := Color("181822")
 const MORTAR := Color("493b3d")
 const ASH := Color("d8a792")
@@ -9,6 +10,7 @@ var stage := ""
 var arena := Rect2()
 var decals: Array[Dictionary] = []
 var ember_seeds: Array[Vector2] = []
+var court_pennants: Array[Vector2] = []
 var pool: GradientTexture2D
 var vignette: GradientTexture2D
 var stone: Texture2D
@@ -18,6 +20,9 @@ func setup(id: String, bounds: Rect2) -> void:
 	arena = bounds
 	if stage not in ["B12", "B18"]: return
 	stone = ART.map_texture(stage)
+	if stage == "B18":
+		for x in [arena.size.x * .16, arena.size.x * .84]:
+			for y in [373.0, arena.size.y - 292.0]: court_pennants.append(Vector2(x, y))
 	var random := RandomNumberGenerator.new()
 	random.seed = 5812 if stage == "B12" else 5818
 	for index in 76:
@@ -40,7 +45,45 @@ func _gradient(colors: PackedColorArray, offsets: PackedFloat32Array, edge: Vect
 	texture.fill_to = edge
 	return texture
 
-func draw(painter: CanvasItem, origin: Vector2, scale: float, screen: Vector2, states: Array[Dictionary], clock: float, low_motion: bool, war_depth: float) -> void:
+func collect_glow(vfx: VFX, view: Rect2, states: Array[Dictionary], war_depth: float) -> void:
+	if pool == null: return
+	if stage == "B12":
+		for side in 2:
+			var inset := 1.0 if side == 0 else -1.0
+			for index in 10:
+				var foot := _eave_lantern_base(side, index) + Vector2(0, inset * 116)
+				if not view.grow(170).has_point(foot): continue
+				var bulb := _eave_bulb(side, index, vfx.vfx_time, vfx.reduced_motion)
+				var pulse := _light_pulse(vfx, index + side * 1.9)
+				vfx.light(pool, foot, Vector2(304, 216), Color("f49050", .28 * pulse))
+				vfx.light(pool, bulb, Vector2(88, 94), Color("ff6835", .24 * pulse))
+		for state in states:
+			if state.get("broken", false) or not view.grow(87).has_point(state.a): continue
+			if state.kind == "ghost_lantern":
+				vfx.light(pool, state.a - Vector2(0, 18), Vector2(117, 89),
+					Color("a7dfac", .22 * _light_pulse(vfx, float(state.a.x) * .02)))
+			elif state.kind == "oil_jar":
+				vfx.light(pool, state.a - Vector2(0, 27), Vector2(91, 63), Color("ee9652", .13))
+	else:
+		for point in court_pennants:
+			if not view.grow(195).has_point(point): continue
+			var torch := _torch_base(point)
+			var pulse := _light_pulse(vfx, point.x * .031 + point.y * .021)
+			vfx.light(pool, point - Vector2(0, 74), Vector2(154, 195), Color("e68753", .13 * pulse))
+			vfx.light(pool, torch - Vector2(0, 13), Vector2(192, 118), Color("ff9c51", .24 * pulse))
+		for state in states:
+			if state.kind != "pillar" or not state.get("broken", false) or not view.grow(88).has_point(state.a): continue
+			var ember: Vector2 = state.a + Vector2(3, -8)
+			var pulse := _light_pulse(vfx, ember.x * .037)
+			vfx.light(pool, ember, Vector2(163, 98), Color("fd6136", (.14 + war_depth * .07) * pulse))
+			vfx.light(pool, ember + Vector2(-11, 6), Vector2(39, 27), Color("ff9e4f", .19 * pulse))
+
+static func _light_pulse(vfx: VFX, phase: float) -> float:
+	if vfx.reduced_motion or vfx.reduced_flash: return 1.0
+	return 1.0 + sin(vfx.vfx_time * 2.45 + phase) * .11
+
+func draw(painter: CanvasItem, origin: Vector2, scale: float, screen: Vector2, states: Array[Dictionary],
+		clock: float, low_motion: bool, low_flash: bool, war_depth: float) -> void:
 	if pool == null: return
 	var visible := Rect2(-origin / scale, screen / scale)
 	var alley := stage == "B12"
@@ -52,7 +95,7 @@ func draw(painter: CanvasItem, origin: Vector2, scale: float, screen: Vector2, s
 	if alley:
 		_eaves(painter, visible, clock, low_motion)
 	else:
-		_ramparts(painter, visible, clock, low_motion, war_depth)
+		_ramparts(painter, visible, clock, low_motion, low_flash, war_depth)
 	for state in states:
 		if not visible.grow(float(state.radius) + 160).has_point(state.a): continue
 		match str(state.kind):
@@ -102,7 +145,7 @@ func _decals(painter: CanvasItem, visible: Rect2, alley: bool) -> void:
 
 func _eaves(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bool) -> void:
 	for side in [0, 1]:
-		var y := 33.0 if side == 0 else arena.size.y - 28.0
+		var y := _eave_y(side)
 		if absf(y - visible.get_center().y) > visible.size.y * .5 + 244: continue
 		var inset := 1.0 if side == 0 else -1.0
 		painter.draw_rect(Rect2(0, y - 27, arena.size.x, 54), Color("292329"))
@@ -119,24 +162,29 @@ func _eaves(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bool)
 			painter.draw_polyline(PackedVector2Array([tip + Vector2(3, -inset * 25), tip, tip + Vector2(65, inset * 5)]),
 				Color("6b4d49", .7), 1.9, true)
 		for index in 10:
-			var x := 133.0 + index * 256.0 + sin(index * 91.7 + side) * 32
-			var foot := Vector2(x, y + inset * 116)
-			if not visible.grow(202).has_point(foot): continue
-			var sway := 0.0 if low_motion else sin(clock * 1.64 + index * 1.87 + side) * 5
-			var bulb := Vector2(x + sway, y + inset * 59)
-			_glow(painter, foot, Vector2(303, 218), Color("e77528", .32))
-			_glow(painter, foot + Vector2(0, inset * 8), Vector2(203, 148), Color("fb9b56", .20))
-			painter.draw_line(Vector2(x, y + inset * 14), bulb - Vector2(0, 17), Color("b28f63"), 2.0, true)
-			_glow(painter, bulb, Vector2(76, 82), Color("ff6c34", .44))
+			var post := _eave_lantern_base(side, index)
+			var bulb := _eave_bulb(side, index, clock, low_motion)
+			if not visible.grow(93).has_point(bulb): continue
+			painter.draw_line(post + Vector2(0, inset * 14), bulb - Vector2(0, 17), Color("b28f63"), 2.0, true)
 			painter.draw_circle(bulb + Vector2(1, 1), 17.5, Color("652c28"))
 			painter.draw_circle(bulb, 15.5, Color("bf3b2c"))
 			painter.draw_circle(bulb + Vector2(-2, -1), 10.5, Color("e45e37"))
 			painter.draw_arc(bulb, 12.3, -1.2, 1.2, 18, Color("f8a160"), 1.25, true)
 			painter.draw_rect(Rect2(bulb + Vector2(-9, -17), Vector2(18, 4)), Color("69463a"))
 			painter.draw_rect(Rect2(bulb + Vector2(-8, 13), Vector2(16, 4)), Color("69463a"))
-			painter.draw_line(bulb + Vector2(0, 16), bulb + Vector2(-sway * .43, 26), Color("d37956"), 1.3, true)
+			painter.draw_line(bulb + Vector2(0, 16), bulb + Vector2((post.x - bulb.x) * .43, 26), Color("d37956"), 1.3, true)
 
-func _ramparts(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bool, war_depth: float) -> void:
+func _eave_y(side: int) -> float:
+	return 33.0 if side == 0 else arena.size.y - 28.0
+
+func _eave_lantern_base(side: int, index: int) -> Vector2:
+	return Vector2(133.0 + index * 256.0 + sin(index * 91.7 + side) * 32, _eave_y(side))
+
+func _eave_bulb(side: int, index: int, clock: float, low_motion: bool) -> Vector2:
+	var sway := 0.0 if low_motion else sin(clock * 1.64 + index * 1.87 + side) * 5
+	return _eave_lantern_base(side, index) + Vector2(sway, 59.0 if side == 0 else -59.0)
+
+func _ramparts(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bool, low_flash: bool, war_depth: float) -> void:
 	var width := arena.size.x
 	var height := arena.size.y
 	var court := SPACE.courtyard_floor(arena)
@@ -145,10 +193,11 @@ func _ramparts(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bo
 	painter.draw_rect(Rect2(0, 0, court.position.x, height), Color("342c30"))
 	painter.draw_rect(Rect2(court.end.x, 0, width - court.end.x, height), Color("342c30"))
 	# Staked pennants around the inner court stay visible from the duel floor.
-	for point in [Vector2(width * .16, 373), Vector2(width * .84, 373), Vector2(width * .16, height - 292), Vector2(width * .84, height - 292)]:
+	for point in court_pennants:
 		if not visible.grow(145).has_point(point): continue
 		var sway := 0.0 if low_motion else sin(clock * 1.54 + point.x) * (4.0 + war_depth * 3.0)
 		_banner(painter, point, sway, war_depth)
+		_torch(painter, _torch_base(point), 0.0 if low_motion or low_flash else sin(clock * 3.2 + point.x) * 1.8, low_flash)
 	for edge: float in [0.0, height - 35]:
 		if absf(edge - visible.get_center().y) > visible.size.y * .5 + 193: continue
 		var north := edge == 0
@@ -170,6 +219,17 @@ func _ramparts(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bo
 	if war_depth > 0:
 		for point in [Vector2(width * .12, height * .18), Vector2(width * .83, height * .23), Vector2(width * .51, height * .88)]:
 			_glow(painter, point, Vector2(520, 380), Color("c82c20", .27 * war_depth))
+
+func _torch_base(pennant: Vector2) -> Vector2:
+	return pennant + Vector2(-46.0 if pennant.x < arena.get_center().x else 46.0, -12.0)
+
+static func _torch(painter: CanvasItem, point: Vector2, sway: float, low_flash: bool) -> void:
+	painter.draw_line(point + Vector2(0, 9), point - Vector2(0, 15), INK, 6, true)
+	painter.draw_rect(Rect2(point - Vector2(9, 17), Vector2(18, 6)), Color("513330"))
+	var flame := PackedVector2Array([point + Vector2(-6, -17), point + Vector2(-4, -24),
+		point + Vector2(1 + sway, -33), point + Vector2(6, -24), point + Vector2(6, -17)])
+	painter.draw_colored_polygon(flame, Color("c95b37" if low_flash else "e77242"))
+	painter.draw_circle(point - Vector2(0, 19), 2.8, Color("ed9858" if low_flash else "f7b574"))
 
 func _banner(painter: CanvasItem, point: Vector2, sway: float, war_depth: float) -> void:
 	var peak := point + Vector2(0, -143)

@@ -12,6 +12,7 @@ const SETTINGS := preload("res://scripts/shared/settings.gd")
 const THREATS := preload("res://scripts/ui/chronicle/presentation/enemy_threat_view.gd")
 const THEME := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
 const VIEW := preload("res://scripts/ui/chronicle/battle/battle_view.gd")
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 const DT := 1.0 / 60.0
 const CORE_OFFSET := Vector2(0, 36)
 var checks := 0
@@ -479,6 +480,49 @@ func expect_cross_visible(parts: Array, label: String) -> void:
 	expect(parts.size() == 2 and parts.all(func(part): return visible.encloses(THREATS.outline_bounds(part))),
 		label + " fits both outlined capsules in the native viewport")
 
+func stamps(id: String, on_ground: bool = false) -> Array:
+	var vfx: RefCounted = view.canvas.vfx
+	var rows: Array = vfx.ground if on_ground else vfx.foreground
+	return rows.filter(func(stamp): return stamp.id == id)
+
+func expect_lane_art(id: String, parts: Array, label: String, clip := Rect2()) -> void:
+	var art := stamps(id, true)
+	expect(not art.is_empty(), label + " submits the authored strip to the ground layers")
+	var inside := true
+	for stamp in art:
+		var rect: Rect2 = stamp.rect
+		var pose := Transform2D(stamp.angle, stamp.point)
+		var corners := PackedVector2Array([pose * rect.position, pose * Vector2(rect.end.x, rect.position.y),
+			pose * rect.end, pose * Vector2(rect.position.x, rect.end.y)])
+		if stamp.has("polygon"): corners = stamp.polygon
+		inside = inside and stamp.shader_pass == VFX.Pass.FLAME and stamp.rim.a == 0.0
+		inside = inside and parts.any(func(part):
+			for point in corners:
+				if not GEOMETRY.contains(part, point): return false
+				if clip.has_area() and not clip.grow(.01).has_point(point): return false
+			return true)
+	expect(inside, label + " keeps every base and shader vertex inside one capsule and the supplied clip")
+
+func verify_rendered_plague(b: RefCounted, boss: RefCounted) -> void:
+	tell(b, boss, 2)
+	expect(stamps(VFX.SOUL_WISP).size() == 3, "soul wisp tell renders three jade spirit sprites")
+	release(b, boss)
+	var wisps: Array = b.projectiles.filter(func(projectile): return projectile.get("bullet_style") == "soul_wisp")
+	var art := stamps(VFX.SOUL_WISP)
+	expect(wisps.size() == 3 and wisps.all(func(projectile):
+		return art.any(func(stamp): return stamp.point == projectile.position and stamp.shader_pass == VFX.Pass.ENERGY)),
+		"live wisp sprites follow the three actual hostile projectile positions")
+	var lanterns: Array = b.props.items.filter(func(prop): return prop.kind == "plague_lantern")
+	if lanterns.is_empty(): return
+	var lantern: RefCounted = lanterns[0]
+	lantern.hp = 1
+	b.position = lantern.position + Vector2(0, 59)
+	b.request_skill(0)
+	var events := tick(b)
+	expect(facts(events, "lantern_backlash").size() == 1 and not stamps(VFX.OCCULT_SHATTER).is_empty()
+		and not stamps(VFX.ENERGY_LINK).is_empty() and stamps(VFX.PLAGUE_LANTERN).size() == 1,
+		"destroyed lantern gives way to authored shatter art and an energy-flow backlash")
+
 func unmount() -> void:
 	var mixer: Node = view.canvas.combat_feedback.audio
 	var buses: Array = mixer._bus_names.duplicate()
@@ -500,12 +544,24 @@ func render_bosses(dimensions: Vector2i) -> void:
 	release(b, boss)
 	tick(b, 34)
 	expect(active_hazards(b, "plague_tether").size() == 2 and cue("occult_ritual"), "ritual draws both live tethers and plays its resonance")
+	expect(stamps(VFX.PLAGUE_LANTERN).size() == 2 and stamps(VFX.ENERGY_LINK, true).size() == 2
+		and not stamps(VFX.ARENA_LIGHT, true).is_empty(), "ritual binds both sculpted lanterns, additive tethers and alley lights")
 	await capture("b12-plague-lanterns")
 	tell(b, boss, 1)
 	release(b, boss)
 	tick(b, 47)
-	expect(active_hazards(b, "lantern_wall").size() == 2 and cue("occult_wall"), "both offset wall rows are live with their own audio")
+	var walls := active_hazards(b, "lantern_wall")
+	expect(walls.size() == 2 and cue("occult_wall"), "both offset wall rows are live with their own audio")
+	var wall_parts := []
+	for row in walls:
+		wall_parts.append_array(row.parts)
+		for part: Dictionary in row.parts:
+			var band := THREATS.outline_bounds(part)
+			expect(band.end.y <= float(row.gap_low) + .001 or band.position.y >= float(row.gap_high) - .001,
+				"wall capsule leaves the entire corridor open")
+	expect_lane_art(VFX.GHOST_FLAME, wall_parts, "B12 ghost fire")
 	await capture("b12-lantern-wall")
+	verify_rendered_plague(b, boss)
 	await unmount()
 	expect(AudioServer.bus_count == bus_count, "quitting the alley frees every combat voice bus")
 
@@ -516,6 +572,7 @@ func render_bosses(dimensions: Vector2i) -> void:
 	tell(b, boss, 0)
 	release(b, boss)
 	tick(b, 5)
+	expect(not stamps(VFX.LUBU_ARC, true).is_empty(), "halberd triple uses the authored cleave below actors")
 	await capture("b18-halberd-triple")
 	release(b, boss)
 	b.position += Vector2(0, 99)
@@ -528,6 +585,8 @@ func render_bosses(dimensions: Vector2i) -> void:
 	await RenderingServer.frame_post_draw
 	release(b, boss)
 	tick(b, 9)
+	expect(not stamps(VFX.SKY_HALBERD).is_empty() and not stamps(VFX.SKY_DETONATION).is_empty(),
+		"anchor plants the sculpted halberd and releases a pixel lightning pillar")
 	await capture("b18-halberd-anchor")
 	war_form(b, boss)
 	place(b, boss, Vector2(769, 621), Vector2(1001, 759))
@@ -538,7 +597,11 @@ func render_bosses(dimensions: Vector2i) -> void:
 	b.position += Vector2(0, 127)
 	release(b, boss)
 	tick(b, 13)
-	expect_cross_visible(active_hazards(b, "ground_fissure"), "burning cross")
+	var fissures := active_hazards(b, "ground_fissure")
+	expect_cross_visible(fissures, "burning cross")
+	var scale: float = view.canvas.world_scale
+	var world_view := Rect2(-view.canvas.origin / scale, Vector2(viewport.size) / scale)
+	expect_lane_art(VFX.LAVA_FISSURE, fissures, "B18 obsidian fissure", Rect2(cross.court_floor).intersection(world_view))
 	await capture("b18-cross-fissure")
 	boss.cooldown = 3000
 	tick(b, 221)
@@ -549,6 +612,7 @@ func render_bosses(dimensions: Vector2i) -> void:
 	tick(b, 9)
 	expect(view.canvas.boss_feedback.skill_effects.traces.any(func(trace): return not trace.phantom and not trace.pose.is_empty()),
 		"real lunge leaves sprite afterimages on its own path")
+	expect(not stamps(VFX.WARLORD_CHARGE, true).is_empty(), "lunge wakes use the authored crimson shock-cone")
 	await process_frame
 	await RenderingServer.frame_post_draw
 	tick(b, ceili(boss.active_remaining / DT) + 1)
@@ -558,6 +622,7 @@ func render_bosses(dimensions: Vector2i) -> void:
 	tick(b, 9)
 	expect(view.canvas.boss_feedback.skill_effects.traces.any(func(trace): return trace.phantom and not trace.pose.is_empty()),
 		"phantom lunge moves its own silhouette without dragging the boss sprite")
+	expect(not stamps(VFX.WARLORD_CHARGE, true).is_empty(), "the phantom leaves the same readable shock-cone accents")
 	await process_frame
 	await RenderingServer.frame_post_draw
 	tick(b, ceili(boss.active_remaining / DT) + 1)
@@ -567,25 +632,40 @@ func render_bosses(dimensions: Vector2i) -> void:
 	release(b, boss)
 	tick(b, 62)
 	expect(cue("sky_charge") and active_hazards(b, "sky_halberd").size() == 5, "all five planted halberds appear while the charge sounds")
+	expect(stamps(VFX.SKY_HALBERD).size() == 5 and stamps(VFX.ENERGY_LINK, true).size() >= 10
+		and not stamps(VFX.ARENA_LIGHT, true).is_empty(), "five halberd sprites charge with additive lightning and courtyard lighting")
 	await capture("b18-sky-halberd-array")
 	var audio: Node = view.canvas.combat_feedback.audio
 	var paused_at: float = view.canvas.boss_feedback.clock
 	var charge_left: float = boss.windup
+	var ground_before: Array = view.canvas.vfx.ground.duplicate(true)
+	var foreground_before: Array = view.canvas.vfx.foreground.duplicate(true)
 	b.events.clear()
 	b.set_paused(true)
 	tick(b, 10)
 	var voices_paused: bool = audio.voices.all(func(voice): return not voice.playing or voice.stream_paused)
 	expect(view.canvas.boss_feedback.clock == paused_at and audio.paused and boss.windup == charge_left
 		and voices_paused, "pause freezes effect particles, active charge, and every combat voice")
+	expect(view.canvas.vfx.vfx_time == paused_at and view.canvas.vfx.ground == ground_before
+		and view.canvas.vfx.foreground == foreground_before, "pause freezes authored boss frames, links and arena lights")
 	SETTINGS.save_audio_muted(true)
 	SETTINGS.save_comfort("reduced_motion", true)
 	SETTINGS.save_comfort("reduced_flash", true)
+	view.canvas.refresh(false)
+	expect(stamps(VFX.SKY_HALBERD).all(func(stamp): return stamp.frame == VFX.sheets()[VFX.SKY_HALBERD].contact)
+		and stamps(VFX.ARENA_LIGHT, true).all(func(stamp): return stamp.glow < .08),
+		"comfort holds planted halberds at contact and softens courtyard halos during pause")
 	b.set_paused(false)
 	release(b, boss)
 	expect(audio.records.all(func(record): return record.is_empty()) and view.canvas.camera.shake == Vector2.ZERO
 		and view.canvas.impacts.reduced_motion and view.canvas.impacts.reduced_flash
 		and view.canvas.boss_feedback.skill_effects.marks.any(func(mark): return mark.style == "sky_detonation"),
 		"muted low-motion low-flash mode retains visual contact with zero active audio or shake")
+	var pillars := stamps(VFX.SKY_DETONATION)
+	var contact: int = VFX.sheets()[VFX.SKY_DETONATION].contact
+	expect(pillars.size() == 5 and pillars.all(func(stamp):
+		return stamp.frame == contact and stamp.glow <= .11 and stamp.rim.a > 0.0),
+		"all five detonation pillars and their shader rims still show in comfort mode")
 	await process_frame
 	await RenderingServer.frame_post_draw
 	SETTINGS.save_audio_muted(false)

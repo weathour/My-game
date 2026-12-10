@@ -35,10 +35,13 @@ func expect(condition: bool, label: String) -> void:
 func check_assets() -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(VFX.MANIFEST))
 	var required := [VFX.WARLORD, VFX.IAIJUTSU, VFX.THRUST, VFX.FORGE, VFX.BAGUA, VFX.BASTION,
-		VFX.LOTUS, VFX.FROST, VFX.THUNDER, VFX.MIASMA, VFX.COMET, VFX.HIT, VFX.SHATTER, VFX.DODGE, VFX.OIL]
-	expect(manifest.version == 1 and manifest.sheets.size() == required.size(), "all 15 atlases listed in the VFX manifest")
+		VFX.LOTUS, VFX.FROST, VFX.THUNDER, VFX.MIASMA, VFX.COMET, VFX.HIT, VFX.SHATTER, VFX.DODGE, VFX.OIL,
+		VFX.PLAGUE_LANTERN, VFX.GHOST_FLAME, VFX.SOUL_WISP, VFX.OCCULT_SHATTER, VFX.LUBU_ARC, VFX.SKY_HALBERD,
+		VFX.LAVA_FISSURE, VFX.SKY_DETONATION, VFX.WARLORD_CHARGE, VFX.HOSTILE_ORB]
+	expect(manifest.version == 1 and manifest.transparent_padding == 4 and manifest.sheets.size() == required.size(),
+		"the player and hostile atlases share four-pixel gutters")
 	var sheets := VFX.sheets()
-	expect(sheets.size() == required.size(), "all 15 runtime textures load")
+	expect(sheets.size() == required.size(), "all 25 runtime textures load")
 	for id in required:
 		if not sheets.has(id):
 			expect(false, "missing runtime sheet " + id)
@@ -48,7 +51,7 @@ func check_assets() -> void:
 		var image: Image = entry.texture.get_image()
 		expect(image.get_size() == cell * Vector2i(4, 1) and entry.frames == 4
 			and image.detect_alpha() == Image.ALPHA_BIT, "four lossless alpha frames for " + id)
-		expect(cell.x >= 64 and cell.y >= 64 and cell.x <= 160 and cell.y <= 160
+		expect(cell.x >= 32 and cell.y >= 32 and cell.x <= 160 and cell.y <= 160
 			and Rect2i(Vector2i.ZERO, cell).has_point(Vector2i(entry.pivot)), "compact cell and valid pivot for " + id)
 		var margin := int(manifest.transparent_padding)
 		for index in entry.frames:
@@ -319,6 +322,63 @@ func check_layers_and_pause() -> void:
 	step(.08)
 	expect(vfx.vfx_time > previous, "resume advances the same battle-presentation clock")
 
+func check_hostile_art_and_clipping() -> void:
+	var battle := await mount("B12", ["JIA"])
+	var canvas: Control = view.canvas
+	var vfx: RefCounted = canvas.vfx
+	var center := HURTBOX.center(battle.position)
+	var shot := center + Vector2(-92, -39)
+	var color := Color("ff966e")
+	battle.projectiles.append({"position":shot, "velocity":Vector2(180, 45), "hit_radius":6.0,
+		"hostile":true, "bullet_style":"orb", "bullet_color":color.to_html(false)})
+	canvas.enemy_effects.consume([{"kind":"enemy_release", "id":73, "action_serial":1, "rank":"field_elite",
+		"definition_id":"L01", "geometry":{"origin":center + Vector2(73, -64), "shape":"disc",
+			"action_id":"pulse", "radius":72.0}}], battle)
+	battle.set_paused(true)
+	canvas.refresh(false)
+	var bullet := stamp(VFX.HOSTILE_ORB)
+	var release := stamp(VFX.HOSTILE_ORB, true)
+	expect(not bullet.is_empty() and bullet.point == shot and bullet.shader_pass == VFX.Pass.ENERGY
+		and not release.is_empty() and release.rim.a > 0.0, "hostile shot and elite release use their atlas and additive passes")
+	var shot_pixel: Vector2 = canvas.origin + shot * canvas.world_scale
+	var before := await image_frame()
+	expect(near_pixel(before, shot_pixel, color, .04), "physical hostile core keeps its own color above the projectile glow")
+
+	# Force a diagonal strip across a court edge so the actual UV polygon
+	# renderer is exercised even when all of the native encounter fits on screen.
+	var at := center + Vector2(81, 72)
+	var clip := Rect2(at + Vector2(0, -68), Vector2(104, 127))
+	var flame: Node2D = canvas.ground_glow.get_node("flame")
+	flame.hide()
+	var background := await image_frame()
+	vfx.sprite(VFX.LAVA_FISSURE, at, Vector2(189, 102), .71, 0, 1, true, Color.WHITE, VFX.Playback.HOLD, clip)
+	var strip := stamp(VFX.LAVA_FISSURE, true)
+	expect(strip.has("polygon") and strip.polygon.size() >= 3 and strip.uv.size() == strip.polygon.size(),
+		"partially visible atlas quads carry clipped vertices and matching atlas UVs")
+	canvas.ground_vfx.queue_redraw()
+	flame.queue_redraw()
+	var base := await image_frame()
+	flame.show()
+	var combined := await image_frame()
+	var screen_clip := Rect2(canvas.origin + clip.position * canvas.world_scale, clip.size * canvas.world_scale)
+	var focal: Vector2 = canvas.origin + at * canvas.world_scale
+	var base_delta := clip_delta(background, base, focal, screen_clip)
+	var glow_delta := clip_delta(base, combined, focal, screen_clip)
+	expect(base_delta.x > 25 and glow_delta.x > 12 and base_delta.y == 0 and glow_delta.y == 0,
+		"rendered lava and ember shader both contribute pixels wholly inside the clip")
+
+func clip_delta(before: Image, after: Image, center: Vector2, clip: Rect2) -> Vector2i:
+	var bounds := Rect2i(Vector2i(center) - Vector2i.ONE * 137, Vector2i.ONE * 274)
+	bounds = bounds.intersection(Rect2i(Vector2i.ZERO, before.get_size()))
+	var delta := Vector2i.ZERO
+	var edge := clip.grow(.75)
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			if before.get_pixel(x, y) == after.get_pixel(x, y): continue
+			delta.x += 1
+			if not edge.has_point(Vector2(x + .5, y + .5)): delta.y += 1
+	return delta
+
 func check_camera() -> void:
 	var battle: RefCounted = view.battle
 	var camera := CAMERA.new()
@@ -405,8 +465,9 @@ func run() -> void:
 	await check_projectile_combo()
 	await check_layers_and_pause()
 	check_camera()
+	await check_hostile_art_and_clipping()
 	viewport.queue_free()
 	await process_frame
 	print("CHRONICLE_VFX_ART_SMOKE ", "PASS" if failures == 0 else "FAIL", " checks=", checks,
-		" failures=", failures, " captures=", captures, " sheets=15 camera_cap=2.6 cooldown=0.50")
+		" failures=", failures, " captures=", captures, " sheets=", VFX.sheets().size(), " camera_cap=2.6 cooldown=0.50")
 	quit(0 if failures == 0 else 1)

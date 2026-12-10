@@ -1,6 +1,150 @@
 {
   "alpha": "binary",
   "sheets": {
+    "boss_ghost_flame_pillar": {
+      "cell_size": [
+        52,
+        96
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_ghost_flame_pillar.png",
+      "frame_count": 4,
+      "pivot": [
+        26,
+        48
+      ],
+      "sha256": "202855728aaf6fd97b1febac47ebd4cf8b981ace1da8ef0c4c9c142dae5d1fc5",
+      "source_sha256": "cde308afbc6aa94b4dd2a73dc3ede011cef76c651a64055d6f9c8555c937a256"
+    },
+    "boss_lava_fissure": {
+      "cell_size": [
+        128,
+        32
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_lava_fissure.png",
+      "frame_count": 4,
+      "pivot": [
+        64,
+        16
+      ],
+      "sha256": "da1616d0d2762581711040bf75b17759db8a0a9ae089ba677dd9cb1c594acce3",
+      "source_sha256": "f8520b5028afe9ad463b1bf82c3b910d73c3db756038fafb36cf6b3397bb126d"
+    },
+    "boss_lubu_halberd_arc": {
+      "cell_size": [
+        112,
+        128
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_lubu_halberd_arc.png",
+      "frame_count": 4,
+      "pivot": [
+        56,
+        64
+      ],
+      "sha256": "5bd06dde5b7abf3856ad24804d1ca583920412eea8e01cef6c44eab163fc2d51",
+      "source_sha256": "0ff0bc2f89e00327acac9499bd9f22f95a68977bf89b150a0296805a26759ed8"
+    },
+    "boss_occult_shatter": {
+      "cell_size": [
+        112,
+        104
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_occult_shatter.png",
+      "frame_count": 4,
+      "pivot": [
+        56,
+        60
+      ],
+      "sha256": "4f701c1d319d5d16d472e1edb7fa9fac27cb74c06042d196f98016cbb011b996",
+      "source_sha256": "f047237c2baa3e233319b4ac0c3328596177d4475e1466a4387ca4c37c29a3ff"
+    },
+    "boss_plague_lantern": {
+      "cell_size": [
+        56,
+        88
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_plague_lantern.png",
+      "frame_count": 4,
+      "pivot": [
+        28,
+        80
+      ],
+      "sha256": "09598c0b79a22f5212172209c365355602441cac67bf9c4cd5d302732ebe4ee6",
+      "source_sha256": "2b753886e790702b1b8496884349f5cf48733d425413cc8a2423981c0b5f203e"
+    },
+    "boss_sky_detonation": {
+      "cell_size": [
+        112,
+        152
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_sky_detonation.png",
+      "frame_count": 4,
+      "pivot": [
+        56,
+        143
+      ],
+      "sha256": "d544be6571aa6471bee1f2c35e7cb6dea6cebbead18c31bc1a33e94db11d5406",
+      "source_sha256": "de886d40eedd2302cc4c8df98b8d7ad36c7c9da828c615c7f344254f55c01ab5"
+    },
+    "boss_sky_halberd": {
+      "cell_size": [
+        72,
+        152
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_sky_halberd.png",
+      "frame_count": 4,
+      "pivot": [
+        51,
+        144
+      ],
+      "sha256": "f3c0ebc083cb086a3d60f92ad85ee56e65bcfa2be3ffef9b27c0afb5aea2935a",
+      "source_sha256": "0c9655174e4b7fe34018da54b575d0eb1b46982dfebd60aba0647f79e26eb784"
+    },
+    "boss_soul_wisp": {
+      "cell_size": [
+        80,
+        44
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_soul_wisp.png",
+      "frame_count": 4,
+      "pivot": [
+        65,
+        22
+      ],
+      "sha256": "b25216fc4c4b01942ba7a38bfa3e92a7ae7ca53cd842f53a7efc729c38551720",
+      "source_sha256": "0ac2a1381cc3172f818d5c4ab33ada937f86c2154cabc97113874729691ab459"
+    },
+    "boss_warlord_charge": {
+      "cell_size": [
+        128,
+        64
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "boss_warlord_charge.png",
+      "frame_count": 4,
+      "pivot": [
+        89,
+        32
+      ],
+      "sha256": "8ae27b723c5c0ee548b5d9a1fdab234f97feb6e4a4878394f88133dab0712281",
+      "source_sha256": "f9a8ccf71c0817f3b50592368769feec52eee225439a77225f8c168f6ba59846"
+    },
     "burst_frost_shatter": {
       "cell_size": [
         112,
@@ -64,6 +208,22 @@
       ],
       "sha256": "1db559623bd27b82dd42d1c8feeab39971a1074d6eb35d6bd7733dcc9771f626",
       "source_sha256": "e9fd080c172048c82249dae65c59d9502f776e96aa14520fbe6a9e0b718a89ec"
+    },
+    "enemy_hostile_orb": {
+      "cell_size": [
+        56,
+        48
+      ],
+      "contact_frame": 1,
+      "default_blend_mode": "normal",
+      "file": "enemy_hostile_orb.png",
+      "frame_count": 4,
+      "pivot": [
+        37,
+        24
+      ],
+      "sha256": "761d034fa766e81889f9156d894ea4586943b2472b91044bd0b647753ff944f1",
+      "source_sha256": "934335643374c72cc785561978b02f517c7a695c01cf53fc17e600284f44bbf6"
     },
     "explosion_oil_jar": {
       "cell_size": [

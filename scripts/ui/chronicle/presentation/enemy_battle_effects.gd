@@ -4,6 +4,7 @@ const ROOT := "res://assets/enemies/baimen/fx/"
 const JIA := preload("res://scripts/ui/chronicle/presentation/jia_effects.gd")
 const GEOMETRY_VIEW := preload("res://scripts/ui/chronicle/presentation/enemy_threat_view.gd")
 const SETTINGS := preload("res://scripts/shared/settings.gd")
+const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 const EFFECT_IDS := ["bone_bolt", "lantern_pulse", "pot_miasma", "coffin_smoke", "lightning", "command_seal", "heal_seal", "charge_dust"]
 const BULLET_RIM_DARK := Color("21121c")
 const BULLET_RIM_LIGHT := Color("fff0da")
@@ -33,6 +34,7 @@ func _init() -> void:
 
 func consume(events: Array, battle: RefCounted) -> void:
 	if not battle.outcome.is_empty(): clear(); return
+	if battle.paused: return
 	for event in events:
 		if event.kind == "enemy_remove":
 			var source_id := int(event.id)
@@ -44,7 +46,9 @@ func consume(events: Array, battle: RefCounted) -> void:
 				if enemy.id == boss_id: _add("coffin_smoke", {"origin":enemy.position, "radius":maxf(enemy.radius * 1.8, enemy.body_height * .46)}, battle.director.elapsed, .5, boss_id)
 		if event.kind not in ["enemy_release", "enemy_hazard_release"] or not event.has("geometry"): continue
 		var action := str(event.geometry.get("action_id", "swipe"))
-		if str(event.get("definition_id", "")).begins_with("B") and action not in ["heal", "command", "summon"]: continue
+		var definition := str(event.get("definition_id", ""))
+		var supportive := action in ["heal", "command", "summon"]
+		if definition.begins_with("B") and not supportive: continue
 		if event.geometry.get("move_id", "") == "plague_lanterns": continue
 		var key := "%s:%d:%d" % [str(event.kind), int(event.id), int(event.action_serial)]
 		if seen.has(key): continue
@@ -53,7 +57,11 @@ func consume(events: Array, battle: RefCounted) -> void:
 		if action == "collaboration" and str(event.get("definition_id","")) == "B17": continue
 		var style := str({"shot":"lantern_pulse", "fan":"lantern_pulse", "charge":"charge_dust", "pot":"pot_miasma", "heal":"heal_seal", "command":"command_seal", "summon":"coffin_smoke", "anchor":"lantern_pulse", "pulse":"lantern_pulse", "collaboration":"command_seal", "marker":"lightning", "hook":"thrust", "slam":"sweep", "swipe":"slash"}.get(action, "slash"))
 		if event.kind == "enemy_hazard_release" and str(g.get("shape", "")) == "marker": style = "lightning"
-		if action in ["shot", "fan"] and event.kind != "enemy_hazard_release": g["radius"] = 25.0; g["shape"] = "disc"
+		if action in ["shot", "fan"] and event.kind != "enemy_hazard_release":
+			g["radius"] = 25.0
+			g["shape"] = "disc"
+		if not supportive and (action in ["shot", "fan"] or event.get("rank", "") == "field_elite" or definition.begins_with("L")):
+			style = "hostile_release"
 		_add(style, g, battle.director.elapsed, .38, int(event.id))
 		if action in ["heal", "command"]:
 			for enemy in battle.enemies:
@@ -82,44 +90,55 @@ func texture(style: String, age: float, loop: bool = false) -> Texture2D:
 	var index := int(maxf(0, age) * clip.fps)
 	return clip.textures[index % clip.textures.size() if loop else mini(index, clip.textures.size() - 1)]
 
-func draw_projectiles(painter: Node2D, battle: RefCounted, screen_origin: Vector2, world_scale: float, visible_world: Rect2) -> void:
-	var stroke := .85 / maxf(.25, world_scale)
-	var transform_scale := Vector2.ONE * world_scale
-	var low_motion := SETTINGS.comfort_enabled("reduced_motion")
-	var low_flash := SETTINGS.comfort_enabled("reduced_flash")
-	var bone := texture("bone_bolt", battle.director.elapsed, true)
-	var bone_rect := Rect2()
-	var bone_extent := 0.0
-	if bone != null:
-		var size := Vector2(30, 15)
-		var anchor_data: Array = clips.bone_bolt.anchor
-		var ratio: Vector2 = Vector2(anchor_data[0],anchor_data[1]) / clips.bone_bolt.frame_size
-		bone_rect = Rect2(-ratio * size, size)
-		bone_extent = bone_rect.position.abs().max(bone_rect.end.abs()).length()
-	# Enclose the rotated art, exact collision core, outlines and needle trail.
-	# Visibility never affects the projectile list or hit detection.
-	var core_view := visible_world.grow(stroke * 2.2 + 1.0 / world_scale)
+func collect(vfx: VFX, battle: RefCounted, view: Rect2) -> void:
+	if not battle.outcome.is_empty(): return
+	for entry in transients:
+		if entry.style != "hostile_release": continue
+		var g: Dictionary = entry.geometry
+		var at: Vector2 = g.get("origin", Vector2.ZERO)
+		var direction: Vector2 = g.get("direction", Vector2.RIGHT)
+		var radius := float(g.get("radius", 40.0))
+		match str(g.get("shape", "disc")):
+			"line":
+				at += direction * minf(float(g.get("length", 0.0)) * .34, 95.0)
+				radius = float(g.get("half_width", 20.0))
+			"sector", "fan":
+				at += direction * minf(radius * .43, 90.0)
+		if not view.grow(116.0).has_point(at): continue
+		var size := clampf(radius * 1.8, 42.0, 152.0)
+		var age := clampf((float(battle.director.elapsed) - float(entry.start)) / float(entry.duration), 0.0, 1.0)
+		vfx.sprite(VFX.HOSTILE_ORB, at, Vector2(size, size * .82), direction.angle(), age, (1.0 - age) * .79, true)
 	for projectile in battle.projectiles:
-		if not projectile.get("hostile", false): continue
+		if vfx.foreground.size() >= VFX.MAX_STAMPS: break
+		if not projectile.get("hostile", false) or projectile.get("dispelled", false): continue
 		var radius := float(projectile.get("hit_radius", 5.0))
 		var style := str(projectile.get("bullet_style", "bone"))
-		var extent := maxf(radius, bone_extent) if style == "bone" else radius + 8.0 if style == "needle" else radius
-		if style == "soul_wisp": extent = 48.0
+		var wisp := style == "soul_wisp"
+		var width := maxf(29.0, radius * 5.3) if not wisp else 92.0
 		var point: Vector2 = projectile.position
-		if not core_view.grow(extent).has_point(point): continue
-		var color := Color(str(projectile.get("bullet_color", "ff947d" if style == "bone" else "ffd271" if style == "needle" else "ff72b1")))
-		var direction: Vector2 = projectile.velocity.normalized()
-		painter.draw_set_transform(screen_origin + point * world_scale, direction.angle(), transform_scale)
-		if style == "bone" and bone != null:
-			painter.draw_texture_rect(bone, bone_rect, false, Color(1, 1, 1, .36))
-		elif style == "needle":
-			painter.draw_line(Vector2(-radius - 8, 0), Vector2(-radius, 0), Color(color, .42), stroke * 1.4, true)
-		elif style == "soul_wisp":
-			_draw_wisp(painter, radius, 0.0 if low_motion else float(battle.director.elapsed) * 9.0 + int(projectile.bullet_index) * 2.0,
-				.58 if low_flash else 1.0)
-		painter.draw_circle(Vector2.ZERO, radius + stroke * 2.2, BULLET_RIM_DARK)
-		painter.draw_circle(Vector2.ZERO, radius + stroke, BULLET_RIM_LIGHT)
-		painter.draw_circle(Vector2.ZERO, radius, color)
+		if not view.grow(width).has_point(point): continue
+		var color := _projectile_color(projectile, style)
+		var tint := Color("bc9eff") if not wisp and color.b > color.g else Color.WHITE
+		var height := width * (.44 if style == "needle" else .54 if wisp else .79)
+		vfx.sprite(VFX.SOUL_WISP if wisp else VFX.HOSTILE_ORB, point, Vector2(width, height),
+			Vector2(projectile.velocity).angle(), vfx.vfx_time * 1.36 + int(projectile.get("bullet_index", 0)) * .19,
+			.96 if wisp else .78, false, tint, VFX.Playback.LOOP)
+
+func draw_projectiles(painter: Node2D, battle: RefCounted, world_scale: float, visible_world: Rect2) -> void:
+	var stroke := .85 / maxf(.25, world_scale)
+	for projectile in battle.projectiles:
+		if not projectile.get("hostile", false) or projectile.get("dispelled", false): continue
+		var radius := float(projectile.get("hit_radius", 5.0))
+		var point: Vector2 = projectile.position
+		if not visible_world.grow(radius + 3.2 * stroke).has_point(point): continue
+		var color := _projectile_color(projectile, str(projectile.get("bullet_style", "bone")))
+		painter.draw_circle(point, radius + stroke * 2.2, BULLET_RIM_DARK)
+		painter.draw_circle(point, radius + stroke, BULLET_RIM_LIGHT)
+		painter.draw_circle(point, radius, color)
+
+static func _projectile_color(projectile: Dictionary, style: String) -> Color:
+	return Color(str(projectile.get("bullet_color",
+		"ff947d" if style == "bone" else "ffd271" if style == "needle" else "ff72b1")))
 
 func draw(painter: Node2D, battle: RefCounted, visible_world: Rect2) -> void:
 	if not battle.outcome.is_empty(): return
@@ -136,17 +155,8 @@ func draw(painter: Node2D, battle: RefCounted, visible_world: Rect2) -> void:
 		if enemy.state == "active" and enemy.attack == "charge" and enemy.rank != "boss":
 			_draw_geometry(painter, "charge_dust", {"origin":enemy.position - enemy.aim * 28, "radius":45, "direction":enemy.aim}, elapsed, .6 * opacity, visible_world, true)
 	for entry in transients:
+		if entry.style == "hostile_release": continue
 		_draw_geometry(painter, entry.style, entry.geometry, elapsed - entry.start, .32 * opacity, visible_world)
-
-func _draw_wisp(painter: CanvasItem, radius: float, beat: float, alpha: float) -> void:
-	for index in 2:
-		var side := -1.0 if index == 0 else 1.0
-		var bend := sin(beat + index * 2.6) * 8.0
-		var trail := PackedVector2Array([Vector2(radius, 0), Vector2(-9, side * 16), Vector2(-42, bend + side * 6),
-			Vector2(-24, -bend * .5), Vector2(-10, side * 3)])
-		painter.draw_colored_polygon(trail, Color("7bd8b4" if index == 0 else "9f58cf", alpha * .59))
-		painter.draw_line(Vector2(-24, bend + side * 5), Vector2(-11, side * 3), Color("d3bbf4", alpha * .63), 2.0, true)
-	painter.draw_arc(Vector2.ZERO, radius + 4, -.6, TAU - 1.6, 22, Color("72569b", alpha * .84), 2.7, true)
 
 func _draw_geometry(painter: Node2D, style: String, g: Dictionary, age: float, alpha: float, visible_world: Rect2, loop: bool = false) -> void:
 	var image := texture(style, age, loop)

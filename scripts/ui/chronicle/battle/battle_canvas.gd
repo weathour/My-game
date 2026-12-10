@@ -65,6 +65,7 @@ var combat_feedback: Node
 var impacts := IMPACTS.new()
 var manifestations := MANIFESTATIONS.new()
 var atmosphere := ATMOSPHERE.new()
+var arena_states: Array[Dictionary] = []
 # Opt-in benchmark counters; disabled in ordinary play and never consulted by
 # simulation or rendering decisions. The draw callbacks run after refresh().
 var performance_trace_enabled := false
@@ -426,6 +427,7 @@ func _clear_transients() -> void:
 	manifestations.clear()
 	if authored_effects != null: authored_effects.clear()
 	if zhang_liao_summons != null: zhang_liao_summons.clear()
+	if enemy_effects != null: enemy_effects.clear()
 	summon_camera_envelopes.clear()
 	pending_actor_casts.clear();actor_effects_seen.clear()
 
@@ -484,10 +486,14 @@ func _present_casts() -> void:
 func _sync_vfx() -> void:
 	var visible := Rect2(-origin / world_scale, size / world_scale)
 	vfx.begin_frame(boss_feedback.clock, SETTINGS.comfort_enabled("reduced_motion"), SETTINGS.comfort_enabled("reduced_flash"))
+	if atmosphere.pool != null: arena_states = battle.arena_presentation()
 	if battle.outcome != "failed":
 		manifestations.collect(vfx, authored_effects.skill.states.values(), visible)
 		authored_effects.collect(vfx, battle, visible)
 		impacts.collect(vfx, visible)
+		boss_feedback.skill_effects.collect(vfx, battle, visible, arena_states)
+		enemy_effects.collect(vfx, battle, visible)
+	atmosphere.collect_glow(vfx, visible, arena_states, _war_depth())
 	for layer in [ground_vfx, ground_glow, foreground_vfx, foreground_glow]:
 		layer.position = origin
 		layer.scale = Vector2.ONE * world_scale
@@ -495,18 +501,19 @@ func _sync_vfx() -> void:
 	for layer in [ground_glow, foreground_glow]:
 		for pass_layer: Node2D in layer.get_children(): pass_layer.queue_redraw()
 
+func _war_depth() -> float:
+	return clampf(1.0 - boss_feedback.phase_remaining / .95, .12, 1.0) if boss_feedback.war_form else 0.0
+
 func _draw() -> void:
 	if battle == null: return
 	var draw_started := Time.get_ticks_usec() if performance_trace_enabled else 0
 	draw_rect(Rect2(Vector2.ZERO, size), Color("1d2522"))
 	draw_set_transform(origin, 0, Vector2.ONE * world_scale)
 	ground.draw(self, stage_id, origin, world_scale, size, battle.arena_bounds)
-	var war_depth := clampf(1.0 - boss_feedback.phase_remaining / .95, .12, 1.0) if boss_feedback.war_form else 0.0
 	if atmosphere.pool != null:
-		atmosphere.draw(self, origin, world_scale, size, battle.arena_presentation(), boss_feedback.clock, impacts.reduced_motion, war_depth)
+		atmosphere.draw(self, origin, world_scale, size, arena_states, vfx.vfx_time, vfx.reduced_motion, vfx.reduced_flash, _war_depth())
 	var visible_world := Rect2(-origin / world_scale, size / world_scale)
-	boss_feedback.skill_effects.draw_ground(self, battle, visible_world, boss_feedback.clock,
-		impacts.reduced_motion, impacts.reduced_flash)
+	boss_feedback.skill_effects.draw_echoes(self, visible_world, vfx)
 	var font := get_theme_font("font")
 	var names := ["补给", "修习", "选卡精英", "装备精英"]
 	for i in (4 if battle.director.config.get("fields_enabled", true) else 0):
@@ -570,8 +577,6 @@ func draw_foreground(painter: Node2D) -> void:
 	painter.draw_set_transform(origin, 0, Vector2.ONE * world_scale)
 	impacts.draw(painter, visible_world, origin, world_scale)
 	boss_feedback.draw(painter, origin, world_scale, impacts.reduced_motion, impacts.reduced_flash, battle)
-	boss_feedback.skill_effects.draw_releases(painter, visible_world, boss_feedback.clock,
-		impacts.reduced_motion, impacts.reduced_flash)
 	var intro_avoid := Rect2()
 	if boss_feedback.intro_remaining > 0:
 		var body: Rect2 = camera.visual_bounds.get(boss_feedback.intro_boss_id, Rect2())
@@ -586,8 +591,7 @@ func draw_foreground(painter: Node2D) -> void:
 		for descriptor: Dictionary in battle.telegraphs:
 			if descriptor.has("phantom_origin") or descriptor.get("phantom", false):
 				poses[descriptor.owner_id] = _boss_pose(descriptor.owner_id)
-		boss_feedback.skill_effects.draw_live(painter, battle, visible_world, boss_feedback.clock,
-			impacts.reduced_motion, impacts.reduced_flash, poses, battle.arena_presentation() if stage_id == "B12" else [])
+		boss_feedback.skill_effects.draw_guides(painter, battle, visible_world, poses, arena_states)
 		for descriptor in battle.hazards:
 			if str(descriptor.get("phase", "active")) != "tell": THREATS.draw(painter, descriptor, true, world_scale, visible_world)
 		for descriptor in battle.telegraphs: THREATS.draw(painter, descriptor, false, world_scale, visible_world)
@@ -595,7 +599,7 @@ func draw_foreground(painter: Node2D) -> void:
 		for enemy in battle.enemies: _draw_enemy_state(painter, enemy, visible_world)
 		# Hostile cores stay above friendly effects and translucent warning interiors.
 		# Their real positions and radii remain visible in overlapping attack patterns.
-		enemy_effects.draw_projectiles(painter, battle, origin, world_scale, visible_world)
+		enemy_effects.draw_projectiles(painter, battle, world_scale, visible_world)
 	_draw_minimap(painter)
 	_draw_controlled_hurtbox(painter)
 	if performance_trace_enabled:
