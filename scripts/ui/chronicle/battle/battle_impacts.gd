@@ -12,7 +12,12 @@ const FLASH := """
 shader_type canvas_item;
 render_mode unshaded;
 void fragment() {
-	COLOR = vec4(mix(COLOR.rgb, vec3(1.0), 0.88), COLOR.a);
+	// A warm glint catches exposed planes. Preserve the ink and facial features.
+	float light = dot(COLOR.rgb, vec3(0.26, 0.62, 0.12));
+	float edge = min(texture(TEXTURE, UV - vec2(TEXTURE_PIXEL_SIZE.x, 0.0)).a,
+		texture(TEXTURE, UV - vec2(0.0, TEXTURE_PIXEL_SIZE.y)).a);
+	float weight = max(0.68 * (1.0 - edge), 0.14 + 0.47 * smoothstep(0.04, 0.65, light));
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.91, 0.74), weight);
 }
 """
 var clock := 0.0
@@ -118,7 +123,7 @@ func _mark(kind: String, event: Dictionary, life: float, hold_frames: int) -> vo
 		"radius":float(event.get("radius", 36.0)), "height":float(event.get("body_height", 80.0)),
 		"direction":event.get("direction", Vector2.UP), "destination":event.get("destination", event.position),
 		"seed":int(event.get("enemy_id", event.get("presentation_id", 0))), "intro_kind":event.get("intro_kind", ""),
-		"pose":event.get("pose", {}),
+		"pose":event.get("pose", {}), "mp_delta":float(event.get("mp_delta", 0)),
 		"important":kind in ["break", "finish", "pillar", "oil_jar", "ghost_lantern", "perfect_dodge", "intro_strike"] or event.get("rank", "") in IMPORTANT})
 
 func pose_frozen(enemy_id: int) -> bool:
@@ -179,6 +184,19 @@ func collect(vfx: RefCounted, visible: Rect2) -> void:
 			"wall", "cover":
 				vfx.sprite(VFX.HIT, air if mark.kind == "wall" else point, Vector2(67, 52),
 					direction.angle(), age, fade * .83)
+				var shard := Vector2(13, -7) if direction.is_zero_approx() else direction.normalized() * 15
+				for side in [-1.0, 1.0]:
+					var travel := shard.rotated(float(side) * .64)
+					var offset := travel * (.96 if reduced_motion else .57 + age * 1.68)
+					vfx.motif("spark", point + offset, 1.0, travel.angle(), Color("d6ddf2"), fade * .87)
+			"ghost_lantern":
+				vfx.sprite(VFX.OCCULT_SHATTER, point - Vector2(0, 18), Vector2(83, 73), 0, age, fade * .85, true)
+				if mark.mp_delta > 0:
+					var flight := .68 if reduced_motion else age
+					var at := point.lerp(mark.destination, flight) - Vector2(0, 14 + sin(flight * PI) * 22)
+					vfx.motif("seal", at, 1.35, 0, Color("a5ffe8"), fade)
+			"pillar":
+				vfx.sprite(VFX.SHATTER, point - Vector2(0, 18), Vector2(138, 99), 0, age, fade * .58, true, Color("c7b09f"))
 			"oil_jar":
 				var radius: float = mark.radius
 				vfx.sprite(VFX.OIL, point, Vector2(radius * 1.72, radius * 1.52), 0, age, fade)
@@ -213,6 +231,7 @@ func draw(painter: CanvasItem, visible: Rect2, origin: Vector2, scale: float) ->
 					if i % 2 == 0:
 						painter.draw_circle(point + offset - Vector2(0, 8), 2 if mark.important else 1.4, Color("fa8d53", fade * brightness))
 			"ghost_lantern":
+				if mark.mp_delta <= 0: continue
 				var destination: Vector2 = mark.destination
 				var wisp := point.lerp(destination, clampf(motion, 0, 1)) + Vector2(0, -14 - sin(motion * PI) * 22)
 				painter.draw_arc(destination, 27 + 18 * motion, 0, TAU, 36, Color("9ff5d5", fade * brightness), 2.4, true)

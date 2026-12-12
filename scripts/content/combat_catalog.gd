@@ -8,6 +8,7 @@ const INITIAL_POOL := ["N01", "N04", "N07", "N13", "N16", "N17"]
 const OWNED_CAPS := {"hp":180.0, "mp":100.0, "attack":15.0, "armor":20.0, "speed":0.35, "move":35.0, "regen":1.2, "supply_hp":0.3, "supply_mp":0.3}
 const GROWTH := {"hp":16.0, "mp":5.0, "attack":3.0, "armor":0.5}
 const INTRO_COOLDOWN := 4.0
+const SHIELD_CAP := 0.35
 const COMBO_FINISHER_REACH := 1.18
 const COMBO_FINISHER_DAMAGE := 1.35
 const COMBO_QUICK_INTERVAL := 0.9
@@ -120,7 +121,7 @@ static func stage(id: String) -> Dictionary:
 	return STAGES.stage(id)
 
 static func _number(value: float) -> String:
-	return str(int(value)) if is_equal_approx(value, roundf(value)) else ("%.2f" % value).rstrip("0").rstrip(".")
+	return str(roundi(value)) if is_equal_approx(value, roundf(value)) else ("%.2f" % value).rstrip("0").rstrip(".")
 
 static func _scope_label(scope: String) -> String:
 	return {"active":"当前人物", "self":"施放者本人", "party":"全部存活编队人物", "lowest_hp":"生命比例最低的存活编队人物", "lowest_mp":"魔法比例最低的存活编队人物"}.get(scope, "当前人物")

@@ -7,6 +7,9 @@ const THREATS := preload("res://scripts/ui/chronicle/presentation/enemy_threat_v
 const IMPACTS := preload("res://scripts/ui/chronicle/battle/battle_impacts.gd")
 const MIN_ZOOM := .60
 const MAX_ZOOM := 1.0
+const ZOOM_HOLD := 1.8
+const WIDEN_RATE := 1.25
+const RETURN_RATE := .16
 const MAX_OWNER_HOPS := 8
 const IMPACT_DURATION := .13
 const SHAKE_INTERVAL := .50
@@ -40,6 +43,8 @@ var accepted_strength := 0.0
 var mode := "follow"
 var terminal_point := Vector2.ZERO
 var terminal_remaining := 0.0
+var held_zoom := 1.0
+var hold_until := 0.0
 var comfort_zoom := 1.0
 var comfort_boss_id := -1
 var intro_push := 0.0
@@ -49,6 +54,7 @@ var hud_obstacles: Array[Rect2] = []
 var visual_bounds: Dictionary = {}
 var framed_dimensions := Vector2.ZERO
 var framed_safe_screen := Rect2()
+var follow_anchor := Vector2.ZERO
 var framed_hud_obstacles: Array[Rect2] = []
 var _escape_inputs_valid := false
 var _escape_player := Vector2.ZERO
@@ -75,6 +81,8 @@ func reset() -> void:
 	mode = "follow"
 	terminal_remaining = 0.0
 	intro_push = 0.0
+	held_zoom = 1.0
+	hold_until = 0.0
 	comfort_zoom = 1.0
 	comfort_boss_id = -1
 	framed_dimensions = Vector2.ZERO
@@ -174,15 +182,24 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 			if boss == null or enemy.position.distance_squared_to(player) < boss.position.distance_squared_to(player): boss = enemy
 	var relevant: Array[Dictionary] = []
 	var active: Array[Dictionary] = []
+	var cross := Rect2()
+	var sweeping_wall := false
 	for hazard in battle.hazards:
 		if float(hazard.get("damage", 1)) <= 0: continue
 		if str(hazard.get("phase", "")) != "tell": active.append(hazard)
 	for descriptor in battle.telegraphs:
 		if float(descriptor.get("damage", 1)) <= 0 or THREATS.warning_policy(descriptor) != "area" or not THREATS.visible(descriptor): continue
 		if framing_owner(descriptor, living_sources) == 0: continue
+		if descriptor.get("move_id", "") == "lantern_wall": sweeping_wall = true
+		if descriptor.get("move_id", "") == "cross_fissure":
+			cross = THREATS.outline_bounds(descriptor)
 		if GEOMETRY.contains_actor(descriptor, player, 100): relevant.append(descriptor)
 	for hazard in active:
 		if framing_owner(hazard, living_sources) == 0: continue
+		if hazard.get("kind", "") == "lantern_wall": sweeping_wall = true
+		if hazard.get("kind", "") == "ground_fissure":
+			var strip := THREATS.outline_bounds(hazard)
+			cross = cross.merge(strip) if cross.has_area() else strip
 		if GEOMETRY.contains_actor(hazard, player, 100): relevant.append(hazard)
 	safe_route.clear()
 	escape_valid = false
@@ -228,7 +245,21 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 			elif primary.expand(boss.position).size.x <= capacity.x and primary.expand(boss.position).size.y <= capacity.y: required = primary.expand(boss.position)
 		focus_bounds = _contain(focus_bounds, required)
 	var wanted_zoom := clampf(minf(safe_screen.size.x / maxf(1, focus_bounds.size.x), safe_screen.size.y / maxf(1, focus_bounds.size.y)) / base_scale, minimum_zoom, MAX_ZOOM)
-	var ceremony := intro_push if boss != null and not reduced_motion and relevant.is_empty() else 0.0
+	# The two advancing walls are one sweep. Open the view during the
+	# lead-in, before either edge reaches the player, and hold it through
+	# the gap between rows. Escape queries still use only nearby dangers.
+	if sweeping_wall: wanted_zoom = minimum_zoom
+	# The cross spans more than the compact HUD-free height even at the
+	# ordinary zoom floor. Fit both stroked capsules, including their burn
+	# phase. The canvas preserves the actual 32.4px actor independently.
+	var cross_screen := safe_screen
+	if cross.has_area():
+		for obstacle in hud_obstacles:
+			cross_screen.end.y = minf(cross_screen.end.y, obstacle.position.y)
+		cross_screen = cross_screen.grow(-5.0 - MAX_SHAKE * base_scale)
+		var cross_fit := minf(cross_screen.size.x / cross.size.x, cross_screen.size.y / cross.size.y) / base_scale
+		wanted_zoom = minf(wanted_zoom, maxf(.28 / base_scale, cross_fit))
+	var ceremony := intro_push if boss != null and not reduced_motion and relevant.is_empty() and not cross.has_area() and not sweeping_wall else 0.0
 	wanted_zoom = minf(MAX_ZOOM, wanted_zoom * (1.0 + ceremony * .065))
 	if boss != null and bool(boss.current_action.get("major", false)) and boss.windup > 0:
 		wanted_zoom = minf(wanted_zoom, .91)
@@ -260,26 +291,77 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 	elif boss == null or not reduced_motion:
 		comfort_boss_id = -1
 		comfort_zoom = 1.0
-	if not initialized or paused_reframe:
-		center = focus_bounds.get_center() if boss != null or terminal_remaining > 0 else player + Vector2(0, -20)
+	# A warning that flickers at the edge of the actor's reach must not
+	# alternate the zoom every few frames. Hold the widest recent request,
+	# then return gently. A new layout starts a fresh framing decision.
+	if not initialized or paused_reframe or dimensions != framed_dimensions or wanted_zoom <= held_zoom:
+		held_zoom = wanted_zoom
+		hold_until = clock + ZOOM_HOLD
+	elif clock >= hold_until:
+		held_zoom = wanted_zoom
+	wanted_zoom = minf(wanted_zoom, held_zoom)
+	# The tracked point is independent of which arm, wall or escape candidate
+	# is nearest this tick. Those determine visibility, never the pan target.
+	var previous_center := center
+	var previous_scale := scale
+	var smooth := initialized and not paused_reframe and dimensions == framed_dimensions
+	# Temporary shield and support rows change the clearance rectangle,
+	# but must not move a stationary player in an otherwise clear view.
+	if not smooth: follow_anchor = safe_screen.get_center()
+	var wanted_center := player + Vector2(0, -20)
+	if boss != null:
+		var boss_center: Vector2 = boss.position - Vector2(0, boss.body_height * .4)
+		wanted_center = wanted_center.lerp(boss_center, .33 + ceremony * .08)
+	elif terminal_remaining > 0:
+		wanted_center = wanted_center.lerp(terminal_point, .33)
+	# For ordinary elite and boss warnings, nudge only when a fitting
+	# footprint would otherwise be clipped. Never chase its midpoint.
+	if not relevant.is_empty() and not sweeping_wall and not cross.has_area():
+		var room := safe_screen.size / (base_scale * wanted_zoom)
+		if room.x >= requested_bounds.size.x and room.y >= requested_bounds.size.y:
+			var target_frame := Rect2(wanted_center - (follow_anchor - safe_screen.position) / (base_scale * wanted_zoom), room)
+			wanted_center += _contain(target_frame, requested_bounds).position - target_frame.position
+	if not smooth:
+		center = wanted_center
 		zoom = wanted_zoom
 		initialized = true
 	else:
-		var weight := 1 - exp(-step_delta * (9.0 if wanted_zoom < zoom else 2.8))
-		zoom = lerpf(zoom, wanted_zoom, weight)
-		var wanted_center := focus_bounds.get_center() if boss != null or terminal_remaining > 0 or not relevant.is_empty() else player + Vector2(0, -20)
-		if ceremony > 0: wanted_center = wanted_center.lerp(boss.position - Vector2(0, boss.body_height * .4), ceremony * .15)
+		var rate := .30 if sweeping_wall else WIDEN_RATE
+		if cross.has_area(): rate = clampf((zoom - wanted_zoom) * 6.0 + .34, .40, 1.85)
+		zoom = move_toward(zoom, wanted_zoom, step_delta * (rate if wanted_zoom < zoom else RETURN_RATE))
 		center = center.lerp(wanted_center, 1 - exp(-step_delta * 6.0))
 	var hard_fit := minf(safe_screen.size.x / maxf(1, hard_bounds.size.x), safe_screen.size.y / maxf(1, hard_bounds.size.y)) / base_scale
 	zoom = minf(zoom, maxf(minimum_zoom, hard_fit))
-	scale = base_scale * maxf(minimum_zoom, floorf(zoom * 128.0 + .00001) / 128.0)
+	# Match the precision of Node2D.scale exactly, without 1/128 zoom steps.
+	scale = Vector2(base_scale * zoom, 0).x
 	# Guarantee the controlled body/escape and fitting boss silhouette stay clear of HUD even while smoothing.
-	var projected := safe_screen.get_center() - center * scale
+	var projected := follow_anchor - center * scale
 	projected.x = clampf(projected.x, safe_screen.position.x - hard_bounds.position.x * scale, safe_screen.end.x - hard_bounds.end.x * scale) if hard_bounds.size.x * scale <= safe_screen.size.x else projected.x
 	projected.y = clampf(projected.y, safe_screen.position.y - hard_bounds.position.y * scale, safe_screen.end.y - hard_bounds.end.y * scale) if hard_bounds.size.y * scale <= safe_screen.size.y else projected.y
 	var free_space := dimensions - arena_bounds.size * scale
 	var world_origin := free_space.max(Vector2.ZERO) * .5 - arena_bounds.position * scale
+	# Give surplus gutter to the HUD before exposing blank space at the
+	# opposite edge of a short arena (especially during B12 wall sweeps).
+	world_origin.y -= clampf(dimensions.y * .5 - safe_screen.get_center().y, 0.0, maxf(0, free_space.y * .5))
 	base_origin = projected.clamp(world_origin + free_space.min(Vector2.ZERO), world_origin)
+	if smooth and boss != null:
+		# A shrinking map can pin one edge and then the other in a single
+		# frame. Limit that correction in screen space around the tracked
+		# actor; the hard visibility constraints below still win.
+		var prior := follow_anchor - previous_center * previous_scale + player * (previous_scale - scale)
+		base_origin = prior.move_toward(base_origin, (165.0 if sweeping_wall else 320.0) * step_delta)
+	if cross.has_area():
+		# Once zoomed out, the court can be shorter than the window. The
+		# map-edge clamp must not center its lower arms behind the HUD.
+		var lo := cross_screen.position - cross.position * scale
+		var hi := cross_screen.end - cross.end * scale
+		for axis in 2:
+			var target := clampf(base_origin[axis], lo[axis], hi[axis]) if lo[axis] <= hi[axis] else (lo[axis] + hi[axis]) * .5
+			if smooth:
+				var anchor := cross.get_center()[axis]
+				var prior := follow_anchor[axis] - previous_center[axis] * previous_scale + anchor * (previous_scale - scale)
+				target = move_toward(prior, target, 270 * step_delta)
+			base_origin[axis] = target
 	# Near the physical boundary, allow only the gutter needed to expose the
 	# controlled body. A map clamp must not push the actor underneath the HUD.
 	base_origin.x = clampf(base_origin.x, safe_screen.position.x - hard_bounds.position.x * scale, safe_screen.end.x - hard_bounds.end.x * scale) if hard_bounds.size.x * scale <= safe_screen.size.x else base_origin.x
@@ -297,8 +379,17 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 			if not resolved: base_origin = candidates[0]
 	# Keep the continuous integrator separate from pixel snapping. Feeding rounded
 	# pixels back into smoothing strands the camera several world units off target.
-	center = (safe_screen.get_center() - base_origin) / scale
-	base_origin = base_origin.round()
+	center = (follow_anchor - base_origin) / scale
+	# Round inward when a helmet or exit touches a HUD edge. In a slot
+	# narrower than one pixel with no integral origin, preserve the fit.
+	var lower := safe_screen.position - hard_bounds.position * scale
+	var upper := safe_screen.end - hard_bounds.end * scale
+	for axis in 2:
+		var snapped := roundf(base_origin[axis])
+		if base_origin[axis] >= lower[axis] and base_origin[axis] <= upper[axis]:
+			if ceilf(lower[axis]) > floorf(upper[axis]): continue
+			snapped = clampf(snapped, ceilf(lower[axis]), floorf(upper[axis]))
+		base_origin[axis] = snapped
 	bounds = Rect2(-base_origin / scale, dimensions / scale)
 	if not paused_reframe and not reduced_motion:
 		var age := clampf((clock - impact_clock) / IMPACT_DURATION, 0, 1)

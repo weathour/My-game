@@ -14,10 +14,13 @@ func expect(ok: bool, label: String) -> void:
 	checks += 1
 	if not ok: failures += 1; push_error(label)
 
-func fixture(ids: Array = ["JIA"]) -> RefCounted:
+func fixture(ids: Array = ["JIA"], with_props: bool = false) -> RefCounted:
 	var records := {}
 	for id in ids: records[id] = C.record(id, 20)
 	var stage := C.stage("B01")
+	# Single-target eligibility probes must not auto-aim at a breakable instead.
+	# Keep all solid cover. The paired live-stage probe below also keeps props.
+	if not with_props: stage.arena_props = []
 	stage.boss_time = 10000.0
 	stage.boss_kills = 10000
 	var b := B.new({"attempt_id":"reach", "members":ids, "characters":records, "equipment":{}, "stage":stage, "seed":1701})
@@ -45,6 +48,8 @@ func run() -> void:
 	authored_melee_coverage()
 	weapon_support_manual()
 	other_kinds_unchanged()
+	stage_prop_fallback()
+	retreat_range_and_cover()
 	print("CHRONICLE_MELEE_REACH_SMOKE ", "PASS" if failures == 0 else "FAIL", " checks=", checks, " failures=", failures)
 	quit(0 if failures == 0 else 1)
 
@@ -165,3 +170,41 @@ func other_kinds_unchanged() -> void:
 	expect(nova._cast(sweep, nova.current(), true, true) and nova.current().mp == mana - sweep.mana_cost, "NOVA keeps existing no-target activation/payment")
 	nova._resolve_hits()
 	expect(damage_rows(nova).is_empty(), "empty NOVA does not invent contact")
+
+
+func stage_prop_fallback() -> void:
+	for probe in [["M06", 1], ["F06", 0], ["F06", 1], ["N08", -1], ["N08", 0], ["F11", -1]]:
+		var id: String = probe[0]
+		var slot: int = probe[1]
+		var b := fixture(["JIA", id], true)
+		b.active = 1
+		var skill: Resource = C.basic(id, {}) if slot < 0 else C.definition(id).manual[slot]
+		var melee: bool = skill.kind != A.Kind.PROJECTILE
+		var prop: RefCounted = b.props.nearest(b.position, skill.reach, melee)
+		var target := enemy(b, Vector2(skill.reach + (13.01 if melee else 10.0), 0))
+		expect(prop != null and not b.solid_obstacles.is_empty(), id + " intact B01 cover and targetable prop")
+		if prop == null: continue
+		var aim: Vector2 = b.position.direction_to(prop.position)
+		expect(b._cast(skill, b.current(), true, slot >= 0) and b.events[0].direction.is_equal_approx(aim),
+			str(skill.id) + " aims at reachable prop when enemy is out of range")
+		if not melee: b._update_projectiles(1.0, [])
+		b._resolve_hits()
+		expect(target.hp == target.max_hp and prop.hp == 0, str(skill.id) + " breaks only the intended prop")
+
+func retreat_range_and_cover() -> void:
+	for blocked in [false, true]:
+		var b := fixture(["JIA", "M06"])
+		b.active = 1
+		var shot: Resource = C.definition("M06").manual[1]
+		var start: Vector2 = b.position
+		var lead := enemy(b, Vector2(85, 0))
+		var edge := enemy(b, Vector2(shot.reach + 13, 0))
+		var outside := enemy(b, Vector2(shot.reach + 13.01, 0))
+		if blocked:
+			var point := start + Vector2(220, 0)
+			b.solid_obstacles.wall = {"a":point, "b":point, "radius":35.0}
+		expect(b._cast(shot, b.current(), true, true), "retreat shot acquires close target")
+		b._resolve_hits()
+		expect(b.position.x < start.x and lead.hp < lead.max_hp, "archer retreats while firing forward")
+		expect((edge.hp < edge.max_hp) == (not blocked), "solid cover clips the retreat shot")
+		expect(outside.hp == outside.max_hp, "retreat never increases the authored forward reach by even 0.01")

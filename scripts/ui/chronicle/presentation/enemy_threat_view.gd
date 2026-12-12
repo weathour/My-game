@@ -87,19 +87,19 @@ static func draw(painter: CanvasItem, g: Dictionary, active: bool, world_scale: 
 		"sky_detonation": color = Color("ffd191")
 	var center: Vector2 = g.get("origin", Vector2.ZERO)
 	var stroke := 1.5 / maxf(.25, world_scale)
+	if phase == "tell" and g.has("volley_gap_angle") and not g.has("fan_rays"):
+		_draw_volley(painter, g, visible_world, stroke)
 	if policy == "aim":
 		if phase != "tell": return
-		var direction: Vector2 = g.get("direction", Vector2.RIGHT)
-		var reach := float(g.get("length", 0)) if str(g.get("shape", "")) == "line" else float(g.get("radius", 400))
-		var end := center + direction * reach
-		if not visible_world.intersects(Rect2(center, Vector2.ZERO).expand(end).grow(direction.length() * 11.0 + 3.0 * stroke)): return
-		painter.draw_line(center, end, Color("1c1313", .75), stroke * 2.4, true)
-		painter.draw_line(center, end, Color(color, .72), stroke, true)
-		var tip := center + direction * minf(reach, 34.0)
-		painter.draw_polyline(PackedVector2Array([tip - direction.rotated(-.55) * 11, tip, tip - direction.rotated(.55) * 11]), color, stroke, true)
+		if g.has("fan_rays"):
+			for end: Vector2 in g.fan_rays:
+				_aim(painter, center, end, visible_world, color, stroke * .74, amount, true)
+		else:
+			var direction: Vector2 = g.get("direction", Vector2.RIGHT)
+			var reach := float(g.get("length", 0)) if str(g.get("shape", "")) == "line" else float(g.get("radius", 400))
+			_aim(painter, center, center + direction * reach, visible_world, color, stroke, amount)
 		return
 	var bounds := outline_bounds(g)
-	if phase == "tell": bounds = bounds.merge(Rect2(center - Vector2.ONE * 9, Vector2.ONE * 18))
 	if not visible_world.intersects(bounds.grow(3.0 * stroke)): return
 	_draw_area(painter, g, color, stroke, phase == "tell", amount, visible_world)
 
@@ -118,6 +118,7 @@ static func _draw_area(painter: CanvasItem, g: Dictionary, color: Color, stroke:
 		for edge in [inner, radius]:
 			painter.draw_arc(center, edge, 0, TAU, 64, Color("20141b", .84), stroke * 2.5, true)
 			painter.draw_arc(center, edge, 0, TAU, 64, color, stroke, true)
+		if telling: _countdown(painter, g, stroke, amount, color)
 		return
 	var points := outline(g)
 	if points.size() < 3: return
@@ -128,5 +129,73 @@ static func _draw_area(painter: CanvasItem, g: Dictionary, color: Color, stroke:
 	closed.append(points[0])
 	painter.draw_polyline(closed, Color("21181b", .70), stroke * 2.5, true)
 	painter.draw_polyline(closed, Color(color, color.a * .92), stroke, true)
-	if telling and g.get("shape", "") != "line":
-		painter.draw_arc(center, 9, -PI / 2, -PI / 2 + TAU * amount, 20, color, stroke, true)
+	if telling:
+		_countdown(painter, g, stroke, amount, color)
+
+static func _aim(painter: CanvasItem, start: Vector2, end: Vector2, view: Rect2, color: Color,
+		stroke: float, amount: float, fan := false) -> void:
+	if not view.intersects(Rect2(start, Vector2.ZERO).expand(end).grow(14.0 + stroke)): return
+	var direction := start.direction_to(end)
+	var reach := start.distance_to(end)
+	if reach < 1.0: return
+	var root := start + direction * minf(23.0, reach * .25) if fan else start
+	painter.draw_line(root, end, Color("1c1313", .78), stroke * 2.35, true)
+	painter.draw_line(root, end, Color(color, .54 + amount * .37), stroke, true)
+	if fan:
+		# A fan only occupies its actual spread, not the full circle behind it.
+		var spark := root.lerp(end, amount)
+		painter.draw_line(spark, spark.move_toward(root, 8), Color("fff0cd"), stroke * 1.8, true)
+		return
+	if reach < 18.0: return
+	var tip := start + direction * minf(reach, 42.0 + 54.0 * amount)
+	_chevron(painter, tip, direction, stroke, color)
+
+static func _chevron(painter: CanvasItem, tip: Vector2, direction: Vector2, stroke: float, color: Color) -> void:
+	var points := PackedVector2Array([tip - direction.rotated(-.51) * 10, tip, tip - direction.rotated(.51) * 10])
+	painter.draw_polyline(points, Color("21121c", .78), stroke * 2.4, true)
+	painter.draw_polyline(points, color, stroke * 1.2, true)
+
+# The broken arc represents directions of a secondary salvo, never a disc of damage.
+static func _draw_volley(painter: CanvasItem, g: Dictionary, visible: Rect2, stroke: float) -> void:
+	var radius := float(g.get("volley_radius", 92))
+	var origin: Vector2 = g.origin
+	if not visible.grow(radius + 8).has_point(origin): return
+	var span := TAU - float(g.volley_gap_width)
+	var start := float(g.volley_gap_angle) + float(g.volley_gap_width) * .5
+	for i in 12:
+		var a := start + float(i) * span / 12
+		var b := a + span * .058
+		painter.draw_arc(origin, radius, a, b, 6, Color("251328", .77), stroke * 2.4, true)
+		painter.draw_arc(origin, radius, a, b, 6, Color("ffb7bd"), stroke, true)
+
+static func _countdown(painter: CanvasItem, g: Dictionary, stroke: float, progress: float, color: Color) -> void:
+	var center: Vector2 = g.origin
+	var shape := str(g.get("shape", "disc"))
+	var direction: Vector2 = g.get("direction", Vector2.RIGHT)
+	var bright := color.lerp(Color("fff2cf"), .64)
+	if shape == "line":
+		var length := float(g.get("length", 0))
+		var offset := direction.orthogonal() * maxf(0, float(g.get("half_width", 18)) - stroke * 2)
+		# Two bright rails grow along the fixed capsule. No new collision boundary.
+		for side in [-1.0, 1.0]:
+			var start := center + offset * float(side)
+			painter.draw_line(start, start + direction * length * progress, bright, stroke * 1.1, true)
+		if length > 60.0: _chevron(painter, center + direction * (24.0 + (length - 24.0) * progress), direction, stroke, bright)
+		return
+	var radius := float(g.get("radius", 60))
+	if radius < stroke * 6.0: return
+	var start := -PI * .5
+	var span := TAU
+	if shape in ["sector", "fan"]:
+		span = float(g.get("spread", 1.4))
+		start = direction.angle() - span * .5
+	elif shape == "ring_gap":
+		span = TAU - float(g.get("gap_width", 1.2))
+		start = float(g.get("gap_angle", direction.angle())) + (TAU - span) * .5
+	var inset := radius - stroke * 2.15
+	if progress > 0:
+		painter.draw_arc(center, inset, start, start + span * progress, 64, bright, stroke * 1.27, true)
+	if shape in ["disc", "marker"]:
+		for i in 4:
+			var at := Vector2.from_angle(i * PI * .5)
+			painter.draw_line(center + at * (radius - stroke * 5.2), center + at * radius, bright, stroke * 1.5, true)

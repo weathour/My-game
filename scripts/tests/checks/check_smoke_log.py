@@ -39,6 +39,10 @@ REQUIRED_SUCCESS = {
     "chronicle_vs2_render_smoke": "CHRONICLE_VS2_RENDER_SMOKE PASS",
     "chronicle_vs3_action_smoke": "CHRONICLE_VS3_ACTION_SMOKE PASS",
     "chronicle_vfx_art_smoke": "CHRONICLE_VFX_ART_SMOKE PASS",
+    "baimen_enemy_tactics_smoke": "BAIMEN_ENEMY_TACTICS_SMOKE PASS",
+    "chronicle_camera_stability_render_smoke": "CHRONICLE_CAMERA_STABILITY_RENDER_SMOKE PASS",
+    "chronicle_chapter_ground_render_smoke": "CHRONICLE_CHAPTER_GROUND_RENDER_SMOKE PASS",
+    "chronicle_chapter_boss_smoke": "CHRONICLE_CHAPTER_BOSS_SMOKE PASS",
 }
 # Match the test, exact preceding marker and exact error together. Never
 # blanket-ignore ERROR, /proc errors, or arbitrary lines after a fault marker.

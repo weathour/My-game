@@ -128,7 +128,7 @@ func _play(record: Dictionary) -> void:
 		var movement := Vector2.ZERO
 		if battle.outcome.is_empty():
 			if not battle.director.boss_spawned and bool(battle.director.config.get("fields_enabled", true)) and battle.director.field == -1 and int(record.field) >= 0:
-				movement = (SPACE.FIELD_POSITIONS[int(record.field)] - battle.position).normalized()
+				movement = (battle.director.field_positions[int(record.field)] - battle.position).normalized()
 			else: movement = drive(battle)
 		_set_movement(movement)
 		var commands := {"step":frame, "move":[movement.x,movement.y]}

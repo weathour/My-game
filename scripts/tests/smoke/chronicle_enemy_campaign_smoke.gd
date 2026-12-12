@@ -110,7 +110,8 @@ func real_campaign(route_name: String) -> void:
 			var strategy_switch := shield_rotation(battle,frame) if route_name == "shield" else false
 			if strategy_switch: switch_requests += 1
 			var movement: Vector2 = drive(battle)
-			if bool(battle.director.config.get("fields_enabled", true)) and battle.director.field == -1: movement = (SPACE.FIELD_POSITIONS[field] - battle.position).normalized()
+			if bool(battle.director.config.get("fields_enabled", true)) and battle.director.field == -1:
+				movement = (battle.director.field_positions[field] - battle.position).normalized()
 			if frame % 30 == 0 and not strategy_switch:
 				if route_name == "shield": spell_requests += shield_skills(battle,frame)
 				else: battle.request_skill(0); battle.request_skill(1); spell_requests += 2

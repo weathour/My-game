@@ -32,6 +32,7 @@ var actions: Array = []
 var current_action: Dictionary = {}
 var params: Dictionary = {}
 var spawned_total := 0
+var spawned_waves := 0
 var initialized := false
 var anchor_position := Vector2.ZERO
 var healing_received := 0.0
@@ -121,6 +122,7 @@ func apply_poise_damage(amount: float, ignore_immunity: bool = false) -> bool:
 	poise = maxf(0, poise - amount)
 	if poise > 0: return false
 	stagger_remaining = STAGGER_DURATION
+	_drop_guard()
 	return true
 
 func advance_control(delta: float) -> void:
@@ -140,9 +142,15 @@ func advance_control(delta: float) -> void:
 
 func apply_wall_stun() -> bool:
 	if damage_owner().rank == "boss" or wall_stun_remaining > 0 or wall_stun_immunity_remaining > 0: return false
+	_drop_guard()
 	wall_stun_remaining = WALL_STUN_DURATION
 	wall_stun_immunity_remaining = WALL_STUN_IMMUNITY
 	return true
+
+func _drop_guard() -> void:
+	if behavior_id == "E04":
+		guard_active = false
+		protection_remaining = 0
 
 func interrupt_action() -> void:
 	windup = 0

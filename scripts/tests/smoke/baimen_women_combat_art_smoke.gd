@@ -61,6 +61,9 @@ func run() -> void:
 			expect(sheet != null and sheet.get_size() == Vector2(192 * clip[1], 192), id + " real " + str(clip[0]) + " sheet")
 		var records := {id:C.record(id, 8), "JIA":C.record("JIA")}
 		var stage := C.stage("B02")
+		# An oil jar or lantern is a valid basic target. This first pose checks
+		# an empty lane before the test introduces its own enemy on the left.
+		stage.arena_props = []
 		stage.boss_time = 10000.0
 		stage.boss_kills = 10000
 		view = VIEW.new()

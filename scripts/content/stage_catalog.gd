@@ -5,6 +5,17 @@ const ENEMIES := preload("res://scripts/content/enemy_catalog.gd")
 const ROUTE_ORDER := ["B01", "B02", "B04", "B05", "B03", "B06", "B07", "B08", "B09", "B10", "B11", "B12", "B13", "B14", "B15", "B16", "B17", "B18"]
 const STAGES := {
 	"B01": {
+		# 荒道。路碑分列大路两侧，首战留下贯通的东西走廊。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"stele_1", "kind":"stele", "a":Vector2(1130, 865), "b":Vector2(1130, 865), "radius":42.0},
+			{"id":"stele_2", "kind":"stele", "a":Vector2(2010, 1000), "b":Vector2(2010, 1000), "radius":42.0},
+			{"id":"cart_3", "kind":"cart", "a":Vector2(1615, 380), "b":Vector2(1705, 380), "radius":39.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1330, 677), "radius":23.0, "hp":65.0},
+			{"id":"ghost_2", "kind":"ghost_lantern", "position":Vector2(1790, 1190), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 65.0,
 		"boss_kills": 90,
 		"bonus_time": 105.0,
@@ -90,6 +101,19 @@ const STAGES := {
 		"boss_min_time": 28.0
 	},
 	"B02": {
+		# 旧街。灯龛沿街错落，西侧空出近身绕行的余地。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"stone_lantern_1", "kind":"stone_lantern", "a":Vector2(1140, 925), "b":Vector2(1140, 925), "radius":40.0},
+			{"id":"stone_lantern_2", "kind":"stone_lantern", "a":Vector2(1850, 475), "b":Vector2(1850, 475), "radius":40.0},
+			{"id":"cart_3", "kind":"cart", "a":Vector2(1995, 970), "b":Vector2(2085, 970), "radius":39.0},
+			{"id":"stone_lantern_4", "kind":"stone_lantern", "a":Vector2(1500, 1480), "b":Vector2(1500, 1480), "radius":40.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1390, 1200), "radius":23.0, "hp":65.0},
+			{"id":"ghost_2", "kind":"ghost_lantern", "position":Vector2(1840, 690), "radius":19.0, "hp":38.0},
+			{"id":"oil_3", "kind":"oil_jar", "position":Vector2(825, 885), "radius":23.0, "hp":65.0}
+		],
 		"boss_time": 80.0,
 		"boss_kills": 122,
 		"bonus_time": 120.0,
@@ -187,6 +211,20 @@ const STAGES := {
 		"boss_min_time": 29.0
 	},
 	"B04": {
+		# 运粮道。歪斜的车队与断开的车辙。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"cart_1", "kind":"cart", "a":Vector2(765, 830), "b":Vector2(855, 830), "radius":39.0},
+			{"id":"grain_2", "kind":"grain", "a":Vector2(1190, 965), "b":Vector2(1250, 965), "radius":37.0},
+			{"id":"cart_3", "kind":"cart", "a":Vector2(1615, 410), "b":Vector2(1705, 410), "radius":39.0},
+			{"id":"cart_4", "kind":"cart", "a":Vector2(1995, 880), "b":Vector2(2085, 880), "radius":39.0},
+			{"id":"grain_5", "kind":"grain", "a":Vector2(2360, 1060), "b":Vector2(2420, 1060), "radius":37.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1010, 990), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1840, 700), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1620, 1230), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 85.0,
 		"boss_kills": 141,
 		"bonus_time": 130.0,
@@ -284,6 +322,21 @@ const STAGES := {
 		"boss_min_time": 31.0
 	},
 	"B05": {
+		# 冥市。冷灯连成两弯月牙。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"stone_lantern_1", "kind":"stone_lantern", "a":Vector2(965, 875), "b":Vector2(965, 875), "radius":40.0},
+			{"id":"stone_lantern_2", "kind":"stone_lantern", "a":Vector2(1250, 480), "b":Vector2(1250, 480), "radius":40.0},
+			{"id":"stone_lantern_3", "kind":"stone_lantern", "a":Vector2(1750, 360), "b":Vector2(1750, 360), "radius":40.0},
+			{"id":"stone_lantern_4", "kind":"stone_lantern", "a":Vector2(2210, 830), "b":Vector2(2210, 830), "radius":40.0},
+			{"id":"stone_lantern_5", "kind":"stone_lantern", "a":Vector2(1860, 1350), "b":Vector2(1860, 1350), "radius":40.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1880, 980), "radius":23.0, "hp":65.0},
+			{"id":"ghost_2", "kind":"ghost_lantern", "position":Vector2(1180, 980), "radius":19.0, "hp":38.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1600, 1280), "radius":19.0, "hp":38.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(1640, 560), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 90.0,
 		"boss_kills": 115,
 		"bonus_time": 140.0,
@@ -381,6 +434,20 @@ const STAGES := {
 		"boss_min_time": 32.0
 	},
 	"B03": {
+		# 匪寨。两列寨栅夹住粮堆，阵门内可借火破围。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"palisade_1", "kind":"palisade", "a":Vector2(1028, 810), "b":Vector2(1132, 810), "radius":32.0},
+			{"id":"palisade_2", "kind":"palisade", "a":Vector2(2058, 960), "b":Vector2(2162, 960), "radius":32.0},
+			{"id":"grain_3", "kind":"grain", "a":Vector2(1320, 430), "b":Vector2(1380, 430), "radius":37.0},
+			{"id":"grain_4", "kind":"grain", "a":Vector2(1830, 1370), "b":Vector2(1890, 1370), "radius":37.0},
+			{"id":"palisade_5", "kind":"palisade", "a":Vector2(648, 1120), "b":Vector2(752, 1120), "radius":32.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1250, 970), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(2030, 755), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1490, 570), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 100.0,
 		"boss_kills": 173,
 		"bonus_time": 150.0,
@@ -481,6 +548,21 @@ const STAGES := {
 		"boss_min_time": 30.0
 	},
 	"B06": {
+		# 兵冢。墓碑错位，西侧残碑留有绕行缺口。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"stele_1", "kind":"stele", "a":Vector2(1130, 975), "b":Vector2(1130, 975), "radius":42.0},
+			{"id":"stele_2", "kind":"stele", "a":Vector2(1410, 520), "b":Vector2(1410, 520), "radius":42.0},
+			{"id":"stele_3", "kind":"stele", "a":Vector2(1830, 425), "b":Vector2(1830, 425), "radius":42.0},
+			{"id":"stele_4", "kind":"stele", "a":Vector2(2110, 990), "b":Vector2(2110, 990), "radius":42.0},
+			{"id":"stele_5", "kind":"stele", "a":Vector2(1450, 1410), "b":Vector2(1450, 1410), "radius":42.0},
+			{"id":"stele_6", "kind":"stele", "a":Vector2(740, 800), "b":Vector2(740, 800), "radius":42.0}
+		],
+		"arena_props": [
+			{"id":"ghost_1", "kind":"ghost_lantern", "position":Vector2(1780, 1130), "radius":19.0, "hp":38.0},
+			{"id":"ghost_2", "kind":"ghost_lantern", "position":Vector2(1260, 735), "radius":19.0, "hp":38.0},
+			{"id":"oil_3", "kind":"oil_jar", "position":Vector2(1920, 815), "radius":23.0, "hp":65.0}
+		],
 		"boss_time": 105.0,
 		"boss_kills": 154,
 		"bonus_time": 160.0,
@@ -578,6 +660,20 @@ const STAGES := {
 		"boss_min_time": 33.0
 	},
 	"B07": {
+		# 官署。前庭双灯与两道拒马。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"stone_lantern_1", "kind":"stone_lantern", "a":Vector2(1200, 895), "b":Vector2(1200, 895), "radius":40.0},
+			{"id":"stone_lantern_2", "kind":"stone_lantern", "a":Vector2(2000, 895), "b":Vector2(2000, 895), "radius":40.0},
+			{"id":"palisade_3", "kind":"palisade", "a":Vector2(1378, 405), "b":Vector2(1482, 405), "radius":32.0},
+			{"id":"palisade_4", "kind":"palisade", "a":Vector2(1718, 405), "b":Vector2(1822, 405), "radius":32.0},
+			{"id":"stele_5", "kind":"stele", "a":Vector2(1600, 1470), "b":Vector2(1600, 1470), "radius":42.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1310, 1100), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1900, 1100), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1600, 595), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 95.0,
 		"boss_kills": 144,
 		"bonus_time": 175.0,
@@ -678,6 +774,20 @@ const STAGES := {
 		"boss_min_time": 34.0
 	},
 	"B08": {
+		# 水门。两对绞盘各守一道水闸。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"capstan_1", "kind":"capstan", "a":Vector2(1080, 795), "b":Vector2(1080, 795), "radius":44.0},
+			{"id":"capstan_2", "kind":"capstan", "a":Vector2(1080, 1035), "b":Vector2(1080, 1035), "radius":44.0},
+			{"id":"capstan_3", "kind":"capstan", "a":Vector2(2120, 805), "b":Vector2(2120, 805), "radius":44.0},
+			{"id":"capstan_4", "kind":"capstan", "a":Vector2(2120, 1045), "b":Vector2(2120, 1045), "radius":44.0},
+			{"id":"cart_5", "kind":"cart", "a":Vector2(1645, 385), "b":Vector2(1735, 385), "radius":39.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1300, 915), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1920, 875), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1590, 1220), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 100.0,
 		"boss_kills": 154,
 		"bonus_time": 180.0,
@@ -775,6 +885,22 @@ const STAGES := {
 		"boss_min_time": 35.0
 	},
 	"B09": {
+		# 军械库。层层矮栅与火油。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"palisade_1", "kind":"palisade", "a":Vector2(1138, 890), "b":Vector2(1242, 890), "radius":32.0},
+			{"id":"palisade_2", "kind":"palisade", "a":Vector2(1968, 900), "b":Vector2(2072, 900), "radius":32.0},
+			{"id":"cart_3", "kind":"cart", "a":Vector2(1335, 410), "b":Vector2(1425, 410), "radius":39.0},
+			{"id":"cart_4", "kind":"cart", "a":Vector2(1805, 1390), "b":Vector2(1895, 1390), "radius":39.0},
+			{"id":"palisade_5", "kind":"palisade", "a":Vector2(718, 1110), "b":Vector2(822, 1110), "radius":32.0},
+			{"id":"palisade_6", "kind":"palisade", "a":Vector2(2388, 710), "b":Vector2(2492, 710), "radius":32.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1310, 720), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1850, 700), "radius":23.0, "hp":65.0},
+			{"id":"oil_3", "kind":"oil_jar", "position":Vector2(1520, 1320), "radius":23.0, "hp":65.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(2130, 1100), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 100.0,
 		"boss_kills": 154,
 		"bonus_time": 180.0,
@@ -872,6 +998,22 @@ const STAGES := {
 		"boss_min_time": 36.0
 	},
 	"B10": {
+		# 封库。双狮碑之间留出左右锁换位的中庭。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"stele_1", "kind":"stele", "a":Vector2(985, 925), "b":Vector2(985, 925), "radius":42.0},
+			{"id":"stele_2", "kind":"stele", "a":Vector2(2215, 925), "b":Vector2(2215, 925), "radius":42.0},
+			{"id":"palisade_3", "kind":"palisade", "a":Vector2(1358, 425), "b":Vector2(1462, 425), "radius":32.0},
+			{"id":"palisade_4", "kind":"palisade", "a":Vector2(1738, 425), "b":Vector2(1842, 425), "radius":32.0},
+			{"id":"palisade_5", "kind":"palisade", "a":Vector2(1358, 1375), "b":Vector2(1462, 1375), "radius":32.0},
+			{"id":"palisade_6", "kind":"palisade", "a":Vector2(1738, 1375), "b":Vector2(1842, 1375), "radius":32.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1250, 890), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1950, 890), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1600, 590), "radius":19.0, "hp":38.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(1600, 1210), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 110.0,
 		"boss_kills": 173,
 		"bonus_time": 195.0,
@@ -969,6 +1111,22 @@ const STAGES := {
 		"boss_min_time": 37.0
 	},
 	"B11": {
+		# 旧城。巷口散着弃车，交替形成掩体。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"cart_1", "kind":"cart", "a":Vector2(1075, 955), "b":Vector2(1165, 955), "radius":39.0},
+			{"id":"stone_lantern_2", "kind":"stone_lantern", "a":Vector2(1570, 500), "b":Vector2(1570, 500), "radius":40.0},
+			{"id":"cart_3", "kind":"cart", "a":Vector2(2015, 810), "b":Vector2(2105, 810), "radius":39.0},
+			{"id":"stone_lantern_4", "kind":"stone_lantern", "a":Vector2(1740, 1390), "b":Vector2(1740, 1390), "radius":40.0},
+			{"id":"cart_5", "kind":"cart", "a":Vector2(680, 725), "b":Vector2(770, 725), "radius":39.0},
+			{"id":"cart_6", "kind":"cart", "a":Vector2(2445, 1070), "b":Vector2(2535, 1070), "radius":39.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1330, 765), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(2125, 1050), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1510, 1200), "radius":19.0, "hp":38.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(2400, 600), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 100.0,
 		"boss_kills": 154,
 		"bonus_time": 185.0,
@@ -1112,6 +1270,22 @@ const STAGES := {
 		]
 	},
 	"B13": {
+		# 东门。城垛夹道，守门军旗落在垛后。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"battlement_1", "kind":"battlement", "a":Vector2(1013, 835), "b":Vector2(1087, 835), "radius":42.0},
+			{"id":"battlement_2", "kind":"battlement", "a":Vector2(2063, 970), "b":Vector2(2137, 970), "radius":42.0},
+			{"id":"battlement_3", "kind":"battlement", "a":Vector2(1363, 435), "b":Vector2(1437, 435), "radius":42.0},
+			{"id":"battlement_4", "kind":"battlement", "a":Vector2(1773, 1380), "b":Vector2(1847, 1380), "radius":42.0},
+			{"id":"battlement_5", "kind":"battlement", "a":Vector2(743, 1090), "b":Vector2(817, 1090), "radius":42.0},
+			{"id":"battlement_6", "kind":"battlement", "a":Vector2(2423, 750), "b":Vector2(2497, 750), "radius":42.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1300, 980), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1900, 825), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1690, 490), "radius":19.0, "hp":38.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(1470, 1300), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 105.0,
 		"boss_kills": 166,
 		"bonus_time": 195.0,
@@ -1212,6 +1386,21 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B14": {
+		# 外河。渡船的绞盘与转运的粮车。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"capstan_1", "kind":"capstan", "a":Vector2(1070, 1000), "b":Vector2(1070, 1000), "radius":44.0},
+			{"id":"cart_2", "kind":"cart", "a":Vector2(1445, 490), "b":Vector2(1535, 490), "radius":39.0},
+			{"id":"grain_3", "kind":"grain", "a":Vector2(1770, 1370), "b":Vector2(1830, 1370), "radius":37.0},
+			{"id":"capstan_4", "kind":"capstan", "a":Vector2(2100, 800), "b":Vector2(2100, 800), "radius":44.0},
+			{"id":"capstan_5", "kind":"capstan", "a":Vector2(2490, 1040), "b":Vector2(2490, 1040), "radius":44.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1230, 795), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1590, 1240), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1920, 1010), "radius":19.0, "hp":38.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(1700, 600), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 105.0,
 		"boss_kills": 166,
 		"bonus_time": 195.0,
@@ -1312,6 +1501,23 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B15": {
+		# 军阵。中间留一道冲营口，外侧两排木栅交错。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"palisade_1", "kind":"palisade", "a":Vector2(1078, 830), "b":Vector2(1182, 830), "radius":32.0},
+			{"id":"palisade_2", "kind":"palisade", "a":Vector2(1958, 940), "b":Vector2(2062, 940), "radius":32.0},
+			{"id":"palisade_3", "kind":"palisade", "a":Vector2(1488, 465), "b":Vector2(1592, 465), "radius":32.0},
+			{"id":"palisade_4", "kind":"palisade", "a":Vector2(1558, 1350), "b":Vector2(1662, 1350), "radius":32.0},
+			{"id":"cart_5", "kind":"cart", "a":Vector2(745, 1020), "b":Vector2(835, 1020), "radius":39.0},
+			{"id":"cart_6", "kind":"cart", "a":Vector2(2375, 745), "b":Vector2(2465, 745), "radius":39.0},
+			{"id":"grain_7", "kind":"grain", "a":Vector2(2100, 1480), "b":Vector2(2160, 1480), "radius":37.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1080, 1040), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1790, 630), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1820, 1180), "radius":19.0, "hp":38.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(2180, 765), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 110.0,
 		"boss_kills": 179,
 		"bonus_time": 205.0,
@@ -1412,6 +1618,22 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B16": {
+		# 河岸帅营。岸边辘轳、残垛夹住东西两翼。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"battlement_1", "kind":"battlement", "a":Vector2(1113, 900), "b":Vector2(1187, 900), "radius":42.0},
+			{"id":"battlement_2", "kind":"battlement", "a":Vector2(2013, 900), "b":Vector2(2087, 900), "radius":42.0},
+			{"id":"capstan_3", "kind":"capstan", "a":Vector2(1580, 405), "b":Vector2(1580, 405), "radius":44.0},
+			{"id":"capstan_4", "kind":"capstan", "a":Vector2(1590, 1395), "b":Vector2(1590, 1395), "radius":44.0},
+			{"id":"capstan_5", "kind":"capstan", "a":Vector2(820, 675), "b":Vector2(820, 675), "radius":44.0},
+			{"id":"capstan_6", "kind":"capstan", "a":Vector2(2360, 1110), "b":Vector2(2360, 1110), "radius":44.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1420, 650), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1770, 1170), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(960, 1060), "radius":19.0, "hp":38.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(2260, 730), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 115.0,
 		"boss_kills": 192,
 		"bonus_time": 215.0,
@@ -1512,6 +1734,22 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B17": {
+		# 白门楼前。六段残垣分隔协同进攻的侧翼。
+		"arena_size": Vector2(3200, 1800),
+		"arena_solids": [
+			{"id":"battlement_1", "kind":"battlement", "a":Vector2(973, 970), "b":Vector2(1047, 970), "radius":42.0},
+			{"id":"battlement_2", "kind":"battlement", "a":Vector2(2113, 810), "b":Vector2(2187, 810), "radius":42.0},
+			{"id":"battlement_3", "kind":"battlement", "a":Vector2(1263, 465), "b":Vector2(1337, 465), "radius":42.0},
+			{"id":"battlement_4", "kind":"battlement", "a":Vector2(1863, 465), "b":Vector2(1937, 465), "radius":42.0},
+			{"id":"battlement_5", "kind":"battlement", "a":Vector2(1263, 1335), "b":Vector2(1337, 1335), "radius":42.0},
+			{"id":"battlement_6", "kind":"battlement", "a":Vector2(1863, 1335), "b":Vector2(1937, 1335), "radius":42.0}
+		],
+		"arena_props": [
+			{"id":"oil_1", "kind":"oil_jar", "position":Vector2(1240, 850), "radius":23.0, "hp":65.0},
+			{"id":"oil_2", "kind":"oil_jar", "position":Vector2(1960, 975), "radius":23.0, "hp":65.0},
+			{"id":"ghost_3", "kind":"ghost_lantern", "position":Vector2(1580, 520), "radius":19.0, "hp":38.0},
+			{"id":"ghost_4", "kind":"ghost_lantern", "position":Vector2(1620, 1280), "radius":19.0, "hp":38.0}
+		],
 		"boss_time": 115.0,
 		"boss_kills": 192,
 		"bonus_time": 215.0,
@@ -1630,7 +1868,7 @@ const STAGES := {
 		"bonus_time": 100.0,
 		"spawn_interval": 1.35,
 		"enemy_cap": 0,
-		"boss_hp": 12500.0,
+		"boss_hp": 23500.0,
 		"boss_name": "吕布",
 		"seed": 1718,
 		"enemy_hp": 2.5,

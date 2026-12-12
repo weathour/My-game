@@ -8,12 +8,12 @@ Chronicle 场景由 `chronicle_shell.gd` 协调。共享界面、页面、剧情
 
 维护存档、设置与资源时遵循 [AGENTS.md](AGENTS.md)：保护现有玩家数据和兼容路径，保留游戏所需生产输入、许可与来源；变更后按影响范围验证。
 
-## 当前交接基线（2026-12-10）
+## 白门楼全章（2026-12-12）
 
-- **已完成里程碑**：仓库分层与测试解耦（`ce4e6fb`–`92dcfad`）→ 白门楼双样板纵切 `VS1/VS2/VF1`（`be618b1`–`cd49a13`，6 核心角色 + B12/B18 + 退役硬编码双人配方）→ 高频主动操作与 B12/B18 专属机制 `VS3A/VS3B/VF2`（`8772e7d`–`f8783cc`）→ 25 套 100 帧像素特效图集、3 支 GL Compatibility 着色器、双通道加法发光层与震屏节流 `VFX1/VFX2`（`2c98fce`–`dd79d1c`，独立盲审 0 Blocker / 0 High / 0 回归）。
-- **隔离试玩入口**：运行 `scripts/tools/launch_vertical_slice.sh B12` 或 `B18` 直接试玩两关样板（存档隔离在 `~/.local/state/my-game/playtest-vertical-slice/`，不碰正式档）。
-- **已记录但暂缓处理的后续重点（2026-12-10 实玩反馈）**：
-  1. **战斗镜头仍然发晃**：震屏已压至 ≤2.6px 且 0.50s 节流，但实玩 B12 仍明显觉得镜头晃动；下轮优先排查 `scripts/ui/chronicle/battle/boss_camera.gd` 的动态缩放（`zoom`）与取景中心/危险框重算引起的连续漂移与拉扯，而非只调震屏参数。
-  2. **技能特效与美术图仍需继续精修**：现有 25 套像素特效图集与场景表现需按后续实玩审美反馈进一步重绘与统一。
-  3. **其余角色/关卡与中长期系统**：当前纵切聚焦核心 6 人与 B12/B18；其余 32 名人物、第一章其余关卡及中长期构筑系统待后续分批展开。
-  4. **远端推送边界**：历史提交 `e38bd22` 含 17 首本地试玩用东方配乐（约 68 MB，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）；对外公开推送前须确认仓库改为私有或完成音频替换。
+本地实现从 `7a3f17b` 继续，原两关样板的改动已推广到 38 人和 18 关。当前玩法、对白、验证结果与剩余体验问题见[当前状态](docs/08_当前实现状态与后续重点.md)。镜头与 HUD 对照见[取景测试](scripts/tests/smoke/chronicle_camera_stability_render_smoke.gd)。
+
+用 Godot 4.6.2 从项目根目录启动完整战役。两关固定阵容对照仍可用 `scripts/tools/launch_vertical_slice.sh B12` 或 `B18`，每次在 `~/.local/state/my-game/playtest-vertical-slice/` 创建隔离档。
+
+Linux 上可从项目根目录运行 [全章练习脚本](scripts/tools/launch_chapter_practice.sh)，例如 `./scripts/tools/launch_chapter_practice.sh B17`。将关号换成 B01 至 B18 即可直接进入相应整备页。38 人均已解锁，默认由艾玛、行脚郎中随行，可更换辅助。练习档退出即清理，不改变正式战役。
+
+当前 17 首配乐保留作本机试玩。公开分发前须按[第三方声明](THIRD_PARTY_NOTICES.md)处理录音授权或替换曲目。

@@ -51,7 +51,7 @@ func run() -> void:
 
 func check_coverage() -> void:
 	var copy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(INFO.COPY_PATH))
-	expect(copy.get("schema_version")==1 and copy.characters.size()==38 and copy.abilities.size()==144,"38 playstyles, 137 original abilities, six intros and explicit spear variant")
+	expect(copy.get("schema_version")==1 and copy.characters.size()==38 and copy.abilities.size()==176,"38 playstyles, 137 original abilities, 38 intros and explicit spear variant")
 	for path in [
 		"res://scripts/ui/chronicle/battle/battle_skill_tooltip.gd",
 		"res://scripts/ui/chronicle/battle/battle_skill_inspector.gd",
@@ -83,13 +83,32 @@ func check_coverage() -> void:
 		if not str(kit.trait).is_empty():
 			trait_count+=1;expect(not trait_info.summary.is_empty() and not trait_info.facts.is_empty() and not trait_info.conditions.is_empty() and not trait_info.details.is_empty(),"configured trait boundaries complete "+id)
 		else:expect(trait_info.summary.is_empty() and trait_info.facts.is_empty(),"no fabricated trait "+id)
-	expect(ability_ids.size()==143 and intro_count==6 and manual_count==61 and no_k==15 and support_count==37 and auto_count==1 and trait_count==10 and C.definition("F03").trait == "rescue",
-		"roster slot counts stay stable and the physician adds one emergency trait")
+	expect(ability_ids.size()==175 and intro_count==38 and manual_count==61 and no_k==15 and support_count==37 and auto_count==1 and trait_count==10 and C.definition("F03").trait == "rescue",
+		"every character has an intro and all established ability slots and traits remain")
 	var spear := C.character_details("JIA",10,{}, {"weapon":"long_spear"})
 	expect(spear.basic.kind=="THRUST" and INFO.describe(spear.basic,"basic","JIA").summary==copy.abilities["JIA_basic:THRUST"].summary,"Jia spear uses explicit variant explanation")
 	for key in copy.templates:expect(copy.templates[key] is String and not str(copy.templates[key]).strip_edges().is_empty(),"nonempty template "+key)
 
 func check_facts() -> void:
+	for id in C.IDS:
+		var details := C.character_details(id, C.entry_level(id))
+		var attack := prose(INFO.describe(details.basic, "basic", id))
+		var entrance := prose(INFO.describe(details.intro, "intro", id))
+		expect(attack.contains("恢复2魔法") and attack.contains("只回一次") and attack.contains("35%") and attack.contains("18%"),
+			id + " full chain and real hit return are visible")
+		expect(entrance.contains("Q／E") and entrance.contains("4秒") and entrance.contains("耗魔0"),
+			id + " entrance input price and timer")
+		match id:
+			"M01": expect(attack.contains("易伤") and attack.contains("24点架势"), "halberd setup")
+			"M02": expect(attack.contains("减速") and attack.contains("20点架势"), "slow setup")
+			"F05": expect(attack.contains("咒伤") and attack.contains("19点架势"), "curse setup")
+			"N03": expect(attack.contains("有盾") and attack.contains("22点架势"), "shield setup")
+			"N08": expect(attack.contains("直线贯穿") and not attack.contains("横扫"), "crossbow stays linear")
+			"F06": expect(attack.contains("补1支") and attack.contains("6支"), "replenishment quantity and limit")
+			"F09": expect(entrance.contains("18%") and not entrance.contains("提高0%"), "song only accelerates on entry")
+			"N16": expect(attack.contains("生命比例最低") and attack.contains("恢复8生命"), "single heal receiver")
+			"N17": expect(entrance.contains("溢出") and entrance.contains("35%"), "soup converts overheal")
+			"N18": expect(attack.contains("所有存活") and attack.contains("恢复2魔法"), "party refill")
 	var jia := C.character_details("JIA",10)
 	expect(jia.manual[1].params.multiplier==.24 and jia.manual[1].params.duration==4 and jia.manual[1].damage_scale==4.5,"independent Jia expose data4s/24%/450%")
 	var text := prose(INFO.describe(jia.manual[1],"manual_k","JIA"))

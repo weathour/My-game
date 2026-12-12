@@ -11,7 +11,7 @@ const HEIGHT := 720
 const TRACE := [Vector2.RIGHT, Vector2(0.7,0.7), Vector2.DOWN, Vector2(-0.7,0.7), Vector2.LEFT, Vector2(-0.7,-0.7), Vector2.UP, Vector2(0.7,-0.7)]
 const SCENARIOS := [
 	{"id":"B01", "frames":720, "seed":2026110501, "enemy_hp_factor":1.0, "members":["JIA","F11","N16"]},
-	{"id":"B12", "frames":1500, "seed":2026110512, "enemy_hp_factor":8.0, "members":["JIA","F11","N16"]},
+	{"id":"B12", "frames":1500, "seed":2026110512, "enemy_hp_factor":32.0, "members":["JIA","F11","N16"]},
 	{"id":"B18", "frames":720, "seed":2026110518, "enemy_hp_factor":1.0, "members":["JIA","M01","N16"]},
 ]
 var out_dir := "artifacts/test-captures/live-performance-bench"
@@ -181,9 +181,9 @@ func _bench_frame(frame: int, report: Dictionary, boosted: Dictionary) -> void:
 	# enemies. It changes no AI, spawn, collision, skill, or rendering code.
 	if str(report.stage_id) == "B12":
 		for enemy: RefCounted in battle.enemies:
-			if not boosted.has(enemy.id):
+			if enemy.rank in ["ordinary", "heavy"] and not boosted.has(enemy.id):
 				boosted[enemy.id] = true
-				enemy.max_hp *= 8.0
+				enemy.max_hp *= float(report.enemy_hp_factor)
 				enemy.hp = enemy.max_hp
 	var batch: Array = battle.events
 	var manual_release_this_frame := false
@@ -384,7 +384,7 @@ func _scenario(stage_id: String, frame_count: int, seed: int, enemy_hp_factor: f
 	await _reset_view()
 	var scenario_wall_start := Time.get_ticks_usec()
 	var lifecycle := await _prepare_view(stage_id, seed, members)
-	var report := {"stage_id":stage_id,"frames_requested":frame_count,"seed":seed,"resolution":[WIDTH,HEIGHT],
+	var report := {"stage_id":stage_id,"enemy_hp_factor":enemy_hp_factor,"frames_requested":frame_count,"seed":seed,"resolution":[WIDTH,HEIGHT],
 		"members":members.duplicate(),"fixture_adjustments":[],"lifecycle":lifecycle,"samples":{},"warm_samples":{},"population_max":{},"population_samples":[],
 		"event_counts":{},"actor_switch_frames":[],"actor_spriteframes_resource_ids":[],"actor_spriteframes_recreated":0,"last_spriteframes_id_by_actor":{},
 		"human_actor_fit_actor_frames":0,"human_actor_fit_actor_canvas_ms":[],"opaque_bounds_entry_observation_available":_opaque_bounds_cache_entries() is int,
@@ -490,6 +490,9 @@ func run() -> void:
 	var first_scenario_ms := float(Time.get_ticks_usec() - startup_started) / 1000.0
 	for item in SCENARIOS.slice(1): await _scenario(str(item.id),int(item.frames),int(item.seed),float(item.enemy_hp_factor),item.members)
 	await _reset_view()
+	# Let the audio thread finish releasing one-shots after the last viewport.
+	# The delay is outside all measured frames.
+	await create_timer(.15).timeout
 	_expect(reports.size() == SCENARIOS.size(), "all requested scenarios completed")
 	var report := {"schema_version":1,"engine":Engine.get_version_info(),"renderer":{"display_server":DisplayServer.get_name(),
 		"adapter":RenderingServer.get_video_adapter_name(),"method":_rendering_method_label(),"audio_driver":"Dummy",

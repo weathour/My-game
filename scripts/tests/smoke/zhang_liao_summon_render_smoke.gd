@@ -1,7 +1,7 @@
 extends "res://scripts/tests/smoke/zhang_liao_summon_smoke.gd"
 ## Real GL draws for every 1/60-second simulation pose. Captured movies are
 ## Godot frame compositions, not an image-model animation output.
-const FRAME_COUNT := 190
+var total_frames := 0
 var capture_dir := ""
 var only_case := ""
 var case_reports: Array=[]
@@ -49,8 +49,8 @@ func run() -> void:
 	if not capture_dir.is_empty():
 		DirAccess.make_dir_recursive_absolute(capture_dir)
 		var file:=FileAccess.open(capture_dir.path_join("render-report.json"),FileAccess.WRITE)
-		file.store_string(JSON.stringify({"cases":case_reports,"frames":FRAME_COUNT*case_reports.size(),"source":"actual Godot GL frame capture","image_model_direct_animation":false,"simulation_step":STEP,"native_pause_hold_frames_omitted_from_movies":12,"checks":checks,"failures":failures},"\t"));file.close()
-	print("ZHANG_LIAO_SUMMON_RENDER_SMOKE ","PASS" if failures==0 else "FAIL"," checks=",checks," failures=",failures," cases=",case_reports.size()," frames=",FRAME_COUNT*case_reports.size())
+		file.store_string(JSON.stringify({"cases":case_reports,"frames":total_frames,"source":"actual Godot GL frame capture","image_model_direct_animation":false,"simulation_step":STEP,"native_pause_hold_frames_omitted_from_movies":12,"checks":checks,"failures":failures},"\t"));file.close()
+	print("ZHANG_LIAO_SUMMON_RENDER_SMOKE ","PASS" if failures==0 else "FAIL"," checks=",checks," failures=",failures," cases=",case_reports.size()," frames=",total_frames)
 	quit(0 if failures==0 else 1)
 
 func render_case(form: int,collaborator: int,dimensions: Vector2i,comfort: bool,edge_close: bool=false) -> void:
@@ -76,15 +76,15 @@ func render_case(form: int,collaborator: int,dimensions: Vector2i,comfort: bool,
 		b.current().hp=b.current().stats.hp*10.0;control.current().hp=control.current().stats.hp*10.0
 	view.canvas.zhang_liao_summons.trace_draws=true
 	var locked_direction: Vector2=(b.position+Vector2(0,-36)-boss.position).normalized()
-	var marker_points: Array=[]
-	for index in 3:marker_points.append((b.position+Vector2(0,-36)+locked_direction.orthogonal()*float(index-1)*320.0).clamp(Vector2(35,35),SPACE.SIZE-Vector2(35,35)))
+	var marker_points := seal_sites(form, b.position + Vector2(0, -36), locked_direction)
+	var frame_count := sequence_frames(form)
 	var phases := {};var captured_phases := {};var source_frames := {};var proxy_frames := {};var drawn_frames := 0
 	var poses_fit := true;var frame_trace: Array=[]
 	var effect_textures := {};var effect_draw_count := 0;var effect_contacts: Array=[]
 	var movie_dir := ""
 	if dimensions.x==1280 and not comfort and not capture_dir.is_empty():
 		movie_dir=capture_dir.path_join("movie-frames").path_join(label);DirAccess.make_dir_recursive_absolute(movie_dir)
-	for frame in FRAME_COUNT:
+	for frame in frame_count:
 		var batch: Array=advance(b,control)
 		await RenderingServer.frame_post_draw
 		drawn_frames+=1
@@ -108,7 +108,7 @@ func render_case(form: int,collaborator: int,dimensions: Vector2i,comfort: bool,
 			var contacts: Array=[]
 			for effect: Dictionary in snapshot.last_drawn_effects:
 				if event.kind=="enemy_release" or int(effect.marker)==int(event.geometry.get("marker_index",0)):contacts.append(effect)
-			expect(contacts.size()==(3 if collaborator==1 and event.kind=="enemy_release" else 1),"real release/hazard has its actual painter contact commands")
+			expect(contacts.size()==(marker_points.size() if collaborator==1 and event.kind=="enemy_release" else 1),"real release/hazard has its actual painter contact commands")
 			for effect: Dictionary in contacts:
 				expect(effect.frame==(4 if event.kind=="enemy_release" else 5) and is_equal_approx(effect.clock,b.director.elapsed),"actual painter selects the correct FX contact in the damage event frame")
 				effect_contacts.append(effect.duplicate(true))
@@ -136,7 +136,7 @@ func render_case(form: int,collaborator: int,dimensions: Vector2i,comfort: bool,
 			if not captured_phases.has(entry.phase) and (entry.phase!="manifest" or float(entry.proxy_alpha)>=.6):
 				screenshot(label+"-"+str(entry.phase));captured_phases[entry.phase]={"frame":frame,"clock":b.director.elapsed}
 			phases[entry.phase]=true;source_frames[entry.source_frame]=true;proxy_frames[entry.proxy_frame]=true
-		elif frame==FRAME_COUNT-1:screenshot(label+"-finished")
+		elif frame==frame_count-1:screenshot(label+"-finished")
 		if not movie_dir.is_empty():viewport.get_texture().get_image().save_jpg(movie_dir.path_join("%04d.jpg"%frame),.96)
 		if dimensions.x==960 and not comfort and form==0 and collaborator==0 and frame==30:
 			await press_escape();expect(b.paused,"real Esc pauses native summon presentation")
@@ -148,7 +148,7 @@ func render_case(form: int,collaborator: int,dimensions: Vector2i,comfort: bool,
 				expect(view.canvas.zhang_liao_summons.snapshot()==frozen,"actual pause holds every painted summon phase/frame")
 			screenshot(label+"-paused")
 			await press_escape();control.set_paused(false);expect(not b.paused,"real Esc resumes the native sequence")
-	expect(drawn_frames==FRAME_COUNT,"every requested simulation step was actually rendered "+label)
+	expect(drawn_frames==frame_count,"every requested simulation step was actually rendered "+label)
 	expect(poses_fit,"full authored bodies and weapons stay outside the HUD crop "+label)
 	expect(source_frames.size()==6 and proxy_frames.size()==(8 if collaborator==0 else 10),"complete authored motion was rendered "+label)
 	expect(phases.has("manifest") and phases.has("impact") and phases.has("recover") and phases.has("vanish"),"full multistage native sequence completes "+label)
@@ -156,6 +156,7 @@ func render_case(form: int,collaborator: int,dimensions: Vector2i,comfort: bool,
 	expect(view.canvas.zhang_liao_summons.snapshot().active_count==0,"native sequence finishes and releases its presentation "+label)
 	expect(view.canvas.summon_camera_envelopes.is_empty(),"native sequence removes its extra framing envelope "+label)
 	expect(view.canvas.performance_counters.bounds_readbacks==0,"native source/proxy alpha bounds never read back at runtime "+label)
+	total_frames += drawn_frames
 	case_reports.append({"case":label,"dimensions":[dimensions.x,dimensions.y],"comfort":comfort,"edge_close":edge_close,"fixture_party_hp_multiplier":10 if edge_close else 1,"frames":drawn_frames,"phases":phases.keys(),"phase_images":captured_phases,"source_frames":source_frames.keys(),"proxy_frames":proxy_frames.keys(),"poses_fit":poses_fit,"trace":frame_trace,"effect_draw_count":effect_draw_count,"effect_contacts":effect_contacts,"effect_texture_ids":effect_textures,"runtime_alpha_readbacks":view.canvas.performance_counters.bounds_readbacks,"movie_frames":movie_dir})
-	print("ZHANG_LIAO_SUMMON_RENDER_CASE case=",label," completed=",case_reports.size()," frames=",drawn_frames," total_frames=",FRAME_COUNT*case_reports.size()," checks=",checks," failures=",failures," elapsed_ms=",(Time.get_ticks_usec()-case_started)/1000.0)
+	print("ZHANG_LIAO_SUMMON_RENDER_CASE case=",label," completed=",case_reports.size()," frames=",drawn_frames," total_frames=",total_frames," checks=",checks," failures=",failures," elapsed_ms=",(Time.get_ticks_usec()-case_started)/1000.0)
 	view.queue_free();await process_frame;await process_frame;view=null

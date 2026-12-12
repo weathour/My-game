@@ -65,9 +65,12 @@ func run() -> void:
 		expect(label("CharacterName").text == state.characters[id].name,"stable identity " + id)
 		if id == "JIA": expect(label("CharacterTitle").text == "主角","equal rarity and title displayed once")
 		expect(label("character_playstyle_summary").text == model.overview,"same-source playstyle first layer " + id)
-		for item in [["basic",model.basic_info],["manual_0",model.manual_info[0]]]:
+		for item in [["basic",model.basic_info],["manual_0",model.manual_info[0]],["intro",model.intro_info]]:
 			var key: String = item[0]
 			var info: Dictionary = item[1]
+			if key in ["basic","intro"]:
+				var trigger := label("character_ability_trigger_" + key)
+				expect(trigger.visible and trigger.text == info.trigger, "readable input and timing " + id + key)
 			expect(label("character_ability_description_"+key).text == info.summary,"actual short summary projection " + id+key)
 			if not info.conditions.is_empty(): expect(label("character_ability_conditions_"+key).text == "\n".join(info.conditions),"conditions remain in the first layer " + id+key)
 			if not info.details.is_empty(): expect(not sheet.find_child("character_ability_details_"+key,true,false).visible,"boundary details start collapsed " + id+key)

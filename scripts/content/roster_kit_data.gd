@@ -92,7 +92,7 @@ const DATA := {
       "mp": 95,
       "attack": 38,
       "armor": 9,
-      "speed": 1,
+      "speed": 1.24,
       "move": 210,
       "regen": 2.1
     },
@@ -102,15 +102,22 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 155,
-      "cooldown": 1.0,
+      "cooldown": 0.8064516129032259,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "exposed",
+          "extra_poise": 24
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 150,
+      "poise_damage": 9
     },
     "manual": [
       {
@@ -119,7 +126,7 @@ const DATA := {
         "kind": "NOVA",
         "power": 5,
         "reach": 240,
-        "cooldown": 13,
+        "cooldown": 9,
         "mana_cost": 46,
         "unlock_level": 1,
         "mechanic": "expose",
@@ -130,7 +137,9 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 450,
+        "poise_damage": 58
       },
       {
         "id": "M01_rally",
@@ -138,7 +147,7 @@ const DATA := {
         "kind": "WARD",
         "power": 0,
         "reach": 0,
-        "cooldown": 20,
+        "cooldown": 16,
         "mana_cost": 48,
         "unlock_level": 9,
         "mechanic": "rally",
@@ -153,6 +162,18 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "横戟震军",
+      "kind": "SWEEP",
+      "power": 1.75,
+      "reach": 190,
+      "knockback": 500,
+      "poise_damage": 35,
+      "params": {
+        "intro_kind": "crescent"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "M01_support",
@@ -168,7 +189,9 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 215,
+      "poise_damage": 19
     },
     "owned": {
       "attack": 0.3
@@ -185,7 +208,7 @@ const DATA := {
       "mp": 105,
       "attack": 30,
       "armor": 8,
-      "speed": 1.35,
+      "speed": 1.67,
       "move": 230,
       "regen": 2.7
     },
@@ -195,15 +218,22 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 155,
-      "cooldown": 0.7407407407407407,
+      "cooldown": 0.5988023952095809,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "slowed",
+          "extra_poise": 20
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 46,
+      "poise_damage": 6
     },
     "manual": [
       {
@@ -212,7 +242,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.2,
         "reach": 230,
-        "cooldown": 8,
+        "cooldown": 5.5,
         "mana_cost": 30,
         "unlock_level": 1,
         "mechanic": "dash",
@@ -222,7 +252,8 @@ const DATA := {
         "target_scope": "active",
         "slow": 0.6,
         "duration": 1.2,
-        "magic": false
+        "magic": false,
+        "poise_damage": 32
       },
       {
         "id": "M02_expose",
@@ -230,13 +261,15 @@ const DATA := {
         "kind": "THRUST",
         "power": 4,
         "reach": 240,
-        "cooldown": 11,
+        "cooldown": 8,
         "mana_cost": 38,
         "unlock_level": 8,
         "mechanic": "expose",
         "params": {
           "duration": 4,
-          "multiplier": 0.3
+          "multiplier": 0.3,
+          "poise_if": "slowed",
+          "extra_poise": 28
         },
         "target_scope": "active",
         "slow": 0,
@@ -244,6 +277,20 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "截路追锋",
+      "kind": "THRUST",
+      "power": 1.18,
+      "reach": 225,
+      "knockback": 60,
+      "poise_damage": 17,
+      "slow": 0.48,
+      "duration": 2.4,
+      "params": {
+        "intro_kind": "thrust"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "M02_support",
@@ -259,7 +306,8 @@ const DATA := {
       "target_scope": "active",
       "slow": 0.4,
       "duration": 1.2,
-      "magic": false
+      "magic": false,
+      "poise_damage": 14
     },
     "owned": {
       "move": 0.3
@@ -498,7 +546,7 @@ const DATA := {
       "mp": 100,
       "attack": 29,
       "armor": 10,
-      "speed": 1.2,
+      "speed": 1.48,
       "move": 225,
       "regen": 2.5
     },
@@ -508,15 +556,21 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 175,
-      "cooldown": 0.8333333333333334,
+      "cooldown": 0.6756756756756757,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "clear_radius": 72
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 72,
+      "poise_damage": 6
     },
     "manual": [
       {
@@ -525,7 +579,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.5,
         "reach": 260,
-        "cooldown": 9,
+        "cooldown": 6.5,
         "mana_cost": 32,
         "unlock_level": 1,
         "mechanic": "dash",
@@ -535,7 +589,9 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 480,
+        "poise_damage": 43
       },
       {
         "id": "M05_rally",
@@ -543,7 +599,7 @@ const DATA := {
         "kind": "WARD",
         "power": 0,
         "reach": 0,
-        "cooldown": 16,
+        "cooldown": 13,
         "mana_cost": 35,
         "unlock_level": 8,
         "mechanic": "rally",
@@ -558,6 +614,19 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "虎骑辟道",
+      "kind": "THRUST",
+      "power": 1.22,
+      "reach": 242,
+      "knockback": 315,
+      "poise_damage": 20,
+      "params": {
+        "intro_kind": "thrust",
+        "clear_radius": 85
+      }
+    },
     "automatic": [],
     "support": {
       "id": "M05_support",
@@ -573,7 +642,8 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 220
     },
     "owned": {
       "hp": 0.8
@@ -590,7 +660,7 @@ const DATA := {
       "mp": 120,
       "attack": 32,
       "armor": 5,
-      "speed": 1,
+      "speed": 1.25,
       "move": 220,
       "regen": 3
     },
@@ -600,11 +670,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 570,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "expose": 0.12,
+          "duration": 2.2
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -617,7 +692,7 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 4.3,
         "reach": 650,
-        "cooldown": 11,
+        "cooldown": 8,
         "mana_cost": 35,
         "unlock_level": 1,
         "mechanic": "expose",
@@ -628,7 +703,8 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "poise_damage": 34
       },
       {
         "id": "M06_dash",
@@ -636,7 +712,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 2.5,
         "reach": 480,
-        "cooldown": 12,
+        "cooldown": 8.5,
         "mana_cost": 30,
         "unlock_level": 7,
         "mechanic": "dash",
@@ -646,9 +722,24 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 320
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "穿杨定靶",
+      "kind": "THRUST",
+      "power": 1.25,
+      "reach": 480,
+      "poise_damage": 14,
+      "mechanic": "expose",
+      "params": {
+        "intro_kind": "arrow",
+        "duration": 2.4,
+        "multiplier": 0.16
+      }
+    },
     "automatic": [],
     "support": {
       "id": "M06_support",
@@ -660,7 +751,10 @@ const DATA := {
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "poise_if": "exposed",
+        "extra_poise": 21
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -681,7 +775,7 @@ const DATA := {
       "mp": 90,
       "attack": 29,
       "armor": 9,
-      "speed": 1.1,
+      "speed": 1.37,
       "move": 205,
       "regen": 2.6
     },
@@ -691,15 +785,21 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 145,
-      "cooldown": 0.9090909090909091,
+      "cooldown": 0.7299270072992701,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "knockback": 230
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 95,
+      "poise_damage": 7
     },
     "manual": [
       {
@@ -708,7 +808,7 @@ const DATA := {
         "kind": "NOVA",
         "power": 3.4,
         "reach": 220,
-        "cooldown": 8,
+        "cooldown": 5.8,
         "mana_cost": 30,
         "unlock_level": 1,
         "mechanic": "",
@@ -716,7 +816,9 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 635,
+        "poise_damage": 34
       },
       {
         "id": "M07_rally",
@@ -724,7 +826,7 @@ const DATA := {
         "kind": "WARD",
         "power": 0,
         "reach": 0,
-        "cooldown": 15,
+        "cooldown": 12,
         "mana_cost": 34,
         "unlock_level": 5,
         "mechanic": "rally",
@@ -739,6 +841,18 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "聚寇",
+      "kind": "NOVA",
+      "power": 0.95,
+      "reach": 200,
+      "poise_damage": 18,
+      "params": {
+        "intro_kind": "pull",
+        "pull_distance": 68
+      }
+    },
     "automatic": [],
     "support": {
       "id": "M07_support",
@@ -754,7 +868,8 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 270
     },
     "owned": {
       "hp": 0.7
@@ -771,7 +886,7 @@ const DATA := {
       "mp": 105,
       "attack": 25,
       "armor": 14,
-      "speed": 1,
+      "speed": 1.24,
       "move": 195,
       "regen": 2.6
     },
@@ -781,15 +896,22 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 150,
-      "cooldown": 1.0,
+      "cooldown": 0.8064516129032259,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "shielded",
+          "extra_poise": 24
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 75,
+      "poise_damage": 8
     },
     "manual": [
       {
@@ -798,13 +920,15 @@ const DATA := {
         "kind": "THRUST",
         "power": 3,
         "reach": 240,
-        "cooldown": 9,
+        "cooldown": 6.2,
         "mana_cost": 28,
         "unlock_level": 1,
         "mechanic": "expose",
         "params": {
           "duration": 5,
-          "multiplier": 0.36
+          "multiplier": 0.36,
+          "poise_if": "shielded",
+          "extra_poise": 26
         },
         "target_scope": "active",
         "slow": 0,
@@ -817,7 +941,7 @@ const DATA := {
         "kind": "WARD",
         "power": 44,
         "reach": 0,
-        "cooldown": 13,
+        "cooldown": 10,
         "mana_cost": 30,
         "unlock_level": 5,
         "mechanic": "",
@@ -828,6 +952,17 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "列盾当关",
+      "kind": "WARD",
+      "power": 20,
+      "reach": 125,
+      "params": {
+        "intro_kind": "shield",
+        "clear_radius": 86
+      }
+    },
     "automatic": [],
     "support": {
       "id": "M08_support",
@@ -863,7 +998,7 @@ const DATA := {
       "mp": 110,
       "attack": 34,
       "armor": 5,
-      "speed": 1.5,
+      "speed": 1.84,
       "move": 240,
       "regen": 2.6
     },
@@ -873,15 +1008,21 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 145,
-      "cooldown": 0.6666666666666666,
+      "cooldown": 0.5434782608695652,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "clear_radius": 84
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 54,
+      "poise_damage": 6
     },
     "manual": [
       {
@@ -890,7 +1031,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.6,
         "reach": 245,
-        "cooldown": 8,
+        "cooldown": 5.4,
         "mana_cost": 32,
         "unlock_level": 1,
         "mechanic": "dash",
@@ -900,7 +1041,8 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "poise_damage": 40
       },
       {
         "id": "F01_expose",
@@ -908,7 +1050,7 @@ const DATA := {
         "kind": "NOVA",
         "power": 4.1,
         "reach": 195,
-        "cooldown": 12,
+        "cooldown": 8.8,
         "mana_cost": 38,
         "unlock_level": 9,
         "mechanic": "expose",
@@ -919,9 +1061,23 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 355
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "飞绮穿阵",
+      "kind": "THRUST",
+      "power": 1.4,
+      "reach": 218,
+      "knockback": 140,
+      "poise_damage": 22,
+      "params": {
+        "intro_kind": "thrust",
+        "clear_radius": 110
+      }
+    },
     "automatic": [],
     "support": {
       "id": "F01_support",
@@ -933,7 +1089,10 @@ const DATA := {
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "poise_if": "exposed",
+        "extra_poise": 17
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -1172,7 +1331,7 @@ const DATA := {
       "mp": 135,
       "attack": 15,
       "armor": 4,
-      "speed": 1.05,
+      "speed": 1.29,
       "move": 210,
       "regen": 3.4
     },
@@ -1182,11 +1341,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 390,
-      "cooldown": 0.9523809523809523,
+      "cooldown": 0.7751937984496123,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "mana": 5,
+          "scope": "lowest_mp"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -1199,7 +1363,7 @@ const DATA := {
         "kind": "MANA",
         "power": 0,
         "reach": 0,
-        "cooldown": 12,
+        "cooldown": 8,
         "mana_cost": 18,
         "unlock_level": 1,
         "mechanic": "refund_settle",
@@ -1215,7 +1379,7 @@ const DATA := {
         "kind": "MANA",
         "power": 40,
         "reach": 0,
-        "cooldown": 15,
+        "cooldown": 12,
         "mana_cost": 70,
         "unlock_level": 5,
         "mechanic": "",
@@ -1226,6 +1390,18 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "碎银护身",
+      "kind": "WARD",
+      "power": 16,
+      "reach": 125,
+      "magic": true,
+      "target_scope": "lowest_mp",
+      "params": {
+        "intro_kind": "supply"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "F04_support",
@@ -1262,7 +1438,7 @@ const DATA := {
       "mp": 135,
       "attack": 23,
       "armor": 3,
-      "speed": 1,
+      "speed": 1.23,
       "move": 205,
       "regen": 3.6
     },
@@ -1272,11 +1448,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 460,
-      "cooldown": 1.0,
+      "cooldown": 0.8130081300813008,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "cursed",
+          "extra_poise": 19
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -1289,7 +1470,7 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 1.4,
         "reach": 510,
-        "cooldown": 7,
+        "cooldown": 5.5,
         "mana_cost": 26,
         "unlock_level": 1,
         "mechanic": "curse",
@@ -1311,7 +1492,7 @@ const DATA := {
         "kind": "NOVA",
         "power": 1.2,
         "reach": 230,
-        "cooldown": 11,
+        "cooldown": 8,
         "mana_cost": 34,
         "unlock_level": 4,
         "mechanic": "curse",
@@ -1328,6 +1509,21 @@ const DATA := {
         "magic": true
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "青蘅引咒",
+      "kind": "NOVA",
+      "power": 0.65,
+      "reach": 185,
+      "poise_damage": 9,
+      "magic": true,
+      "mechanic": "curse",
+      "params": {
+        "intro_kind": "curse",
+        "dot_scale": 0.55,
+        "duration": 4
+      }
+    },
     "automatic": [],
     "support": {
       "id": "F05_support",
@@ -1341,7 +1537,9 @@ const DATA := {
       "mechanic": "curse",
       "params": {
         "duration": 4,
-        "dot_scale": 0.48
+        "dot_scale": 0.48,
+        "poise_if": "cursed",
+        "extra_poise": 10
       },
       "target_scope": "active",
       "slow": 0,
@@ -1367,7 +1565,7 @@ const DATA := {
       "mp": 110,
       "attack": 25,
       "armor": 4,
-      "speed": 1.2,
+      "speed": 1.49,
       "move": 210,
       "regen": 3
     },
@@ -1377,11 +1575,15 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 510,
-      "cooldown": 0.8333333333333334,
+      "cooldown": 0.6711409395973155,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "ammo": 1
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -1400,7 +1602,9 @@ const DATA := {
         "mechanic": "ammo_volley",
         "params": {
           "max_spend": 4,
-          "bonus_per_arrow": 0.35
+          "bonus_per_arrow": 0.35,
+          "poise_if": "slowed",
+          "extra_poise": 26
         },
         "target_scope": "active",
         "slow": 0,
@@ -1413,7 +1617,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 2.8,
         "reach": 570,
-        "cooldown": 12,
+        "cooldown": 8.8,
         "mana_cost": 34,
         "unlock_level": 6,
         "mechanic": "",
@@ -1424,6 +1628,19 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "钉影箭",
+      "kind": "THRUST",
+      "power": 1.02,
+      "reach": 440,
+      "poise_damage": 16,
+      "slow": 0.42,
+      "duration": 2.2,
+      "params": {
+        "intro_kind": "arrow"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "F06_support",
@@ -1465,7 +1682,7 @@ const DATA := {
       "mp": 95,
       "attack": 31,
       "armor": 2,
-      "speed": 1.6,
+      "speed": 1.93,
       "move": 225,
       "regen": 2.2
     },
@@ -1475,15 +1692,22 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 120,
-      "cooldown": 0.625,
+      "cooldown": 0.5181347150259068,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "shield": 8,
+          "scope": "self"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 55,
+      "poise_damage": 5
     },
     "manual": [
       {
@@ -1492,7 +1716,7 @@ const DATA := {
         "kind": "NOVA",
         "power": 3,
         "reach": 165,
-        "cooldown": 6,
+        "cooldown": 4.6,
         "mana_cost": 28,
         "unlock_level": 1,
         "mechanic": "",
@@ -1500,7 +1724,8 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 325
       },
       {
         "id": "bandit_thrust",
@@ -1508,7 +1733,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.2,
         "reach": 230,
-        "cooldown": 10,
+        "cooldown": 7.5,
         "mana_cost": 38,
         "unlock_level": 1,
         "mechanic": "shield_strike",
@@ -1520,9 +1745,23 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "poise_damage": 42
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "抄寨回风",
+      "kind": "SWEEP",
+      "power": 1.26,
+      "reach": 143,
+      "knockback": 210,
+      "poise_damage": 14,
+      "params": {
+        "intro_kind": "draw_slash",
+        "clear_radius": 94
+      }
+    },
     "automatic": [],
     "support": {
       "id": "bandit_support",
@@ -1674,7 +1913,7 @@ const DATA := {
       "mp": 135,
       "attack": 17,
       "armor": 4,
-      "speed": 1,
+      "speed": 1.23,
       "move": 210,
       "regen": 3.8
     },
@@ -1684,11 +1923,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 420,
-      "cooldown": 1.0,
+      "cooldown": 0.8130081300813008,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "mana": 3,
+          "scope": "party"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -1701,7 +1945,7 @@ const DATA := {
         "kind": "WARD",
         "power": 0,
         "reach": 0,
-        "cooldown": 12,
+        "cooldown": 8,
         "mana_cost": 26,
         "unlock_level": 1,
         "mechanic": "extend",
@@ -1724,7 +1968,7 @@ const DATA := {
         "kind": "WARD",
         "power": 0,
         "reach": 0,
-        "cooldown": 14,
+        "cooldown": 12,
         "mana_cost": 32,
         "unlock_level": 5,
         "mechanic": "rally",
@@ -1739,6 +1983,22 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "起调",
+      "kind": "WARD",
+      "power": 0,
+      "reach": 125,
+      "magic": true,
+      "mechanic": "rally",
+      "target_scope": "party",
+      "params": {
+        "intro_kind": "supply",
+        "duration": 2.5,
+        "attack_multiplier": 0,
+        "speed_multiplier": 0.18
+      }
+    },
     "automatic": [],
     "support": {
       "id": "F09_support",
@@ -1778,7 +2038,7 @@ const DATA := {
       "mp": 130,
       "attack": 16,
       "armor": 5,
-      "speed": 1.05,
+      "speed": 1.31,
       "move": 205,
       "regen": 3.4
     },
@@ -1788,11 +2048,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 400,
-      "cooldown": 0.9523809523809523,
+      "cooldown": 0.7633587786259541,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "shield": 7,
+          "scope": "lowest_hp"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -1805,7 +2070,7 @@ const DATA := {
         "kind": "WARD",
         "power": 57.0,
         "reach": 0,
-        "cooldown": 12,
+        "cooldown": 9,
         "mana_cost": 24,
         "unlock_level": 1,
         "mechanic": "",
@@ -1821,7 +2086,7 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 2.4,
         "reach": 460,
-        "cooldown": 10,
+        "cooldown": 7.5,
         "mana_cost": 28,
         "unlock_level": 6,
         "mechanic": "expose",
@@ -1835,6 +2100,18 @@ const DATA := {
         "magic": true
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "护行小札",
+      "kind": "WARD",
+      "power": 10,
+      "reach": 125,
+      "magic": true,
+      "target_scope": "party",
+      "params": {
+        "intro_kind": "supply"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "F10_support",
@@ -1870,7 +2147,7 @@ const DATA := {
       "mp": 130,
       "attack": 25,
       "armor": 3,
-      "speed": 1.15,
+      "speed": 1.43,
       "move": 205,
       "regen": 4.2
     },
@@ -1880,11 +2157,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 470,
-      "cooldown": 0.8695652173913044,
+      "cooldown": 0.6993006993006994,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "slowed",
+          "extra_poise": 17
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -1897,7 +2179,7 @@ const DATA := {
         "kind": "NOVA",
         "power": 1.8,
         "reach": 190,
-        "cooldown": 7,
+        "cooldown": 5.4,
         "mana_cost": 28,
         "unlock_level": 1,
         "mechanic": "echo_record",
@@ -1918,7 +2200,7 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 5,
         "reach": 580,
-        "cooldown": 11,
+        "cooldown": 8.5,
         "mana_cost": 42,
         "unlock_level": 3,
         "mechanic": "echo_record",
@@ -1926,7 +2208,9 @@ const DATA := {
           "charges": 2,
           "duration": 12,
           "damage_multiplier": 0.45,
-          "slow_multiplier": 0.5
+          "slow_multiplier": 0.5,
+          "poise_if": "slowed",
+          "extra_poise": 20
         },
         "target_scope": "active",
         "slow": 0,
@@ -1934,6 +2218,20 @@ const DATA := {
         "magic": true
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "碎霜",
+      "kind": "NOVA",
+      "power": 0.92,
+      "reach": 169,
+      "poise_damage": 12,
+      "magic": true,
+      "slow": 0.5,
+      "duration": 2.5,
+      "params": {
+        "intro_kind": "frost"
+      }
+    },
     "automatic": [
       {
         "id": "emma_ice",
@@ -1988,7 +2286,7 @@ const DATA := {
       "mp": 80,
       "attack": 21,
       "armor": 12,
-      "speed": 1.1,
+      "speed": 1.36,
       "move": 190,
       "regen": 2
     },
@@ -1998,15 +2296,21 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 104,
-      "cooldown": 0.9090909090909091,
+      "cooldown": 0.7352941176470588,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "knockback": 170
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 70,
+      "poise_damage": 5
     },
     "manual": [
       {
@@ -2015,7 +2319,7 @@ const DATA := {
         "kind": "SWEEP",
         "power": 3.2,
         "reach": 129,
-        "cooldown": 7,
+        "cooldown": 5.2,
         "mana_cost": 24,
         "unlock_level": 1,
         "mechanic": "",
@@ -2023,9 +2327,22 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 490
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "开路刀",
+      "kind": "SWEEP",
+      "power": 1.2,
+      "reach": 125,
+      "knockback": 350,
+      "poise_damage": 11,
+      "params": {
+        "intro_kind": "crescent"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "militia_support",
@@ -2041,7 +2358,8 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 165
     },
     "owned": {
       "attack": 0.5
@@ -2061,7 +2379,7 @@ const DATA := {
       "mp": 90,
       "attack": 18,
       "armor": 15,
-      "speed": 1,
+      "speed": 1.25,
       "move": 180,
       "regen": 2.3
     },
@@ -2071,15 +2389,22 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 100,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "shield": 6,
+          "scope": "lowest_hp"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 85,
+      "poise_damage": 5
     },
     "manual": [
       {
@@ -2088,7 +2413,7 @@ const DATA := {
         "kind": "WARD",
         "power": 57.0,
         "reach": 0,
-        "cooldown": 10,
+        "cooldown": 7.5,
         "mana_cost": 24,
         "unlock_level": 1,
         "mechanic": "",
@@ -2099,6 +2424,17 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "分盾",
+      "kind": "WARD",
+      "power": 14,
+      "reach": 125,
+      "target_scope": "lowest_hp",
+      "params": {
+        "intro_kind": "shield"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N02_support",
@@ -2131,7 +2467,7 @@ const DATA := {
       "mp": 95,
       "attack": 17,
       "armor": 19,
-      "speed": 0.85,
+      "speed": 1.06,
       "move": 170,
       "regen": 2.1
     },
@@ -2141,15 +2477,22 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 120,
-      "cooldown": 1.1764705882352942,
+      "cooldown": 0.9433962264150942,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "shielded",
+          "extra_poise": 22
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 100,
+      "poise_damage": 8
     },
     "manual": [
       {
@@ -2158,7 +2501,7 @@ const DATA := {
         "kind": "WARD",
         "power": 105.0,
         "reach": 0,
-        "cooldown": 17,
+        "cooldown": 12.5,
         "mana_cost": 34,
         "unlock_level": 1,
         "mechanic": "",
@@ -2169,6 +2512,17 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "横盾截矢",
+      "kind": "WARD",
+      "power": 18,
+      "reach": 125,
+      "params": {
+        "intro_kind": "shield",
+        "clear_radius": 124
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N03_support",
@@ -2201,7 +2555,7 @@ const DATA := {
       "mp": 85,
       "attack": 24,
       "armor": 6,
-      "speed": 1,
+      "speed": 1.25,
       "move": 205,
       "regen": 2.1
     },
@@ -2211,15 +2565,21 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 165,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "knockback": 140
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 46,
+      "poise_damage": 6
     },
     "manual": [
       {
@@ -2228,7 +2588,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.2,
         "reach": 190,
-        "cooldown": 7,
+        "cooldown": 5,
         "mana_cost": 24,
         "unlock_level": 1,
         "mechanic": "",
@@ -2236,9 +2596,23 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 535,
+        "poise_damage": 36
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "挑阵",
+      "kind": "THRUST",
+      "power": 1.13,
+      "reach": 185,
+      "knockback": 325,
+      "poise_damage": 15,
+      "params": {
+        "intro_kind": "thrust"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "spear_support",
@@ -2254,7 +2628,8 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 130
     },
     "owned": {
       "attack": 0.35
@@ -2271,7 +2646,7 @@ const DATA := {
       "mp": 90,
       "attack": 22,
       "armor": 10,
-      "speed": 1,
+      "speed": 1.24,
       "move": 195,
       "regen": 2.2
     },
@@ -2281,15 +2656,21 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 145,
-      "cooldown": 1.0,
+      "cooldown": 0.8064516129032259,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "slow": 0.4,
+          "duration": 1.8
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "poise_damage": 6
     },
     "manual": [
       {
@@ -2298,17 +2679,34 @@ const DATA := {
         "kind": "NOVA",
         "power": 2.2,
         "reach": 200,
-        "cooldown": 9,
+        "cooldown": 6.5,
         "mana_cost": 26,
         "unlock_level": 1,
         "mechanic": "",
-        "params": {},
+        "params": {
+          "poise_if": "slowed",
+          "extra_poise": 24
+        },
         "target_scope": "active",
         "slow": 0.65,
         "duration": 2,
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "戟门钩锁",
+      "kind": "NOVA",
+      "power": 0.86,
+      "reach": 165,
+      "poise_damage": 12,
+      "slow": 0.5,
+      "duration": 2,
+      "params": {
+        "intro_kind": "pull",
+        "pull_distance": 46
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N05_support",
@@ -2341,7 +2739,7 @@ const DATA := {
       "mp": 90,
       "attack": 26,
       "armor": 9,
-      "speed": 0.95,
+      "speed": 1.18,
       "move": 190,
       "regen": 2
     },
@@ -2351,15 +2749,22 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 185,
-      "cooldown": 1.0526315789473684,
+      "cooldown": 0.8474576271186441,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "exposed",
+          "extra_poise": 23
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 58,
+      "poise_damage": 7
     },
     "manual": [
       {
@@ -2368,7 +2773,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 3,
         "reach": 255,
-        "cooldown": 9,
+        "cooldown": 6.7,
         "mana_cost": 28,
         "unlock_level": 1,
         "mechanic": "expose",
@@ -2379,9 +2784,25 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "poise_damage": 46
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "锐锋破隙",
+      "kind": "THRUST",
+      "power": 1.01,
+      "reach": 208,
+      "knockback": 60,
+      "poise_damage": 20,
+      "mechanic": "expose",
+      "params": {
+        "intro_kind": "thrust",
+        "duration": 2.8,
+        "multiplier": 0.14
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N06_support",
@@ -2417,7 +2838,7 @@ const DATA := {
       "mp": 90,
       "attack": 19,
       "armor": 3,
-      "speed": 1.45,
+      "speed": 1.75,
       "move": 215,
       "regen": 2.4
     },
@@ -2427,11 +2848,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 480,
-      "cooldown": 0.6896551724137931,
+      "cooldown": 0.5714285714285714,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "slow": 0.34,
+          "duration": 1.5
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -2444,17 +2870,33 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 3.2,
         "reach": 505,
-        "cooldown": 7,
+        "cooldown": 5.3,
         "mana_cost": 24,
         "unlock_level": 1,
         "mechanic": "",
-        "params": {},
+        "params": {
+          "poise_if": "slowed",
+          "extra_poise": 17
+        },
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "绊足箭",
+      "kind": "THRUST",
+      "power": 1.08,
+      "reach": 370,
+      "poise_damage": 9,
+      "slow": 0.42,
+      "duration": 1.8,
+      "params": {
+        "intro_kind": "arrow"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "bow_support",
@@ -2490,7 +2932,7 @@ const DATA := {
       "mp": 95,
       "attack": 25,
       "armor": 6,
-      "speed": 0.9,
+      "speed": 1.1,
       "move": 195,
       "regen": 2.3
     },
@@ -2500,11 +2942,16 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 510,
-      "cooldown": 1.1111111111111112,
+      "cooldown": 0.9090909090909091,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "knockback": 186,
+          "keep_line": true
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -2517,7 +2964,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.4,
         "reach": 580,
-        "cooldown": 10,
+        "cooldown": 7.4,
         "mana_cost": 28,
         "unlock_level": 1,
         "mechanic": "",
@@ -2525,9 +2972,23 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 310,
+        "poise_damage": 46
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "贯列弩",
+      "kind": "THRUST",
+      "power": 1.22,
+      "reach": 485,
+      "knockback": 202,
+      "poise_damage": 20,
+      "params": {
+        "intro_kind": "arrow"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N08_support",
@@ -2543,7 +3004,8 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 120
     },
     "owned": {
       "attack": 0.3
@@ -2560,7 +3022,7 @@ const DATA := {
       "mp": 100,
       "attack": 26,
       "armor": 5,
-      "speed": 1.15,
+      "speed": 1.42,
       "move": 200,
       "regen": 2.5
     },
@@ -2570,11 +3032,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 560,
-      "cooldown": 0.8695652173913044,
+      "cooldown": 0.7042253521126761,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "expose": 0.1,
+          "duration": 2
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -2587,17 +3054,31 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 4,
         "reach": 630,
-        "cooldown": 11,
+        "cooldown": 8,
         "mana_cost": 30,
         "unlock_level": 1,
         "mechanic": "",
-        "params": {},
+        "params": {
+          "poise_if": "exposed",
+          "extra_poise": 25
+        },
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "压弦",
+      "kind": "THRUST",
+      "power": 1.32,
+      "reach": 515,
+      "poise_damage": 28,
+      "params": {
+        "intro_kind": "arrow"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N09_support",
@@ -2633,7 +3114,7 @@ const DATA := {
       "mp": 90,
       "attack": 22,
       "armor": 7,
-      "speed": 1.2,
+      "speed": 1.49,
       "move": 240,
       "regen": 2.1
     },
@@ -2643,15 +3124,21 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 150,
-      "cooldown": 0.8333333333333334,
+      "cooldown": 0.6711409395973155,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "clear_radius": 69
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 45,
+      "poise_damage": 5
     },
     "manual": [
       {
@@ -2660,7 +3147,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 2.7,
         "reach": 215,
-        "cooldown": 9,
+        "cooldown": 6.5,
         "mana_cost": 25,
         "unlock_level": 1,
         "mechanic": "dash",
@@ -2670,9 +3157,23 @@ const DATA := {
         "target_scope": "active",
         "slow": 0,
         "duration": 0,
-        "magic": false
+        "magic": false,
+        "knockback": 280
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "拨箭突围",
+      "kind": "THRUST",
+      "power": 1,
+      "reach": 174,
+      "knockback": 160,
+      "poise_damage": 11,
+      "params": {
+        "intro_kind": "thrust",
+        "clear_radius": 95
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N10_support",
@@ -2688,7 +3189,8 @@ const DATA := {
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 255
     },
     "owned": {
       "move": 0.45
@@ -2705,7 +3207,7 @@ const DATA := {
       "mp": 95,
       "attack": 24,
       "armor": 6,
-      "speed": 1.35,
+      "speed": 1.66,
       "move": 250,
       "regen": 2.2
     },
@@ -2715,15 +3217,21 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 155,
-      "cooldown": 0.7407407407407407,
+      "cooldown": 0.6024096385542169,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "slow": 0.35,
+          "duration": 1.6
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "poise_damage": 5
     },
     "manual": [
       {
@@ -2732,12 +3240,14 @@ const DATA := {
         "kind": "THRUST",
         "power": 2.8,
         "reach": 250,
-        "cooldown": 8,
+        "cooldown": 6,
         "mana_cost": 26,
         "unlock_level": 1,
         "mechanic": "dash",
         "params": {
-          "distance": 180
+          "distance": 180,
+          "poise_if": "slowed",
+          "extra_poise": 23
         },
         "target_scope": "active",
         "slow": 0,
@@ -2745,6 +3255,19 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "追风掠阵",
+      "kind": "THRUST",
+      "power": 1.02,
+      "reach": 213,
+      "poise_damage": 10,
+      "slow": 0.38,
+      "duration": 2.25,
+      "params": {
+        "intro_kind": "thrust"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N11_support",
@@ -2777,7 +3300,7 @@ const DATA := {
       "mp": 90,
       "attack": 28,
       "armor": 16,
-      "speed": 0.8,
+      "speed": 1,
       "move": 185,
       "regen": 2
     },
@@ -2787,15 +3310,22 @@ const DATA := {
       "kind": "THRUST",
       "power": 1,
       "reach": 195,
-      "cooldown": 1.25,
+      "cooldown": 1.0,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "slowed",
+          "extra_poise": 28
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 90,
+      "poise_damage": 9
     },
     "manual": [
       {
@@ -2804,7 +3334,7 @@ const DATA := {
         "kind": "THRUST",
         "power": 3.8,
         "reach": 285,
-        "cooldown": 14,
+        "cooldown": 10,
         "mana_cost": 32,
         "unlock_level": 1,
         "mechanic": "dash",
@@ -2814,9 +3344,23 @@ const DATA := {
         "target_scope": "active",
         "slow": 0.65,
         "duration": 2,
-        "magic": false
+        "magic": false,
+        "knockback": 525,
+        "poise_damage": 54
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "重骑开道",
+      "kind": "THRUST",
+      "power": 1.35,
+      "reach": 234,
+      "knockback": 460,
+      "poise_damage": 32,
+      "params": {
+        "intro_kind": "thrust"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N12_support",
@@ -2832,7 +3376,8 @@ const DATA := {
       "target_scope": "active",
       "slow": 0.55,
       "duration": 1.5,
-      "magic": false
+      "magic": false,
+      "knockback": 260
     },
     "owned": {
       "armor": 0.12
@@ -2849,7 +3394,7 @@ const DATA := {
       "mp": 140,
       "attack": 16,
       "armor": 3,
-      "speed": 1,
+      "speed": 1.25,
       "move": 200,
       "regen": 5
     },
@@ -2859,11 +3404,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 400,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "mana": 6,
+          "scope": "lowest_mp"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -2876,7 +3426,7 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 2.8,
         "reach": 460,
-        "cooldown": 8,
+        "cooldown": 6,
         "mana_cost": 24,
         "unlock_level": 1,
         "mechanic": "",
@@ -2892,7 +3442,7 @@ const DATA := {
         "kind": "MANA",
         "power": 48,
         "reach": 0,
-        "cooldown": 14,
+        "cooldown": 11,
         "mana_cost": 85,
         "unlock_level": 4,
         "mechanic": "",
@@ -2903,6 +3453,18 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "引泉符",
+      "kind": "MANA",
+      "power": 9,
+      "reach": 125,
+      "magic": true,
+      "target_scope": "lowest_mp",
+      "params": {
+        "intro_kind": "supply"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "talisman_support",
@@ -2935,7 +3497,7 @@ const DATA := {
       "mp": 125,
       "attack": 20,
       "armor": 3,
-      "speed": 1,
+      "speed": 1.24,
       "move": 200,
       "regen": 3.5
     },
@@ -2945,11 +3507,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 460,
-      "cooldown": 1.0,
+      "cooldown": 0.8064516129032259,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "slow": 0.38,
+          "duration": 1.9
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -2962,13 +3529,15 @@ const DATA := {
         "kind": "NOVA",
         "power": 2,
         "reach": 210,
-        "cooldown": 9,
+        "cooldown": 6.7,
         "mana_cost": 30,
         "unlock_level": 1,
         "mechanic": "curse",
         "params": {
           "duration": 6,
-          "dot_scale": 1.08
+          "dot_scale": 1.08,
+          "poise_if": "cursed",
+          "extra_poise": 20
         },
         "target_scope": "active",
         "slow": 0.65,
@@ -2976,6 +3545,23 @@ const DATA := {
         "magic": true
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "荒祠缚影",
+      "kind": "NOVA",
+      "power": 0.62,
+      "reach": 166,
+      "poise_damage": 8,
+      "magic": true,
+      "slow": 0.36,
+      "duration": 2,
+      "mechanic": "curse",
+      "params": {
+        "intro_kind": "curse",
+        "dot_scale": 0.4,
+        "duration": 4
+      }
+    },
     "automatic": [],
     "support": {
       "id": "curse_support",
@@ -3015,7 +3601,7 @@ const DATA := {
       "mp": 130,
       "attack": 19,
       "armor": 4,
-      "speed": 0.95,
+      "speed": 1.18,
       "move": 195,
       "regen": 3.8
     },
@@ -3025,11 +3611,16 @@ const DATA := {
       "kind": "PROJECTILE",
       "power": 1,
       "reach": 470,
-      "cooldown": 1.0526315789473684,
+      "cooldown": 0.8474576271186441,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "poise_if": "cursed",
+          "extra_poise": 21
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
@@ -3042,7 +3633,7 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 1.8,
         "reach": 510,
-        "cooldown": 8,
+        "cooldown": 6,
         "mana_cost": 26,
         "unlock_level": 1,
         "mechanic": "curse",
@@ -3061,7 +3652,7 @@ const DATA := {
         "kind": "PROJECTILE",
         "power": 2,
         "reach": 530,
-        "cooldown": 12,
+        "cooldown": 9,
         "mana_cost": 34,
         "unlock_level": 7,
         "mechanic": "curse_cashout",
@@ -3074,6 +3665,20 @@ const DATA := {
         "magic": true
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "催魂幡",
+      "kind": "NOVA",
+      "power": 0.72,
+      "reach": 178,
+      "poise_damage": 11,
+      "magic": true,
+      "mechanic": "curse_cashout",
+      "params": {
+        "intro_kind": "curse",
+        "fraction": 0.35
+      }
+    },
     "automatic": [],
     "support": {
       "id": "N15_support",
@@ -3109,7 +3714,7 @@ const DATA := {
       "mp": 120,
       "attack": 14,
       "armor": 4,
-      "speed": 1,
+      "speed": 1.25,
       "move": 200,
       "regen": 3.2
     },
@@ -3119,15 +3724,21 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 95,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "heal": 8,
+          "scope": "lowest_hp"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 35
     },
     "manual": [
       {
@@ -3136,7 +3747,7 @@ const DATA := {
         "kind": "HEAL",
         "power": 75,
         "reach": 0,
-        "cooldown": 12,
+        "cooldown": 9,
         "mana_cost": 32,
         "unlock_level": 1,
         "mechanic": "",
@@ -3147,6 +3758,19 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "行医施药",
+      "kind": "HEAL",
+      "power": 15,
+      "reach": 125,
+      "magic": true,
+      "target_scope": "lowest_hp",
+      "params": {
+        "intro_kind": "medicine",
+        "cleanse": true
+      }
+    },
     "automatic": [],
     "support": {
       "id": "healer_support",
@@ -3179,7 +3803,7 @@ const DATA := {
       "mp": 95,
       "attack": 17,
       "armor": 6,
-      "speed": 1.1,
+      "speed": 1.36,
       "move": 205,
       "regen": 2.6
     },
@@ -3189,15 +3813,22 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 100,
-      "cooldown": 0.9090909090909091,
+      "cooldown": 0.7352941176470588,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "shield": 7,
+          "scope": "self"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 58,
+      "poise_damage": 4
     },
     "manual": [
       {
@@ -3206,7 +3837,7 @@ const DATA := {
         "kind": "WARD",
         "power": 75,
         "reach": 0,
-        "cooldown": 12,
+        "cooldown": 9,
         "mana_cost": 30,
         "unlock_level": 1,
         "mechanic": "",
@@ -3217,6 +3848,20 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "热汤暖身",
+      "kind": "HEAL",
+      "power": 9,
+      "reach": 125,
+      "magic": true,
+      "target_scope": "lowest_hp",
+      "params": {
+        "intro_kind": "medicine",
+        "overheal_ratio": 1,
+        "shield_cap_ratio": 0.35
+      }
+    },
     "automatic": [],
     "support": {
       "id": "cook_support",
@@ -3249,7 +3894,7 @@ const DATA := {
       "mp": 105,
       "attack": 12,
       "armor": 5,
-      "speed": 1,
+      "speed": 1.25,
       "move": 200,
       "regen": 3.2
     },
@@ -3259,15 +3904,21 @@ const DATA := {
       "kind": "SWEEP",
       "power": 1,
       "reach": 100,
-      "cooldown": 1.0,
+      "cooldown": 0.8,
       "mana_cost": 0,
       "unlock_level": 1,
       "mechanic": "",
-      "params": {},
+      "params": {
+        "finisher": {
+          "mana": 2,
+          "scope": "party"
+        }
+      },
       "target_scope": "active",
       "slow": 0,
       "duration": 0,
-      "magic": false
+      "magic": false,
+      "knockback": 45
     },
     "manual": [
       {
@@ -3276,7 +3927,7 @@ const DATA := {
         "kind": "WARD",
         "power": 45,
         "reach": 0,
-        "cooldown": 13,
+        "cooldown": 9.5,
         "mana_cost": 30,
         "unlock_level": 1,
         "mechanic": "",
@@ -3292,7 +3943,7 @@ const DATA := {
         "kind": "WARD",
         "power": 0,
         "reach": 0,
-        "cooldown": 15,
+        "cooldown": 12,
         "mana_cost": 28,
         "unlock_level": 5,
         "mechanic": "rally",
@@ -3307,6 +3958,18 @@ const DATA := {
         "magic": false
       }
     ],
+    "basic_hit_mp": 2,
+    "intro": {
+      "title": "分发军粮",
+      "kind": "WARD",
+      "power": 7,
+      "reach": 125,
+      "magic": true,
+      "target_scope": "party",
+      "params": {
+        "intro_kind": "supply"
+      }
+    },
     "automatic": [],
     "support": {
       "id": "clerk_support",

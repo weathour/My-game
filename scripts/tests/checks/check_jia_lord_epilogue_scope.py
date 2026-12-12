@@ -22,6 +22,13 @@ DATA = ROOT / "assets/data/chronicle"
 ART_PROVENANCE = ROOT / "scripts/tests/fixtures/art_provenance/manifest.json"
 BACKGROUNDS = {f"assets/story/chronicle/{name}.png" for name in ("lord-hall", "lord-chamber")}
 TEXT_EDITS = {"s14_02", "s14_n02", "s14_n13"}
+# After the epilogue, dialogue was edited throughout the chapter. Pin the
+# reviewed event / ordered line ID / exact text tuples separately from staging.
+DIALOGUE_SHA256 = {
+    "story_events.json": "3c882352753d07284e692727a7a749c1fff6073e7669cf19587094ff3a197867",
+    "character_events.json": "08230fca08e644c915be18e098e826e32d44bec180ac03150b99d5a951788c82",
+    "story_reactions.json": "04baa45c53f8b23ae8306f4510b4b5882cacd15a9a9911791c4e421b486f2b90",
+}
 # The approved soundtrack migration e38bd22 renamed these cues after the frozen PCK.
 CUE_RENAMES = {
     "midi_test_03": "gate_battle",
@@ -50,12 +57,29 @@ def expected_story(path: Path) -> dict:
     return events
 
 
+def reviewed_story(name: str, baseline: dict) -> dict:
+    current = read(DATA / name)
+    script = {
+        key: [[line["id"], line["text"]] for line in event["lines"]]
+        for key, event in current.items()
+    }
+    payload = json.dumps(script, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    require(hashlib.sha256(payload).hexdigest() == DIALOGUE_SHA256[name], (name, "dialogue or line order changed"))
+    # Compare every other field to the independent PCK below. Keep the three
+    # original epilogue overrides visible to the dedicated S14 checks.
+    for key, event in baseline.items():
+        for before, after in zip(event["lines"], current[key]["lines"]):
+            if before["id"] not in TEXT_EDITS:
+                after["text"] = before["text"]
+    return current
+
+
 def inspect() -> dict:
     provenance = read(BASE / "provenance.json")
     for name, digest in provenance["files_match_prior_frozen_source_sha256"].items():
         require(sha(BASE / name) == digest, (name, "independent baseline changed"))
     old = expected_story(BASE / "story_events.json")
-    current = read(DATA / "story_events.json")
+    current = reviewed_story("story_events.json", old)
     require(set(old) == set(current) and len(current) == 22, "expected the same 22 main-story events")
     require(all(old[key] == current[key] for key in old if key != "S14"), "unrelated main story changed")
     prefix, lines = old["S14"]["lines"], current["S14"]["lines"]
@@ -86,7 +110,8 @@ def inspect() -> dict:
                 require(isinstance(after[key], str) and after[key].strip(), (after["id"], key, "route music field is empty or invalid"))
                 after[key] = before[key]
     require(normalized == route, "route topology or unrelated route data changed")
-    optional, optional_new = expected_story(BASE / "character_events.json"), read(DATA / "character_events.json")
+    optional = expected_story(BASE / "character_events.json")
+    optional_new = reviewed_story("character_events.json", optional)
     require(len(optional_new) == 32 and set(optional_new) == set(optional), "optional-story event IDs changed")
     normalized = copy.deepcopy(optional_new)
     require(normalized["CE22"].pop("jia_appearance") == "lord_formal", "CE22 must use the formal lord appearance")
@@ -100,7 +125,8 @@ def inspect() -> dict:
                 changes += 1
     require(changes == 5 and normalized == optional, "optional-story speech or unrelated fields changed")
     require(all(actor["id"] != "JIA" for key in ("CE21", "CE24") for line in optional_new[key]["lines"] for actor in line.get("actors", [])), "Jia appeared in CE21 or CE24")
-    reactions, reactions_new = read(BASE / "story_reactions.json"), read(DATA / "story_reactions.json")
+    reactions = read(BASE / "story_reactions.json")
+    reactions_new = reviewed_story("story_reactions.json", reactions)
     require(len(reactions) == 48 and len(reactions_new) == 49, "expected 48 prior reactions and 49 total reactions")
     require(set(reactions_new) - set(reactions) == {"RX_S14_LORD_01"}, "unexpected new story reaction IDs")
     require(all(reactions[key] == reactions_new[key] for key in reactions), "a prior story reaction changed")
@@ -132,7 +158,7 @@ def inspect() -> dict:
             if image.mode == "RGBA":
                 require(image.getchannel("A").getextrema() == (255, 255), (path, "lord background must be opaque"))
         textures.append({"path": name, "sha256": actual_sha})
-    return {"status": "passed", "baseline_pack_sha256": provenance["pack_sha256"], "old_s14_ids": [line["id"] for line in prefix], "old_line_text_edits": sorted(actual_text_edits), "appended_lines": 38, "route_nodes": 36, "battle_nodes": 18, "optional_events": 32, "unchanged_prior_reactions": 48, "reactions": 49, "runtime_images": textures}
+    return {"status": "passed", "baseline_pack_sha256": provenance["pack_sha256"], "old_s14_ids": [line["id"] for line in prefix], "epilogue_text_edits": sorted(actual_text_edits), "dialogue_sha256": DIALOGUE_SHA256, "appended_lines": 38, "route_nodes": 36, "battle_nodes": 18, "optional_events": 32, "prior_reactions_preserved_except_text": 48, "reactions": 49, "runtime_images": textures}
 
 
 def main() -> None:

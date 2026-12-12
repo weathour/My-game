@@ -117,8 +117,10 @@ func consume(events: Array, battle: RefCounted) -> void:
 		if not _remember(key+":"+kind+":"+str(marker)): continue
 		if kind == "enemy_tell":
 			warmup()
-			var role := "gaoshun" if str(g.get("shape","")) == "line" else "chengong"
-			var collaborator := "M03_WAR" if role == "gaoshun" else "M04_WAR"
+			# Gao Shun's war formation uses multiple rows. Its union shape
+			# must not make the presenter look up Chen Gong's proxy.
+			var collaborator := str(g.get("collaborator", "M03_WAR" if g.get("shape") == "line" else "M04_WAR"))
+			var role := "gaoshun" if collaborator == "M03_WAR" else "chengong"
 			var proxy: RefCounted
 			for child in battle.enemies:
 				if child.dead or child.targetable or child.parent_id!=owner or child.definition_id!=collaborator: continue

@@ -86,8 +86,10 @@ func knockback_and_wall_slam() -> void:
 	expect(events_for(hits, "damage_dealt", "jia_sweep").size() == 3, "JIA J sweeps across the mob and both resistant targets")
 	expect(chaff.position.distance_to(chaff_start) > 58 and heavy.position.distance_to(heavy_start) < 40 and boss.position == boss_start,
 		"ordinary sweep displacement exceeds heavy displacement and bosses stay at their anchor")
+	var permanent: Dictionary
 	for registered in [false, true]:
 		b = fixture()
+		permanent = b.solid_obstacles.duplicate(true)
 		var boundary := SPACE.SIZE.x if not registered else 1820.0
 		b.position.x = boundary - 135.0
 		if registered: b.register_solid_obstacle("test-wall", Rect2(boundary, b.position.y - 75, 15, 150))
@@ -106,7 +108,7 @@ func knockback_and_wall_slam() -> void:
 		advance(b, 45)
 		expect(target.wall_stun_remaining <= 0 and target.state != "wall_stun", "wall stun expires")
 	b.remove_solid_obstacle("test-wall")
-	expect(b.solid_obstacles.is_empty(), "destroyed obstacle can be removed from the simulation")
+	expect(b.solid_obstacles == permanent, "removing the temporary wall leaves all stage cover intact")
 
 func vortex_and_expansion() -> void:
 	var grouped_damage := 0
@@ -435,12 +437,58 @@ func batched_owned_recovery() -> void:
 	expect(rows(batched.events, "level").size() == 3 and rows(batched.events, "level").all(func(event): return event.levels_gained == 2),
 		"the batched grant still reports one aggregate level event per fighter")
 
+func shared_boss_actions() -> void:
+	var b := fixture(["JIA"], "B10")
+	var left := enemy(b, "boss", b.position + Vector2(-110, 0), false)
+	var right: RefCounted = b.director.derivative({"definition_id":"B10_R", "position":b.position + Vector2(110, 0),
+		"parent_id":left.id, "hp_owner_id":left.id}, b.enemies)
+	b.enemies.append(right)
+	for body in [left, right]:
+		body.windup = 0.4
+		body.telegraph = {"shape":"circle"}
+		b.hazards.append({"owner_id":body.id, "phase":"tell"})
+		b.pending_patterns.append({"source_id":body.id})
+	b.mechanics.resolve_hit(right, {"source":"JIA", "ability":"vs1_probe", "cast":51, "damage":15.0,
+		"poise_damage":left.max_poise, "enchant":"", "direct":true, "secondary":true, "slow":0.0, "duration":0.0})
+	expect(left.stagger_remaining > 0 and left.hp < left.max_hp, "B10 partner transfers health and poise damage to the shared body")
+	for body in [left, right]:
+		expect(body.windup == 0 and body.telegraph.is_empty(), "B10 stagger cancels windup on body " + str(body.id))
+	expect(b.hazards.is_empty() and b.pending_patterns.is_empty(), "B10 cannot release a queued attack from either body during stagger")
+
+	b = fixture(["JIA"], "B17")
+	var boss := enemy(b, "boss", b.position + Vector2(140, 0), false)
+	var old_position: Vector2 = boss.position
+	var wall_x: float = boss.position.x + boss.radius + 1.0
+	b.register_solid_obstacle("phase_wall", Rect2(wall_x, boss.position.y - 100.0, 30.0, 200.0))
+	var helpers := []
+	for id in ["M03_WAR", "M04_WAR"]:
+		var child: RefCounted = b.director.derivative({"definition_id":id, "position":boss.position, "parent_id":boss.id}, b.enemies)
+		b.enemies.append(child)
+		helpers.append(child)
+	var survivor := enemy(b, "E01", b.position + Vector2(-190, 0))
+	for body in [boss, survivor] + helpers:
+		b.hazards.append({"owner_id":body.id, "phase":"active"})
+		b.pending_patterns.append({"source_id":body.id})
+		b.projectiles.append({"source_id":body.id, "hostile":true})
+	b.projectiles.append({"source_id":boss.id, "hostile":false})
+	boss.receive_damage(boss.hp)
+	b._collect_form_events()
+	expect(boss.form_index == 1 and boss.position != old_position and boss.position.x + boss.radius <= wall_x,
+		"B17 grows into a clear position beside solid cover")
+	for child in helpers:
+		expect(child.dead and child.death_reason == "source_cancel", "retire old B17 assistant " + child.definition_id)
+	expect(b.hazards.size() == 1 and b.hazards[0].owner_id == survivor.id, "B17 transition removes only the old formation's hazards")
+	expect(b.pending_patterns.size() == 1 and b.pending_patterns[0].source_id == survivor.id, "B17 transition retires the formation's queued salvos")
+	expect(b.projectiles.size() == 2 and b.projectiles[0].source_id == survivor.id and not b.projectiles[1].hostile,
+		"B17 transition keeps independent enemy shots and the player's shots")
+
 func run() -> void:
 	rules = JSON.parse_string(FileAccess.get_file_as_string(RULES))
 	expect(rules.core_characters.size() == 6 and C.IDS.size() - rules.core_characters.size() == 32, "VS1 selects six of 38 playable kits")
 	knockback_and_wall_slam()
 	vortex_and_expansion()
 	boss_break_and_transition()
+	shared_boss_actions()
 	barrier_and_shield_charge()
 	projectile_counter_and_dash()
 	temper_and_heavy_hammer()

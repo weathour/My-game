@@ -31,13 +31,14 @@ const DEFINITIONS := {
 			}
 		],
 		"params": {
-			"role": "melee"
+			"role": "melee",
+			"flank_bias": 0.21
 		},
 		"elite_rule_id": "",
-		"description": "草席与残甲裹住木骨，结群逼近后挥臂攻击。",
+		"description": "草甲鬼卒分头包抄，贴近后抬臂横挥。",
 		"counterplay": [
-			"聚拢后用范围攻击清群。",
-			"从一侧开路，避开包围。"
+			"趁鬼卒合围，把它们聚到一处横扫。",
+			"从一侧打开缺口，别让后排堵住退路。"
 		],
 		"palette": [
 			"72694f",
@@ -71,12 +72,12 @@ const DEFINITIONS := {
 				"speed": 245,
 				"life": 3.5,
 				"major": true,
-				"warning_policy": "none",
+				"warning_policy": "aim",
 				"bullet_style": "needle",
 				"hit_radius": 4.0,
 				"burst_count": 2,
 				"burst_interval": 0.4,
-				"angle_step": 0.1,
+				"angle_step": 0.0,
 				"aim_each_burst": false
 			}
 		],
@@ -84,10 +85,10 @@ const DEFINITIONS := {
 			"role": "ranged"
 		},
 		"elite_rule_id": "",
-		"description": "持枯骨长弓，停步瞄准后向锁定位置射箭。",
+		"description": "骨弓伥停步瞄准，沿同一条线连射两箭。",
 		"counterplay": [
-			"看清瞄准方向后侧移避箭。",
-			"清开前排或绕侧接近弓手。"
+			"瞄准线一亮就侧移，等第二箭飞过再回身。",
+			"躲到路碑或车架后，也可以截下飞箭。"
 		],
 		"palette": [
 			"72694f",
@@ -126,10 +127,10 @@ const DEFINITIONS := {
 			"role": "melee"
 		},
 		"elite_rule_id": "",
-		"description": "兽首套着断轭，压低前身后沿直线冲锋。",
+		"description": "奔兽伏低前身，沿直线冲出，撞上障碍会短暂眩晕。",
 		"counterplay": [
-			"横向避开锁定路线。",
-			"等待冲锋停步后上前反击。"
+			"等冲锋路线定下，横移让开。",
+			"把奔兽引向障碍，趁它撞晕时反击。"
 		],
 		"palette": [
 			"72694f",
@@ -165,15 +166,16 @@ const DEFINITIONS := {
 		],
 		"params": {
 			"role": "melee",
+			"max_poise": 36.0,
 			"shield_reduction": 0.4,
 			"shield_arc": 1.8,
 			"guard_duration": 2.6
 		},
 		"elite_rule_id": "",
-		"description": "残门板作盾，举盾期间正面直接伤害减少，出手时会放盾。",
+		"description": "扉甲卒举盾时能挡住四成正面直击，抬手进攻时放盾。",
 		"counterplay": [
-			"从盾面侧后进攻。",
-			"等它放盾再集中攻击，或持续击打正面。"
+			"绕到盾侧或背后出手。",
+			"趁它放盾进攻，或打空架势再追击。"
 		],
 		"palette": [
 			"72694f",
@@ -207,12 +209,12 @@ const DEFINITIONS := {
 				"speed": 190,
 				"life": 4.4,
 				"major": true,
-				"warning_policy": "none",
+				"warning_policy": "aim",
 				"bullet_style": "orb",
 				"hit_radius": 4.0,
 				"burst_count": 2,
 				"burst_interval": 0.4,
-				"angle_step": 0.1,
+				"angle_step": 0.0,
 				"aim_each_burst": false
 			}
 		],
@@ -220,10 +222,10 @@ const DEFINITIONS := {
 			"role": "ranged"
 		},
 		"elite_rule_id": "",
-		"description": "竹篾纸灯长出细腿，张开灯架后射出扇形灯弹。",
+		"description": "纸灯蛛张开灯架，沿七条固定的弹道连射两轮。",
 		"counterplay": [
-			"沿弹幕间隙移动。",
-			"趁发射空档接近并处理来源。"
+			"看清灯架前的短线，沿两束灯弹之间的空隙走。",
+			"截住迎面飞来的灯弹，趁第二轮过后贴近。"
 		],
 		"palette": [
 			"72694f",
@@ -253,7 +255,7 @@ const DEFINITIONS := {
 				"recovery": 1.05,
 				"damage_scale": 1.0,
 				"radius": 90,
-				"delay": 0.7,
+				"lead_time": 0.22,
 				"duration": 2.0,
 				"limit": 1,
 				"major": true,
@@ -268,10 +270,10 @@ const DEFINITIONS := {
 			"hazard_limit": 1
 		},
 		"elite_rule_id": "",
-		"description": "背负大瓮，抛出的陶罐在预告落点形成短时危险区。",
+		"description": "背瓮行脚把陶罐掷向你前方的落点，罐碎后留下短暂毒雾。",
 		"counterplay": [
-			"在落罐前离开标记位置。",
-			"利用投罐后的空档接近来源。"
+			"看见落点就转向，别顺着原路往前跑。",
+			"绕开毒雾，趁它收手时近身。"
 		],
 		"palette": [
 			"72694f",
@@ -296,7 +298,7 @@ const DEFINITIONS := {
 				"id": "command",
 				"action": "command",
 				"shape": "disc",
-				"range": 290,
+				"range": 300,
 				"windup": 0.85,
 				"recovery": 1.05,
 				"damage_scale": 1.0,
@@ -321,13 +323,14 @@ const DEFINITIONS := {
 		"params": {
 			"role": "support",
 			"command_limit": 3,
-			"command_duration": 3.0
+			"command_duration": 3.0,
+			"prefer_heavy": false
 		},
 		"elite_rule_id": "",
-		"description": "挥动长幡指挥附近已有部众，不额外召唤敌人。",
+		"description": "鸣幡吏挥幡催动至多三名部众。身边无人听令时，它会近身挥击。",
 		"counterplay": [
-			"先处理鸣幡吏，停止后续指挥。",
-			"先清除部众，减少号令收益。"
+			"趁它还在挥幡，把部众推出圈外。",
+			"先清部众，再躲开鸣幡吏的近身挥击。"
 		],
 		"palette": [
 			"72694f",
@@ -376,16 +379,16 @@ const DEFINITIONS := {
 		"params": {
 			"role": "support",
 			"heal_limit": 2,
-			"heal_fraction": 0.15,
+			"heal_fraction": 0.04,
 			"heal_received_cap": 0.15,
 			"heal_radius": 230.0,
 			"anchored": true
 		},
 		"elite_rule_id": "",
-		"description": "停在原地举碗，有限治疗附近随从，每名受益者的整场恢复总量有上限。",
+		"description": "祠巫原地举碗，为圈内至多两名伤兵疗伤。",
 		"counterplay": [
-			"击败祭巫，停止后续治疗。",
-			"把随从引出治疗范围再逐个处理。"
+			"把伤兵引出圈，祠巫便治不到它。",
+			"趁祠巫举碗，把它击退到墙上打断治疗。"
 		],
 		"palette": [
 			"72694f",
@@ -412,7 +415,7 @@ const DEFINITIONS := {
 				"shape": "sector",
 				"range": 143.0,
 				"windup": 1.2,
-				"recovery": 1.05,
+				"recovery": 0.48,
 				"damage_scale": 1.0,
 				"radius": 143.0,
 				"spread": 1.8,
@@ -431,7 +434,7 @@ const DEFINITIONS := {
 					"aim_each_burst": false,
 					"bullet_style": "orb",
 					"gap_width": 1.5,
-					"gap_angle_offset": 0.65
+					"gap_angle_offset": -1.26
 				}
 			},
 			{
@@ -440,7 +443,7 @@ const DEFINITIONS := {
 				"shape": "sector",
 				"range": 169.0,
 				"windup": 1.0,
-				"recovery": 1.2,
+				"recovery": 1.55,
 				"damage_scale": 1.0,
 				"radius": 169.0,
 				"spread": 1.6,
@@ -459,7 +462,7 @@ const DEFINITIONS := {
 					"aim_each_burst": false,
 					"bullet_style": "orb",
 					"gap_width": 1.5,
-					"gap_angle_offset": 0.65
+					"gap_angle_offset": 1.26
 				}
 			}
 		],
@@ -467,10 +470,10 @@ const DEFINITIONS := {
 			"role": "heavy"
 		},
 		"elite_rule_id": "",
-		"description": "身披钟形铜甲，接连挥出两次重槌，随后回气。",
+		"description": "尸卫接连落下两槌，槌风中飞出的环弹会换边留出缺口。",
 		"counterplay": [
-			"避过两次预告后抓回气进攻。",
-			"先清周围轻敌，腾出侧移空间。"
+			"第一槌后别急着回身，留意第二道弧线。",
+			"避过第二槌，趁它长时间回气时反击。"
 		],
 		"palette": [
 			"72694f",
@@ -511,10 +514,10 @@ const DEFINITIONS := {
 			"role": "heavy"
 		},
 		"elite_rule_id": "",
-		"description": "拖着斜轮挥动长钩，沿预告路线留下短暂减速带。",
+		"description": "牵阵者沿直线挥钩，钩过之处会让人减速。",
 		"counterplay": [
-			"离开预告线路，等待钩镰扫过。",
-			"在锁向前穿过线路，从侧面接近。"
+			"从侧面避开钩镰，等减速带消失再折返。",
+			"借障碍截住长钩，从侧面靠近。"
 		],
 		"palette": [
 			"72694f",
@@ -567,13 +570,13 @@ const DEFINITIONS := {
 			"spawn_waves": 2,
 			"spawn_count": 2,
 			"spawn_limit": 4,
-			"egg_delay": 1.5
+			"spawn_radius": 70.0
 		},
 		"elite_rule_id": "",
-		"description": "多足驮体背负木棺，停步后分批放出有限援军。",
+		"description": "驮役最多开棺两次，每次落下一至两枚棺卵。棺卵两秒后孵出援军。",
 		"counterplay": [
-			"在孵化前破坏待孵棺卵。",
-			"优先处理驮役，阻止后续出生。"
+			"赶在卵边的圆环走完前打碎棺卵。",
+			"先击败驮役，剩下的棺卵就不会孵化。"
 		],
 		"palette": [
 			"72694f",
@@ -619,7 +622,7 @@ const DEFINITIONS := {
 					"aim_each_burst": false,
 					"bullet_style": "orb",
 					"gap_width": 1.5,
-					"gap_angle_offset": 0.65
+					"gap_angle_offset": 1.24
 				}
 			},
 			{
@@ -647,7 +650,7 @@ const DEFINITIONS := {
 					"aim_each_burst": false,
 					"bullet_style": "orb",
 					"gap_width": 1.5,
-					"gap_angle_offset": 0.65
+					"gap_angle_offset": -1.24
 				}
 			},
 			{
@@ -659,7 +662,7 @@ const DEFINITIONS := {
 				"recovery": 1.2,
 				"damage_scale": 1.0,
 				"radius": 234.0,
-				"gap_angle": 0.0,
+				"gap_angle": 0.85,
 				"gap_width": 1.4,
 				"major": true,
 				"warning_policy": "area",
@@ -676,7 +679,7 @@ const DEFINITIONS := {
 					"aim_each_burst": false,
 					"bullet_style": "orb",
 					"gap_width": 1.5,
-					"gap_angle_offset": 0.65
+					"gap_angle_offset": 0.85
 				}
 			}
 		],
@@ -685,10 +688,10 @@ const DEFINITIONS := {
 			"gap_width": 1.4
 		},
 		"elite_rule_id": "",
-		"description": "四足石兽背负残碑，以缓慢的地面弧和缺口环压制周围。",
+		"description": "石龟接连扫出两道弧，随后踏出一道缺口环。",
 		"counterplay": [
-			"沿预告缺口移动到安全处。",
-			"退出范围，等它回气后接近。"
+			"看清弧线，避开扫击后再转向。",
+			"从缺口穿过震环，随后飞出的环弹也会让出这条路。"
 		],
 		"palette": [
 			"72694f",
@@ -713,11 +716,11 @@ const DEFINITIONS := {
 				"id": "swipe",
 				"action": "swipe",
 				"shape": "sector",
-				"range": 48,
-				"windup": 0.45,
-				"recovery": 0.75,
+				"range": 85,
+				"windup": 0.68,
+				"recovery": 1.15,
 				"damage_scale": 1.0,
-				"radius": 48,
+				"radius": 85,
 				"spread": 1.8,
 				"warning_policy": "area"
 			}
@@ -726,10 +729,10 @@ const DEFINITIONS := {
 			"role": "heavy"
 		},
 		"elite_rule_id": "",
-		"description": "更强壮的草甲鬼卒，保留基础近身攻击。",
+		"description": "先遣重卒径直逼近，挥击比草甲鬼卒更远，收手也更慢。",
 		"counterplay": [
-			"先清附近轻敌，留下走位空间。",
-			"诱出挥击，趁收手时进攻。"
+			"等它扬臂，横移出扇面。",
+			"趁它收手时还击，别让旁边的小卒围上来。"
 		],
 		"palette": [
 			"72694f",
@@ -754,7 +757,7 @@ const DEFINITIONS := {
 				"id": "command",
 				"action": "command",
 				"shape": "disc",
-				"range": 290,
+				"range": 300,
 				"windup": 0.85,
 				"recovery": 1.125,
 				"damage_scale": 1.0,
@@ -779,13 +782,14 @@ const DEFINITIONS := {
 		"params": {
 			"role": "heavy",
 			"command_limit": 3,
-			"command_duration": 3.0
+			"command_duration": 3.0,
+			"prefer_heavy": true
 		},
 		"elite_rule_id": "L01",
-		"description": "指挥最多三名已经在场的普通敌人；部众散尽后回到自身攻击。",
+		"description": "督军优先催动重型部众，一次最多号令三名。",
 		"counterplay": [
-			"优先击败督军，停止后续指挥。",
-			"先清随从，使其无法继续受令。"
+			"趁号令未落，把重型部众推出圈外。",
+			"先打破督军的架势，打断这道号令。"
 		],
 		"palette": [
 			"72694f",
@@ -819,12 +823,12 @@ const DEFINITIONS := {
 				"speed": 190,
 				"life": 4.4,
 				"major": true,
-				"warning_policy": "none",
+				"warning_policy": "aim",
 				"bullet_style": "orb",
 				"hit_radius": 4.0,
 				"burst_count": 2,
 				"burst_interval": 0.4,
-				"angle_step": 0.1,
+				"angle_step": 0.0,
 				"aim_each_burst": false
 			}
 		],
@@ -834,10 +838,10 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "L02",
-		"description": "展开可攻击的灯锚形成有限灯阵，灯母本体仍可受伤。",
+		"description": "灯母借两盏灯锚织出九道灯火，连射两轮。",
 		"counterplay": [
-			"破坏灯锚，扩大安全空间。",
-			"穿过灯阵缺口直接攻击灯母。"
+			"每打掉一盏灯锚，两侧各少两道灯火。",
+			"穿过弹缝打破灯母的架势，阻止下一轮齐射。"
 		],
 		"palette": [
 			"72694f",
@@ -884,10 +888,10 @@ const DEFINITIONS := {
 			"link_cooldown": 8.0
 		},
 		"elite_rule_id": "L03",
-		"description": "与一名护卫形成可见连线，短时间减少所受伤害。",
+		"description": "盾魁与护卫连契时少受四分之一伤害。",
 		"counterplay": [
-			"拉开精英与护卫的距离，断开连线。",
-			"先击败护卫，解除这次保护。"
+			"击退护卫，把它和盾魁分开。",
+			"打空盾魁的架势，连契和盾防都会解除。"
 		],
 		"palette": [
 			"72694f",
@@ -940,13 +944,13 @@ const DEFINITIONS := {
 			"spawn_waves": 2,
 			"spawn_count": 2,
 			"spawn_limit": 4,
-			"egg_delay": 1.5
+			"spawn_radius": 112.0
 		},
 		"elite_rule_id": "L04",
-		"description": "背棺分批放出待孵物，出生数量有限。",
+		"description": "孵棺驮役把棺卵分到更远的两侧，第二批换个方向落下。",
 		"counterplay": [
-			"孵化前破坏待孵物。",
-			"优先处理驮役，取消后续孵化。"
+			"先打碎退路上的棺卵。",
+			"趁它开棺时破势，阻止这一批棺卵落地。"
 		],
 		"palette": [
 			"72694f",
@@ -1003,10 +1007,10 @@ const DEFINITIONS := {
 			"echo_delay": 1.0
 		},
 		"elite_rule_id": "L05",
-		"description": "一次攻击后，虚影在旧位置另作预告并重复一次。",
+		"description": "镜影挥钩后，原来的钩路会再亮一次，虚影随即补上一击。",
 		"counterplay": [
-			"避开两次独立预告的危险范围。",
-			"趁虚影出招，从侧面攻击本体。"
+			"绕过原来的钩路，等虚影出招再折返。",
+			"趁虚影蓄势，从侧面打破本体的架势。"
 		],
 		"palette": [
 			"72694f",
@@ -1033,7 +1037,7 @@ const DEFINITIONS := {
 				"shape": "sector",
 				"range": 143.0,
 				"windup": 1.2,
-				"recovery": 1.05,
+				"recovery": 0.48,
 				"damage_scale": 1.0,
 				"radius": 143.0,
 				"spread": 1.8,
@@ -1052,7 +1056,7 @@ const DEFINITIONS := {
 					"aim_each_burst": false,
 					"bullet_style": "orb",
 					"gap_width": 1.5,
-					"gap_angle_offset": 0.65
+					"gap_angle_offset": -1.26
 				}
 			},
 			{
@@ -1061,7 +1065,7 @@ const DEFINITIONS := {
 				"shape": "sector",
 				"range": 169.0,
 				"windup": 1.0,
-				"recovery": 1.2,
+				"recovery": 1.55,
 				"damage_scale": 1.0,
 				"radius": 169.0,
 				"spread": 1.6,
@@ -1080,7 +1084,7 @@ const DEFINITIONS := {
 					"aim_each_burst": false,
 					"bullet_style": "orb",
 					"gap_width": 1.5,
-					"gap_angle_offset": 0.65
+					"gap_angle_offset": 1.26
 				}
 			}
 		],
@@ -1090,10 +1094,10 @@ const DEFINITIONS := {
 			"marker_delay": 1.2
 		},
 		"elite_rule_id": "L06",
-		"description": "指定攻击后，在锁定地点留下延迟雷标。",
+		"description": "行刑鬼落槌后，会在你当时站的位置留下一道雷标。",
 		"counterplay": [
-			"看清雷标并提前离开落点。",
-			"把雷标引向暂不经过的位置，再接近本体。"
+			"落槌时把雷标引向空处，随即移开。",
+			"等第二槌落下，避开雷标再回身反击。"
 		],
 		"palette": [
 			"72694f",
@@ -1114,34 +1118,15 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 128,
 		"attacks": [
-			{
-				"id": "swipe",
-				"action": "swipe",
-				"shape": "sector",
-				"range": 270,
-				"windup": 1.35,
-				"recovery": 1.008,
-				"damage_scale": 1.0,
-				"radius": 270,
-				"spread": 2.35,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 18,
-					"speed": 155,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 1,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.2,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"stele_sweep", "title":"踏步横扫", "action":"swipe", "shape":"sector",
+				"range":270,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":270, "spread":2.35, "approach_speed":155, "advance":64,
+				"advance_time":0.27},
+			{"id":"stele_drop", "title":"倒碑", "action":"slam", "shape":"line",
+				"range":495,
+				"windup":1.26, "recovery":1.85, "damage_scale":1.12,
+				"major":true, "vfx":"overhead", "length":495, "half_width":58}
 		],
 		"params": {
 			"role": "boss",
@@ -1150,10 +1135,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "空面嵌入碑甲，以短追击和宽横扫阻路。",
+		"description": "鬼校踏前一步，挥动碑甲横扫，随后放倒石碑。",
 		"counterplay": [
-			"诱使横扫落空，趁收势反击。",
-			"先清周围轻敌，再选择侧面接近。"
+			"等扇形定住再绕到他身后。", "往侧面让开倒下的石碑，趁他收势还击。"
 		],
 		"palette": [
 			"72694f",
@@ -1174,34 +1158,16 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 148,
 		"attacks": [
-			{
-				"id": "swipe",
-				"action": "swipe",
-				"shape": "sector",
-				"range": 270,
-				"windup": 1.35,
-				"recovery": 1.008,
-				"damage_scale": 1.0,
-				"radius": 270,
-				"spread": 2.35,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 18,
-					"speed": 155,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 1,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.2,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"eave_rows", "title":"两檐夹街", "action":"slam", "shape":"union",
+				"range":640,
+				"windup":1.32, "recovery":1.68, "damage_scale":1.04,
+				"major":true, "vfx":"formation", "length":665, "half_width":42},
+			{"id":"patrol_sweep", "title":"巡街横扫", "action":"swipe", "shape":"sector",
+				"range":275,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":275, "spread":2.34, "approach_speed":155,
+				"secondary_pattern":{"kind":"ring", "count":18, "speed":175, "life":4.0, "hit_radius":4.5, "gap_width":1.37,
+					"gap_angle_offset":2.6, "damage_scale":0.63}}
 		],
 		"params": {
 			"role": "boss",
@@ -1210,10 +1176,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "巨大铜神面与屋檐化作躯体，追击并挥出横扫。",
+		"description": "巡将抖落两排檐瓦，追上来再挥刀横扫。",
 		"counterplay": [
-			"避开横扫后利用回气攻击。",
-			"先清理远射敌人，减少接近压力。"
+			"两排檐瓦之间留着一条窄路，沿路贴近巡将。", "横扫时绕到他背后，等他收势再打。"
 		],
 		"palette": [
 			"72694f",
@@ -1234,61 +1199,20 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 172,
 		"attacks": [
-			{
-				"id": "charge",
-				"action": "charge",
-				"shape": "line",
-				"range": 780,
-				"windup": 1.2,
-				"recovery": 1.176,
-				"damage_scale": 1.0,
-				"length": 780,
-				"half_width": 58,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "fan",
-					"count": 17,
-					"speed": 200,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.15,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"spread": 3.6
-				}
-			},
-			{
-				"id": "swipe",
-				"action": "swipe",
-				"shape": "sector",
-				"range": 365,
-				"windup": 1.392,
-				"recovery": 1.008,
-				"damage_scale": 1.0,
-				"radius": 365,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 28,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 1,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"flag_charge", "title":"裂旗冲阵", "action":"charge", "shape":"line",
+				"range":780,
+				"windup":1.2, "recovery":1.58, "damage_scale":1.0,
+				"major":true, "vfx":"charge", "length":780, "half_width":52, "check_exit":true,
+				"followups":[
+					{"action":"slam", "shape":"union", "vfx":"formation",
+						"windup":1.16, "length":710, "half_width":30, "damage_scale":0.88}
+				]},
+			{"id":"flag_sweep", "title":"卷旗扫阵", "action":"swipe", "shape":"sector",
+				"range":335,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":335, "spread":2.45, "approach_speed":155,
+				"secondary_pattern":{"kind":"ring", "count":26, "speed":175, "life":4.0, "hit_radius":4.5, "gap_width":1.37,
+					"gap_angle_offset":2.64, "damage_scale":0.63}}
 		],
 		"params": {
 			"role": "boss",
@@ -1297,10 +1221,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "三张裂面与残旗连成一个鬼躯，横扫后再作冲击。",
+		"description": "鬼魁冲过身旁，回身放出三道旗影，近处再卷旗横扫。",
 		"counterplay": [
-			"避开分别预告的横扫与冲刺。",
-			"清开一侧的来敌，再集中攻击鬼魁。"
+			"横移避开冲锋，等三道旗影落定，从空隙里接近。", "横扫时绕到鬼魁背后，趁他收旗抢攻。"
 		],
 		"palette": [
 			"72694f",
@@ -1321,61 +1244,19 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 164,
 		"attacks": [
-			{
-				"id": "charge",
-				"action": "charge",
-				"shape": "line",
-				"range": 780,
-				"windup": 1.2,
-				"recovery": 1.176,
-				"damage_scale": 1.0,
-				"length": 780,
-				"half_width": 58,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "fan",
-					"count": 17,
-					"speed": 200,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.15,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"spread": 3.6
-				}
-			},
-			{
-				"id": "swipe",
-				"action": "swipe",
-				"shape": "sector",
-				"range": 365,
-				"windup": 1.392,
-				"recovery": 1.008,
-				"damage_scale": 1.0,
-				"radius": 365,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 28,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 1,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"ox_charge", "title":"负轭冲阵", "action":"charge", "shape":"line",
+				"range":780,
+				"windup":1.2, "recovery":1.58, "damage_scale":1.0,
+				"major":true, "vfx":"charge", "length":780, "half_width":58, "check_exit":true,
+				"followups":[
+					{"action":"slam", "shape":"disc", "vfx":"ground_slam", "radius":146,
+						"windup":1.12, "damage_scale":1.15}
+				]},
+			{"id":"ox_horn", "title":"挑角", "action":"swipe", "shape":"sector",
+				"range":305,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":305, "spread":1.94, "approach_speed":155,
+				"aim_offset":-0.32}
 		],
 		"params": {
 			"role": "boss",
@@ -1384,10 +1265,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "粮车残轭、牛兽与鬼尉化为一体，低头后直线冲阵。",
+		"description": "牛督低头直冲，停步时抬起前蹄，朝脚下重重踏落。",
 		"counterplay": [
-			"横向避开锁定的冲锋路线。",
-			"在冲锋终点附近等待回气再反击。"
+			"侧身让过牛角，看清它停在哪里。", "等蹄子落地再靠近，挑角时绕到另一侧。"
 		],
 		"palette": [
 			"72694f",
@@ -1408,61 +1288,17 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 166,
 		"attacks": [
-			{
-				"id": "fan",
-				"action": "fan",
-				"shape": "fan",
-				"range": 1100,
-				"windup": 1.05,
-				"recovery": 0.896,
-				"damage_scale": 1.0,
-				"count": 15,
-				"spread": 2.6,
-				"speed": 240,
-				"life": 4.6,
-				"major": true,
-				"warning_policy": "none",
-				"bullet_style": "orb",
-				"radius": 1100,
-				"hit_radius": 4.0,
-				"burst_count": 3,
-				"burst_interval": 0.3,
-				"angle_step": 0.1,
-				"aim_each_burst": false
-			},
-			{
-				"id": "pot",
-				"action": "pot",
-				"shape": "marker",
-				"range": 1100,
-				"windup": 1.25,
-				"recovery": 1.232,
-				"damage_scale": 1.0,
-				"radius": 135,
-				"delay": 0.8,
-				"duration": 2.0,
-				"limit": 2,
-				"major": true,
-				"warning_policy": "area",
-				"marker_count": 3,
-				"marker_spacing": 229.5,
-				"marker_delay": 0.23,
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 28,
-					"speed": 165,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 1,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.15,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"split_flame", "title":"分灯引火", "action":"fan", "shape":"fan",
+				"range":1100,
+				"windup":1.02, "recovery":1.45, "damage_scale":0.78,
+				"major":true, "vfx":"salvo", "warning_policy":"aim", "count":17, "spread":2.65, "speed":230,
+				"life":4.6, "hit_radius":4.0, "bullet_style":"orb", "burst_count":3, "burst_interval":0.3,
+				"gap_width":0.53, "angle_step":0.12},
+			{"id":"lantern_pots", "title":"三盏冥灯", "action":"pot", "shape":"marker",
+				"range":1100,
+				"windup":1.25, "recovery":1.9, "damage_scale":0.78,
+				"major":true, "vfx":"ground_slam", "radius":97, "duration":2.0, "marker_count":3,
+				"marker_spacing":277, "marker_delay":0.34}
 		],
 		"params": {
 			"role": "boss",
@@ -1471,10 +1307,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "面具悬于旧灯，长节肢展开扇射并留下延迟灯位。",
+		"description": "道人把扇形鬼火分向两边，随后横排点起三盏冥灯。",
 		"counterplay": [
-			"穿过扇弹的间隙。",
-			"避开灯位，趁术士停手接近。"
+			"鬼火散开时，沿扇面中央的空隙靠近。", "三盏灯依次点燃。穿过灯间空地，趁道人停手时反击。"
 		],
 		"palette": [
 			"72694f",
@@ -1495,62 +1330,14 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 184,
 		"attacks": [
-			{
-				"id": "slam",
-				"action": "slam",
-				"shape": "sector",
-				"range": 330,
-				"windup": 1.35,
-				"recovery": 0.896,
-				"damage_scale": 1.0,
-				"radius": 330,
-				"spread": 2.35,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 28,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 1,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			},
-			{
-				"id": "slam",
-				"action": "slam",
-				"shape": "sector",
-				"range": 365,
-				"windup": 1.392,
-				"recovery": 1.344,
-				"damage_scale": 1.0,
-				"radius": 365,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 28,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 1,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"shrine_quake", "title":"石兽两踏", "action":"slam", "shape":"sector",
+				"range":358,
+				"windup":1.28, "recovery":1.86, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":358, "spread":2.25, "approach_speed":170, "check_exit":true,
+				"followups":[
+					{"shape":"ring", "radius":422, "inner_radius":122,
+						"windup":1.2, "damage_scale":1.04, "vfx":"shock"}
+				]}
 		],
 		"params": {
 			"role": "boss",
@@ -1559,10 +1346,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "祠脊与巨大石兽相连，以两拍重击守住荒祠。",
+		"description": "石兽先向前踏下一足，第二足落地时，震波在身外围成一圈。",
 		"counterplay": [
-			"避过连续重击，抓回气进攻。",
-			"先清附近敌人，再从侧面接近。"
+			"第一踏往侧面躲，第二踏贴近石兽或退出外圈。", "留在内圈，趁它收足时抢攻。"
 		],
 		"palette": [
 			"72694f",
@@ -1583,61 +1369,18 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 184,
 		"attacks": [
-			{
-				"id": "command",
-				"action": "command",
-				"shape": "disc",
-				"range": 900,
-				"windup": 1.0,
-				"recovery": 0.896,
-				"damage_scale": 1.0,
-				"count": 3,
-				"duration": 3.0,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "fan",
-					"count": 25,
-					"speed": 190,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 3,
-					"burst_interval": 0.34,
-					"angle_step": 0.16,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"spread": 4.6
-				}
-			},
-			{
-				"id": "swipe",
-				"action": "swipe",
-				"shape": "sector",
-				"range": 425,
-				"windup": 1.621,
-				"recovery": 1.288,
-				"damage_scale": 1.0,
-				"radius": 425,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"seal_stamp", "title":"十字落印", "action":"slam", "shape":"union",
+				"range":880,
+				"windup":1.32, "recovery":1.77, "damage_scale":1.04,
+				"major":true, "vfx":"formation", "length":294, "half_width":47},
+			{"id":"seal_command", "title":"悬印点兵", "action":"command", "shape":"disc",
+				"range":900,
+				"windup":1.0, "recovery":1.15, "damage_scale":0,
+				"major":true, "vfx":"shock", "radius":300, "approach_speed":185},
+			{"id":"scroll_sweep", "title":"卷宗横扫", "action":"swipe", "shape":"sector",
+				"range":350,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":350, "spread":2.5, "approach_speed":155}
 		],
 		"params": {
 			"role": "boss",
@@ -1646,10 +1389,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "巨印为躯，卷宗化臂，通过可见号令指挥有限部众。",
+		"description": "司令在你脚下盖下十字大印，举印时还能催动身边的兵卒。",
 		"counterplay": [
-			"先处理随从，减轻号令压力。",
-			"清开道路，优先攻击司令本体。"
+			"十字落定就往斜角走，避开两笔印痕。", "先清身边的兵卒，趁司令收印时上前。"
 		],
 		"palette": [
 			"72694f",
@@ -1670,61 +1412,20 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 176,
 		"attacks": [
-			{
-				"id": "charge",
-				"action": "charge",
-				"shape": "line",
-				"range": 1060,
-				"windup": 1.2,
-				"recovery": 1.176,
-				"damage_scale": 1.0,
-				"length": 1060,
-				"half_width": 76,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "fan",
-					"count": 23,
-					"speed": 200,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.15,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"spread": 3.6
-				}
-			},
-			{
-				"id": "swipe",
-				"action": "swipe",
-				"shape": "sector",
-				"range": 425,
-				"windup": 1.621,
-				"recovery": 1.008,
-				"damage_scale": 1.0,
-				"radius": 425,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"sluice_rush", "title":"破闸", "action":"charge", "shape":"line",
+				"range":978,
+				"windup":1.2, "recovery":1.58, "damage_scale":1.0,
+				"major":true, "vfx":"charge", "length":978, "half_width":69, "check_exit":true,
+				"followups":[
+					{"action":"slam", "shape":"union", "vfx":"formation",
+						"windup":1.2, "half_width":44, "length":564}
+				]},
+			{"id":"tail_sweep", "title":"摆尾横扫", "action":"swipe", "shape":"sector",
+				"range":365,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":365, "spread":2.56, "approach_speed":155,
+				"secondary_pattern":{"kind":"ring", "count":28, "speed":175, "life":4.0, "hit_radius":4.5, "gap_width":1.37,
+					"gap_angle_offset":-2.46, "damage_scale":0.63}}
 		],
 		"params": {
 			"role": "boss",
@@ -1733,10 +1434,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "闸齿与鳄首组成狭长鬼躯，锁向后沿直线冲击。",
+		"description": "闸齿鳄首冲出水门，回头咬合两排闸齿，随后摆尾横扫。",
 		"counterplay": [
-			"横移离开预告路线。",
-			"清开侧路，在冲锋落点抓住回气。"
+			"往侧面躲开冲锋，再看两排闸齿在哪儿合拢。", "避开交点，从侧面追上去，趁它收口时攻击。"
 		],
 		"palette": [
 			"72694f",
@@ -1757,62 +1457,19 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 184,
 		"attacks": [
-			{
-				"id": "slam",
-				"action": "slam",
-				"shape": "sector",
-				"range": 390,
-				"windup": 1.487,
-				"recovery": 0.896,
-				"damage_scale": 1.0,
-				"radius": 390,
-				"spread": 2.35,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			},
-			{
-				"id": "slam",
-				"action": "slam",
-				"shape": "sector",
-				"range": 425,
-				"windup": 1.621,
-				"recovery": 1.344,
-				"damage_scale": 1.0,
-				"radius": 425,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"forge_hammer", "title":"炉锤落地", "action":"slam", "shape":"disc",
+				"range":238,
+				"windup":1.28, "recovery":1.8, "damage_scale":1.05,
+				"major":true, "vfx":"ground_slam", "radius":187, "approach_speed":174, "check_exit":true,
+				"followups":[
+					{"shape":"union", "vfx":"formation",
+						"windup":1.12, "radius":85, "damage_scale":0.88}
+				]},
+			{"id":"forge_breath", "title":"炉火四溅", "action":"fan", "shape":"fan",
+				"range":970,
+				"windup":1.05, "recovery":1.28, "damage_scale":0.72,
+				"major":true, "vfx":"salvo", "count":15, "spread":2.62, "speed":243, "burst_count":3,
+				"burst_interval":0.28, "angle_step":-0.19, "bullet_color":"ffa363"}
 		],
 		"params": {
 			"role": "boss",
@@ -1821,10 +1478,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "旧炉为腹、铁桩为足，以两次重击守住库门。",
+		"description": "铁鬼举锤砸地，炉火从落锤处向四周溅开。",
 		"counterplay": [
-			"避过两拍攻击后从侧面反击。",
-			"先清开附近轻敌，留出移动空间。"
+			"先退出锤下的圆圈。第二拍火星落地前，折回铁鬼脚边。", "留意扇形炉火扫过的方向，从空隙里接近。"
 		],
 		"palette": [
 			"72694f",
@@ -1845,62 +1501,14 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 170,
 		"attacks": [
-			{
-				"id": "slam",
-				"action": "slam",
-				"shape": "sector",
-				"range": 390,
-				"windup": 1.487,
-				"recovery": 0.896,
-				"damage_scale": 1.0,
-				"radius": 390,
-				"spread": 2.35,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			},
-			{
-				"id": "slam",
-				"action": "slam",
-				"shape": "sector",
-				"range": 425,
-				"windup": 1.621,
-				"recovery": 1.344,
-				"damage_scale": 1.0,
-				"radius": 425,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"lock_left", "title":"左锁合围", "action":"slam", "shape":"union",
+				"range":780,
+				"windup":1.25, "recovery":1.47, "damage_scale":1.04,
+				"major":true, "vfx":"formation", "length":640, "half_width":41},
+			{"id":"left_cut", "title":"左锁横斩", "action":"swipe", "shape":"sector",
+				"range":330,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":330, "spread":2.1, "approach_speed":155, "aim_offset":-0.46}
 		],
 		"params": {
 			"role": "boss",
@@ -1910,10 +1518,9 @@ const DEFINITIONS := {
 			"partner_id": "B10_R"
 		},
 		"elite_rule_id": "",
-		"description": "左右锁卫交替攻击，两体共享同一条生命。",
+		"description": "左锁在你脚下并排落锁，右锁随后横封去路。两卫轮流出手，共用一条生命。",
 		"counterplay": [
-			"留意两体分别预告的动作并逐次避开。",
-			"抓交替空档攻击任一锁卫；一次范围攻击不会双倍结算。"
+			"避开左锁的两道竖线，右锁出手时改往上下躲。", "趁换手时攻击任一锁卫。一次范围攻击只算一次伤害。"
 		],
 		"palette": [
 			"72694f",
@@ -1934,61 +1541,16 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 178,
 		"attacks": [
-			{
-				"id": "fan",
-				"action": "fan",
-				"shape": "fan",
-				"range": 1100,
-				"windup": 1.05,
-				"recovery": 0.896,
-				"damage_scale": 1.0,
-				"count": 21,
-				"spread": 3.4,
-				"speed": 240,
-				"life": 4.6,
-				"major": true,
-				"warning_policy": "none",
-				"bullet_style": "orb",
-				"radius": 1100,
-				"hit_radius": 4.0,
-				"burst_count": 4,
-				"burst_interval": 0.3,
-				"angle_step": 0.1,
-				"aim_each_burst": false
-			},
-			{
-				"id": "pot",
-				"action": "pot",
-				"shape": "marker",
-				"range": 1100,
-				"windup": 1.25,
-				"recovery": 1.232,
-				"damage_scale": 1.0,
-				"radius": 175,
-				"delay": 0.8,
-				"duration": 2.0,
-				"limit": 2,
-				"major": true,
-				"warning_policy": "area",
-				"marker_count": 3,
-				"marker_spacing": 297.5,
-				"marker_delay": 0.23,
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 28,
-					"speed": 165,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 1,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.15,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"umbrella_fan", "title":"开伞流萤", "action":"fan", "shape":"fan",
+				"range":1100,
+				"windup":1.02, "recovery":1.45, "damage_scale":0.78,
+				"major":true, "vfx":"salvo", "warning_policy":"aim", "count":23, "spread":3.55, "speed":230,
+				"life":4.6, "hit_radius":4.0, "bullet_style":"orb", "burst_count":4, "burst_interval":0.3,
+				"gap_width":0.61, "angle_step":0.16, "gap_angle_offset":0.59},
+			{"id":"umbrella_eyes", "title":"伞眼点灯", "action":"pot", "shape":"marker",
+				"range":1100,
+				"windup":1.27, "recovery":2.22, "damage_scale":0.77,
+				"major":true, "vfx":"ground_slam", "radius":93, "duration":2.1}
 		],
 		"params": {
 			"role": "boss",
@@ -1997,10 +1559,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "伞下多只灯眼聚为一体，展开扇射并留下有限灯位。",
+		"description": "伞眼灯灵转伞洒出流萤，灯火从脚下向两翼依次亮起。",
 		"counterplay": [
-			"穿过扇形弹幕的空隙。",
-			"绕开延迟灯位，趁灯灵回气接近。"
+			"流萤转动时，扇面偏向一侧的缺口留在原处。", "脚下第一盏灯一亮就向灯灵靠近，避开两翼随后亮起的灯。"
 		],
 		"palette": [
 			"72694f",
@@ -2039,7 +1600,7 @@ const DEFINITIONS := {
 		"description": "阵主用两盏瘟灯系出鬼火连线，每盏替他减伤 22%。他会错排推来两列灯墙，并放出三团追踪妖火。",
 		"counterplay": [
 			"亲手击碎瘟灯，沿断线反噬阵主 9% 最大生命、削去 35% 最大架势，并熄灭附近妖火。",
-			"走两列灯墙的错位缺口，或瞬步穿过灯墙与连线。蕾娜可斩灭妖火，高顺可列盾拦截。"
+			"灯越少，下次两列灯墙的缺口越宽。可瞬步穿过灯墙与连线。蕾娜能斩灭妖火，高顺能列盾拦截。"
 		],
 		"palette": ["72694f", "c5ad79", "9a4838"]
 	},
@@ -2056,61 +1617,20 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 188,
 		"attacks": [
-			{
-				"id": "charge",
-				"action": "charge",
-				"shape": "line",
-				"range": 1060,
-				"windup": 1.2,
-				"recovery": 1.176,
-				"damage_scale": 1.0,
-				"length": 1060,
-				"half_width": 76,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "fan",
-					"count": 23,
-					"speed": 200,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.15,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"spread": 3.6
-				}
-			},
-			{
-				"id": "swipe",
-				"action": "swipe",
-				"shape": "sector",
-				"range": 425,
-				"windup": 1.621,
-				"recovery": 1.008,
-				"damage_scale": 1.0,
-				"radius": 425,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"merlon_rush", "title":"石鸱裂垛", "action":"charge", "shape":"line",
+				"range":1040,
+				"windup":1.2, "recovery":1.58, "damage_scale":1.0,
+				"major":true, "vfx":"charge", "length":1040, "half_width":70, "check_exit":true,
+				"followups":[
+					{"action":"slam", "shape":"union", "vfx":"formation",
+						"windup":1.26, "radius":81, "damage_scale":0.94}
+				]},
+			{"id":"merlon_wing", "title":"扫垛", "action":"swipe", "shape":"sector",
+				"range":376,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":376, "spread":2.56, "approach_speed":155,
+				"secondary_pattern":{"kind":"ring", "count":34, "speed":175, "life":4.0, "hit_radius":4.5, "gap_width":1.37,
+					"gap_angle_offset":2.45, "damage_scale":0.63}}
 		],
 		"params": {
 			"role": "boss",
@@ -2119,10 +1639,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "石鸱与城垛巨兽融合，压低前身后冲出。",
+		"description": "石鸱压低前身猛冲，沿冲过的路砸下几块城砖。",
 		"counterplay": [
-			"避开预告冲线，待其停步反击。",
-			"先清轻敌，留出能横移的路线。"
+			"横移躲开石鸱。等砖影落定，从两砖之间穿过。", "贴着冲锋路线的侧边追上去，趁它收翅时还击。"
 		],
 		"palette": [
 			"72694f",
@@ -2143,61 +1662,24 @@ const DEFINITIONS := {
 		"xp": 30,
 		"body_height": 188,
 		"attacks": [
-			{
-				"id": "command",
-				"action": "command",
-				"shape": "disc",
-				"range": 900,
-				"windup": 1.0,
-				"recovery": 0.896,
-				"damage_scale": 1.0,
-				"count": 3,
-				"duration": 3.0,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "fan",
-					"count": 31,
-					"speed": 190,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 3,
-					"burst_interval": 0.34,
-					"angle_step": 0.16,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"spread": 4.6
-				}
-			},
-			{
-				"id": "swipe",
-				"action": "swipe",
-				"shape": "sector",
-				"range": 425,
-				"windup": 1.621,
-				"recovery": 1.288,
-				"damage_scale": 1.0,
-				"radius": 425,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"ferry_wake", "title":"分水行舟", "action":"slam", "shape":"union",
+				"range":935,
+				"windup":1.23, "recovery":1.86, "damage_scale":1.04,
+				"major":true, "vfx":"formation", "length":960, "half_width":53, "check_exit":true,
+				"followups":[
+					{"action":"slam", "shape":"line", "vfx":"overhead", "half_width":53,
+						"windup":1.07, "damage_scale":0.98}
+				]},
+			{"id":"ferry_command", "title":"引舟号令", "action":"command", "shape":"disc",
+				"range":900,
+				"windup":1.0, "recovery":1.15, "damage_scale":0,
+				"major":true, "vfx":"shock", "radius":300, "approach_speed":185},
+			{"id":"oar_sweep", "title":"横桨", "action":"swipe", "shape":"sector",
+				"range":362,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":362, "spread":2.6, "approach_speed":155,
+				"secondary_pattern":{"kind":"ring", "count":34, "speed":175, "life":4.0, "hit_radius":4.5, "gap_width":1.37,
+					"gap_angle_offset":-2.65, "damage_scale":0.63}}
 		],
 		"params": {
 			"role": "boss",
@@ -2206,10 +1688,9 @@ const DEFINITIONS := {
 			"anchor_limit": 2
 		},
 		"elite_rule_id": "",
-		"description": "舟棺状长躯挥令杖，指挥有限部众协同进攻。",
+		"description": "鬼帅先分开两道水浪，又挥杖劈向两浪之间，身边的兵卒听令进攻。",
 		"counterplay": [
-			"先清随从，减轻号令压力。",
-			"绕开前排，集中处理鬼帅。"
+			"先走两浪中间，等中路亮起就转向侧面。", "清掉随从，趁鬼帅收杖时上前攻击。"
 		],
 		"palette": [
 			"72694f",
@@ -2234,10 +1715,9 @@ const DEFINITIONS := {
 			"role": "boss"
 		},
 		"elite_rule_id": "",
-		"description": "曹休以瞄准射击和扇形箭矢压制远处，随后直线突进。",
+		"description": "曹休连瞄三次，放出扇箭后再直线突进。",
 		"counterplay": [
-			"横移离开瞄准线，从扇箭间隙接近。",
-			"避开突进路线，趁曹休收势反击。"
+			"每条瞄准线亮起时横移，第三箭射出后靠近。", "顺着扇箭缺口往前走，避开突进后趁他收步还击。"
 		],
 		"palette": [
 			"72694f",
@@ -2262,10 +1742,9 @@ const DEFINITIONS := {
 			"role": "boss"
 		},
 		"elite_rule_id": "",
-		"description": "曹纯持枪直冲，穿插近身横斩，再次发起冲击。",
+		"description": "曹纯持枪直冲，近身横斩。再度冲出后，他会沿原路折返。",
 		"counterplay": [
-			"看清冲锋方向，横移离开路线。",
-			"避开横斩后，趁收势接近攻击。"
+			"横移避开枪锋，别急着踏回原路。", "等他折返回来，在起步处的侧面还击。"
 		],
 		"palette": [
 			"72694f",
@@ -2294,10 +1773,9 @@ const DEFINITIONS := {
 			]
 		},
 		"elite_rule_id": "",
-		"description": "张辽以突进和横斩主攻，高顺与陈宫轮流协同。",
+		"description": "张辽突进横斩，高顺和陈宫轮流助阵。",
 		"counterplay": [
-			"高顺列阵时离开路线；陈宫布阵时离开落点。",
-			"避过协同后，趁张辽回气反击。"
+			"高顺列阵时横移让路，陈宫布阵时避开三处落点。", "趁高顺或陈宫退去时，赶上去攻击张辽。"
 		],
 		"palette": [
 			"72694f",
@@ -2361,14 +1839,15 @@ const DEFINITIONS := {
 		],
 		"params": {
 			"role": "derivative",
+			"flank_bias": 0.59,
 			"counts_for_threshold": false,
 			"targetable": true
 		},
 		"elite_rule_id": "",
-		"description": "由敌人有限召出的活体，出生后可正常受击。",
+		"description": "援军从侧翼绕近，贴身挥击。召唤者倒下后，已出场的援军仍会作战。",
 		"counterplay": [
-			"先清援军，腾出行动空间。",
-			"先处理来源，阻止后续召唤。"
+			"先清侧面的援军，给自己留条退路。",
+			"趁援军靠拢，用横扫一起打退。"
 		],
 		"palette": [
 			"72694f",
@@ -2395,10 +1874,10 @@ const DEFINITIONS := {
 			"targetable": true
 		},
 		"elite_rule_id": "",
-		"description": "灯阵中可受击的固定锚点，破坏后缩小对应危险范围。",
+		"description": "灯锚替灯母撑开扇形灯阵，打碎后，灯母下次齐射的范围就会缩小。",
 		"counterplay": [
-			"破坏灯锚，扩大通路。",
-			"从缺口接近来源，不必先破锚。"
+			"两轮之间打碎灯锚，下一轮就会少几道灯火。",
+			"沿着空出的侧路贴近灯母。"
 		],
 		"palette": [
 			"72694f",
@@ -2421,14 +1900,15 @@ const DEFINITIONS := {
 		"attacks": [],
 		"params": {
 			"role": "derivative",
+			"hatch_time": 2.0,
 			"counts_for_threshold": false,
 			"targetable": true
 		},
 		"elite_rule_id": "",
-		"description": "带有孵化预告的可攻击对象，孵化后产生援军。",
+		"description": "圆环走完一圈，棺卵就会孵出一名援军。",
 		"counterplay": [
-			"孵化前破坏待孵物。",
-			"处理来源，取消尚未孵出的援军。"
+			"在两秒内打碎棺卵。",
+			"先击败驮役，未孵出的棺卵也会消失。"
 		],
 		"palette": [
 			"72694f",
@@ -2449,62 +1929,14 @@ const DEFINITIONS := {
 		"xp": 0,
 		"body_height": 170,
 		"attacks": [
-			{
-				"id": "slam",
-				"action": "slam",
-				"shape": "sector",
-				"range": 390,
-				"windup": 1.487,
-				"recovery": 0.896,
-				"damage_scale": 1.0,
-				"radius": 390,
-				"spread": 2.35,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			},
-			{
-				"id": "slam",
-				"action": "slam",
-				"shape": "sector",
-				"range": 425,
-				"windup": 1.621,
-				"recovery": 1.344,
-				"damage_scale": 1.0,
-				"radius": 425,
-				"spread": 2.5500000000000003,
-				"major": true,
-				"warning_policy": "area",
-				"secondary_pattern": {
-					"kind": "ring",
-					"count": 36,
-					"speed": 180,
-					"life": 5.0,
-					"hit_radius": 4.5,
-					"burst_count": 2,
-					"burst_interval": 0.34,
-					"angle_step": 0.1,
-					"angle_offset": 0.0,
-					"aim_each_burst": false,
-					"bullet_style": "orb",
-					"gap_width": 1.0,
-					"gap_angle_offset": 0.65
-				}
-			}
+			{"id":"lock_right", "title":"右锁横封", "action":"slam", "shape":"union",
+				"range":780,
+				"windup":1.26, "recovery":1.65, "damage_scale":1.04,
+				"major":true, "vfx":"formation", "length":640, "half_width":47},
+			{"id":"right_cut", "title":"右锁回斩", "action":"swipe", "shape":"sector",
+				"range":330,
+				"windup":1.22, "recovery":1.35, "damage_scale":1.0,
+				"major":true, "vfx":"cleave", "radius":330, "spread":2.1, "approach_speed":155, "aim_offset":0.46}
 		],
 		"params": {
 			"role": "derivative",
@@ -2512,10 +1944,9 @@ const DEFINITIONS := {
 			"targetable": true
 		},
 		"elite_rule_id": "",
-		"description": "右锁与左锁交替出手，共享同一条生命。",
+		"description": "右锁接过左锁的攻势，横封去路，又能从另一侧挥刀。",
 		"counterplay": [
-			"观察右锁的预告并避开。",
-			"抓两体交替空档，攻击任一锁卫。"
+			"看清横线，往上或往下让开。", "两卫共用一条生命，趁换手时就近攻击。"
 		],
 		"palette": [
 			"72694f",

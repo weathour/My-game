@@ -16,7 +16,7 @@ static func _load_copy() -> Dictionary:
 	return _copy
 
 static func number(value: float) -> String:
-	return str(int(value)) if is_equal_approx(value, roundf(value)) else ("%.2f" % value).rstrip("0").rstrip(".")
+	return str(roundi(value)) if is_equal_approx(value, roundf(value)) else ("%.2f" % value).rstrip("0").rstrip(".")
 
 static func text(key: String, values: Dictionary = {}) -> String:
 	var value: Variant = _load_copy().get("templates", {}).get(key, "")
@@ -42,6 +42,25 @@ static func _summary(view: Dictionary) -> String:
 	var key := str(view.get("id", ""))
 	if key == "JIA_basic" and view.get("kind", "") == "THRUST": key += ":THRUST"
 	return str(_load_copy().get("abilities", {}).get(key, {}).get("summary", view.get("title", "")))
+
+static func _setup_fact(facts: Array[String], rule: Dictionary, strike: String) -> void:
+	if not rule.has("poise_if"): return
+	_add(facts, "fact.poise_if." + str(rule.poise_if), {"strike":text("strike." + strike), "amount":number(rule.extra_poise)})
+
+static func _finisher_facts(facts: Array[String], rule: Dictionary, kind: String, definition: Dictionary) -> void:
+	_setup_fact(facts, rule, "finisher")
+	if kind == "THRUST":
+		_add(facts, "fact.finisher.keep_line" if rule.get("keep_line", false) else "fact.finisher.sweep")
+	for key in ["slow", "expose"]:
+		if rule.has(key):
+			_add(facts, "fact.finisher." + key, {"percent":number(100 * rule[key]), "seconds":number(rule.duration)})
+	for key in ["shield", "heal", "mana"]:
+		if rule.has(key):
+			_add(facts, "fact.finisher." + key, {"scope":text("scope." + str(rule.scope)), "amount":number(rule[key]), "cap_percent":number(100 * C.SHIELD_CAP)})
+	if rule.has("ammo"):
+		_add(facts, "fact.finisher.ammo", {"amount":rule.ammo, "capacity":definition.trait_params.capacity})
+	if rule.has("clear_radius"): _add(facts, "fact.finisher.clear_radius")
+	if rule.has("knockback"): _add(facts, "fact.finisher.knockback")
 
 static func describe(view: Dictionary, slot: String, character_id: String) -> Dictionary:
 	var category := _slot(slot)
@@ -77,7 +96,10 @@ static func describe(view: Dictionary, slot: String, character_id: String) -> Di
 	if p.has("clear_radius"): _add(facts,"fact.clear_radius",{"radius":number(p.clear_radius)})
 	if p.has("burst_scale"): _add(facts,"fact.fire_burst",{"radius":number(p.burst_radius),"percent":number(100*p.burst_scale)})
 	if p.has("temper"): _add(details,"detail.intro_temper",{"seconds":number(p.temper.duration)})
+	_setup_fact(facts, p, "ability")
+	if p.has("pull_distance"): _add(details, "fact.pull_distance")
 	if category == "basic":
+		_finisher_facts(facts, p.get("finisher", {}), kind, definition)
 		_add(details,"detail.basic_finisher",{"damage":number(100*(C.COMBO_FINISHER_DAMAGE-1)),"reach":number(100*(C.COMBO_FINISHER_REACH-1))})
 		if float(definition.get("basic_hit_mp", 0)) > 0:
 			_add(facts,"fact.basic_hit_mp",{"amount":number(definition.basic_hit_mp)})
@@ -135,7 +157,7 @@ static func describe(view: Dictionary, slot: String, character_id: String) -> Di
 			_add(facts,"fact.extend",{"seconds":number(float(p.get("seconds",2))),"cap_seconds":number(float(p.get("max_extension",4)))})
 			_add(conditions,"condition.extend")
 		"rally":
-			_add(facts,"fact.rally",{"scope":scope,"seconds":number(float(p.get("duration",6))),"attack_percent":number(100*float(p.get("attack_multiplier",.15))),"speed_percent":number(100*float(p.get("speed_multiplier",0)))})
+			_add(facts, "fact.rally" if p.get("attack_multiplier", .15) > 0 else "fact.speed_rally",{"scope":scope,"seconds":number(float(p.get("duration",6))),"attack_percent":number(100*float(p.get("attack_multiplier",.15))),"speed_percent":number(100*float(p.get("speed_multiplier",0)))})
 			_add(details,"detail.rally")
 		"dash", "parry_dash", "shield_charge":
 			_add(conditions,"condition.dash_back" if float(p.get("distance",100))<0 else "condition.dash_forward")

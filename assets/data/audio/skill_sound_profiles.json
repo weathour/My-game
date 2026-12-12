@@ -1650,6 +1650,32 @@
             "impact": 4
           },
           "design_basis": "近身挥击动作"
+        },
+        "stele_sweep": {
+          "family": "blade",
+          "tell": "blade.tell",
+          "release": "blade.cast",
+          "impact": "blade.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "stele_drop": {
+          "family": "earth",
+          "tell": "earth.tell",
+          "release": "earth.cast",
+          "impact": "earth.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1668,6 +1694,32 @@
             "impact": 4
           },
           "design_basis": "敌人视觉身份为骨/尸类"
+        },
+        "eave_rows": {
+          "family": "earth",
+          "tell": "earth.tell",
+          "release": "earth.cast",
+          "impact": "earth.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "patrol_sweep": {
+          "family": "heavy_blade",
+          "tell": "heavy_blade.tell",
+          "release": "heavy_blade.cast",
+          "impact": "heavy_blade.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1700,6 +1752,38 @@
             "impact": 4
           },
           "design_basis": "近身挥击动作"
+        },
+        "flag_charge": {
+          "family": "dash",
+          "tell": "dash.tell",
+          "release": "dash.cast",
+          "impact": "dash.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "tell_by_vfx": {
+            "formation": "wind.tell"
+          },
+          "release_by_vfx": {
+            "formation": "wind.cast"
+          }
+        },
+        "flag_sweep": {
+          "family": "wind",
+          "tell": "wind.tell",
+          "release": "wind.cast",
+          "impact": "wind.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1732,6 +1816,38 @@
             "impact": 4
           },
           "design_basis": "敌人视觉身份为骨/尸类"
+        },
+        "ox_charge": {
+          "family": "beast",
+          "tell": "beast.tell",
+          "release": "beast.cast",
+          "impact": "beast.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "tell_by_vfx": {
+            "ground_slam": "blunt.tell"
+          },
+          "release_by_vfx": {
+            "ground_slam": "blunt.cast"
+          }
+        },
+        "ox_horn": {
+          "family": "bone",
+          "tell": "bone.tell",
+          "release": "bone.cast",
+          "impact": "bone.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1764,6 +1880,32 @@
             "impact": 4
           },
           "design_basis": "敌人身份/动作属于仪式、符术或灯阵"
+        },
+        "split_flame": {
+          "family": "fire",
+          "tell": "fire.tell",
+          "release": "fire.cast",
+          "impact": "fire.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "lantern_pots": {
+          "family": "arcane",
+          "tell": "arcane.tell",
+          "release": "arcane.cast",
+          "impact": "arcane.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1782,6 +1924,25 @@
             "impact": 4
           },
           "design_basis": "敌人身份/动作属于仪式、符术或灯阵"
+        },
+        "shrine_quake": {
+          "family": "blunt",
+          "tell": "blunt.tell",
+          "release": "blunt.cast",
+          "impact": "blunt.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "tell_by_vfx": {
+            "shock": "earth.tell"
+          },
+          "release_by_vfx": {
+            "shock": "earth.cast"
+          }
         }
       }
     },
@@ -1814,6 +1975,45 @@
             "impact": 4
           },
           "design_basis": "近身挥击动作"
+        },
+        "seal_stamp": {
+          "family": "earth",
+          "tell": "earth.tell",
+          "release": "earth.cast",
+          "impact": "earth.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "seal_command": {
+          "family": "command",
+          "tell": "command.tell",
+          "release": "command.cast",
+          "impact": "command.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "scroll_sweep": {
+          "family": "wind",
+          "tell": "wind.tell",
+          "release": "wind.cast",
+          "impact": "wind.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1846,6 +2046,38 @@
             "impact": 4
           },
           "design_basis": "近身挥击动作"
+        },
+        "sluice_rush": {
+          "family": "water",
+          "tell": "water.tell",
+          "release": "water.cast",
+          "impact": "water.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "tell_by_vfx": {
+            "formation": "beast.tell"
+          },
+          "release_by_vfx": {
+            "formation": "beast.cast"
+          }
+        },
+        "tail_sweep": {
+          "family": "beast",
+          "tell": "beast.tell",
+          "release": "beast.cast",
+          "impact": "beast.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1864,6 +2096,38 @@
             "impact": 4
           },
           "design_basis": "近身重击/砸击动作"
+        },
+        "forge_hammer": {
+          "family": "blunt",
+          "tell": "blunt.tell",
+          "release": "blunt.cast",
+          "impact": "blunt.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "tell_by_vfx": {
+            "formation": "fire.tell"
+          },
+          "release_by_vfx": {
+            "formation": "fire.cast"
+          }
+        },
+        "forge_breath": {
+          "family": "fire",
+          "tell": "fire.tell",
+          "release": "fire.cast",
+          "impact": "fire.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1882,6 +2146,32 @@
             "impact": 4
           },
           "design_basis": "近身重击/砸击动作"
+        },
+        "lock_left": {
+          "family": "armor",
+          "tell": "armor.tell",
+          "release": "armor.cast",
+          "impact": "armor.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "left_cut": {
+          "family": "heavy_blade",
+          "tell": "heavy_blade.tell",
+          "release": "heavy_blade.cast",
+          "impact": "heavy_blade.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -1914,6 +2204,32 @@
             "impact": 4
           },
           "design_basis": "敌人身份/动作属于仪式、符术或灯阵"
+        },
+        "umbrella_fan": {
+          "family": "wind",
+          "tell": "wind.tell",
+          "release": "wind.cast",
+          "impact": "wind.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "umbrella_eyes": {
+          "family": "arcane",
+          "tell": "arcane.tell",
+          "release": "arcane.cast",
+          "impact": "arcane.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -2020,6 +2336,38 @@
             "impact": 4
           },
           "design_basis": "近身挥击动作"
+        },
+        "merlon_rush": {
+          "family": "dash",
+          "tell": "dash.tell",
+          "release": "dash.cast",
+          "impact": "dash.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "tell_by_vfx": {
+            "formation": "earth.tell"
+          },
+          "release_by_vfx": {
+            "formation": "earth.cast"
+          }
+        },
+        "merlon_wing": {
+          "family": "earth",
+          "tell": "earth.tell",
+          "release": "earth.cast",
+          "impact": "earth.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -2052,6 +2400,51 @@
             "impact": 4
           },
           "design_basis": "近身挥击动作"
+        },
+        "ferry_wake": {
+          "family": "water",
+          "tell": "water.tell",
+          "release": "water.cast",
+          "impact": "water.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          },
+          "tell_by_vfx": {
+            "overhead": "water.tell"
+          },
+          "release_by_vfx": {
+            "overhead": "water.cast"
+          }
+        },
+        "ferry_command": {
+          "family": "command",
+          "tell": "command.tell",
+          "release": "command.cast",
+          "impact": "command.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "oar_sweep": {
+          "family": "blunt",
+          "tell": "blunt.tell",
+          "release": "blunt.cast",
+          "impact": "blunt.impact",
+          "gain_db": 0,
+          "pitch_scale": 0.95,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     },
@@ -2625,6 +3018,32 @@
             "impact": 1
           },
           "design_basis": "近身重击/砸击动作"
+        },
+        "lock_right": {
+          "family": "armor",
+          "tell": "armor.tell",
+          "release": "armor.cast",
+          "impact": "armor.impact",
+          "gain_db": 0,
+          "pitch_scale": 1.07,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
+        },
+        "right_cut": {
+          "family": "blade",
+          "tell": "blade.tell",
+          "release": "blade.cast",
+          "impact": "blade.impact",
+          "gain_db": 0,
+          "pitch_scale": 1.07,
+          "stage_priorities": {
+            "tell": 5,
+            "release": 4,
+            "impact": 4
+          }
         }
       }
     }

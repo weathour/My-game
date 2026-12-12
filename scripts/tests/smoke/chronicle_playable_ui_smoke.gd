@@ -300,7 +300,15 @@ func play_stage(field: int, screenshot: String) -> void:
 	for frame in 18000:
 		if not b.outcome.is_empty(): break
 		var movement: Vector2 = LOCAL_DRIVER.drive(b)
-		if b.director.field == -1: movement = (DIRECTOR.FIELD_POSITIONS[field] - b.position).normalized()
+		if b.director.field == -1: movement = (b.director.field_positions[field] - b.position).normalized()
+		# The reward depends on defeating the chosen elite before the boss.
+		# Pursue a ranged elite that backs away from the normal mob route.
+		elif field in [2, 3]:
+			for body in b.enemies:
+				if body.dead or body.kind not in ["card_elite", "equipment_elite"]: continue
+				if b.position.distance_to(body.position) > 105.0:
+					movement = b.position.direction_to(body.position)
+				break
 		if frame % 15 == 0: b.request_skill(0); b.request_skill(1)
 		b.tick(1.0 / 60.0, movement)
 		if frame >= 480 and not captured_wave:
@@ -316,6 +324,9 @@ func play_stage(field: int, screenshot: String) -> void:
 			captured = true
 	print("UI_BATTLE_RESULT ",JSON.stringify({"scene":screenshot,"stage":b.director.config.get("id",""),"outcome":b.outcome,"seconds":b.director.elapsed,"hp":b.current().hp,"kills":b.director.kills}))
 	expect(b.outcome == "victory", "actual win " + screenshot)
+	expect(b.director.field == field, "entered the selected field " + screenshot)
+	if field == 2: expect(b.director.card_elite, "defeated the card elite before the boss")
+	if field == 3: expect(b.director.equipment_elite, "defeated the equipment elite before the boss")
 	view._physics_process(0)
 	# This driver disables automatic physics. Advance the finisher clock until
 	# the shell opens the already-saved result.

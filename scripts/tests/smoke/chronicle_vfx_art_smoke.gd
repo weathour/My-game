@@ -9,12 +9,17 @@ const CAMERA := preload("res://scripts/ui/chronicle/battle/boss_camera.gd")
 const IMPACTS := preload("res://scripts/ui/chronicle/battle/battle_impacts.gd")
 const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
 const SKILL := preload("res://scripts/ui/chronicle/presentation/skill_presentation.gd")
+const FEEDBACK := preload("res://scripts/ui/chronicle/battle/combat_feedback.gd")
+const ENEMIES := preload("res://scripts/content/enemy_catalog.gd")
+const BOSS := preload("res://scripts/ui/chronicle/battle/boss_feedback.gd")
+const GEOMETRY := preload("res://scripts/battle/enemy_geometry.gd")
 const DT := 1.0 / 60.0
 const SIZE := Vector2i(1280, 720)
 const PLAYER_RED := Color("ff294a")
 var viewport: SubViewport
 var view: Control
 var definitions: Dictionary = {}
+var nodes: Dictionary = {}
 var facts: Array = []
 var capture_dir := ""
 var captures := 0
@@ -82,7 +87,7 @@ func mount(stage_id: String, members: Array, active := 0) -> RefCounted:
 	view.theme = THEME.make_theme()
 	view.setup({"attempt_id":"vfx1-smoke", "members":members, "characters":records,
 		"equipment":{"weapon":"plain_blade"}, "stage":stage, "seed":int(stage.seed),
-		"node":{"id":stage_id, "name":"白门楼独战吕布" if stage_id == "B18" else "瘟灯鬼巷"}}, definitions)
+		"node":nodes[stage_id]}, definitions)
 	viewport.add_child(view)
 	view.set_physics_process(false)
 	view.canvas.presentation_events.connect(func(events: Array): facts.append_array(events))
@@ -442,6 +447,94 @@ func check_camera() -> void:
 	expect(camera.shake == Vector2.ZERO and camera.trauma == 0.0 and camera.origin == camera.base_origin,
 		"reduced motion immediately removes all camera displacement")
 
+func check_contact_priority() -> void:
+	var renderer := SKILL.new()
+	var vfx := VFX.new()
+	var entry := SKILL.decorated({"source":"JIA", "ability":C.definition("JIA").basic.id,
+		"phase":"contact", "origin":Vector2.ZERO, "target_id":7})
+	for override in [{"combo_step":3}, {"secondary":true}, {}, {"target_id":8}]:
+		renderer._add(entry.merged(override, true), .25)
+	for comfort in [false, true]:
+		vfx.begin_frame(0, comfort, comfort)
+		renderer.collect(vfx, RefCounted.new(), Rect2())
+		expect(renderer.transients.size() == 4, "merging contact light preserves all four facts")
+		expect(vfx.foreground.size() == 2 and vfx.foreground[0].id == VFX.HIT
+			and vfx.foreground[0].rect.size.x == 81 and vfx.foreground[1].rect.size.x == 51,
+			"same-target echoes keep the finisher, a second target gets its own impact")
+
+func check_chapter_art() -> void:
+	check_contact_priority()
+	var ids := {}
+	for name: String in VFX.MOTIFS.PATTERNS:
+		var texture := VFX.MOTIFS.texture(name)
+		var ink := texture.get_image()
+		expect(ink.get_used_rect().has_area() and ink.detect_alpha() == Image.ALPHA_BIT,
+			name + " motif retains sharp binary edges")
+		ids[ink.get_data().hex_encode().sha256_text()] = true
+	expect(ids.size() == 12, "twelve distinct hand-set silhouettes")
+	var vfx := VFX.new()
+	var entrance_kinds := {}
+	for id: String in C.IDS:
+		var skill: Resource = C.definition(id).intro
+		var kind: String = skill.params.intro_kind
+		entrance_kinds[kind] = true
+		var profile := SKILL.PROFILES.render_profile(id, skill.id)
+		expect(VFX.MOTIFS.PATTERNS.has(profile._motif), "intro resolves a source motif " + id)
+		expect(FEEDBACK.INTRO_LAYERS.has(kind) and not str(FEEDBACK.INTRO_LAYERS[kind]).is_empty(),
+			"intro resolves audio for " + id)
+		for comfort in [false, true]:
+			vfx.begin_frame(0, comfort, comfort)
+			SKILL.ACTION_EFFECTS.intro(vfx, Vector2.ZERO, Vector2.RIGHT, skill.reach, kind, .3, .9)
+			expect(not vfx.ground.is_empty() or not vfx.foreground.is_empty(), "visible intro " + id)
+	expect(entrance_kinds.size() == 12, "all switch-entry families")
+	for id: String in ENEMIES.boss_ids():
+		var intro: Dictionary = BOSS.INTRO.get(id, {})
+		expect(not intro.get("title", "").is_empty() and intro.cue in ["intro_alley", "intro_court"],
+			id + " has an entrance title and cue")
+	# A shock ring cannot draw a misleading strike in its safe centre or gap.
+	var g := {"shape":"ring_gap", "radius":350.0, "inner_radius":91.0, "gap_angle":-.83, "gap_width":1.34,
+		"origin":Vector2.ZERO, "vfx":"shock"}
+	var fx := BOSS.SKILL_EFFECTS.new()
+	fx.consume({"kind":"boss_impact", "definition_id":"B16", "position":g.origin, "geometry":g}, 0.0)
+	for time in [0.0, .14, .36]:
+		vfx.begin_frame(time, false, false)
+		fx._collect_releases(vfx, Rect2(-500, -500, 1000, 1000))
+		expect(vfx.ground.size() >= 8, "annulus submits broken arcs at " + str(time))
+		for arc: Dictionary in vfx.ground:
+			var inside := true
+			for p: Vector2 in arc.polygon:
+				inside = inside and GEOMETRY.contains(g, p, 0.0)
+			expect(inside, "every blade of the shock wave keeps the gap and inner eye open")
+
+func check_chapter_encounters() -> void:
+	for stage: String in ["B02", "B05", "B10"]:
+		var battle := await mount(stage, ["JIA"])
+		battle.director.elapsed = battle.director.config.boss_time
+		battle.enemies.append_array(battle.director.tick(0, 0, battle.position))
+		var boss: RefCounted = battle.enemies[0]
+		boss.position = battle.position - Vector2(186, 0)
+		boss.cooldown = 0
+		boss.attack_index = 0
+		step()
+		expect(has_fact("enemy_tell") and boss.windup > 0, stage + " prepares its real first attack")
+		expect(view.canvas.boss_feedback.intro_boss_id == boss.id, stage + " announces the admitted boss")
+		if stage == "B05":
+			expect(boss.telegraph.get("fan_rays", []).size() > 3 and boss.telegraph.has("volley_gap_angle"),
+				"locked fire fan supplies a real gap and individual rays")
+		else:
+			expect(boss.telegraph.get("parts", []).size() == 2, stage + " double lanes stay separate")
+		for i in 21: step()
+		await save_capture(stage + "-entrance")
+		for i in ceili(boss.windup / DT) + 2: step()
+		expect(has_fact("boss_impact"), stage + " emits an actual release")
+		if stage == "B05":
+			for i in 30: step()
+			expect(not stamp(VFX.HOSTILE_ORB).is_empty(), "fan sends live hostile projectiles")
+		else:
+			var links: Array = view.canvas.vfx.ground.filter(func(row): return row.id == VFX.ENERGY_LINK)
+			expect(links.size() >= 2, stage + " both lane effects survive a real release")
+		await save_capture(stage + "-release")
+
 func run() -> void:
 	expect(DisplayServer.get_name() != "headless" and RenderingServer.get_current_rendering_method() == "gl_compatibility",
 		"native GL Compatibility framebuffer required")
@@ -455,6 +548,9 @@ func run() -> void:
 	if not capture_dir.is_empty():
 		expect(DirAccess.make_dir_recursive_absolute(capture_dir) == OK, "capture directory exists")
 	check_assets()
+	check_chapter_art()
+	for node: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chronicle/route.json")):
+		nodes[node.id] = node
 	for person: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chronicle/characters.json")):
 		definitions[person.id] = person
 	viewport = SubViewport.new()
@@ -466,6 +562,7 @@ func run() -> void:
 	await check_layers_and_pause()
 	check_camera()
 	await check_hostile_art_and_clipping()
+	await check_chapter_encounters()
 	viewport.queue_free()
 	await process_frame
 	print("CHRONICLE_VFX_ART_SMOKE ", "PASS" if failures == 0 else "FAIL", " checks=", checks,

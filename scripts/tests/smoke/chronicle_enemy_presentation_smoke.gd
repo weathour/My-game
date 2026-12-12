@@ -140,6 +140,12 @@ func check_actor_clock() -> void:
 	enemy.state = "tell"; enemy.action_serial += 1
 	actor.present(enemy, 3, false)
 	expect(actor.clip_name == "slam", "actual action maps an additional authored clip during tell")
+	enemy.telegraph = {"total":1.0, "remaining":.4}
+	actor.present(enemy, 3.12, false)
+	expect(actor.sprite.frame == 1, "late telegraph uses the second anticipation pose before impact")
+	enemy.telegraph.remaining = 0.0
+	actor.present(enemy, 3.18, false)
+	expect(actor.sprite.frame == 1, "contact frame still requires a release event")
 	actor.play_release({"action_id":"slam"}, 3.2)
 	expect(actor.clip_name == "slam" and actor.sprite.frame == 2, "release uses same action clip and contact index")
 	enemy.current_action = {"action":"swipe", "major":true}

@@ -34,6 +34,9 @@ func request(ids: Array) -> Dictionary:
 		records[id] = C.record(id)
 		records[id].level = 5
 	var stage := C.stage("B02")
+	# Keep the projectile lane and the initial no-target test free of
+	# targetable arena props. The fixture adds its own stationary victim.
+	stage.arena_props = []
 	stage.boss_time = 10000.0
 	stage.boss_kills = 10000
 	return {"attempt_id":"authored-vfx-fixture","members":ids,"characters":records,"equipment":{"weapon":"plain_blade","armor":"cloth_armor","accessory":""},"stage":stage,"seed":1702,"node":{"id":"B02","name":"入城旧街"}}

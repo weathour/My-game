@@ -81,7 +81,7 @@ func branch(route_name: String, original: Dictionary, build: Dictionary) -> void
 				battle.request_switch(preferred - battle.active); switch_requests += 1
 		var movement := blind_approach(battle) if movement_policy == "blind_approach" else Vector2.ZERO if movement_policy == "stationary" else drive(battle)
 		if bool(battle.director.config.get("fields_enabled",true)) and battle.director.field == -1:
-			movement = (SPACE.FIELD_POSITIONS[0] - battle.position).normalized()
+			movement = (battle.director.field_positions[0] - battle.position).normalized()
 		if frame % 30 == 0: battle.request_skill(0); battle.request_skill(1); skill_requests += 2
 		if battle.current().hp < battle.current().stats.hp * .25:
 			for slot in battle.members.size():

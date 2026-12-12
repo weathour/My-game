@@ -3,6 +3,7 @@ extends RefCounted
 const SPACE := preload("res://scripts/battle/battle_space.gd")
 const GEOMETRY := preload("res://scripts/battle/enemy_geometry.gd")
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
+const PATTERNS := preload("res://scripts/battle/projectile_patterns.gd")
 const FISSURE_ARM_LENGTH := 625.0
 
 static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bounds: Rect2,
@@ -12,21 +13,74 @@ static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bound
 	g.beat = beat
 	g.vfx = str(action.get("vfx", ""))
 	g.warning_lead = float(action.get("warning_lead", g.total))
+	if action.has("secondary_pattern") or (action.action == "fan" and action.id != "soul_wisp"):
+		PATTERNS.preview_volley(g, action, solids)
 	match str(action.id):
+		"eave_rows", "ferry_wake":
+			if beat == 0:
+				_parallel_rows(g, bounds, 110.0 if action.id == "eave_rows" else 149.0)
+			else:
+				# The centre cut always falls between the two locked wakes.
+				g.origin = previous.origin
+				g.direction = previous.direction
+				g.length = GEOMETRY.bounded_ray_length(g.origin, g.direction, action.length, 0, bounds)
+		"flag_charge", "sluice_rush", "merlon_rush":
+			if beat > 0: _charge_aftermath(g, previous, bounds)
+		"seal_stamp", "lock_left", "lock_right":
+			g.origin = HURTBOX.center(actor)
+			g.parts = []
+			if action.id == "lock_left":
+				for offset in [-116, 116]:
+					_bar(g, g.origin + Vector2(offset, 0), Vector2.DOWN, g.length * .5, bounds)
+			else:
+				_bar(g, g.origin, Vector2.RIGHT, g.length * .5, bounds)
+				if action.id == "seal_stamp":
+					_bar(g, g.origin, Vector2.DOWN, g.length * .5, bounds)
+		"forge_hammer":
+			if beat > 0:
+				g.origin = previous.origin
+				g.parts = []
+				for index in 6:
+					var spot := Vector2(g.origin) + Vector2(previous.direction).rotated(index * TAU / 6) * 249.0
+					if bounds.has_point(spot): g.parts.append({"shape":"disc", "origin":spot, "radius":g.radius})
+		"umbrella_eyes":
+			_umbrella_pots(g, bounds)
+		"hunter_aim":
+			var tip: Vector2 = g.origin + g.direction * g.length
+			var contact := SPACE.obstacle_contact(g.origin, tip, action.hit_radius, solids, true)
+			if not contact.is_empty(): g.length *= contact.fraction
+		"beast_leap":
+			if beat > 0: _parallel_rows(g, bounds, 112.0)
+		"rider_return", "leopard_return":
+			if beat > 0:
+				g.direction = -Vector2(previous.direction)
+				g.length = GEOMETRY.bounded_ray_length(g.origin, g.direction,
+					Vector2(previous.origin).distance_to(g.origin), enemy.radius, bounds)
+		"tiger_trample":
+			g.parts = []
+			for i in 3:
+				_bar(g, g.origin, Vector2(g.direction).rotated(i * PI / 3), g.length, bounds)
+		"human_formation", "war_formation":
+			if action.get("collaborator", "") == "M04_WAR":
+				g.vfx = "ground_slam"
+			elif action.id == "war_formation":
+				g.shape = "union"
+				g.vfx = "formation"
+				_parallel_rows(g, bounds, 213.0, true)
 		"plague_lanterns":
 			var sites: Array = props.plague_sites(enemy, actor, bounds, solids) if props != null else []
 			g.sites = sites
 			g.parts = []
 			for point: Vector2 in sites: g.parts.append({"shape":"marker", "origin":point, "radius":34.0})
 		"lantern_wall":
-			g.parts = _wall_rows(actor, bounds)
+			g.parts = _wall_rows(actor, bounds, enemy.plague_lanterns)
 		"soul_wisp":
 			g.origin = enemy.position + Vector2(0, -64)
 			g.direction = Vector2(g.origin).direction_to(HURTBOX.center(actor))
-		"halberd_triple":
+		"stele_sweep", "halberd_triple":
 			var advance := float(action.get("advance", 0.0))
 			if advance > 0:
-				var end: Vector2 = enemy.position + Vector2(g.direction).rotated(-float(action.aim_offset)) * advance
+				var end: Vector2 = enemy.position + Vector2(g.direction).rotated(-float(action.get("aim_offset", 0))) * advance
 				var contact := SPACE.motion_contact(enemy.position, end, enemy.radius, solids, bounds)
 				if not contact.is_empty(): end = Vector2(contact.position).move_toward(enemy.position, SPACE.CONTACT_GAP)
 				_advance_at_end(g, enemy.position, end, float(action.advance_time))
@@ -52,13 +106,19 @@ static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bound
 		"phantom_pincer":
 			if beat == 0:
 				var side := Vector2(g.direction).orthogonal()
-				var start := HURTBOX.center(actor) - Vector2(g.direction) * 185.0 + side * 260.0
-				g.phantom_origin = SPACE.clamp_point(start, Vector2.ONE * (enemy.radius + 8.0), bounds)
+				# Prefer the open flank at a wall. Clamping a blocked flank
+				# onto the first ray would turn the pincer into a second rush.
+				var behind := HURTBOX.center(actor) - Vector2(g.direction) * 185.0
+				var inset: Vector2 = Vector2.ONE * (enemy.radius + 8.0)
+				var first := SPACE.clamp_point(behind + side * 260.0, inset, bounds)
+				var opposite := SPACE.clamp_point(behind - side * 260.0, inset, bounds)
+				var separation := absf((first - HURTBOX.center(actor)).dot(side))
+				g.phantom_origin = opposite if absf((opposite - HURTBOX.center(actor)).dot(side)) > separation + 1.0 else first
 			else:
 				g.phantom = true
 				g.origin = previous.phantom_origin
 				g.direction = Vector2(g.origin).direction_to(HURTBOX.center(actor))
-				if Vector2(g.direction).is_zero_approx(): g.direction = Vector2(g.origin).direction_to(enemy.position)
+				if Vector2(g.direction).is_zero_approx(): g.direction = -Vector2(previous.direction)
 				g.length = GEOMETRY.bounded_ray_length(g.origin, g.direction, float(action.length), enemy.radius, bounds)
 		"sky_halberd_array":
 			if beat == 0: _sky_drop_warnings(g, action, actor, bounds)
@@ -68,6 +128,75 @@ static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bound
 				for point: Vector2 in previous.sites: g.parts.append({"shape":"disc", "origin":point, "radius":g.radius})
 				g.warning_lead = float(action.charge_time)
 	return g
+
+# All multi-part attacks share a single contact check. Clip the ray itself
+# instead of clamping its endpoints independently and rotating the warning.
+static func _bar(g: Dictionary, point: Vector2, heading: Vector2, reach: float, bounds: Rect2) -> void:
+	if not bounds.has_point(point): return
+	var back := GEOMETRY.bounded_ray_length(point, -heading, reach, 0, bounds)
+	var forward := GEOMETRY.bounded_ray_length(point, heading, reach, 0, bounds)
+	g.parts.append({"shape":"line", "origin":point - heading * back, "direction":heading,
+		"length":back + forward, "half_width":g.half_width})
+
+static func _parallel_rows(g: Dictionary, bounds: Rect2, spacing: float, include_center := false) -> void:
+	var side := Vector2(g.direction).orthogonal()
+	g.parts = []
+	for index in [-1, 0, 1]:
+		if index == 0 and not include_center: continue
+		var start: Vector2 = g.origin + side * spacing * float(index)
+		# A side row may enter the arena even if its near end is outside.
+		var end: Vector2 = start + g.direction * g.length
+		if not bounds.has_point(start):
+			var entry := SPACE.box_entry(start, end, bounds)
+			if entry.is_empty(): continue
+			start = start.lerp(end, entry.fraction)
+		g.parts.append({"shape":"line", "origin":start, "direction":g.direction,
+			"length":GEOMETRY.bounded_ray_length(start, g.direction, start.distance_to(end), 0, bounds),
+			"half_width":g.half_width})
+
+	# If both flanks fall outside the same corner, narrow the formation
+	# once. Keep a full 36-unit centre lane, even for the widest row.
+	var minimum := float(g.half_width) + 18.0
+	if g.parts.is_empty() and spacing > minimum:
+		_parallel_rows(g, bounds, minimum, include_center)
+
+static func _charge_aftermath(g: Dictionary, previous: Dictionary, bounds: Rect2) -> void:
+	var heading := -Vector2(previous.direction)
+	var distance := Vector2(g.origin).distance_to(previous.origin)
+	g.direction = heading
+	g.parts = []
+	match str(g.move_id):
+		"flag_charge":
+			for angle in [-.58, 0.0, .58]:
+				var ray := heading.rotated(angle)
+				g.parts.append({"shape":"line", "origin":g.origin, "direction":ray,
+					"length":GEOMETRY.bounded_ray_length(g.origin, ray, g.length, 0, bounds), "half_width":g.half_width})
+		"sluice_rush":
+			var bite: Vector2 = g.origin + heading * minf(distance * .5, g.length * .5)
+			for angle in [-.43, .43]:
+				_bar(g, bite, heading.rotated(angle), g.length * .5, bounds)
+		"merlon_rush":
+			# Cover can shorten a rush. Do not plant bricks beyond the stop.
+			var count := clampi(floori(distance / 221.0), 1, 5)
+			for i in count:
+				var spot := Vector2(g.origin).lerp(previous.origin, (i + .5) / count)
+				g.parts.append({"shape":"disc", "origin":spot, "radius":g.radius})
+
+static func _umbrella_pots(g: Dictionary, bounds: Rect2) -> void:
+	var side := Vector2(g.direction).orthogonal()
+	var template := g.duplicate()
+	g.extra_markers = []
+	for i in [-1, 1, -2, 2]:
+		var spot: Vector2 = g.origin + side * (i * 222.0) + Vector2(g.direction) * (i * i * 52.0)
+		if not bounds.has_point(spot): continue
+		var marker := template.duplicate()
+		marker.origin = spot
+		marker.kind = "pot_marker"
+		marker.pot_duration = 2.1
+		marker.remaining = float(g.total) + absi(i) * .36
+		marker.total = marker.remaining
+		marker.warning_lead = marker.remaining
+		g.extra_markers.append(marker)
 
 static func followup(action: Dictionary, geometry: Dictionary) -> Dictionary:
 	var steps: Array = action.get("followups", [])
@@ -144,7 +273,7 @@ static func _advance_at_end(g: Dictionary, start: Vector2, finish: Vector2, time
 	g.advance_from = start
 	g.advance_time = time
 
-static func _wall_rows(actor: Vector2, bounds: Rect2) -> Array[Dictionary]:
+static func _wall_rows(actor: Vector2, bounds: Rect2, lamps: int = 2) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var target := HURTBOX.center(actor)
 	var sweep := 1.0 if target.x >= bounds.get_center().x else -1.0
@@ -152,11 +281,15 @@ static func _wall_rows(actor: Vector2, bounds: Rect2) -> Array[Dictionary]:
 	var top := bounds.position.y + 27.0
 	var bottom := bounds.end.y - 85.0
 	var width := 30.0
-	var middle := clampf(target.y, top + 219.0, bottom - 219.0)
+	# Cutting each tether also widens both lanes on the next cast. Existing
+	# moving rows retain their committed geometry when a lamp breaks mid-sweep.
+	var opening := 79.0 + 12.0 * clampi(2 - lamps, 0, 2)
+	var inset := maxf(219.0, opening + 92.0 + width + 1.0)
+	var middle := clampf(target.y, top + inset, bottom - inset)
 	for index in 2:
 		var center := Vector2(x - sweep * index * 282.0, middle + (-92.0 if index == 0 else 92.0))
-		var low := center.y - 79.0
-		var high := center.y + 79.0
+		var low := center.y - opening
+		var high := center.y + opening
 		rows.append({"shape":"union", "origin":center, "gap_low":low, "gap_high":high, "sweep":sweep,
 			"row":index, "parts":[
 				{"shape":"line", "origin":Vector2(center.x, top), "direction":Vector2.DOWN,

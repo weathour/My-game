@@ -374,7 +374,7 @@ func _resolve_hits() -> void:
 		if applied > 0:
 			if bool(hit.context.get("basic", false)) and not basic_returns.has(hit.context.cast):
 				basic_returns[hit.context.cast] = true
-				mechanics.reward_basic_hit(hit.context.source)
+				mechanics.reward_basic_hit(hit.context.source, hit.context)
 			var direction: Vector2 = hit.context.get("impact_direction", Vector2.ZERO)
 			if hit.context.get("direct", false) and hit.context.get("ability_kind", -1) in [A.Kind.NOVA, A.Kind.SWEEP]:
 				var radial := Vector2(hit.context.impact_origin).direction_to(feedback.position)
@@ -469,7 +469,9 @@ func _execute_payload(cast: Dictionary) -> void:
 				var origin: Vector2 = cast.get("effect_origin", cast.origin)
 				context.impact_origin = origin
 				var dash_strike := cast.has("dash_end")
-				var melee_intro := intro_kind in ["crescent", "forge", "shield", "draw_slash"]
+				# The formation takes effect at a distance. Contact and burst entries
+				# use the actual stage cover, including new roster entries.
+				var melee_intro := not intro_kind.is_empty() and intro_kind != "bagua"
 				if melee_intro and not solid_obstacles.is_empty(): context.intro_cover_origin = origin
 				var cover := solid_obstacles if dash_strike or melee_intro else {}
 				if dash_strike and not cover.is_empty():
@@ -556,13 +558,17 @@ func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array 
 			var first: RefCounted
 			var best := INF
 			var padding := 13.0 if p.get("context", {}).get("empowered", false) else 5.0
+			var stop_at := INF
+			if not str(p.get("context", {}).get("intro_kind", "")).is_empty():
+				var block := SPACE.obstacle_contact(start, p.position, 5, solid_obstacles, true)
+				stop_at = float(block.get("fraction", INF))
 			var prop_contact: Dictionary = props.projectile_contact(start, p.position) if not props.items.is_empty() and p.get("context", {}).get("direct", false) else {"fraction":INF}
 			for enemy in enemies:
 				if enemy.dead or not enemy.targetable: continue
 				if Geometry2D.get_closest_point_to_segment(enemy.position, start, p.position).distance_to(enemy.position) <= enemy.radius + padding:
-					if SPACE.circle_entry(start - enemy.position, p.position - enemy.position, enemy.radius + padding) > prop_contact.fraction: continue
-					var distance: float = start.distance_squared_to(enemy.position)
-					if distance < best: first = enemy; best = distance
+					var arrival := SPACE.circle_entry(start - enemy.position, p.position - enemy.position, enemy.radius + padding)
+					if arrival >= stop_at or arrival > prop_contact.fraction: continue
+					if arrival < best: first = enemy; best = arrival
 			if first != null:
 				var impact: Dictionary = delivery_context(p.context)
 				impact.impact_origin = start
@@ -575,8 +581,10 @@ func _update_projectiles(delta: float, incoming: Array, incoming_sources: Array 
 					"ability":p.context.ability, "cast":p.context.cast, "direct":p.context.direct, "visual_time":director.elapsed,
 					"delivery":int(impact.get("delivery",0)), "target_id":first.damage_owner().id, "body_height":first.body_height, "secondary":bool(p.context.get("secondary",false))})
 				hit = true
-			elif prop_contact.fraction < INF:
+			elif prop_contact.fraction < stop_at:
 				props.hit_prop(self, prop_contact.prop, p.context)
+				hit = true
+			elif stop_at < INF:
 				hit = true
 		if hit or p.life <= 0: projectiles.remove_at(i)
 
@@ -750,6 +758,8 @@ func _cleanup_sources() -> void:
 func _collect_form_events() -> void:
 	for enemy in enemies:
 		if enemy.phase_change_pending:
+			# A larger second form at the base of a wall must have room to move.
+			enemy.position = SPACE.open_point(enemy.position, enemy.radius, solid_obstacles, arena_bounds)
 			events.append(ENEMIES.phase_event(enemy))
 			enemy.phase_change_pending = false
 			var push := float(director.config.get("phase_shock_push", 0.0))
@@ -768,15 +778,19 @@ func _cancel_transition_sources() -> void:
 	for enemy in enemies:
 		if enemy.transition_remaining > 0: transitioning[enemy.id] = true
 	if transitioning.is_empty(): return
+	# Phantom collaborators may own a pending action of their own. Retire its
+	# source together with the old form before any delayed attack advances.
+	for child in enemies:
+		if transitioning.has(child.parent_id) and not child.targetable:
+			transitioning[child.id] = true
+			child.dead = true
+			child.death_reason = "source_cancel"
 	for i in range(hazards.size() - 1, -1, -1):
 		if transitioning.has(int(hazards[i].owner_id)): hazards.remove_at(i)
 	for i in range(projectiles.size() - 1, -1, -1):
 		if bool(projectiles[i].get("hostile", false)) and transitioning.has(int(projectiles[i].get("source_id", projectiles[i].get("source", -1)))): projectiles.remove_at(i)
 	for index in range(pending_patterns.size()-1,-1,-1):
 		if transitioning.has(int(pending_patterns[index].source_id)): pending_patterns.remove_at(index)
-	for child in enemies:
-		if transitioning.has(child.parent_id) and not child.targetable:
-			child.dead = true; child.death_reason = "source_cancel"
 
 func _has_safe_transition() -> bool:
 	for enemy in enemies:

@@ -284,6 +284,9 @@ func verify_jia_weapon_variants() -> void:
 
 func verify_failure_and_delivery_truth() -> void:
 	var battle := _battle_fixture(["JIA", "F11"])
+	# B01 now includes targetable jars and lamps. This fixture explicitly
+	# exercises failure with no eligible target of any kind.
+	battle.props.items.clear()
 	var mage: RefCounted = battle.characters.F11
 	var projectile: Resource = COMBAT.basic("F11", battle.equipment)
 	mage.mp = mage.stats.mp
@@ -739,6 +742,11 @@ func _count_event(events: Array, kind: String) -> int:
 
 func _finish() -> void:
 	_lifecycle_trace("finish-deferred")
+	# Synthesized contacts and entrances have process-wide sample banks. Release
+	# their owning references only after all battles close. Keep every captured
+	# weak reference so a retained voice, playback or WAV still fails teardown.
+	FEEDBACK.AUDIO._action_streams.clear()
+	FEEDBACK.AUDIO.ACCENTS._combat_streams.clear()
 	await _await_audio_release()
 	var report := {"schema_version":1, "checks":checks, "failures":failures,
 		"ability_rows_checked":ability_rows_checked, "actors_checked":actors_checked,

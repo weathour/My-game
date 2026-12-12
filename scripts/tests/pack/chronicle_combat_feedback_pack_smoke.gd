@@ -72,7 +72,7 @@ func run() -> void:
 		var moves:=0
 		for enemy in profiles.enemy_actions:
 			for form in profiles.enemy_actions[enemy]: moves+=profiles.enemy_actions[enemy][form].size()
-		expect(abilities == 137 and moves == 90, "export includes 137 character abilities and 81 baseline plus nine VS3B enemy profiles")
+		expect(abilities == 137 and moves == 119, "export includes 137 abilities, 81 original, nine VS3B and 29 chapter enemy profiles")
 		verify_signature_audio(profiles.enemy_actions, skill_bank.cues)
 	var environments_path := "res://assets/data/chronicle/battle_environments.json"
 	expect(FileAccess.file_exists(environments_path), "raw environment manifest packed")
@@ -94,13 +94,14 @@ func run() -> void:
 	finish()
 
 func verify_signature_audio(profiles: Dictionary, bank: Dictionary) -> void:
-	for id in ["B12", "B18"]:
+	for id in ENEMY.boss_ids() + ["B10_R"]:
 		var definition := ENEMY.definition(id)
 		var forms: Array = definition.get("forms", [definition])
 		for index in forms.size():
 			for action: Dictionary in forms[index].attacks:
 				var row: Dictionary = profiles.get(id, {}).get(str(index), {}).get(action.id, {})
 				var cues := [row.get("tell", ""), row.get("release", ""), row.get("impact", "")]
+				cues.append_array(row.get("tell_by_vfx", {}).values())
 				cues.append_array(row.get("release_by_vfx", {}).values())
 				for cue: String in cues:
 					var stream: AudioStreamWAV = null if bank.has(cue) else BOSS_SOUND.combat_stream(cue)

@@ -3,6 +3,7 @@ extends RefCounted
 const ART := preload("res://scripts/ui/chronicle/presentation/battle_art.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
 const VFX := preload("res://scripts/ui/chronicle/presentation/chronicle_vfx_library.gd")
+const SCENERY := preload("res://scripts/ui/chronicle/battle/chapter_scenery.gd")
 const INK := Color("181822")
 const MORTAR := Color("493b3d")
 const ASH := Color("d8a792")
@@ -18,13 +19,13 @@ var stone: Texture2D
 func setup(id: String, bounds: Rect2) -> void:
 	stage = id
 	arena = bounds
-	if stage not in ["B12", "B18"]: return
+	if stage not in ["B12", "B18"] and not SCENERY.MOODS.has(stage): return
 	stone = ART.map_texture(stage)
 	if stage == "B18":
 		for x in [arena.size.x * .16, arena.size.x * .84]:
 			for y in [373.0, arena.size.y - 292.0]: court_pennants.append(Vector2(x, y))
 	var random := RandomNumberGenerator.new()
-	random.seed = 5812 if stage == "B12" else 5818
+	random.seed = 5800 + int(stage.trim_prefix("B"))
 	for index in 76:
 		var point := Vector2(random.randf(), random.randf()) * arena.size
 		decals.append({"point":point, "size":Vector2(random.randf_range(28, 129), random.randf_range(8, 37)),
@@ -57,6 +58,7 @@ func collect_glow(vfx: VFX, view: Rect2, states: Array[Dictionary], war_depth: f
 				var pulse := _light_pulse(vfx, index + side * 1.9)
 				vfx.light(pool, foot, Vector2(304, 216), Color("f49050", .28 * pulse))
 				vfx.light(pool, bulb, Vector2(88, 94), Color("ff6835", .24 * pulse))
+	if stage != "B18":
 		for state in states:
 			if state.get("broken", false) or not view.grow(87).has_point(state.a): continue
 			if state.kind == "ghost_lantern":
@@ -89,26 +91,24 @@ func draw(painter: CanvasItem, origin: Vector2, scale: float, screen: Vector2, s
 	var alley := stage == "B12"
 	painter.draw_set_transform(origin, 0, Vector2.ONE * scale)
 	painter.draw_rect(arena, Color("332238", .20) if alley else Color("2b2531", .16 + war_depth * .14))
-	if not alley and war_depth > 0:
+	if stage == "B18" and war_depth > 0:
 		painter.draw_rect(arena, Color("5a1d2d", war_depth * .26))
 	_decals(painter, visible, alley)
 	if alley:
 		_eaves(painter, visible, clock, low_motion)
-	else:
+	elif stage == "B18":
 		_ramparts(painter, visible, clock, low_motion, low_flash, war_depth)
+	else:
+		SCENERY.floor_detail(painter, stage, arena, visible, 0.0 if low_motion or low_flash else clock)
 	for state in states:
 		if not visible.grow(float(state.radius) + 160).has_point(state.a): continue
-		match str(state.kind):
-			"cart": _cart(painter, state)
-			"stone_lantern": _stone_lantern(painter, state.a, state.radius)
-			"pillar":
-				if state.get("broken", false): _rubble(painter, state)
-				else: _pillar(painter, state.a, state.radius)
-			"oil_jar", "ghost_lantern":
-				if state.get("broken", false): _rubble(painter, state)
-				elif state.kind == "oil_jar": _jar(painter, state.a)
-				else: _ghost_lamp(painter, state.a, state.radius)
-	_embers(painter, visible, clock, low_motion, war_depth)
+		if state.get("broken", false):
+			_rubble(painter, state)
+		elif state.kind == "pillar":
+			_pillar(painter, state.a, state.radius)
+		elif SCENERY.REGIONS.has(state.kind):
+			SCENERY.draw_cover(painter, state, pool)
+	if stage not in ["B08","B14","B16"]: _embers(painter, visible, clock, low_motion, war_depth)
 	painter.draw_set_transform(Vector2.ZERO)
 	painter.draw_texture_rect(vignette, Rect2(Vector2.ZERO, screen), false, Color(1, 1, 1, .76))
 	painter.draw_set_transform(origin, 0, Vector2.ONE * scale)
@@ -254,41 +254,6 @@ func _banner(painter: CanvasItem, point: Vector2, sway: float, war_depth: float)
 	painter.draw_polyline(PackedVector2Array([cloth[3], cloth[3] + Vector2(-6, -12), cloth[3] + Vector2(-2, -25)]),
 		Color("271d24", .86), 2, true)
 
-func _cart(painter: CanvasItem, state: Dictionary) -> void:
-	var a: Vector2 = state.a
-	var b: Vector2 = state.b
-	var r: float = state.radius
-	_glow(painter, a.lerp(b, .5), Vector2(a.distance_to(b) + r * 2.9, r * 1.65), Color("130f17", .80))
-	var p := a + Vector2(-r * .61, -r * .36)
-	var q := b + Vector2(r * .63, -r * .36)
-	var edge := Vector2(0, r * .62)
-	painter.draw_colored_polygon(PackedVector2Array([p - Vector2(0, 17), q - Vector2(0, 17), q + edge, p + edge]), Color("2a2126"))
-	for plank in 5:
-		var depth := Vector2(0, plank * 7 - 11)
-		painter.draw_line(p + depth, q + depth, Color("745046" if plank % 2 == 0 else "5f433b"), 6.5, true)
-		painter.draw_line(p + depth - Vector2(0, 3), q + depth - Vector2(0, 3), Color("bc8a60", .45), 1.0, true)
-	for wheel: Vector2 in [a, b]:
-		var axle := wheel + Vector2(0, r * .35)
-		painter.draw_circle(axle, r * .52, Color("221a23"))
-		painter.draw_arc(axle, r * .43, 0, TAU, 26, Color("987456"), 2.6, true)
-		for spoke in 6:
-			painter.draw_line(axle, axle + Vector2.from_angle(spoke * TAU / 6) * r * .39, Color("6d5549"), 2.1, true)
-		painter.draw_circle(axle, 3.4, Color("ba8f61"))
-
-func _stone_lantern(painter: CanvasItem, point: Vector2, radius: float) -> void:
-	_glow(painter, point + Vector2(2, 3), Vector2(radius * 2.9, radius * 1.8), Color("19141c", .84))
-	var base := Rect2(point - Vector2(radius * .72, 14), Vector2(radius * 1.44, 24))
-	painter.draw_rect(base, Color("38343c"))
-	painter.draw_line(base.position, Vector2(base.end.x, base.position.y), Color("a18e7f"), 2.7, true)
-	painter.draw_rect(Rect2(point - Vector2(13, 55), Vector2(26, 46)), Color("685d5c"))
-	var candle := point - Vector2(0, 58)
-	painter.draw_rect(Rect2(candle - Vector2(20, 15), Vector2(40, 28)), Color("29232d"))
-	_glow(painter, candle, Vector2(73, 66), Color("e6884b", .25))
-	painter.draw_rect(Rect2(candle - Vector2(8, 8), Vector2(16, 16)), Color("d4864c"))
-	painter.draw_colored_polygon(PackedVector2Array([candle + Vector2(-35, -13), candle + Vector2(-15, -32),
-		candle + Vector2(13, -33), candle + Vector2(35, -12)]), Color("776361"))
-	painter.draw_line(candle + Vector2(-34, -12), candle + Vector2(35, -12), Color("ba9880"), 2.4, true)
-
 func _pillar(painter: CanvasItem, point: Vector2, radius: float) -> void:
 	_glow(painter, point + Vector2(23, 8), Vector2(radius * 3.25, radius * 1.58), Color("18151d", .88))
 	var y := Vector2(0, -146)
@@ -334,26 +299,6 @@ func _rubble(painter: CanvasItem, state: Dictionary) -> void:
 		painter.draw_colored_polygon(shape, Color("74665f" if state.kind == "pillar" else "5c3c39"))
 		painter.draw_line(shape[0], shape[1], Color("a58d77"), 1.4, true)
 		painter.draw_line(shape[3], shape[4], Color("2d232b"), 1.6, true)
-
-func _jar(painter: CanvasItem, point: Vector2) -> void:
-	_glow(painter, point, Vector2(77, 46), Color("141017", .79))
-	painter.draw_circle(point - Vector2(0, 15), 20, Color("9a5040"))
-	painter.draw_circle(point + Vector2(5, -14), 15, Color("623442"))
-	painter.draw_arc(point - Vector2(0, 15), 16, 2.7, 4.2, 20, Color("f5ae77", .75), 2.2, true)
-	painter.draw_rect(Rect2(point - Vector2(13, 40), Vector2(26, 9)), Color("d49761"))
-	painter.draw_line(point + Vector2(-17, -13), point + Vector2(17, -13), Color("d3936a", .87), 3.1, true)
-	painter.draw_circle(point + Vector2(2, -18), 4.0, Color("18151d"))
-
-func _ghost_lamp(painter: CanvasItem, point: Vector2, radius: float) -> void:
-	_glow(painter, point - Vector2(0, 19), Vector2(108, 75), Color("4ecca6", .38))
-	painter.draw_line(point, point - Vector2(0, 50), Color("4d4940"), 5.0, true)
-	var flame := point - Vector2(0, 25)
-	var shape := PackedVector2Array([flame + Vector2(-radius * .75, 0), flame + Vector2(0, -18),
-		flame + Vector2(radius * .75, 0), flame + Vector2(0, 16)])
-	painter.draw_colored_polygon(shape, Color("266761"))
-	shape.append(shape[0])
-	painter.draw_polyline(shape, Color("b1e1bb"), 2.1, true)
-	painter.draw_circle(flame, 5, Color("e5f8c5"))
 
 func _embers(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bool, war_depth: float) -> void:
 	var drift := 0.0 if low_motion else clock

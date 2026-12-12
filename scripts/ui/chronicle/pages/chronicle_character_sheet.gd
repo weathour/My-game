@@ -243,7 +243,7 @@ func _information(parent: VBoxContainer, information: Dictionary, key: String, c
 	if not trigger.is_empty():
 		var trigger_label := T.paragraph(trigger,T.INK,12)
 		trigger_label.name = "character_ability_trigger_" + key
-		trigger_label.visible = key in ["support","trait"]
+		trigger_label.visible = key in ["basic","intro","support","trait"]
 		parent.add_child(trigger_label)
 	var conditions: Array = information.get("conditions", [])
 	if not conditions.is_empty():

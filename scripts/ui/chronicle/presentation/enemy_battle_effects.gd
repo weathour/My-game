@@ -52,7 +52,7 @@ func consume(events: Array, battle: RefCounted) -> void:
 		if event.geometry.get("move_id", "") == "plague_lanterns": continue
 		var key := "%s:%d:%d" % [str(event.kind), int(event.id), int(event.action_serial)]
 		if seen.has(key): continue
-		seen[key] = true
+		seen[key] = battle.director.elapsed
 		var g: Dictionary = event.geometry.duplicate(true)
 		if action == "collaboration" and str(event.get("definition_id","")) == "B17": continue
 		var style := str({"shot":"lantern_pulse", "fan":"lantern_pulse", "charge":"charge_dust", "pot":"pot_miasma", "heal":"heal_seal", "command":"command_seal", "summon":"coffin_smoke", "anchor":"lantern_pulse", "pulse":"lantern_pulse", "collaboration":"command_seal", "marker":"lightning", "hook":"thrust", "slam":"sweep", "swipe":"slash"}.get(action, "slash"))
@@ -78,6 +78,8 @@ func clear() -> void:
 
 func sync(battle: RefCounted) -> void:
 	if not battle.outcome.is_empty(): clear(); return
+	for key in seen.keys():
+		if battle.director.elapsed - float(seen[key]) > 5: seen.erase(key)
 	for index in range(transients.size() - 1, -1, -1):
 		if battle.director.elapsed - transients[index].start >= transients[index].duration: transients.remove_at(index)
 
@@ -108,13 +110,17 @@ func collect(vfx: VFX, battle: RefCounted, view: Rect2) -> void:
 		var size := clampf(radius * 1.8, 42.0, 152.0)
 		var age := clampf((float(battle.director.elapsed) - float(entry.start)) / float(entry.duration), 0.0, 1.0)
 		vfx.sprite(VFX.HOSTILE_ORB, at, Vector2(size, size * .82), direction.angle(), age, (1.0 - age) * .79, true)
+	# Decorative tails only. Keep dense clusters dim and short. Every physical
+	# core is drawn independently on the top layer, even above this stamp cap.
+	var crowded: bool = battle.projectiles.size() >= 48
 	for projectile in battle.projectiles:
 		if vfx.foreground.size() >= VFX.MAX_STAMPS: break
 		if not projectile.get("hostile", false) or projectile.get("dispelled", false): continue
 		var radius := float(projectile.get("hit_radius", 5.0))
 		var style := str(projectile.get("bullet_style", "bone"))
 		var wisp := style == "soul_wisp"
-		var width := maxf(29.0, radius * 5.3) if not wisp else 92.0
+		var width := maxf(25.0, radius * 4.8) if not wisp else 78.0
+		if crowded and not wisp: width *= .82
 		var point: Vector2 = projectile.position
 		if not view.grow(width).has_point(point): continue
 		var color := _projectile_color(projectile, style)
@@ -122,7 +128,7 @@ func collect(vfx: VFX, battle: RefCounted, view: Rect2) -> void:
 		var height := width * (.44 if style == "needle" else .54 if wisp else .79)
 		vfx.sprite(VFX.SOUL_WISP if wisp else VFX.HOSTILE_ORB, point, Vector2(width, height),
 			Vector2(projectile.velocity).angle(), vfx.vfx_time * 1.36 + int(projectile.get("bullet_index", 0)) * .19,
-			.96 if wisp else .78, false, tint, VFX.Playback.LOOP)
+			.93 if wisp else .36 if crowded else .64, false, tint, VFX.Playback.LOOP)
 
 func draw_projectiles(painter: Node2D, battle: RefCounted, world_scale: float, visible_world: Rect2) -> void:
 	var stroke := .85 / maxf(.25, world_scale)
@@ -131,7 +137,13 @@ func draw_projectiles(painter: Node2D, battle: RefCounted, world_scale: float, v
 		var radius := float(projectile.get("hit_radius", 5.0))
 		var point: Vector2 = projectile.position
 		if not visible_world.grow(radius + 3.2 * stroke).has_point(point): continue
-		var color := _projectile_color(projectile, str(projectile.get("bullet_style", "bone")))
+		var style := str(projectile.get("bullet_style", "bone"))
+		var color := _projectile_color(projectile, style)
+		var velocity: Vector2 = projectile.velocity
+		if not velocity.is_zero_approx() and style in ["needle", "soul_wisp"]:
+			var tail := point - velocity.normalized() * (radius + stroke * (14.0 if style == "needle" else 9.0))
+			painter.draw_line(point, tail, BULLET_RIM_DARK, stroke * 3.0, true)
+			painter.draw_line(point, tail, color.lightened(.32), stroke * 1.5, true)
 		painter.draw_circle(point, radius + stroke * 2.2, BULLET_RIM_DARK)
 		painter.draw_circle(point, radius + stroke, BULLET_RIM_LIGHT)
 		painter.draw_circle(point, radius, color)
@@ -150,6 +162,19 @@ func draw(painter: Node2D, battle: RefCounted, visible_world: Rect2) -> void:
 		if str(hazard.get("phase", "")) == "tell": continue
 		_draw_geometry(painter, style, hazard, elapsed, .18 * opacity, visible_world, true)
 	for enemy in battle.enemies:
+		if enemy.definition_id == "D03" and not enemy.dead:
+			for owner in battle.enemies:
+				if owner.id != enemy.parent_id or owner.dead or owner.definition_id != "L02": continue
+				var line := Rect2(owner.position, Vector2.ZERO).expand(enemy.position)
+				if visible_world.intersects(line.grow(3)):
+					painter.draw_line(enemy.position, owner.position, Color("1a1b26", .67), 3, true)
+					painter.draw_line(enemy.position, owner.position, Color("b6eee6", .87), 1.4, true)
+				break
+		if enemy.definition_id == "D05" and visible_world.grow(enemy.radius + 8).has_point(enemy.position):
+			var fraction := clampf(enemy.age / maxf(.001, float(enemy.params.get("hatch_time", 2))), 0, 1)
+			painter.draw_arc(enemy.position, enemy.radius + 5, 0, TAU, 32, Color("231620", .9), 4, true)
+			painter.draw_arc(enemy.position, enemy.radius + 5, -PI * .5, -PI * .5 + fraction * TAU, 32,
+				Color("f1c781").lerp(Color("ff704b"), fraction), 2.5, true)
 		if enemy.definition_id == "D05" or (enemy.parent_id > 0 and enemy.definition_id == "D01" and enemy.age < .4):
 			_draw_geometry(painter, "coffin_smoke", {"origin":enemy.position, "radius":enemy.radius + 20}, enemy.age, .65 * opacity, visible_world, true)
 		if enemy.state == "active" and enemy.attack == "charge" and enemy.rank != "boss":

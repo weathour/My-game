@@ -34,19 +34,21 @@ static func collect_projectile(vfx: RefCounted, projectile: Dictionary, clock: f
 	var sheet := projectile_sheet(context)
 	var point: Vector2 = projectile.position + Vector2(0, -32)
 	var angle: float = Vector2(projectile.velocity).angle()
-	var tint := Color.WHITE.lerp(Color(profile._palette_color), .40)
+	var tint := Color.WHITE.lerp(Color(profile._palette_color), .72)
+	var motif: String = profile._motif
+	var facing := angle if motif in ["bolt", "arrow", "leaf", "ice"] else 0.0
 	var age := clock * 3.5
 	var finisher := int(context.get("combo_step", 0)) == 3 or bool(context.get("empowered", false))
 	var size_boost := 1.24 if finisher else 1.0
 	if sheet == VFX.THRUST:
 		var direction := Vector2.from_angle(angle)
-		vfx.sprite(sheet, point - direction * 31, Vector2(53, 42) * size_boost, angle, 0, .96 if finisher else .84,
+		vfx.sprite(sheet, point - direction * 37, Vector2(48, 19) * size_boost, angle, 0, .56 if finisher else .40,
 			false, tint, VFX.Playback.HOLD)
-		vfx.sprite(VFX.COMET, point, Vector2(54, 40) * size_boost, angle, age, .44 if finisher else .31,
-			false, tint, VFX.Playback.LOOP)
+		vfx.motif(motif, point - direction * 12, 1.8 * size_boost, facing, tint, 1.0)
 		return
 	if sheet == VFX.FROST:
 		vfx.sprite(sheet, point, Vector2(23, 23), angle, 0, .77, false, tint, VFX.Playback.HOLD)
-	var size := Vector2(104, 81) if str(context.get("ability", "")) == "emma_star" else Vector2(76, 59)
-	vfx.sprite(VFX.COMET, point, size * size_boost, angle, age, 1.0 if finisher else .86,
+	var size := Vector2(94, 71) if str(context.get("ability", "")) == "emma_star" else Vector2(65, 44)
+	vfx.sprite(VFX.COMET, point, size * size_boost, angle, age, .95 if finisher else .65,
 		false, tint, VFX.Playback.LOOP)
+	vfx.motif(motif, point, 1.48 * size_boost, facing, tint, .98)

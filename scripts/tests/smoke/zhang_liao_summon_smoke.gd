@@ -31,6 +31,20 @@ static func prepare(b: RefCounted,form: int,collaborator: int) -> RefCounted:
 	b.enemies.append(boss);b.spatial.rebuild(b.enemies)
 	return boss
 
+# Independent expected geometry for Zhang Liao's two collaboration phases.
+# Include the entire recovery and sixteen more physics frames in each run.
+static func sequence_frames(form: int) -> int:
+	return 190 if form == 0 else 274
+
+static func seal_sites(form: int, center: Vector2, direction: Vector2) -> Array[Vector2]:
+	var half_count := 1 if form == 0 else 2
+	var spacing := 320.0 if form == 0 else 309.0
+	var points: Array[Vector2] = []
+	for index in range(-half_count, half_count + 1):
+		var point := center + direction.orthogonal() * index * spacing
+		points.append(point.clamp(Vector2(35, 35), SPACE.SIZE - Vector2(35, 35)))
+	return points
+
 static func simulation(b: RefCounted) -> Dictionary:
 	var actors := {};var enemies: Array=[]
 	for id in b.characters:actors[id]={"record":b.characters[id].snapshot(),"stats":b.characters[id].stats.duplicate(true),"shield":b.characters[id].shield}
@@ -82,7 +96,7 @@ func check_case(form: int,collaborator: int) -> void:
 	if initial.entries.is_empty():view.queue_free();await process_frame;return
 	var entry: Dictionary=initial.entries[0]
 	expect(entry.owner_id==boss.id and entry.form_index==form and entry.action_serial==boss.action_serial,"presentation identity uses actual owner/form/action serial")
-	expect(entry.collaborator==("M03_WAR" if collaborator==0 else "M04_WAR") and is_equal_approx(entry.total_duration,2.9),"collaborator and2.9-second lifetime use the original battle contract")
+	expect(entry.collaborator==("M03_WAR" if collaborator==0 else "M04_WAR") and is_equal_approx(entry.total_duration,2.9 if form == 0 else 4.3),"collaborator and lifetime match the full windup and recovery")
 	expect(not entry.missing_clip and initial.resource_count==10,"all eight actor and two FX strips are packaged and compiled")
 	var proxy: RefCounted
 	for enemy in b.enemies:
@@ -98,16 +112,28 @@ func check_case(form: int,collaborator: int) -> void:
 	var direction: Vector2=(b.position+Vector2(0,-36)-boss.position).normalized()
 	expect(Vector2(geometry.direction).is_equal_approx(direction),"cooperation direction is locked to the actual player core")
 	expect(source_node.sprite.flip_h==(direction.x<0) and proxy_node.sprite.flip_h==(direction.x<0),"authored bodies face the real cooperation direction in both orientations")
-	expect(geometry.shape==("line" if collaborator==0 else "marker") and is_equal_approx(geometry.total,1.4),"original warning shape and1.4-second windup remain authoritative")
+	var expected_shape := "marker" if collaborator == 1 else "line" if form == 0 else "union"
+	expect(geometry.shape == expected_shape and is_equal_approx(geometry.total, 1.4), "form-specific shape and 1.4-second windup")
+	expect(geometry.collaborator == entry.collaborator, "selected collaborator survives the change to a multi-row formation")
 	expect(is_equal_approx(geometry.damage,boss.damage*(1.0 if form==0 else 1.15)),"unchanged human/war damage scale")
-	if collaborator==0:expect(is_equal_approx(geometry.half_width,80.0) and is_equal_approx(geometry.length,1100.0),"Gaoshun warning retains1100-by160 line")
+	if collaborator == 0:
+		if form == 0:
+			expect(is_equal_approx(geometry.half_width,80.0) and is_equal_approx(geometry.length,1100.0),"human Gao Shun retains the 1100-by-160 line")
+		else:
+			expect(geometry.parts.size() == 3, "war Gao Shun commits three parallel rows")
+			for index in geometry.parts.size():
+				var line: Dictionary = geometry.parts[index]
+				var point: Vector2 = boss.position + direction.orthogonal() * (index - 1) * 213.0
+				expect(line.shape == "line" and is_equal_approx(line.half_width, 51.0)
+					and line.origin.is_equal_approx(point) and line.direction.is_equal_approx(direction)
+					and absf(line.length - 1130.0) < .001, "each war row matches the authored width, length and offset")
 	else:
-		var center: Vector2=b.position+Vector2(0,-36)
-		var markers: Array=[geometry]+geometry.extra_markers
-		expect(markers.size()==3,"Chen preserves the three committed marker sites")
-		for index in markers.size():
-			var point: Vector2=(center+direction.orthogonal()*float(index-1)*320.0).clamp(Vector2(35,35),SPACE.SIZE-Vector2(35,35))
-			expect(is_equal_approx(markers[index].radius,225.0) and Vector2(markers[index].origin).is_equal_approx(point),"Chen225-radius marker retains target-locked320 spacing")
+		var sites := seal_sites(form, b.position + Vector2(0,-36), direction)
+		var markers: Array = [geometry] + geometry.extra_markers
+		expect(markers.size() == sites.size(), "Chen Gong commits three human seals or five war seals")
+		for index in mini(markers.size(), sites.size()):
+			expect(is_equal_approx(markers[index].radius, 225.0 if form == 0 else 119.0) and Vector2(markers[index].origin).is_equal_approx(sites[index]),
+				"Chen Gong locks the authored radius and spacing without moving the target")
 	var readonly: Dictionary=simulation(b)
 	for duplicate in 100:presenter.consume(batch,b);presenter.sync(b)
 	expect(presenter.snapshot()==initial and simulation(b)==readonly,"real phase+tell batch replay100 times is idempotent and read-only")
@@ -117,7 +143,7 @@ func check_case(form: int,collaborator: int) -> void:
 	var source_texture: int=source_node.sprite.texture.get_instance_id()
 	var phases := {};var source_frames := {};var proxy_frames := {}
 	var first_release := -1.0;var first_impact := -1.0;var impacts := 0
-	for frame in 190:
+	for frame in sequence_frames(form):
 		batch=advance(b,control)
 		var state: Dictionary=presenter.snapshot()
 		if state.active_count>0:
@@ -131,10 +157,14 @@ func check_case(form: int,collaborator: int) -> void:
 		for event: Dictionary in batch:
 			if int(event.get("id",0))!=boss.id or str(event.get("geometry",{}).get("action_id",""))!="collaboration":continue
 			if event.kind=="enemy_release":
+				expect(batch.any(func(e): return e.kind == "boss_impact" and e.id == boss.id) == (collaborator == 0),
+					"only Gao Shun's immediate line emits an impact on release")
 				first_release=b.director.elapsed
 				expect(entry.source_frame==3 and entry.proxy_frame==(4 if collaborator==0 else 5),"actual release selects authored command/collaborator release contact")
 				for effect: Dictionary in entry.effect_frames:expect(effect.frame==4,"actual boss release selects the authored FX release4")
 			if event.kind=="enemy_hazard_release":
+				expect(batch.any(func(e): return e.kind == "boss_impact" and e.id == boss.id and e.geometry.origin == event.geometry.origin),
+					"each Chen seal emits impact only at its delayed contact")
 				impacts+=1
 				if first_impact<0:first_impact=b.director.elapsed
 				expect(entry.proxy_frame==7,"actual delayed marker impact selects Chen contact7 without restarting")
@@ -148,7 +178,7 @@ func check_case(form: int,collaborator: int) -> void:
 				expect(presenter.snapshot()==paused and proxy_node.sprite.frame==body_frame,"pause freezes sim-clock phases and native sprite pose")
 			b.set_paused(false);control.set_paused(false)
 	expect(first_release>0 and absf(first_release-float(initial.entries[0].start)-1.4)<=STEP*1.1,"release remains within one simulation tick of its authored windup")
-	if collaborator==1:expect(impacts==3 and absf(first_impact-first_release-.9)<=STEP*1.1,"Chen retains three actual markers and original0.9-second delayed first impact")
+	if collaborator==1:expect(impacts==(3 if form == 0 else 5) and absf(first_impact-first_release-.9)<=STEP*1.1,"all Chen seals fire with the first impact delayed 0.9 seconds")
 	else:expect(impacts==0,"Gaoshun creates no additional delayed damage markers")
 	for phase in (["manifest","advance","impact","recover","vanish"] if collaborator==0 else ["manifest","unfurl","array_tell","impact","recover","vanish"]):expect(phases.has(phase),"real sim clock traverses distinct phase "+phase)
 	expect(source_frames.size()==6 and proxy_frames.size()==(8 if collaborator==0 else 10),"all independent source and collaborator poses are reached")

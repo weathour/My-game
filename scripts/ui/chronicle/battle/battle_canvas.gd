@@ -462,7 +462,7 @@ func _record_actor_cast(effect: Dictionary) -> void:
 	var entry := effect.duplicate(true)
 	if entry.has("effect_kind"): entry.kind = entry.effect_kind
 	elif entry.kind == "intro_strike":
-		entry.kind = "cast" if entry.intro_kind in ["medicine", "bagua"] else "slash"
+		entry.kind = "cast" if entry.intro_kind in ["medicine", "bagua", "frost", "curse", "supply", "arrow"] else "slash"
 	pending_actor_casts.append(entry)
 	while pending_actor_casts.size()>16: pending_actor_casts.pop_front()
 
@@ -486,12 +486,12 @@ func _present_casts() -> void:
 func _sync_vfx() -> void:
 	var visible := Rect2(-origin / world_scale, size / world_scale)
 	vfx.begin_frame(boss_feedback.clock, SETTINGS.comfort_enabled("reduced_motion"), SETTINGS.comfort_enabled("reduced_flash"))
-	if atmosphere.pool != null: arena_states = battle.arena_presentation()
+	arena_states = battle.arena_presentation()
 	if battle.outcome != "failed":
 		manifestations.collect(vfx, authored_effects.skill.states.values(), visible)
-		authored_effects.collect(vfx, battle, visible)
 		impacts.collect(vfx, visible)
 		boss_feedback.skill_effects.collect(vfx, battle, visible, arena_states)
+		authored_effects.collect(vfx, battle, visible)
 		enemy_effects.collect(vfx, battle, visible)
 	atmosphere.collect_glow(vfx, visible, arena_states, _war_depth())
 	for layer in [ground_vfx, ground_glow, foreground_vfx, foreground_glow]:
@@ -523,7 +523,15 @@ func _draw() -> void:
 		var color := Color("e4d5a0") if available else Color("9aa87a") if chosen else Color("697568")
 		draw_circle(point, 38, Color(color, 0.12))
 		draw_arc(point, 38, 0, TAU, 40, color, 2, true)
-		draw_string(font, point + Vector2(-48, -48), names[i] if available else "已选" if chosen else "关闭", HORIZONTAL_ALIGNMENT_CENTER, 96, 20, color)
+		var label: String = names[i] if available else "已选" if chosen else "关闭"
+		var font_size := clampi(roundi(20 * world_scale), 14, 22)
+		var box := field_label_rect(point, label, font_size)
+		if not box.has_area(): continue
+		draw_set_transform(Vector2.ZERO)
+		var baseline := box.position + Vector2(0, font.get_ascent(font_size))
+		draw_string_outline(font, baseline, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3, Color("151a18"))
+		draw_string(font, baseline, label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+		draw_set_transform(origin, 0, Vector2.ONE * world_scale)
 	for gem in battle.gems:
 		draw_colored_polygon(PackedVector2Array([gem.position + Vector2(0,-5), gem.position + Vector2(4,0), gem.position + Vector2(0,5), gem.position + Vector2(-4,0)]), Color("a5d4ce"))
 	for enemy in battle.enemies:
@@ -636,7 +644,8 @@ func _draw_enemy_state(painter: Node2D, enemy: RefCounted, visible_world: Rect2)
 	if enemy.behavior_id == "E04" and visible_world.grow(enemy.radius + 12).has_point(point):
 		var guarding: bool = enemy.guard_active and enemy.state != "recovery"
 		var angle: float = enemy.aim.angle()
-		painter.draw_arc(point, enemy.radius + 7, angle - PI * .45, angle + PI * .45, 20, Color("b4dae2") if guarding else Color("7a796b", .45), 4 if guarding else 1, true)
+		var half_arc := float(enemy.params.get("shield_arc", 1.8)) * .5
+		painter.draw_arc(point, enemy.radius + 7, angle - half_arc, angle + half_arc, 20, Color("b4dae2") if guarding else Color("7a796b", .45), 4 if guarding else 1, true)
 	if enemy.command_remaining > 0:
 		var flag := point + Vector2(0, -enemy.body_height - 8)
 		if visible_world.grow(14).has_point(flag):
@@ -648,13 +657,34 @@ func _draw_enemy_state(painter: Node2D, enemy: RefCounted, visible_world: Rect2)
 				painter.draw_line(point, child.position, Color("9bc9cb", .8), 2, true)
 				painter.draw_arc(point, enemy.radius + 5, 0, TAU, 32, Color("9bc9cb"), 2, true)
 
+func _minimap_rect() -> Rect2:
+	var arena_size: Vector2 = battle.arena_bounds.size
+	var extent := arena_size * minf(168.0 / arena_size.x, 100.0 / arena_size.y)
+	return Rect2(Vector2(size.x - extent.x - 10, 82), extent)
+
+func field_label_rect(point: Vector2, label: String, font_size: int) -> Rect2:
+	var screen := origin + point * world_scale
+	var radius := 38.0 * world_scale
+	var area := Rect2(6, safe_top + 6, size.x - 12, size.y - safe_top - safe_bottom - 12)
+	# Show a full name only while part of its ring is in the play area.
+	# Off-screen destinations remain marked on the overview.
+	if not area.grow(radius).has_point(screen): return Rect2()
+	var extent := get_theme_font("font").get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).ceil()
+	var at := screen - Vector2(extent.x * .5, radius + 4 + extent.y)
+	if at.y < area.position.y: at.y = screen.y + radius + 4
+	var box := Rect2(at.clamp(area.position, area.end - extent).round(), extent)
+	var map := _minimap_rect().grow(8)
+	if box.intersects(map): box.position.x = floorf(map.position.x - box.size.x)
+	for obstacle in camera.hud_obstacles:
+		if box.intersects(obstacle.grow(5)): box.position.y = floorf(obstacle.position.y - 5 - box.size.y)
+	return box
+
 func _draw_minimap(painter: Node2D) -> void:
 	painter.draw_set_transform(Vector2.ZERO)
 	# Same overview convention as the existing battle HUD: framed bounds,
 	# hostile dots and a bright controlled actor, now with four optional fields.
 	var arena_size: Vector2 = battle.arena_bounds.size
-	var extent := arena_size * minf(168.0 / arena_size.x, 100.0 / arena_size.y)
-	var rect := Rect2(Vector2(size.x - extent.x - 10, 82), extent)
+	var rect := _minimap_rect()
 	painter.draw_rect(rect.grow(4), Color("101a15e0"))
 	var ground_preview := ART.map_preview_texture(stage_id, arena_size)
 	if ground_preview != null: painter.draw_texture_rect(ground_preview, rect, false, Color("758278") * ART.map_tint(stage_id))
@@ -663,6 +693,24 @@ func _draw_minimap(painter: Node2D) -> void:
 	var viewport_rect := Rect2(rect.position + camera.bounds.position * ratio, camera.bounds.size * ratio)
 	viewport_rect = viewport_rect.intersection(rect)
 	painter.draw_rect(viewport_rect, Color("e8e4d0"), false, 1)
+	for state in arena_states:
+		if state.get("broken", false): continue
+		var a: Vector2 = rect.position + state.a * ratio
+		match str(state.kind):
+			"oil_jar":
+				painter.draw_rect(Rect2(a - Vector2.ONE * 2, Vector2.ONE * 4), Color("ffad51"))
+			"ghost_lantern", "plague_lantern":
+				var tint := Color("90f4db") if state.kind == "ghost_lantern" else Color("ca93fd")
+				painter.draw_colored_polygon(PackedVector2Array([a + Vector2.UP * 3, a + Vector2.RIGHT * 2.5,
+					a + Vector2.DOWN * 3, a + Vector2.LEFT * 2.5]), tint)
+			_:
+				var b: Vector2 = rect.position + state.b * ratio
+				var radius := maxf(1.6, float(state.radius) * ratio.x)
+				var stone := Color("b2afa1")
+				painter.draw_circle(a, radius, stone)
+				if a != b:
+					painter.draw_line(a, b, stone, radius * 2)
+					painter.draw_circle(b, radius, stone)
 	for i in (4 if battle.director.config.get("fields_enabled", true) else 0):
 		if battle.director.field != -1 and battle.director.field != i: continue
 		var point: Vector2 = rect.position + battle.director.field_positions[i] * ratio

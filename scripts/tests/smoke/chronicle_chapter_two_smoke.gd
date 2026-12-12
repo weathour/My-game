@@ -215,7 +215,7 @@ func play(state: RefCounted, branch: String, field: int) -> bool:
 		# combat/UI integration tests; deliberate stationary failure is measured
 		# separately by the frozen balance probe.
 		var movement: Vector2 = LOCAL_DRIVER.drive(b)
-		if b.director.field == -1: movement = (SPACE.FIELD_POSITIONS[field]-b.position).normalized()
+		if b.director.field == -1: movement = (b.director.field_positions[field]-b.position).normalized()
 		if b.current().hp < b.current().stats.hp * .4:
 			for slot in b.members.size():
 				var candidate: RefCounted = b.characters[b.members[slot]]

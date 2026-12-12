@@ -207,6 +207,11 @@ func collect(vfx: RefCounted, battle: RefCounted, visible: Rect2) -> void:
 		if state_draws >= MAX_STATE_DRAWS: break
 		if not _state_visible(state, battle, visible): continue
 		if _collect_state(vfx, state): state_draws += 1
+	# A burst, its echoes and two supporters can hit the same body on one
+	# frame. Keep all facts, labels and target flashes. Give the freshest
+	# primary contact the bright layer and avoid stacking identical blooms.
+	var contacts := {}
+	var benefits := {}
 	for entry: Dictionary in transients:
 		if not effect_visible(entry, visible): continue
 		var age := _progress(entry)
@@ -219,20 +224,35 @@ func collect(vfx: RefCounted, battle: RefCounted, visible: Rect2) -> void:
 				if not beneficiaries.is_empty() and battle.current().id not in beneficiaries: continue
 				var intensity := 1.0 if entry.manual or int(entry.get("combo_step", 0)) == 3 else .82
 				if entry.get("secondary", false): intensity *= .55
+				elif not entry.get("direct", true): intensity *= .68
 				ACTION_EFFECTS.release(vfx, entry, sheet, age, alpha * intensity)
 			"contact":
-				ACTION_EFFECTS.contact(vfx, entry, vfx_sheet(entry, entry.profile), age, alpha)
+				var target: int = entry.get("target_id", 0)
+				if target <= 0:
+					ACTION_EFFECTS.contact(vfx, entry, vfx_sheet(entry, entry.profile), age, alpha)
+					continue
+				var heavy := bool(entry.get("manual", false)) or bool(entry.get("empowered", false)) or int(entry.get("combo_step", 0)) == 3
+				var priority := 1.0 if entry.get("secondary", false) else 3.0 if heavy else 2.0
+				var score := priority * alpha + .2 * (1.0 - age)
+				if not contacts.has(target) or score >= float(contacts[target].score):
+					contacts[target] = {"entry":entry, "score":score, "age":age, "alpha":alpha}
 			"benefit", "transfer":
 				if str(entry.get("recipient", "")) != str(battle.current().id) or not str(entry.get("intro_kind", "")).is_empty(): continue
 				# The off-field physician's confirmed trace already supplies the bloom.
 				if entry.source == "F03" and not entry.get("direct", false): continue
 				var sheet := VFX.LOTUS if float(entry.get("hp_delta", 0)) > 0 else VFX.BASTION if float(entry.get("shield_delta", 0)) > 0 else VFX.BAGUA
-				var lift := Vector2.ZERO if sheet == VFX.LOTUS else Vector2(26, -42)
-				vfx.sprite(sheet, battle.position + lift, Vector2(62, 54), 0, age, alpha * .52,
-					sheet == VFX.LOTUS, Color.WHITE, VFX.Playback.START)
+				if not benefits.has(sheet) or age < float(benefits[sheet].age):
+					benefits[sheet] = {"age":age, "alpha":alpha}
 			"state_end":
 				if _state_visible(entry, battle, visible) and str(entry.kind) in ["shield", "guard", "temper", "rally"]:
 					_collect_state(vfx, entry, (1.0 - age) * .7)
+	for sheet: String in benefits:
+		var lift := Vector2.ZERO if sheet == VFX.LOTUS else Vector2(26, -42)
+		vfx.sprite(sheet, battle.position + lift, Vector2(62, 54), 0, benefits[sheet].age, benefits[sheet].alpha * .52,
+			sheet == VFX.LOTUS, Color.WHITE, VFX.Playback.START)
+	for contact: Dictionary in contacts.values():
+		var entry: Dictionary = contact.entry
+		ACTION_EFFECTS.contact(vfx, entry, vfx_sheet(entry, entry.profile), contact.age, contact.alpha)
 
 func _collect_state(vfx: RefCounted, state: Dictionary, fade: float = 1.0) -> bool:
 	var point: Vector2 = state.position

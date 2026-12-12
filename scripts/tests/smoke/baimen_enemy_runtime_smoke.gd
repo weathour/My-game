@@ -69,19 +69,20 @@ func all_actions() -> void:
 			var locked: Vector2 = enemy.telegraph.origin
 			S.step(b.enemies, b.position + Vector2(0, 20), 0.1, {"hazards":b.hazards, "config":b.director.config})
 			expect(enemy.telegraph.origin == locked, id + " warning stays locked")
-			result = S.step(b.enemies, b.position, enemy.windup + 0.001, {"hazards":b.hazards, "config":b.director.config})
-			for _beat in authored[index].get("followups", []).size():
-				expect(enemy.windup > 0, id + " followup has its own warning")
-				S.step(b.enemies, b.position, enemy.windup + 0.001, world)
-			if enemy.attack == "charge":
+			for beat in 1 + authored[index].get("followups", []).size():
+				if beat > 0: expect(enemy.windup > 0, id + " followup has its own warning")
+				var kind: String = enemy.attack
+				result = S.step(b.enemies, b.position, enemy.windup + 0.001, world)
+				expect(result.events.any(func(event): return event.kind == "enemy_release" and event.id == enemy.id),
+					id + " beat %d has its own release event" % beat)
+				if kind in ["shot", "fan"]: expect(not result.projectiles.is_empty(), id + " fires finite projectiles")
+				if kind != "charge": continue
 				var start: Vector2 = enemy.position
 				expect(enemy.state == "active" and enemy.active_remaining > 0, id + " charge has active movement")
-				S.step(b.enemies, b.position + Vector2(0, 100), enemy.active_total * 0.5, {"hazards":b.hazards, "config":b.director.config})
+				S.step(b.enemies, b.position + Vector2(0, 100), enemy.active_total * 0.5, world)
 				expect(enemy.position.distance_to(start) > 10 and enemy.active_remaining > 0, id + " charge visibly traverses half route")
-				S.step(b.enemies, b.position + Vector2(0, 100), enemy.active_remaining + 0.001, {"hazards":b.hazards, "config":b.director.config})
+				S.step(b.enemies, b.position + Vector2(0, 100), enemy.active_remaining + 0.001, world)
 			expect(enemy.state == "recovery" and enemy.cooldown > 0 and enemy.telegraph.is_empty(), id + " releases and recovers")
-			expect(not result.events.is_empty(), id + " action has a release event")
-			if enemy.attack in ["shot", "fan"]: expect(not result.projectiles.is_empty(), id + " fires finite projectiles")
 			enemy.cooldown = 10000
 			S.step(b.enemies, b.position, 10, {"hazards":b.hazards, "config":b.director.config})
 		b._finish("failed")

@@ -1,5 +1,6 @@
 extends RefCounted
 ## Shared immutable atlases. The battle view owns draw lists, materials and time.
+const MOTIFS := preload("res://scripts/ui/chronicle/presentation/combat_pixel_motifs.gd")
 const ROOT := "res://assets/vfx/chronicle/"
 const MANIFEST := ROOT + "manifest.json"
 const WARLORD := "slash_warlord_arc"
@@ -181,6 +182,19 @@ func sprite(id: String, point: Vector2, extent: Vector2, angle: float, progress:
 		"glow":glow, "rim":rim, "rim_rect":Rect2(-diameter * .5, diameter),
 		"shader_pass":Pass.FLAME if id in FLAMES else Pass.ENERGY}
 	if not clip.has_area() or _clip_stamp(stamp, clip): stamps.append(stamp)
+
+# Tiny silhouette inlays carry no additive pass. Their narrow dark edges survive
+# against an illuminated sheet, and a dense scene reserves slots for larger cues.
+func motif(id: String, point: Vector2, pixel_scale: float, turn: float, tint: Color, opacity: float,
+		on_ground := false) -> void:
+	var stamps := ground if on_ground else foreground
+	if opacity <= .02 or stamps.size() >= MAX_STAMPS / 2: return
+	var tex := MOTIFS.texture(id)
+	var size := tex.get_size() * pixel_scale
+	stamps.append({"id":"motif_" + id, "point":point, "angle":turn, "frame":0, "texture":tex,
+		"rect":Rect2(-size * .5, size), "region":Rect2(Vector2.ZERO, tex.get_size()),
+		"tint":Color(tint, opacity * (.80 if reduced_flash else 1.0)), "add":false, "glow":0.0,
+		"shader_pass":Pass.BASE, "rim":Color.TRANSPARENT})
 
 func _glow_strength(opacity: float) -> float:
 	return clampf(opacity, 0, 1) * (.11 if reduced_flash else .22 if reduced_motion else .40)

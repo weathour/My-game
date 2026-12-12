@@ -69,6 +69,8 @@ func _ready() -> void:
 	layout.add_theme_constant_override("separation", 0)
 	var header := T.panel(layout, true, 6)
 	header.name = "BattleHeader"
+	# Clear the two left corner ornaments without moving the pause button.
+	header.get_theme_stylebox("panel").content_margin_left = 30
 	var top := T.column(header)
 	top.add_theme_constant_override("separation", 3)
 	var title_row := T.row(top)

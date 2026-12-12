@@ -18,7 +18,8 @@ const MAX_VOICES := 14
 const VOICE_GAIN := .25
 const MAX_EVENT_GAIN := 1.0
 const INTRO_LAYERS := {"crescent":"heavy_blade.cast", "forge":"forge", "bagua":"wind.cast",
-	"shield":"heavy_contact", "draw_slash":"blade.cast", "medicine":"medicine"}
+	"shield":"heavy_contact", "draw_slash":"blade.cast", "medicine":"medicine",
+	"thrust":"thrust.cast", "arrow":"bow.cast", "curse":"curse.cast", "frost":"ice.cast", "supply":"mana.cast", "pull":"wind.cast"}
 const CATEGORIES := {"cast_blade":3, "hit_light":3, "hit_heavy":2, "guard":2, "death_ghost":3, "magic":3, "pickup":2, "level":2, "elite":2}
 const COOLDOWNS := {"cast_blade":.12, "hit_light":.065, "hit_heavy":.09, "guard":.14, "death_ghost":.11, "magic":.12, "pickup":.10, "level":.18, "elite":.30}
 var trace_enabled := false
@@ -316,7 +317,8 @@ func _consume_audio(events: Array, battle: RefCounted) -> void:
 			var cue := ""
 			match str(g.get("vfx", "")):
 				"charge_end": cue = "charge_ground"
-				"overhead": cue = "halberd_plant"
+				"overhead":
+					if event.get("definition_id", g.get("sound_definition_id", "")) == "B18": cue = "halberd_plant"
 				"sky_halberd":
 					var marker := int(g.get("marker_index", 0))
 					if marker > 0: cue = "sky_charge" if marker == 4 else "halberd_plant"

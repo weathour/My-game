@@ -12,6 +12,7 @@ var clock := 0.0
 var moving := false
 var action_until := 0.0
 var telling := false
+var windup_progress := 0.0
 var action_clip := "attack"
 var action_started := 0.0
 var contact_until := 0.0
@@ -45,6 +46,8 @@ func present(enemy: RefCounted, elapsed: float, is_paused: bool) -> void:
 	var wanted := "move" if moving else "idle"
 	telling = enemy.state == "tell"
 	if telling:
+		var total := float(enemy.telegraph.get("total", 0))
+		windup_progress = clampf(1.0 - float(enemy.telegraph.get("remaining", enemy.windup)) / total, 0, 1) if total > 0 else 0.0
 		var action := str(enemy.current_action.get("id", enemy.current_action.get("action", enemy.attack)))
 		wanted = _clip_for_geometry(enemy.telegraph, action)
 	elif elapsed < action_until or enemy.state == "active":
@@ -61,6 +64,7 @@ func present(enemy: RefCounted, elapsed: float, is_paused: bool) -> void:
 	var dimensions: Array = clip.get("frame_size", [192, 192])
 	var anchor: Array = metadata.get("anchor_px", [96, 176])
 	sprite.position = Vector2(float(dimensions[0]) * .5 - float(anchor[0]), float(dimensions[1]) * .5 - float(anchor[1]))
+	if sprite.flip_h: sprite.position.x = -sprite.position.x
 	if contact_motion and not telling and enemy.state != "active": sprite.position += contact_direction * strength * 3
 
 func confirm_hit(elapsed: float, direction: Vector2, low_flash: bool, low_motion: bool) -> void:
@@ -147,11 +151,16 @@ func _select(key: String, elapsed: float) -> void:
 	var size_data: Array = clip.get("frame_size", [192, 192])
 	var anchor: Array = metadata.get("anchor_px", [96, 176])
 	sprite.position = Vector2(float(size_data[0]) * .5 - float(anchor[0]), float(size_data[1]) * .5 - float(anchor[1]))
+	if sprite.flip_h: sprite.position.x = -sprite.position.x
 
 func _update_frame(elapsed: float) -> void:
 	var clip: Dictionary = metadata.get("clips", {}).get(clip_name, {})
 	var frame := int(floor(maxf(0, elapsed - clip_started) * float(clip.get("fps", 8)) + .00001))
 	if telling and _is_action_clip(clip_name):
-		sprite.frame = clampi(int(clip.get("windup_frame", 0)), 0, sprite.hframes - 1)
+		# Use unused anticipation poses, never the contact pose, while the
+		# actual warning is counting down. Interruptions cancel this immediately.
+		var first := clampi(int(clip.get("windup_frame", 0)), 0, sprite.hframes - 1)
+		var last := clampi(int(clip.get("contact_frame", 1)) - 1, first, sprite.hframes - 1)
+		sprite.frame = mini(last, first + floori(windup_progress * (last - first + 1)))
 	else:
 		sprite.frame = frame % sprite.hframes if clip_name in ["idle", "move"] else mini(frame, sprite.hframes - 1)

@@ -7,6 +7,16 @@ const CRIMSON := Color("ff5d54")
 const GOLD := Color("ffc382")
 const JADE := Color("71e4af")
 const MINT := Color("d5ffcf")
+# Contact colors follow the bosses' costume materials. Warning boundaries use
+# the shared danger palette regardless of form, theme or brightness.
+const LIVERY := {
+	"B01":Color("e7b37d"), "B02":Color("ff946d"), "B03":Color("ff607b"),
+	"B04":Color("ffc86b"), "B05":Color("9cebba"), "B06":Color("b8c4ff"),
+	"B07":Color("e89cff"), "B08":Color("70ddee"), "B09":Color("ff8437"),
+	"B10":Color("ffbb60"), "B10_R":Color("8cd8ff"), "B11":Color("cc99ff"),
+	"B12":Color("9ffcba"), "B13":Color("d0a092"), "B14":Color("7ca6ff"),
+	"B15":Color("fec57c"), "B16":Color("ff8068"), "B17":Color("95d2f6"), "B18":CRIMSON,
+}
 const TRAIL_SPACING := 33.0
 const ART_MARGIN := 140.0
 
@@ -41,7 +51,7 @@ func consume(event: Dictionary, clock: float, pose: Dictionary = {}) -> void:
 			var duration := float({"cleave":.52, "overhead":.70, "halberd_anchor":.52, "sky_halberd":.48,
 				"ground_slam":.63, "sky_detonation":.88, "halberd_recall":.62, "charge_end":.52,
 				"backlash":.84}.get(style, .46))
-			marks.append({"style":style, "geometry":g, "point":event.position, "origin":event.get("origin", event.position),
+			marks.append({"style":style, "geometry":g, "boss":event.get("definition_id", g.get("sound_definition_id", "")), "point":event.position, "origin":event.get("origin", event.position),
 				"owner":owner, "born":clock, "duration":duration, "seed":int(event.get("action_serial", 0))})
 			while marks.size() > 24: marks.pop_front()
 		"stagger_break":
@@ -60,6 +70,7 @@ static func style_for(g: Dictionary) -> String:
 	if g.get("action_id", "") == "collaboration": return ""
 	if g.get("projectile_only", false): return "salvo"
 	match str(g.get("shape", "disc")):
+		"union": return "formation"
 		"sector", "fan": return "cleave"
 		"line": return "overhead"
 		"marker": return "ground_slam"
@@ -137,13 +148,13 @@ func _collect_planted(vfx: VFX, g: Dictionary, view: Rect2) -> void:
 	var at: Vector2 = g.origin
 	if not view.grow(310.0).has_point(at): return
 	var sky: bool = g.kind == "sky_halberd"
-	var size := 1.08 if sky else .89
+	var size := .97 if sky else .84
 	var site := int(g.get("marker_index", 0))
 	var power := 1.0 - clampf(float(g.remaining) / float(g.total), 0, 1)
 	vfx.sprite(VFX.SKY_HALBERD, at, Vector2(153, 326) * size, 0.0, vfx.vfx_time * .79 + site * .28,
 		1.0, false, Color.WHITE, VFX.Playback.LOOP)
-	for ray in (2 if vfx.reduced_motion else 4):
-		var heading := Vector2.from_angle(ray * TAU / 4.0 + site * .43 + .33)
+	for ray in (2 if vfx.reduced_motion else 3):
+		var heading := Vector2.from_angle(ray * TAU / (2.0 if vfx.reduced_motion else 3.0) + site * .43 + .33)
 		var foot := at + heading * ((46.0 + 66.0 * power) * size)
 		var root := at - Vector2(13, 76 + 12 * ray) * size
 		_lightning(vfx, root, foot, 10.0, ray + site * 11, GOLD.lerp(CRIMSON, .56), .35 + power * .53, true)
@@ -163,7 +174,7 @@ func _collect_tell(vfx: VFX, g: Dictionary, view: Rect2) -> void:
 			at = start.lerp(g.origin, flight) - Vector2(0, sin(PI * flight) * 137.0)
 			var tail := start.lerp(g.origin, maxf(0, flight - .21))
 			_lightning(vfx, tail, at - Vector2(0, 26), 12.0, 11, CRIMSON, .58, false)
-		vfx.sprite(VFX.SKY_HALBERD, at, Vector2(153, 326) * (1.08 if style == "sky_halberd" else .89),
+		vfx.sprite(VFX.SKY_HALBERD, at, Vector2(153, 326) * (.97 if style == "sky_halberd" else .84),
 			0.0, 0.0, .91, false, Color.WHITE, VFX.Playback.HOLD)
 	elif style == "soul_wisp" and view.grow(115).has_point(g.origin):
 		for index in 3:
@@ -184,19 +195,25 @@ func _collect_releases(vfx: VFX, view: Rect2) -> void:
 		if not view.grow(ART_MARGIN).has_point(at) and not view.intersects(THREATS.outline_bounds(g).grow(ART_MARGIN)):
 			continue
 		var radius := float(g.get("radius", 90))
+		var color: Color = LIVERY.get(mark.boss, CRIMSON)
+		if g.get("shape", "") in ["ring_gap", "ring"]:
+			_shock_ring(vfx, g, view, age, fade, color)
+			continue
+		if g.get("shape", "") == "union" and mark.style not in ["sky_detonation", "plague_lantern"]:
+			for part: Dictionary in g.get("parts", []):
+				if view.intersects(THREATS.outline_bounds(part).grow(56)):
+					_formation_hit(vfx, part, age, fade, mark, color)
+			continue
 		match str(mark.style):
 			"cleave", "halberd_recall":
 				var turn := -.10 if vfx.reduced_motion else lerpf(-.17, .10, age)
 				var heading := direction.rotated(turn)
 				var recall: bool = mark.style == "halberd_recall"
-				_cleave(vfx, at, heading, radius, age, fade, recall)
+				_cleave(vfx, at, heading, radius, age, fade, recall, mark.boss)
 				if recall: _cleave(vfx, at, -heading, radius, age, fade * .82, true)
-			"overhead":
-				var finish: Vector2 = g.origin + direction * float(g.length)
-				_lightning(vfx, at, finish, minf(30.0, float(g.get("half_width", 20)) * 1.12), mark.seed,
-					CRIMSON, fade * .72, true)
-				_detonate(vfx, at.lerp(finish, .76), 108.0, age, fade)
-			"halberd_anchor", "sky_halberd", "ground_slam":
+			"overhead", "ground_slam", "formation", "shock":
+				_formation_hit(vfx, g, age, fade, mark, color)
+			"halberd_anchor", "sky_halberd":
 				_detonate(vfx, at, minf(radius, 155.0), age, fade * (.72 if mark.style == "sky_halberd" else .91))
 			"charge_end":
 				vfx.sprite(VFX.WARLORD_CHARGE, at, Vector2(232, 114), direction.angle(), age, fade, true)
@@ -212,11 +229,67 @@ func _collect_releases(vfx: VFX, view: Rect2) -> void:
 				vfx.sprite(VFX.SOUL_WISP, at, Vector2(94, 50), direction.angle(), age, fade * .84)
 			_:
 				var size := clampf(radius * 1.06, 48, 185) if mark.style != "salvo" else 56.0
-				vfx.sprite(VFX.HOSTILE_ORB, at, Vector2(size, size * .85), direction.angle(), age, fade * .79, true)
+				vfx.sprite(VFX.HOSTILE_ORB, at, Vector2(size, size * .85), direction.angle(), age, fade * .70, true, color)
 
-func _cleave(vfx: VFX, at: Vector2, heading: Vector2, radius: float, age: float, fade: float, recall: bool) -> void:
+func _formation_hit(vfx: VFX, g: Dictionary, age: float, fade: float, mark: Dictionary, color: Color) -> void:
+	var at: Vector2 = g.origin
+	if g.get("shape", "") == "line":
+		var heading: Vector2 = g.direction
+		var length := float(g.length)
+		var width := float(g.get("half_width", 20))
+		if mark.boss == "B18":
+			_lightning(vfx, at, at + heading * length, minf(30.0, width * .95), mark.seed, color, fade * .8, true)
+			_detonate(vfx, at + heading * length * .76, 108.0, age, fade)
+		else:
+			# Keep crossbars separate, even where their originating boss is off screen.
+			var span := minf(width * 1.7, 88.0)
+			var offset := heading.orthogonal() * width * .32
+			var motion := .33 if vfx.reduced_motion else age
+			_lightning(vfx, at, at + heading * length, minf(13.0, width * .43), mark.seed, color, fade, true)
+			for i in 3:
+				var along := (.13 + i * .31 + .10 * motion) * length
+				var side := offset * (1.0 if i % 2 == 0 else -1.0)
+				var shard := at + heading * along + side
+				var sheet := VFX.FROST if mark.boss in ["B08", "B14", "B17", "B10_R"] else VFX.FORGE
+				vfx.sprite(sheet, shard, Vector2(span * 1.26, span * .76), heading.angle(), age, fade * .77, true, color)
+				vfx.motif("spark", shard - side * 2, 1.36, heading.angle(), color, fade * .9, true)
+		return
+	var radius := clampf(float(g.get("radius", 70)), 22, 160)
+	if mark.boss == "B18":
+		_detonate(vfx, at, radius, age, fade * .91)
+	elif mark.boss in ["B05", "B07", "B11", "B14", "B17"]:
+		vfx.sprite(VFX.OCCULT_SHATTER, at, Vector2(radius * 1.73, radius * 1.47), 0, age, fade * .84, true, color)
+	elif mark.boss in ["B06", "B08", "B10_R", "B15"]:
+		vfx.sprite(VFX.FROST, at, Vector2(radius * 1.85, radius * 1.46), 0, age, fade * .79, true, color)
+	else:
+		vfx.sprite(VFX.FORGE, at, Vector2(radius * 1.93, radius * 1.44), 0, age, fade * .86, true, color)
+
+static func _shock_ring(vfx: VFX, g: Dictionary, view: Rect2, age: float, fade: float, color: Color) -> void:
+	# Short broken arcs live inside the actual annulus and stop before each
+	# lip of its gap. A blast at the centre would mark its safe eye as hostile.
+	var inner := float(g.get("inner_radius", 0))
+	var radius := float(g.radius)
+	var gap := float(g.gap_width) if g.shape == "ring_gap" else 0.0
+	var start := float(g.get("gap_angle", 0)) + gap * .5
+	var wave := lerpf(inner, radius, .67 if vfx.reduced_motion else .32 + .58 * age)
+	var span := TAU - gap
+	var count := clampi(ceili(wave * span / 110.0), 8, 22)
+	var width := minf(16.0, (radius - inner) * .12)
+	if width <= 0: return
+	for index in count:
+		var points := PackedVector2Array()
+		for step in 5:
+			var angle := start + (index + .08 + step * .21) * span / count
+			points.append(Vector2(g.origin) + Vector2.from_angle(angle) * wave)
+		if not view.grow(width + wave * span / count).has_point(points[2]): continue
+		vfx.link(points, width, color, fade * .84, true)
+
+func _cleave(vfx: VFX, at: Vector2, heading: Vector2, radius: float, age: float, fade: float,
+		recall: bool, boss := "B18") -> void:
 	var extent := Vector2(radius * .89, radius * (1.48 if recall else 1.72))
-	vfx.sprite(VFX.LUBU_ARC, at + heading * radius * .57, extent, heading.angle(), age, fade, true)
+	var sheet := VFX.LUBU_ARC if boss == "B18" else VFX.IAIJUTSU if boss in ["B08", "B14", "B17"] else VFX.WARLORD
+	var color := Color.WHITE if boss == "B18" else Color(LIVERY.get(boss, GOLD))
+	vfx.sprite(sheet, at + heading * radius * .57, extent, heading.angle(), age, fade, true, color)
 
 func _detonate(vfx: VFX, at: Vector2, radius: float, age: float, fade: float) -> void:
 	vfx.sprite(VFX.SKY_DETONATION, at, Vector2(radius * 1.64, radius * 2.30), 0.0, age, fade)

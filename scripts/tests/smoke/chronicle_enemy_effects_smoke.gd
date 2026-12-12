@@ -102,5 +102,8 @@ func run() -> void:
 	battle.outcome = "cleared";fx.sync(battle)
 	expect(fx.transients.is_empty() and fx.seen.is_empty(), "battle end clears raster effects and deduplication state")
 	view.queue_free();viewport.queue_free();await frames()
+	# The mixer can retain the last one-shot across the frame that frees its
+	# player. Let the audio thread retire the playback before closing Godot.
+	await create_timer(0.15).timeout
 	print("CHRONICLE_ENEMY_EFFECTS_SMOKE ","PASS" if failures == 0 else "FAIL"," checks=",checks," failures=",failures)
 	quit(0 if failures == 0 else 1)

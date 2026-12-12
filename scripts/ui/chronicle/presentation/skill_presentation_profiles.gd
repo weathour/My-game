@@ -1,5 +1,7 @@
 extends RefCounted
 ## Read-only cosmetic vocabulary. Gameplay data, targeting and timing stay in CombatCatalog.
+const MOTIFS := preload("res://scripts/ui/chronicle/presentation/combat_pixel_motifs.gd")
+const C := preload("res://scripts/content/combat_catalog.gd")
 const PATH := "res://assets/data/chronicle/skill_presentation_profiles.json"
 static var _data: Dictionary = {}
 static var _basics: Dictionary = {}
@@ -26,6 +28,13 @@ static func profile(source: String, ability: String, kind_override: int = -1) ->
 	if row.is_empty() and _basics.has(source):
 		row=_basics[source].duplicate(true)
 		row.ability=ability
+		if ability.ends_with("_intro"):
+			var intro: Resource = C.definition(source).get("intro")
+			if intro != null:
+				var kind := str(intro.params.get("intro_kind", ""))
+				row.motion = str({"medicine":"heal", "frost":"burst", "curse":"curse_cashout", "supply":"mana",
+					"shield":"guard", "bagua":"field", "arrow":"shoot", "forge":"burst",
+					"thrust":"thrust"}.get(kind, "slash"))
 		if ability == "curse_dot": row.material="curse";row.motion="contact"
 		if ability == "guard_counter": row.motion="guard"
 	if row.is_empty():
@@ -43,6 +52,7 @@ static func render_profile(source: String, ability: String, kind_override: int =
 		return _render_cache[source][ability][kind_override]
 	var row := profile(source,ability,kind_override)
 	row._palette_color = Color(str(row.palette))
+	row._motif = MOTIFS.for_profile(row)
 	row._accent_color = Color(str(row.accent))
 	var count := 3+int(row.signature)%5
 	var outline: Array[Vector2] = []

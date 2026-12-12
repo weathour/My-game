@@ -88,9 +88,33 @@ func perfect_dodge(actor: RefCounted) -> float:
 	actor.empowerment_remaining = EMPOWERMENT_DURATION
 	return actor.mp - before
 
-func reward_basic_hit(id: String) -> void:
-	var actor: RefCounted = battle().characters[id]
-	if not actor.dead: actor.mp = minf(actor.stats.mp, actor.mp + float(C.definition(id).basic_hit_mp))
+# Delivery deduplication lives in BattleSession. Resource rewards are paid only
+# for a confirmed hit, once per swing, even if a projectile outlives a switch.
+func reward_basic_hit(id: String, context: Dictionary) -> void:
+	var b := battle()
+	var actor: RefCounted = b.characters[id]
+	if actor.dead: return
+	actor.mp = minf(actor.stats.mp, actor.mp + float(C.definition(id).basic_hit_mp))
+	if context.get("combo_step", 0) != 3: return
+	var finish: Dictionary = context.params.get("finisher", {})
+	if finish.has("clear_radius"):
+		b.defenses.clear_in_path(b, b.position, b.position, float(finish.clear_radius), context)
+	if finish.has("ammo"):
+		var state: Dictionary = states[id]
+		state.ammo = mini(int(state.params.capacity), int(state.ammo) + int(finish.ammo))
+	if not finish.has("scope"): return
+	for recipient in receivers(actor, finish.scope):
+		var hp: float = recipient.hp
+		var mp: float = recipient.mp
+		var shield: float = recipient.shield
+		if finish.has("heal"): heal(recipient, float(finish.heal), {})
+		if finish.has("mana"): recipient.mp = minf(recipient.stats.mp, mp + float(finish.mana))
+		if finish.has("shield"): add_shield(recipient, float(finish.shield))
+		if recipient.hp == hp and recipient.mp == mp and recipient.shield == shield: continue
+		b.add_presentation_fact({"kind":"ability_effect", "source":id, "ability":context.ability,
+			"cast":context.cast, "delivery":context.delivery, "recipient":recipient.id,
+			"position":b.position, "hp_delta":recipient.hp - hp, "mp_delta":recipient.mp - mp,
+			"shield_delta":recipient.shield - shield, "direct":false, "secondary":true, "combo_step":3})
 
 func _empowers(ability: Resource, source: RefCounted) -> bool:
 	return source.empowerment_remaining > 0 and ability.damage_scale > 0 and (
@@ -120,6 +144,7 @@ func prepare(cast: Dictionary) -> Dictionary:
 	var direct := bool(context.direct)
 	cast.reach = query_reach(ability, source, direct)
 	context.combo_step = 0
+	context.shielded = source.shield > 0
 	context.empowered = direct and _empowers(ability, source)
 	context.manual_slot = C.definition(source.id).manual.find(ability) if context.manual else -1
 	context.intro_kind = str(p.get("intro_kind", ""))
@@ -167,7 +192,14 @@ func prepare(cast: Dictionary) -> Dictionary:
 				context.damage *= C.COMBO_FINISHER_DAMAGE
 				context.knockback = float(context.knockback) * 1.5 + 65
 				context.poise_damage += 8.0
-				if ability.kind == A.Kind.THRUST:
+				var finish: Dictionary = p.get("finisher", {})
+				context.knockback += float(finish.get("knockback", 0))
+				if finish.has("slow"):
+					context.slow = finish.slow
+					context.duration = finish.duration
+				if finish.has("expose"):
+					context.exposure = {"multiplier":finish.expose, "duration":finish.duration}
+				if ability.kind == A.Kind.THRUST and not finish.get("keep_line", false):
 					cast.shape = "sweep"
 					context.ability_kind = A.Kind.SWEEP
 				source.cooldowns[str(ability.id)] *= C.COMBO_HEAVY_INTERVAL
@@ -210,7 +242,8 @@ func special(cast: Dictionary) -> bool:
 			b.defenses.clear_in_path(b, cast.origin, cast.origin, float(p.clear_radius), cast.context)
 		if p.has("pull_distance"):
 			_pull_field({"position":cast.origin, "pull_speed":p.pull_distance, "radius":cast.reach,
-				"key":"intro:%d" % cast.context.cast, "source":source.id, "context":cast.context}, 1.0)
+				"key":"intro:%d" % cast.context.cast, "source":source.id, "context":cast.context,
+				"requires_sight":p.intro_kind == "pull"}, 1.0)
 	match ability.mechanic:
 		"guard", "temper", "rally", "projectile_guard":
 			for actor in targets:
@@ -239,8 +272,11 @@ func special(cast: Dictionary) -> bool:
 				var distance := float(p.get("distance", 100))
 				b.dash_player(cast.origin + cast.direction * distance)
 				cast.dash_end = b.position
-				# Retain the authored strike past the end of an unobstructed dash.
-				cast.reach = maxf(0.0, float(cast.reach) - distance + Vector2(cast.origin).distance_to(b.position))
+				# The attack originates at launch. Shorten a blocked forward charge
+				# by the lost travel only. A backstep never extends the shot.
+				if distance > 0:
+					var traveled := Vector2(cast.origin).distance_to(b.position)
+					cast.reach = maxf(0.0, float(cast.reach) - maxf(0.0, distance - traveled))
 				if p.has("clear_radius"):
 					b.defenses.clear_in_path(b, cast.origin, b.position, float(p.clear_radius), cast.context)
 				if ability.mechanic != "dash":
@@ -334,6 +370,7 @@ func secondary(context: Dictionary) -> Dictionary:
 	copy.params = {}
 	copy.knockback = 0.0
 	copy.poise_damage = 0.0
+	copy.erase("exposure")
 	copy.erase("spark_damage")
 	copy.erase("spark_knockback")
 	copy.erase("temper_source")
@@ -346,6 +383,24 @@ func secondary(context: Dictionary) -> Dictionary:
 	copy.erase("intro_kind")
 	return copy
 
+# Evaluate setup against the state before impact. A slowing or exposing
+# strike cannot qualify for its own bonus. Shield ownership is snapshotted.
+func _setup_poise(enemy: RefCounted, context: Dictionary, params: Dictionary) -> float:
+	var rule: Dictionary = params.get("finisher", {}) if context.get("combo_step", 0) == 3 else params
+	if not rule.has("poise_if"): return 0.0
+	var bonus := float(rule.extra_poise)
+	match rule.poise_if:
+		"slowed":
+			if enemy.slow_time > 0 and enemy.slow > 0: return bonus
+		"exposed":
+			if exposures.has(enemy.id): return bonus
+		"shielded":
+			if context.get("shielded", false): return bonus
+		"cursed":
+			for layer in curses.get(enemy.id, []):
+				if layer.remaining > 0 and layer.life > 0: return bonus
+	return 0.0
+
 func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 	if enemy.dead or not enemy.targetable: return
 	enemy = enemy.damage_owner()
@@ -353,7 +408,10 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 	var context: Dictionary = original.duplicate()
 	if exposures.has(enemy.id): context.vulnerability = float(exposures[enemy.id].multiplier)
 	var params: Dictionary = context.get("params", {})
-	var previous: Array = curses.get(enemy.id, []).duplicate(true)
+	var extra_poise := _setup_poise(enemy, context, params)
+	var previous: Array = []
+	if int(params.get("spread_targets", 0)) > 0:
+		previous = curses.get(enemy.id, []).duplicate(true)
 	if context.get("mechanic", "") == "curse_cashout":
 		context.curse_settled = cashout(enemy.id, clampf(float(params.get("fraction", 0.5)), 0, 1))
 	var form: int = enemy.form_index
@@ -362,7 +420,7 @@ func resolve_hit(enemy: RefCounted, original: Dictionary) -> void:
 		var direction: Vector2 = context.get("impact_direction", Vector2.RIGHT)
 		if enemy.position != context.get("impact_origin", enemy.position) and int(context.get("ability_kind", -1)) != A.Kind.THRUST:
 			direction = (enemy.position - Vector2(context.impact_origin)).normalized()
-		if enemy.apply_poise_damage(float(context.get("poise_damage", 0))):
+		if enemy.apply_poise_damage(float(context.get("poise_damage", 0)) + extra_poise):
 			battle().begin_stagger(enemy, context, direction)
 		knockback(enemy, direction, float(context.get("knockback", 0)), context)
 		var mark: Dictionary = context.get("exposure", {})
@@ -548,7 +606,7 @@ func receive_hit(actor: RefCounted, raw: float, equipment: Dictionary, result: D
 			"source":str(window.owner), "ability":"guard_counter", "cast":b.cast_serial, "direct":false, "visual_time":b.director.elapsed, "secondary":true, "delivery":int(context.get("delivery",0))})
 	return loss
 
-func add_shield(actor: RefCounted, amount: float, cap_ratio: float = 0.35) -> void:
+func add_shield(actor: RefCounted, amount: float, cap_ratio: float = C.SHIELD_CAP) -> void:
 	if actor.dead: return
 	var room := maxf(0, actor.stats.hp * clampf(cap_ratio, 0, 1) - actor.shield)
 	actor.shield += clampf(amount, 0, room)
@@ -770,6 +828,7 @@ func _pull_field(field: Dictionary, delta: float) -> void:
 		var gap: Vector2 = field.position - from
 		var distance := gap.length()
 		if distance <= 1.0 or distance > field.radius + enemy.radius: continue
+		if field.get("requires_sight", false) and not SPACE.obstacle_contact(field.position, from, 0, b.solid_obstacles, true).is_empty(): continue
 		var step := float(field.pull_speed) * delta / float(enemy.mass) * minf(1, distance / 35.0)
 		var point := from.move_toward(field.position, step)
 		var hit := SPACE.motion_contact(from, point, enemy.radius, b.solid_obstacles, b.arena_bounds)

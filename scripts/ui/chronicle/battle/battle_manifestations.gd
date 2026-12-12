@@ -88,7 +88,7 @@ func collect(vfx: RefCounted, states: Array, visible: Rect2) -> void:
 				vfx.sprite(VFX.BASTION, anchor, Vector2(radius * .67, 93), 0, 0, .66 * fade, true,
 					Color.WHITE, VFX.Playback.HOLD)
 		else:
-			vfx.sprite(VFX.BAGUA, point, Vector2(radius * 2.68, radius * 2.12), 0, 0, .40 * fade, true,
+			vfx.sprite(VFX.BAGUA, point, Vector2(radius * 2.32, radius * 1.87), 0, 0, .27 * fade, true,
 				Color.WHITE, VFX.Playback.HOLD)
 	for trace in traces:
 		var age := _age(trace)
