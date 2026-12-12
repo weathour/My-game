@@ -2,6 +2,7 @@ extends RefCounted
 ## Authored campaign story events and read-only lookup.
 const PATH := "res://assets/data/chronicle/story_events.json"
 const CONDITIONS := preload("res://scripts/content/story_conditions.gd")
+const POSES := preload("res://scripts/content/chapters/white_gate/story_poses.gd")
 const OPTIONAL_PATH := "res://assets/data/chronicle/character_events.json"
 const REACTIONS_PATH := "res://assets/data/chronicle/story_reactions.json"
 const LORE_PATH := "res://assets/data/chronicle/story_lore.json"
@@ -28,21 +29,24 @@ static var _music_cues: Dictionary = {}
 static var _music_loaded := false
 
 static func events() -> Dictionary:
+	return _main_catalog().duplicate(true)
+
+static func _main_catalog() -> Dictionary:
 	if _events.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 		if parsed is Dictionary: _events = parsed
-	return _events.duplicate(true)
+	return _events
 
 static func for_node(node: Dictionary) -> Dictionary:
 	var id := str(node.get("id", ""))
-	var event: Dictionary = events().get(id, {})
-	if not event.is_empty(): return event
+	var event: Dictionary = _main_catalog().get(id, {})
+	if not event.is_empty(): return event.duplicate(true)
 	# Unproduced route previews still have a safe, read-only presentation.
 	return {"id":id, "title":str(node.get("name", "")), "location":"白门楼", "background":BACKGROUNDS.camp,
 		"music":"campaign_road", "lines":[{"id":id + "_summary", "speaker":"", "text":str(node.get("summary", "")), "actors":[]}]}
 
 static func has_event(id: String) -> bool:
-	return events().has(id)
+	return _main_catalog().has(id)
 
 static func line_id(event: Dictionary, checkpoint: Dictionary = {}) -> String:
 	var requested := str(checkpoint.get("line", "")) if checkpoint.get("event") == event.get("id") else ""
@@ -64,20 +68,20 @@ static func _catalog(path: String) -> Dictionary:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if not parsed is Dictionary: return {}
 		_catalogs[path] = parsed
-	return _catalogs[path].duplicate(true)
+	return _catalogs[path]
 
 static func optional_events() -> Dictionary:
-	return _catalog(OPTIONAL_PATH)
+	return _catalog(OPTIONAL_PATH).duplicate(true)
 
 static func reactions() -> Dictionary:
-	return _catalog(REACTIONS_PATH)
+	return _catalog(REACTIONS_PATH).duplicate(true)
 
 static func lore() -> Dictionary:
-	return _catalog(LORE_PATH)
+	return _catalog(LORE_PATH).duplicate(true)
 
 static func select_context(event_id: String, snapshot: Dictionary) -> Dictionary:
 	var selected := {}
-	var catalog := reactions()
+	var catalog := _catalog(REACTIONS_PATH)
 	var ids := catalog.keys()
 	ids.sort()
 	for id in ids:
@@ -93,13 +97,13 @@ static func select_context(event_id: String, snapshot: Dictionary) -> Dictionary
 static func resolved(event: Dictionary, context: Dictionary = {}) -> Dictionary:
 	var result := event.duplicate(true)
 	var output: Array = []
-	var catalog := reactions()
+	var catalog := _catalog(REACTIONS_PATH)
 	var anchors := {}
 	for id in context.get("reactions", []):
 		if not catalog.has(id): continue
 		var reaction: Dictionary = catalog[id]
 		if reaction.get("event_id") == event.get("id") and not anchors.has(reaction.after_line): anchors[reaction.after_line] = reaction
-	for line in event.get("lines", []):
+	for line in result.get("lines", []):
 		output.append(line)
 		if anchors.has(line.id): output.append_array(anchors[line.id].lines.duplicate(true))
 	result.lines = output
@@ -115,7 +119,7 @@ static func validate() -> Array[String]:
 		if not FileAccess.file_exists(path) or not JSON.parse_string(FileAccess.get_file_as_string(path)) is Dictionary: errors.append("Story catalog must be a dictionary: " + path)
 	var optional := optional_events()
 	for id in optional:
-		if events().has(id): errors.append("Optional ID overlaps main event: " + str(id))
+		if has_event(id): errors.append("Optional ID overlaps main event: " + str(id))
 	for catalog in [events(), optional]:
 		for id in catalog:
 			if not catalog[id] is Dictionary: errors.append("Invalid story: " + str(id)); continue
@@ -156,6 +160,12 @@ static func validate() -> Array[String]:
 	for id in lore_catalog:
 		var entry: Variant = lore_catalog[id]
 		if not entry is Dictionary: errors.append("Invalid lore: " + str(id)); continue
+		if not _nonempty(entry.get("illustration")) or not ResourceLoader.exists(str(entry.illustration), "Texture2D"):
+			errors.append("Missing lore illustration: " + str(id))
+		if entry.get("character_ids", []) is Array:
+			for member in entry.get("character_ids", []):
+				if not characters.has(member): errors.append("Invalid lore character: " + str(id))
+		else: errors.append("Invalid lore character list: " + str(id))
 		if entry.get("id") != id or not _nonempty(entry.get("kind")) or not _nonempty(entry.get("title")) or not _nonempty(entry.get("text")): errors.append("Invalid lore identity: " + str(id))
 		errors.append_array(CONDITIONS.validate(entry.get("conditions", {}), characters, nodes, optional))
 	return errors
@@ -191,7 +201,9 @@ static func _validate_lines(value: Variant, id: String, characters: Dictionary) 
 		if line.has("speaker_name") and not line.speaker_name is String: errors.append("Invalid speaker name: " + id + "/" + key)
 		for field in ["music", "stinger"]:
 			if line.has(field) and not _has_music_cue(str(line[field])): errors.append("Unknown line music: " + id + "/" + key)
-		if line.has("background") and not ResourceLoader.exists(str(line.background)): errors.append("Missing line background: " + id + "/" + key)
+		for field in ["background", "illustration"]:
+			if line.has(field) and (not _nonempty(line[field]) or not ResourceLoader.exists(str(line[field]), "Texture2D")):
+				errors.append("Missing story " + field + ": " + id + "/" + key)
 		if not line.get("actors", []) is Array: errors.append("Invalid actors: " + id + "/" + key); continue
 		var cast := {}
 		for actor in line.get("actors", []):
@@ -199,5 +211,8 @@ static func _validate_lines(value: Variant, id: String, characters: Dictionary) 
 			if not characters.has(actor.get("id")) or actor.get("slot") not in ["left", "center", "right"] or cast.has(actor.get("id")): errors.append("Invalid story actor: " + id + "/" + key)
 			if actor.has("appearance") and (not actor.appearance is String or actor.appearance not in JIA_APPEARANCE.APPEARANCES or actor.get("id") != "JIA"): errors.append("Invalid actor appearance: " + id + "/" + key)
 			if actor.has("expression") and (not actor.expression is String or actor.expression not in JIA_APPEARANCE.EXPRESSIONS): errors.append("Invalid actor expression: " + id + "/" + key)
+			if actor.has("gesture") and not POSES.valid(actor): errors.append("Invalid gesture: " + id + "/" + key)
 			cast[actor.get("id")] = true
+		if line.has("reaction") and not cast.has(line.reaction): errors.append("Listener is off stage: " + id + "/" + key)
+		if line.has("illustration") and not cast.is_empty(): errors.append("Cutaway obscured by cast: " + id + "/" + key)
 	return errors

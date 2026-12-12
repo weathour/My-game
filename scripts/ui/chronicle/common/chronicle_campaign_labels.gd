@@ -24,4 +24,4 @@ static func reward_hint(state: RefCounted, id: String) -> String:
 	if successors.size() != 1: return ""
 	var recruit: String = state.campaign.recruits.get(successors.front(), "")
 	if recruit.is_empty(): return ""
-	return "  ·  %s的剧情加入不占选卡名额。" % state.characters[recruit].name
+	return "  ·  剧情中获得的人物不占选卡名额。"

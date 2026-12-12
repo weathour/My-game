@@ -26,7 +26,12 @@ static func cancel(shell: Control) -> void:
 		if data is Dictionary and data.get("kind") == DRAG_KIND and data.get("session") == shell.session.get_instance_id(): viewport.gui_cancel_drag()
 	if shell.has_meta(STATE_META): shell.remove_meta(STATE_META)
 	if is_instance_valid(shell.frame):
+		_reset_hint(shell)
 		for card in shell.frame.find_children("*", "Button", true, false): card.queue_redraw()
+
+static func _reset_hint(shell: Control) -> void:
+	var hint := shell.frame.find_child("party_drag_hint", true, false) as Label
+	if hint and shell.session.data.pending.is_empty(): hint.text = hint.get_meta("idle", hint.text)
 
 static func valid_drop(shell: Control, data: Variant, target: int) -> bool:
 	if not is_instance_valid(shell) or not data is Dictionary: return false
@@ -39,6 +44,7 @@ static func apply_drop(shell: Control, data: Variant, target: int) -> bool:
 	var id: String = data.id
 	var source: int = data.source_slot
 	carried(shell).clear()
+	_reset_hint(shell)
 	interaction(shell).suppress_until = Time.get_ticks_msec() + 180
 	if not shell.session.reposition_party(id, target, source): return false
 	shell.selected_character = id
@@ -59,6 +65,7 @@ func _get_drag_data(_position: Vector2) -> Variant:
 	var data := _payload()
 	if data.is_empty(): return null
 	carried(host).clear()
+	_reset_hint(host)
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var preview := BASE_CARD.new()
@@ -84,7 +91,7 @@ func _draw() -> void:
 	if character_id.is_empty() and slot_index >= 0:
 		var bounds := Rect2(Vector2.ZERO, size)
 		draw_style_box(T.box(Color("15271f"), T.BORDER, 0), bounds)
-		draw_rect(bounds.grow(-5), Color("63704c"), false, 1)
+		draw_rect(bounds.grow(-3), T.GOLD if has_focus() else Color("63704c"), false, 3 if has_focus() else 1)
 		var center := Vector2(size.x * .5, size.y * .40)
 		draw_line(center - Vector2(13, 0), center + Vector2(13, 0), T.GOLD, 2)
 		draw_line(center - Vector2(0, 13), center + Vector2(0, 13), T.GOLD, 2)
@@ -109,32 +116,70 @@ func _notification(what: int) -> void:
 		interaction(host).suppress_until = Time.get_ticks_msec() + 180
 		queue_redraw()
 
+func _cycle_target(backward: bool) -> void:
+	var payload := carried(host)
+	var targets: Array[Control] = []
+	for index in 2:
+		if valid_drop(host, payload, index):
+			targets.append(host.frame.find_child("prep_member_%d" % (index + 1), true, false))
+	if valid_drop(host, payload, -1):
+		targets.append(host.frame.find_child("party_library_drop_zone", true, false))
+	if targets.is_empty(): return
+	var current := targets.find(get_viewport().gui_get_focus_owner())
+	var next := posmod(maxi(0, current) - 1 if backward else current + 1, targets.size())
+	targets[next].grab_focus()
+	var where := "辅助位 %d" % (next + 1) if next < 2 else "移回卡库"
+	_keyboard_hint(where)
+
+func _keyboard_hint(where: String) -> void:
+	var hint := host.frame.find_child("party_drag_hint", true, false) as Label
+	var person: Dictionary = host.session.characters[carried(host).id]
+	hint.text = "已拿起 %s    %s    Tab 切换位置，Enter 放下，Esc 取消。" % [person.name, where]
+
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_ESCAPE: return
+	if not event is InputEventKey or not event.pressed or event.echo: return
 	var viewport := get_viewport()
+	if event.keycode == KEY_TAB and not carried(host).is_empty():
+		_cycle_target(event.shift_pressed)
+		viewport.set_input_as_handled()
+		return
+	if event.keycode != KEY_ESCAPE: return
 	if viewport.gui_is_dragging() and valid_drag_identity(viewport.gui_get_drag_data()):
 		viewport.gui_cancel_drag()
 		viewport.set_input_as_handled()
 	elif not carried(host).is_empty() and valid_drag_identity(carried(host)):
 		carried(host).clear()
-		interaction(host).suppress_until = Time.get_ticks_msec() + 180
+		_reset_hint(host)
+		# Esc has no pointer release to suppress. A following Enter is a new action.
+		interaction(host).suppress_until = 0
 		viewport.set_input_as_handled()
 		for card in host.frame.find_children("*", "Button", true, false): card.queue_redraw()
 
 func valid_drag_identity(data: Variant) -> bool:
 	return is_instance_valid(host) and data is Dictionary and data.get("kind") == DRAG_KIND and data.get("session") == host.session.get_instance_id()
 
+func inspect() -> void:
+	var changed: bool = host.selected_character != character_id
+	grab_focus()
+	host.inspect_character(character_id)
+	# A compact click and a context click skip the full-size page's normal
+	# preview action. Keep the card behind the sheet in sync on either path.
+	if changed: host.queue_render()
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and (event.button_index == MOUSE_BUTTON_RIGHT or (event.button_index == MOUSE_BUTTON_LEFT and event.double_click)):
 		if not character_id.is_empty():
 			interaction(host).suppress_until = Time.get_ticks_msec() + 180
-			host.inspect_character(character_id)
+			inspect()
 			accept_event()
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if event.keycode == KEY_SPACE:
 		if carried(host).is_empty():
 			interaction(host).keyboard = _payload()
-			if not carried(host).is_empty(): accept_event(); queue_redraw()
+			if not carried(host).is_empty():
+				_keyboard_hint("")
+				accept_event()
+				queue_redraw()
 		elif apply_drop(host, carried(host), slot_index): accept_event()
 	elif event.keycode == KEY_ENTER and not carried(host).is_empty():
 		apply_drop(host, carried(host), slot_index)

@@ -117,7 +117,7 @@ func run() -> void:
 
 func check_catalog_and_projection() -> void:
 	expect(STORY.validate().is_empty(),"whole authored catalog validates")
-	expect(STORY.events().size()==22 and STORY.optional_events().size()==32 and STORY.reactions().size()==49,"exact catalog sizes")
+	expect(STORY.events().size()==22 and STORY.optional_events().size()==52 and STORY.reactions().size()==138,"exact catalog sizes")
 	var ids := line_ids(event)
 	expect(ids.slice(0,20)==OLD_IDS and ids.size()==58,"all previous twenty IDs retained in order")
 	for index in 38: expect(ids[index+20]=="s14_lord_%02d"%(index+1),"append-only epilogue ID "+str(index))
@@ -193,6 +193,8 @@ func check_transactions() -> void:
 	expect(not state.complete_battle({"attempt_id":"wrong","outcome":"victory","characters":request.characters}),"foreign victory cannot unlock lord")
 	expect(state.complete_battle({"attempt_id":request.attempt_id,"outcome":"victory","characters":request.characters}),"real service accepts valid B18 victory transaction")
 	expect(LOOK.lord_unlocked(state.data) and state.data.current=="S14" and "B18" in state.data.completed,"identity follows committed B18 and route advances to S14")
+	for page in ["world", "route", "roster"]:
+		expect(LOOK.for_scene(state.data, page) == "campaign", "unread ending keeps the army dressed for the gate: " + page)
 	expect(state.data.pending.is_empty() and state.data.deferred_reward.id=="B18" and state.data.reward_index==0,"seven-pick-three remains deferred until S14 completion")
 	expect(state.data.owned==before.owned and state.data.inventory==before.inventory and state.data.pool==before.pool,"victory adds no people/pool gifts/restoration/equipment without their old rules")
 	expect(not state.claim_reward() and not state.complete_battle({"attempt_id":request.attempt_id,"outcome":"victory","characters":request.characters}),"neither premature claim nor duplicate victory works")

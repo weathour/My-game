@@ -28,7 +28,13 @@ func run() -> void:
 	var menu_data: Variant = JSON.parse_string(FileAccess.get_file_as_string(MENU_TEXT.PATH))
 	expect(menu_data is Dictionary and menu_data.get("help", {}).get("sections", []).size() > 0 and menu_data.get("about", {}).get("licenses", []).size() > 0, "packed help/about sections and license text resolve")
 	if failures: quit(1); return
-	expect(STORIES.events().size() == 22 and STORIES.optional_events().size() == 32 and STORIES.reactions().size() == 49, "complete story catalogs packed")
+	expect(STORIES.events().size() == 22 and STORIES.optional_events().size() == 52 and STORIES.reactions().size() == 138, "complete story catalogs packed")
+	expect(STORIES.lore().size() == 42, "all local accounts packed")
+	for entry in STORIES.lore().values():
+		expect(load(entry.illustration) is Texture2D, "packed lore painting " + entry.id)
+	for pose in STORIES.POSES.STRIPS.values():
+		var atlas := load(str(pose.path)) as Texture2D
+		expect(atlas != null and atlas.get_width() == 2 * atlas.get_height(), "packed gesture pair " + str(pose.path))
 	var errors := STORIES.validate()
 	expect(errors.is_empty(), "packed catalog references valid: " + str(errors))
 	for catalog in [STORIES.events(), STORIES.optional_events()]:
@@ -36,6 +42,7 @@ func run() -> void:
 			expect(load(str(event.background)) is Texture2D, "packed scene background loads: " + str(event.id))
 			for line in event.lines:
 				if line.has("background"): expect(load(str(line.background)) is Texture2D, "packed line background loads: " + str(line.id))
+				if line.has("illustration"): expect(load(str(line.illustration)) is Texture2D, "packed illustration loads: " + str(line.id))
 	expect(not FileAccess.file_exists("res://docs/story/baimen-20261030/content-contract.json"), "private authoring sources excluded")
 	var state := CAMPAIGN.new()
 	state.directory = "user://story_pack"

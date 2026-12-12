@@ -6,6 +6,8 @@ var hovering_drop := false
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
+	focus_entered.connect(queue_redraw)
+	focus_exited.connect(queue_redraw)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	mouse_exited.connect(func(): hovering_drop = false; queue_redraw())
 
@@ -23,7 +25,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 func _draw() -> void:
-	if hovering_drop:
+	if hovering_drop or has_focus():
 		draw_rect(Rect2(Vector2.ZERO, size).grow(-2), Color("dfc187"), false, 3)
 
 func _notification(what: int) -> void:

@@ -3,6 +3,7 @@ extends Control
 signal node_selected(id: String)
 signal offset_changed(value: float)
 
+const LANDMARKS := preload("res://scripts/ui/chronicle/pages/chronicle_map_landmarks.gd")
 const STYLE := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
 const ICONS := {
 	"battle":preload("res://assets/ui/chronicle/route-icons/battle.svg"),
@@ -16,6 +17,7 @@ const LEFT := 98.0
 const MARKER_SIZE := 52.0
 
 var terrain: Texture2D
+var intel: RefCounted
 var _lanes: Dictionary = {}
 var session: RefCounted
 var selected: String = ""
@@ -183,7 +185,7 @@ func _layout() -> void:
 	if changed_view_size and visible_selection: _ensure_visible(selected)
 	_position_markers()
 	queue_redraw()
-	if not _initialized or before != scroll_offset:
+	if not _initialized or changed_view_size or before != scroll_offset:
 		_initialized = true
 		offset_changed.emit(scroll_offset)
 
@@ -207,7 +209,7 @@ func _position_markers() -> void:
 		marker.queue_redraw()
 
 func _max_offset() -> float:
-	return maxf(0, _canvas_width - size.x)
+	return maxf(0, _canvas_width - size.x * (.64 if preserve_left_overlay else 1.0))
 
 func get_scroll_offset() -> float:
 	return maxf(0, scroll_offset)
@@ -360,19 +362,46 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), STYLE.DARK)
 	# Pan the relief slowly under the route, retaining geographic context.
 	if terrain != null:
-		var tile_width := size.y * float(terrain.get_width()) / float(terrain.get_height())
-		var x := -fmod(maxf(0, scroll_offset) * .22, tile_width)
-		while x < size.x:
-			draw_texture_rect(terrain, Rect2(x, 0, tile_width, size.y), false, Color(.75, .80, .70, .56))
-			x += tile_width
-	draw_rect(Rect2(Vector2.ZERO, size), Color("10231a94"))
+		var aspect := float(terrain.get_width()) / float(terrain.get_height())
+		var width := maxf(size.x * 1.19, size.y * aspect)
+		var fraction := get_scroll_offset() / maxf(1.0, _max_offset())
+		var top := (size.y - width / aspect) * .5
+		var dest := Rect2((size.x - width) * fraction, top, width, width / aspect)
+		draw_texture_rect(terrain, dest, false, Color(.92, .95, .87, .86))
+	draw_rect(Rect2(Vector2.ZERO, size), Color("10231a62"))
 	if session == null: return
+	_draw_landmarks()
 	_draw_segments()
 	for id in positions:
 		for successor in session.nodes[id].next:
 			if positions.has(successor): _draw_edge(str(id), str(successor))
 	_draw_footer()
 	draw_rect(Rect2(Vector2.ZERO, size), STYLE.BORDER, false, 1.0)
+
+func _draw_landmarks() -> void:
+	if intel == null: return
+	var artist := LANDMARKS.new(self)
+	var scale_factor := clampf(size.y / 460.0, .74, 1.4)
+	var sites: Dictionary = intel.notes.get("sites", {})
+	for id in sites:
+		if not positions.has(id): continue
+		var x: float = positions[id].x - scroll_offset
+		if x < -86 * scale_factor or x > size.x + 86 * scale_factor: continue
+		artist.draw(sites[id], Vector2(x, size.y * .365), scale_factor, intel.sites)
+
+func frontier_direction() -> int:
+	if session == null or size.x < 64: return 0
+	var frontier: Array = session.data.available
+	if not session.data.pending.is_empty(): frontier = [session.data.pending.node]
+	if frontier.is_empty(): frontier = [session.data.current]
+	var nearest := INF
+	for id in frontier:
+		if not positions.has(id): continue
+		var pt: Vector2 = positions[id] - Vector2(get_scroll_offset(), 0)
+		var left := size.x * .25 if pt.y > size.y * .6 else 38.0
+		if pt.x >= left and pt.x < size.x * .69: return 0
+		if absf(pt.x - size.x * .36) < absf(nearest): nearest = pt.x - size.x * .36
+	return -1 if nearest < 0 else 1
 
 func _footer_height() -> float:
 	return 12.0
@@ -387,7 +416,16 @@ func _draw_segments() -> void:
 		if end < 0 or start > size.x: continue
 		draw_line(Vector2(start, 18), Vector2(start, size.y - _footer_height() - 7), Color("b1a27836"), 1.0)
 		draw_line(Vector2(start + 14, 36 if compact else 50), Vector2(end - 10, 36 if compact else 50), Color("aa926c70"), 1.0)
-		draw_string(font, Vector2(start + 14, 28 if compact else 39), session.campaign.segments[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 20 if compact else 23, STYLE.GOLD)
+		var names: Array = intel.notes.get("regions", []) if intel != null else []
+		var text: String = names[index] if index < names.size() else session.campaign.segments[index]
+		# Keep a heading attached to the visible part of its district. Hide
+		# slivers of the next caption under the tactical panel while panning.
+		var x := maxf(14, start + 14)
+		var right := minf(end - 10, size.x * .72 if preserve_left_overlay else size.x)
+		if x + font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18 if compact else 21).x > right: continue
+		var origin := Vector2(x, 28 if compact else 39)
+		draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18 if compact else 21, 4, Color("132316cd"))
+		draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18 if compact else 21, STYLE.GOLD)
 
 func _draw_edge(from: String, to: String) -> void:
 	var a: Vector2 = positions[from] - Vector2(scroll_offset, 0)
@@ -398,7 +436,7 @@ func _draw_edge(from: String, to: String) -> void:
 	var completed := first == "completed" and second == "completed"
 	var active := first == "completed" and second in ["available", "reward", "unavailable"]
 	var skipped := first == "skipped" or second == "skipped"
-	var color := Color("aaa786")
+	var color := Color("e4d5b8")
 	if completed: color = STYLE.RED.lightened(.18)
 	elif active: color = STYLE.GOLD
 	elif skipped: color = Color("82877665")
@@ -479,16 +517,16 @@ func draw_marker(marker: Button, id: String) -> void:
 	elif state == "reward":
 		marker.draw_circle(at + Vector2(17, -15), 7, STYLE.RED)
 		marker.draw_string(STYLE.FONT.get_reading_font(), at + Vector2(13, -11), "赏", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, STYLE.INK)
-	if id == str(session.data.get("current", "")):
+	if id == str(session.data.get("current", "")) and (intel == null or not intel.fork):
 		marker.draw_colored_polygon(PackedVector2Array([at + Vector2(-6, -35), at + Vector2(6, -35), at + Vector2(0, -27)]), STYLE.GOLD)
 	var font: Font = STYLE.FONT.get_reading_font()
 	var title := _fit_text(str(session.nodes[id].name), COLUMN - 14, 16, font)
 	var width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	# A thin ink backing preserves contrast over the relief without card-shaped controls.
-	marker.draw_rect(Rect2(at.x - width * .5 - 5, 55, width + 10, 23), Color("12251de8"))
+	marker.draw_rect(Rect2(at.x - width * .5 - 5, 55, width + 10, 23), Color("112219ed"))
 	marker.draw_string(font, Vector2(at.x - width * .5, 72), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.INK if state != "skipped" else STYLE.MUTED)
 	var caption := "%s · %s" % [kind_label(session.nodes[id].kind), state_label(state)]
 	var caption_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-	marker.draw_rect(Rect2(at.x - caption_width * .5 - 4, 79, caption_width + 8, 19), Color("12251de8"))
+	marker.draw_rect(Rect2(at.x - caption_width * .5 - 4, 79, caption_width + 8, 19), Color("112219ed"))
 	marker.draw_string(font, Vector2(at.x - caption_width * .5, 93), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)
 

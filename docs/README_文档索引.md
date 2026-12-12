@@ -17,6 +17,8 @@
 
 ## 实施与验证记录
 
+- [白门楼六幕与行军见闻](implementation/2026-12-12_白门楼六幕与行军见闻.md)记录三处分路、剧情与人物的联系、插画来源和旧包存档复测。
+
 - [白门楼双关样板与全章验收记录](implementation/2026-12-12_白门楼双关样板与全章验收记录.md)保留 VS1 至 VFX2、旧回放和首轮验收。工程升级后的结果见[当前状态](08_当前实现状态与后续重点.md)。
 
 - 战斗与表现：[2026-11-17 战斗压力与人物分工试调](implementation/2026-11-17_战斗压力与人物分工试调.md)、[普通小怪镜头修复](implementation/2026-11-06_普通小怪镜头取景修复.md)及[修复前诊断](../design/camera-mob-jitter-20261106/README.md)、[动态战斗卡顿优化](implementation/2026-11-05_动态战斗卡顿优化.md)及[同输入对照](../design/performance-20261105/README.md)、[受击中心调整](implementation/2026-11-05_角色受击中心调整.md)、[怪群压力与 Boss 弹幕升级](implementation/2026-11-03_怪群压力与Boss弹幕升级.md)及[战斗升级资料](../design/danmaku-pressure-20261103/README.md)。

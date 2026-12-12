@@ -107,11 +107,16 @@ func key(code: int, pressed: bool = true) -> void:
 		await frames(2)
 
 func finish_story() -> void:
-	for step in 100:
-		if shell.page != "event": return
+	if shell.page != "event": return
+	# A line can take one click to reveal and another to advance. Count the
+	# resolved script so a longer scene or extra companion line still fits.
+	var budget: int = 2 * shell.story_view._lines.size()
+	for step in budget:
+		var current: String = shell.story_view.current_line_id
 		await click("event_continue")
+		if shell.page != "event": return
 		# The reader debounces real advances to prevent accidental double input.
-		await create_timer(.16).timeout
+		if shell.story_view.current_line_id != current: await create_timer(.16).timeout
 	expect(false, "linear story completes within its bounded line count")
 
 func run() -> void:
@@ -278,7 +283,7 @@ func run() -> void:
 	await finish_story()
 	await capture("12-next-content")
 	var forward := shell.find_child("route_forward", true, false) as Button
-	expect(not forward.disabled and shell.session.battle_available("B04"), "second segment is reachable after the market")
+	expect(forward != null and not forward.disabled and shell.session.battle_available("B04"), "second segment is reachable after the market")
 	shell.open_page("settings")
 	await frames()
 	var saved_choice := shell.find_child("hud_layout", true, false) as OptionButton

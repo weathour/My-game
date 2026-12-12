@@ -34,6 +34,7 @@
 | [skill-audio-20261103](skill-audio-20261103/) | 生产／来源 | 现用技能音效的生产源、CC0 来源、许可及制作脚本。[音效专项](../scripts/tests/smoke/chronicle_skill_audio_smoke.gd)读取[测试夹具中的基线副本](../scripts/tests/fixtures/skill_audio/combat-content-baseline.json)，播放数据位于 `assets/`。 |
 | [skill-information-20261106](skill-information-20261106/) | 文案契约／证据 | 人物技能文案契约、历史画面与冻结验证；现用文案和测试分别在 `assets/data/` 与 `scripts/tests/`。 |
 | [skill-presentation-20261105](skill-presentation-20261105/) | 母版／生产／核验 | 22 人战斗模型母版、动作与导出。[人物素材检查](../scripts/tests/checks/check_chronicle_cast_art.py)核对实际母版、测量和导出清单。[表现专项](../scripts/tests/smoke/chronicle_skill_presentation_smoke.gd)读取[测试夹具中的方案和基线](../scripts/tests/fixtures/skill_presentation/)，报告默认写入 `artifacts/test-captures/skill-presentation-results.json`。 |
+| [story-20261212](story-20261212/) | 来源与核验 | 白门楼六幕的 12 幅场景和三组人物神态。保留生成提示词、参考图路径与哈希，运行原图在 `assets/story/chronicle/white-gate/`。 |
 | [story-20261028](story-20261028/) | 来源 | 现用荒道、鬼市和寨中背景的提示词与生成清单；实际背景在 `assets/story/`，素材说明保留引用。 |
 | [ui-direction-20261027](ui-direction-20261027/) | 来源 | 现用地图、艾玛等界面图的生成清单与提示词；风格研究中的商业参考不作为运行素材。 |
 | [ui-reflow-20261027](ui-reflow-20261027/) | 来源 | 现用三张人物卡图集原图的生成清单、提示词及参考来源；与 `card-rarity-20261027` 的透明导出共同构成来源链。 |

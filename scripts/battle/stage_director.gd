@@ -54,6 +54,8 @@ func tick(delta: float, live_count: int, actor: Vector2, living: Array = [], act
 			if elapsed >= candidate.at: wave = candidate
 		spawn_remaining += float(wave.get("interval", config.spawn_interval))
 		var cycle: Array = wave.cycle
+		var opening: Array = config.get("opening_ranks", [])
+		var first_cycle: Array = config.get("opening_cycle", [])
 		var role_counts: Dictionary={}
 		for existing in living:
 			if not existing.dead and existing.parent_id==0:
@@ -75,7 +77,13 @@ func tick(delta: float, live_count: int, actor: Vector2, living: Array = [], act
 				var radius:=float(wave.get("spawn_radius",620.0))
 				point=SPACE.clamp_point(center+Vector2(cos(angle)*radius,sin(angle)*radius*.70),Vector2(45,45),bounds)
 				if point.distance_to(actor)<260: point=SPACE.reinforcement(actor,rng,bounds)
-			var kind:=str(cycle[wave_cursor%cycle.size()])
+			if wave_cursor < opening.size():
+				# Keep spawn clocks, counts and RNG progression. A moving player
+				# can close with a rank, but nobody spawns on top of them.
+				var entry: Vector2 = config.get("entry", bounds.get_center())
+				var fixed: Vector2 = entry + opening[wave_cursor]
+				if fixed.distance_to(actor) >= 240: point = fixed
+			var kind := str(first_cycle[wave_cursor] if wave_cursor < first_cycle.size() else cycle[wave_cursor % cycle.size()])
 			var definition:=CATALOG.definition(kind)
 			var role:=str(definition.get("params",{}).get("role","melee"))
 			if int(role_counts.get(role,0))<int(config.get("role_caps",{}).get(role,999)):

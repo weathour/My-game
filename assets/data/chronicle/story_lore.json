@@ -3,238 +3,739 @@
     "id": "lore_ghost_market",
     "kind": "place",
     "title": "鬼市",
-    "text": "鬼市有行商、医者和等着包扎的伤者。药、布与粮都得算清去处，买卖与救急常在同一处檐下进行。",
+    "text": "下邳鬼市，有的摊子朝街摆，有的朝墙摆。要买药布米粮，往人多的地方挤。要给地下的亲戚捎东西，朝墙根喊一声，自然有人招呼。最怕遇上两边生意都做的铺子。付完钱，务必说清是自己带走，还是请他送你回去。",
     "conditions": {
       "completed_all": [
         "S03"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F04",
+      "F03",
+      "N18"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/market.png"
   },
   "lore_old_stockade": {
     "id": "lore_old_stockade",
     "kind": "place",
     "title": "旧寨",
-    "text": "山道旁的寨子曾由马三娘带人占据。寨旗落后，伤者与旧部各有去留；寨后井仍可供人取水。",
+    "text": "隔着一里多地，就能瞧见半山腰的寨门。行商怕在这儿丢货，赶夜路的穷人却盼着早些瞧见那盏灯。马三娘有句话，来借宿的，铺盖自备，盐巴算我的。至于转天放不放人，得看他包袱里有什么。",
     "conditions": {
       "completed_all": [
         "S04"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F07",
+      "M07"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/pass.png"
   },
   "lore_abandoned_shrine": {
     "id": "lore_abandoned_shrine",
     "kind": "place",
     "title": "荒祠",
-    "text": "荒祠近兵冢，供桌旁常留有符纸。遭遇战后，桌板和绳索也能临时用来抬送伤者。",
+    "text": "荒祠前头是香客走的石阶，后头紧挨着兵冢。每逢大风，殿上的铃铛便从前往后响一遍，山背后也回它一遍。祠里人早就习以为常。只有新来的头几夜睡不着，要跑出去看看，是哪支军队在山后卸甲。",
     "conditions": {
       "completed_all": [
         "B06"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F05",
+      "N14"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/night.png"
   },
   "lore_yamen": {
     "id": "lore_yamen",
     "kind": "place",
     "title": "官署",
-    "text": "官署有仓库、账册和管理仓粮的印信。水门至旧寨的路可供运粮，但仍需有人守护。",
+    "text": "下邳官署门前贴过好几张禁人劫道的告示。赶车的认得写字的手，谁写得端正，谁喝了两盏才写，一眼就瞧得出。有个行商把挨劫的日子往纸边上一记，过往的人纷纷跟着记。写满了，吏员便出来糊一张新的。",
     "conditions": {
       "completed_all": [
         "S06"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F10",
+      "M08"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/seal.png"
   },
   "lore_official_seal": {
     "id": "lore_official_seal",
     "kind": "object",
     "title": "官印与仓册",
-    "text": "官印收在木匣中，仓钥匙也在匣底。粮食出入须以实数登记，印信本身不会使仓里的账自动相符。",
+    "text": "木匣里一颗小官印，一条旧绶，仓钥匙压在底下。印角缺了一小块，在仓册上盖出来，朱红当中便有个白月牙。管仓的最怕新官嫌它磕碜，催着换一颗。几大柜子旧账，正靠这个缺口认真假呢。",
     "conditions": {
       "completed_all": [
         "S06"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F10"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/seal.png"
   },
   "lore_old_banner": {
     "id": "lore_old_banner",
     "kind": "object",
     "title": "旧寨旗",
-    "text": "寨门前落下的旧旗由马三娘收起；她还留着旗杆，往后立什么旗由她自己决定。",
+    "text": "马三娘收起的旧旗，迎风那面补过七八回。针脚最细的一块用的是喜帕，角上还绣了半只鸳鸯。寨里的新客问她，谁家的新娘这么舍得？她一瞪眼。老娘连轿子都劫回来了，还在乎你一块帕子？",
     "conditions": {
       "completed_all": [
         "S04"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F07"
+    ],
+    "illustration": "res://assets/story/chronicle/camp.png"
   },
   "lore_emma_staff": {
     "id": "lore_emma_staff",
     "kind": "object",
     "title": "艾玛的法杖",
-    "text": "艾玛带来的法杖曾被贾苇索夺走；她追上去夺回，仍反对他强拉自己同行。",
+    "text": "山道上贾苇索抢走了艾玛的法杖。她追上去夺回来，往后见他往杖上瞟，立刻就有了防备。杖头能挑起一小簇火。艾玛在路边歇脚时，曾看见两只本地的萤火虫围着那簇火，飞了半宿也不肯走。",
     "conditions": {
       "completed_all": [
         "S02"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F11"
+    ],
+    "illustration": "res://assets/story/chronicle/road.png"
   },
   "lore_old_city": {
     "id": "lore_old_city",
     "kind": "place",
     "title": "旧城",
-    "text": "从官署往前可到旧城。街巷之间有旧楼与后街，车和行人也常从这里往城门去；战事一起，窄巷里的车容易挡住通路。",
+    "text": "在旧城问路，报街名往往没用。往东去，得问炸鱼那家的狗还在不在。往西，问谁家院子里的梨熟了。几年前那家卖鱼的搬去了外河，狗倒没跟去。街坊挨家喂着它，怕它一走，往东去的人就找不着路了。",
     "conditions": {
       "completed_all": [
         "S10"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/refuge.png"
   },
   "lore_outer_office": {
     "id": "lore_outer_office",
     "kind": "place",
     "title": "外署与内门",
-    "text": "官署在城内门之外，院中有仓册、军械和受困者；内门则通往吕布一方守着的城内。两处之间有街道相连，伤者要经过门口才能入内。",
+    "text": "外署和内门隔着几条街。两处差役顶爱吵架，都说自家墙根那条阴沟，堵在了对方地界。等街面上的水没过脚踝，你就能看见两人脱了鞋，一人摸着一头往当中走，嘴里还没吵完。",
     "conditions": {
       "completed_all": [
         "S13"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/gate.png"
   },
   "lore_grain_road": {
     "id": "lore_grain_road",
     "kind": "place",
     "title": "水门至旧寨的粮道",
-    "text": "官署清仓时，贾苇索提出把一批粮送到旧寨，并让愿意留下的人照看水门至旧寨的路。货能不能送到，还得靠沿路的人和道路。",
+    "text": "从水门往旧寨，赶空车走半日，赶满车要走到日头偏西。半道有块磨得溜光的石头，脚夫管它叫半座山。搁下担子坐一坐，山就只剩一半了。贾苇索要从官署往旧寨送粮，沿途就数这儿歇的人多。",
     "conditions": {
       "completed_all": [
         "S06"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/camp.png"
   },
   "lore_east_gate": {
     "id": "lore_east_gate",
     "kind": "place",
     "title": "东门城墙",
-    "text": "东门在城防一侧，墙脚的路狭窄。鬼曹军逼近时，城门附近既要留意骑队，也要给进城的人和伤者腾出路。",
+    "text": "东门墙根路窄，只容一辆车。门上挂着面缺边的铜锣，谁家刚娶过媳妇，拿去敲过，一定要趁天黑还回来。到了夜里，城上告急等着它。那道缺口据说是头一回办喜事，新郎倌乐得收不住手，敲出来的。",
     "conditions": {
       "completed_all": [
         "S11"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F06"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/gate.png"
   },
   "lore_outer_ferry": {
     "id": "lore_outer_ferry",
     "kind": "place",
     "title": "外河渡口",
-    "text": "外河在城外，渡口一带是敌军可能接近的方向。哨马报告鬼曹军在河边收拾船筏，城门前的人因此加紧疏散。",
+    "text": "外河渡口两岸各有一家茶棚，船夫问你去哪儿，常有人答，去对面把茶喝完。一壶茶钱算两头的座，船没来先喝半壶，船到了把壶带走。近来曹军收拢船筏，两家连夜清点，东岸多了八十四把壶。",
     "conditions": {
       "completed_all": [
         "S10"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/river.png"
   },
   "lore_yamen_spring": {
     "id": "lore_yamen_spring",
     "kind": "place",
     "title": "官署旧泉",
-    "text": "官署后墙下有一眼旧泉，水沿石槽流入浅池。经过的人在池边装满水囊，歇过脚再往旧城走。",
+    "text": "官署后墙下那眼泉，水沿石槽流进浅池。旧日抄书的小吏都爱来洗笔，最下游那方石板，年深日久浸成了乌黑。有人在上头拓出半篇字，坐了一夜想辨明白，到天亮才认出三个倒写的“再抄过”。",
     "conditions": {
       "completed_all": [
         "F02"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F10"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/spring.png"
   },
   "lore_gate_spring": {
     "id": "lore_gate_spring",
     "kind": "place",
     "title": "城门古泉",
-    "text": "古泉藏在城门墙根，水从石槽里溢出来。伤者经过门边时，取水的人得把台阶让开，以免桶挡了去路。",
+    "text": "古泉是当年修城时凿开的。泉眼在墙下，两边都能打水。守门人说小时候在这儿睡，最烦墙外的放牛娃对着石槽吹气，咕嘟咕嘟，闹得人没法闭眼。后来放牛娃随家人远走，好几夜听不到那个声响，他也没睡着。",
     "conditions": {
       "completed_all": [
         "F03"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/spring.png"
   },
   "lore_baimen_tower": {
     "id": "lore_baimen_tower",
     "kind": "place",
     "title": "白门楼",
-    "text": "白门楼在吕布一方守备的城中，楼前有通往城门的道路。城外战事过后，守军仍在楼前安排人手，伤者则沿旁路离开。",
+    "text": "白门楼檐下住着一窝燕。旧时守楼的怕雏燕摔下去，在梁间钉了块小板。后来几次翻修，坏了的柱子换了，漏雨的瓦补过了，唯独这块小板没人肯拆。隔着满城断檐望过来，燕子衔泥最勤的地方，便是白门楼。",
     "conditions": {
       "completed_all": [
         "S13"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/stairs.png"
   },
   "lore_armory": {
     "id": "lore_armory",
     "kind": "place",
     "title": "军械库",
-    "text": "官署一带的军械库有道路通向官署。这里存放的是军械；粮食则要到仓中另行清点。",
+    "text": "军械库里有一只大炉，库门常年关着，门缝里还透着红光。卖夜食的把摊子摆到这儿，借墙上一点热气温着饼。有晚墙里咚咚走了几步，火光越过了门槛。摊主人跑得快，回来时一炉饼全糊了。",
     "conditions": {
       "completed_all": [
         "B09"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/seal.png"
   },
   "lore_shrine_talismans": {
     "id": "lore_shrine_talismans",
     "kind": "object",
     "title": "荒祠符纸",
-    "text": "荒祠供桌旁散着符纸。祝青蘅先拦人踩未烧完的符，听见伤者需要搬运后，又取供桌布和桌板帮忙。",
+    "text": "祝青蘅用来镇兵冢的符，烧到最后一点，纸角会蜷起来，像靴尖似的往上翘。这个时候，祠里人走路总要绕开几步。传说有人一脚踩上去，当夜满山坡的兵都来敲门，请他高抬贵脚。",
     "conditions": {
       "completed_all": [
         "B06"
       ]
     },
     "source_refs": [
-      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料"
-    ]
+      "docs/story/baimen-20261030/前半剧情与资料来源.md#资料",
+      "下邳风物与街谈为本作原创"
+    ],
+    "character_ids": [
+      "F05",
+      "N14"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/night.png"
+  },
+  "lore_mile_tablet": {
+    "id": "lore_mile_tablet",
+    "kind": "enemy",
+    "title": "荒道鬼校的空脸",
+    "text": "荒道那块碑从前刻过路程，后来叫过路人拿炭条涂了个大花脸。有人说鬼校顶着碑甲出来时，脸上明明有眉有眼，一夜褪去一样，到后来只剩一张空脸。客商再路过，连自己走了几里也不敢往碑上写了。",
+    "conditions": {
+      "completed_all": [
+        "B01"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/road.png"
+  },
+  "lore_night_tiles": {
+    "id": "lore_night_tiles",
+    "kind": "enemy",
+    "title": "檐上的巡更人",
+    "text": "下邳旧街的房子一间挨着一间，隔墙递个碗，连脚跟也不用抬。老辈人说，当年巡街的嫌路上挤，常从瓦上抄近道。如今守街尸将把整片屋檐都戴到了头上。每回他一转脸，底下的人就捂住了头。",
+    "conditions": {
+      "completed_all": [
+        "B02"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/market.png"
+  },
+  "lore_last_change": {
+    "id": "lore_last_change",
+    "kind": "custom",
+    "title": "五更换钱",
+    "text": "鬼市收两种钱。摸着凉的，敲起来脆，活人拿去花。阴间使的那种摸着温，要凑近火才能瞧见钱眼。天将亮，管兑换的摇三遍铃，过了五更便不认账。有个财主留了一串温钱，早晨起床，枕下压着一把纸灰。",
+    "conditions": {
+      "completed_all": [
+        "S03"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "character_ids": [
+      "F04",
+      "N18"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/market.png"
+  },
+  "lore_ox_convoy": {
+    "id": "lore_ox_convoy",
+    "kind": "enemy",
+    "title": "轭骨牛督押的粮",
+    "text": "押粮的鬼尉跟牛车长在了一处，面甲底下顶出一对牛角。车夫说，那队运粮的亡魂早该交差了。可山寨的旗换了一茬又一茬，收粮人的大名总跟旧文书对不上。牛督只好催他们再跑一趟。旧辙里生了草，草上又压出两道新辙。",
+    "conditions": {
+      "completed_all": [
+        "B04"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/road.png"
+  },
+  "lore_funeral_lanterns": {
+    "id": "lore_funeral_lanterns",
+    "kind": "enemy",
+    "title": "引路的三盏冥灯",
+    "text": "冥市暗巷的灯从前给送葬的人引路。头一盏照门，第二盏照脚，第三盏得由死者的亲人高高举着，叫他回头再看看家。后来巷里多了个悬灯道人，把三盏灯全接了过去。巷口抬棺的等到天明，也没等到他把灯还回来。",
+    "conditions": {
+      "completed_all": [
+        "B05"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/market.png"
+  },
+  "lore_stockade_faces": {
+    "id": "lore_stockade_faces",
+    "kind": "enemy",
+    "title": "三张脸，三杆旧旗",
+    "text": "最老的寨丁认得那三张脸。头一张属开山的寨主，第二张抢过头一张的位子，第三张娶了第二张的妹妹。生前谁也不肯坐下首，死后倒好，挤在一副身子上。盘寨鬼魁背后那几杆烂旗，上头依稀还瞧得出几代寨主各自的姓。",
+    "conditions": {
+      "completed_all": [
+        "B03"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/camp.png"
+  },
+  "lore_well_rooftop": {
+    "id": "lore_well_rooftop",
+    "kind": "place",
+    "title": "井底门楼",
+    "text": "寨后剩下半堵墙，井里却映着从前那座完好的门楼。井水打上来，端到碗里瞧，门楼还留在井下。只有檐上那只鸟，时常不见。有个寨丁说它来过自己的洗脸盆，把两只脚洗得干干净净才飞走。",
+    "conditions": {
+      "completed_all": [
+        "F01"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/spring.png"
+  },
+  "lore_stone_lion": {
+    "id": "lore_stone_lion",
+    "kind": "enemy",
+    "title": "祠脊镇将的铃",
+    "text": "荒祠的石兽背上嵌着碎瓦，瓦下压了十几只大小不一的铜铃。香客进山许愿，回头还愿时便添一只。最小的铃上刻着歪歪扭扭四个字，“我爹回了”。铃舌早就锈没了，摇起来仍有声响。",
+    "conditions": {
+      "completed_all": [
+        "B06"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "character_ids": [
+      "F05"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/night.png"
+  },
+  "lore_old_house": {
+    "id": "lore_old_house",
+    "kind": "place",
+    "title": "旧楼的头排",
+    "text": "旧楼比别家少卖一排座。楼里人管那排叫水上席，晴天给挑担的放行李，下雨时一字摆开十几只水盆接漏。柳晚晴最爱在雨天试新曲，唱到一半，底下有高有低，叮叮咚咚地跟她和。",
+    "conditions": {
+      "completed_all": [
+        "S05"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "character_ids": [
+      "F09"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/night.png"
+  },
+  "lore_giant_imprint": {
+    "id": "lore_giant_imprint",
+    "kind": "enemy",
+    "title": "悬印司令的批文",
+    "text": "官署外街有一道磨盘大的朱印。底下压着好几层公文，最上面一张是催人赴任，揭开一看，下面一张已经把那人罢了官。两个鬼吏一前一后守着路口，一个见面先道贺，另一个跟在后面讨官服。",
+    "conditions": {
+      "completed_all": [
+        "B07"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/seal.png"
+  },
+  "lore_gate_croc": {
+    "id": "lore_gate_croc",
+    "kind": "enemy",
+    "title": "闸底的牙",
+    "text": "水门的船工换下旧闸板，惯例往河里丢一尾鱼，说是给老闸换牙。后来有一回落闸，木头缝里卡住了一整片发白的鱼鳞，足有蒲扇大。有人顺着闸齿往下看，水底一只鳄眼也正往上看他。",
+    "conditions": {
+      "completed_all": [
+        "B08"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/river.png"
+  },
+  "lore_paired_wardens": {
+    "id": "lore_paired_wardens",
+    "kind": "enemy",
+    "title": "封库双卫等的那道令",
+    "text": "左锁守铜匣，右锁守铁钩。相传当年封库，上官当着两个禁卫说，等我亲来才许开。隔日有一封手令送到，二人没开。隔月抬来一口薄棺，二人还是没开。往后逢人经过，左锁先问“可有令”，右锁接着问“人呢”。",
+    "conditions": {
+      "completed_all": [
+        "B10"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/gate.png"
+  },
+  "lore_ferry_stamp": {
+    "id": "lore_ferry_stamp",
+    "kind": "custom",
+    "title": "倒过来的船印",
+    "text": "水门的旧船票用过纸，也用过木。两样都要交到官署封存。艾玛那张假路图背面，正是用过一回的旧票。蕾娜从水洼里捞出的木牌背后，也有一只底朝天的船。木牌上只剩一个她认得的异乡字，读作“渡”。",
+    "conditions": {
+      "completed_all": [
+        "S06"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "character_ids": [
+      "F11",
+      "F02"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/market.png"
+  },
+  "lore_medicine_chest": {
+    "id": "lore_medicine_chest",
+    "kind": "object",
+    "title": "红封条下的药箱",
+    "text": "红封条从箱盖一直贴到锁眼，边上有个指甲印，掐得又深又圆。鬼市寄货的旧规矩，封箱前，货主把纸掐出一道月牙，再从当中裁开，半张贴在箱上，半张写收条。提货的时候往一处拼，连指甲上的小豁口都合得上。",
+    "conditions": {
+      "completed_all": [
+        "S07"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "character_ids": [
+      "F04"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/seal.png"
+  },
+  "lore_umbrella": {
+    "id": "lore_umbrella",
+    "kind": "enemy",
+    "title": "伞眼灯灵",
+    "text": "旧城下雨，门外常有个举灯的高个子，给没带伞的行人照路。雨停后，他还撑着伞满街寻人。最后一次有人看见他收伞，伞底下密密麻麻的眼睛全都闭了起来。如今巷里只剩伞骨，烧得乌黑，摸上去还是湿的。",
+    "conditions": {
+      "completed_all": [
+        "B11"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/market.png"
+  },
+  "lore_plague_lights": {
+    "id": "lore_plague_lights",
+    "kind": "enemy",
+    "title": "青焰瘟灯",
+    "text": "旧巷闹疫那阵，家里死了人，便在檐下留一盏青灯，免得收殓的人夜里走错门。到后来，点灯的人也死了。多手幡灯大巫高举的那两盏，巷里人说是最后两户人家的。两家隔街住着，每晚开门，总要先向对面问一声好。",
+    "conditions": {
+      "completed_all": [
+        "B12"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/market.png"
+  },
+  "lore_east_wall": {
+    "id": "lore_east_wall",
+    "kind": "enemy",
+    "title": "石鸱衔的砖",
+    "text": "东门垛口上那只石鸱，嘴里常含着半块砖。修墙的人嫌它碍事，撬下来好几回，次日再看，城墙上便另缺了半块。石鸱在墙下撞出一路碎砖那天，老人们倒都认出来了，有好几块是当年自己烧的。",
+    "conditions": {
+      "completed_all": [
+        "B13"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/gate.png"
+  },
+  "lore_last_boat": {
+    "id": "lore_last_boat",
+    "kind": "place",
+    "title": "还差最后一船",
+    "text": "外河最后一班船，从来不许船家喊“客满”。相传有年发大水，岸上的人听了这两个字，便收起包袱坐回原地，再没等到第二条船。如今入夜，渡口还有一条形同棺木的船。引舟鬼帅挑着幡问，岸上还有几位？每次都有人答，还差最后一船。",
+    "conditions": {
+      "completed_all": [
+        "B14"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/river.png"
+  },
+  "lore_cao_drum": {
+    "id": "lore_cao_drum",
+    "kind": "custom",
+    "title": "隔河应鼓",
+    "text": "笃，笃，咚。水门的更鼓敲到第三下，河对岸也该有人应了。侯成记得，旧日曹军隔河扎营，换更时两边便这样一问一答。后来对岸的营盘早没了。那夜水门上停了鼓，河那边等了好一阵，又从头问了一遍。",
+    "conditions": {
+      "completed_all": [
+        "S10"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "character_ids": [
+      "M08"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/river.png"
+  },
+  "lore_hunter_mask": {
+    "id": "lore_hunter_mask",
+    "kind": "enemy",
+    "title": "曹休的猎印",
+    "text": "曹休显出鬼猎兽相时，弓弧还在，眼睛仍是那双眼睛。河滩上留下几处爪印，水漫上来，印子里偏是干的。骑卒收队，老马一匹一匹从那里过，到了跟前，都要偏过头去，像在等主人喊一声名字。",
+    "conditions": {
+      "completed_all": [
+        "B15"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "character_ids": [
+      "M06",
+      "N11"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/river.png"
+  },
+  "lore_cavalry_bell": {
+    "id": "lore_cavalry_bell",
+    "kind": "enemy",
+    "title": "虎豹骑的空鞍",
+    "text": "曹纯现出虎豹甲骑巨相，远远看去，竟分不出骑者与坐骑。骑队过河之后，岸边只留下一副空鞍，鞍下一枚小铃铛。有人拾去，半夜满院子都是马蹄声。第二天他赶了十几里地，硬把那铃铛还给了领头的骑卒。",
+    "conditions": {
+      "completed_all": [
+        "B16"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "character_ids": [
+      "M05",
+      "N12"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/river.png"
+  },
+  "lore_courtyard_steps": {
+    "id": "lore_courtyard_steps",
+    "kind": "place",
+    "title": "楼前小泉",
+    "text": "白门楼石阶旁那眼小泉，浅得只够浸过手背。挨着泉水的石头上，凿着两道弯弯的槽。抬担架的到了这儿，把杠子往槽里一搁，换另一拨人来接手。石阶上鲜少见人停步，倒是这两道槽，一年磨得比一年深。",
+    "conditions": {
+      "completed_all": [
+        "F04"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/spring.png"
+  },
+  "lore_three_shadows": {
+    "id": "lore_three_shadows",
+    "kind": "enemy",
+    "title": "石阶下的三道影子",
+    "text": "守楼的军士说，张辽露出夜叉裂阵将相时，石阶上立着三道影子。高顺的影子排成一堵墙，陈宫的散在五处，偏偏张辽那一道，找遍眼前都没有。等你刚想回头，耳边先听见他喊你让路。",
+    "conditions": {
+      "completed_all": [
+        "B17"
+      ]
+    },
+    "source_refs": [
+      "本作原创",
+      "docs/18_白门楼敌人图鉴与战斗规格.md"
+    ],
+    "character_ids": [
+      "M02",
+      "M03",
+      "M04"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/stairs.png"
+  },
+  "lore_broken_beam": {
+    "id": "lore_broken_beam",
+    "kind": "enemy",
+    "title": "碎柱上的手印",
+    "text": "白门楼前那根庭柱断成几截。木匠在断口下数出四道手印，上下成双，便有人肯出大价钱，想把温侯的战相请回家里镇宅。木匠问他，四条胳膊的吕布，楼前这一场都没打赢，你家门口到底要防着谁？",
+    "conditions": {
+      "completed_all": [
+        "S14"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "character_ids": [
+      "M01"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/stairs.png"
+  },
+  "lore_armchair": {
+    "id": "lore_armchair",
+    "kind": "object",
+    "title": "半个朱漆马字",
+    "text": "外署新主公的交椅，是从旧寨抬来的。扶手上半个朱漆的“马”字，漆匠问了三回，一回说补，一回说刮，第三回两个抬旗的寨丁一块儿拦住了他。他俩有言在先，谁敢动这个字，谁自个儿去跟马三娘说。",
+    "conditions": {
+      "completed_all": [
+        "S14"
+      ]
+    },
+    "source_refs": [
+      "本作原创"
+    ],
+    "character_ids": [
+      "JIA",
+      "F07"
+    ],
+    "illustration": "res://assets/story/chronicle/white-gate/pledge.png"
   }
 }

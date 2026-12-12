@@ -1517,5 +1517,3792 @@
         ]
       }
     ]
+  },
+  "RX_S03_B02_F11": {
+    "id": "RX_S03_B02_F11",
+    "event_id": "S03",
+    "after_line": "s03_anchor_01",
+    "battle_id": "B02",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "S02"
+      ],
+      "battle_members_all": [
+        "F11"
+      ]
+    },
+    "priority": 97,
+    "lines": [
+      {
+        "id": "rx_s03_b02_f11_01",
+        "speaker": "F11",
+        "text": "十二、十三、十四……喂，街口买炊饼那两文，你也算进去了？",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S03_B02_N16": {
+    "id": "RX_S03_B02_N16",
+    "event_id": "S03",
+    "after_line": "s03_anchor_01",
+    "battle_id": "B02",
+    "conditions": {
+      "owned_all": [
+        "N16"
+      ],
+      "alive_all": [
+        "N16"
+      ],
+      "completed_all": [
+        "S02"
+      ],
+      "battle_members_all": [
+        "N16"
+      ]
+    },
+    "priority": 83,
+    "lines": [
+      {
+        "id": "rx_s03_b02_n16_01",
+        "speaker": "N16",
+        "text": "布给我。方才在街上哭得最凶的那个，捏只糖兔子哄哄，就肯把胳膊伸出来了。",
+        "actors": [
+          {
+            "id": "N16",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S03_B02_N13": {
+    "id": "RX_S03_B02_N13",
+    "event_id": "S03",
+    "after_line": "s03_anchor_01",
+    "battle_id": "B02",
+    "conditions": {
+      "owned_all": [
+        "N13"
+      ],
+      "alive_all": [
+        "N13"
+      ],
+      "completed_all": [
+        "S02"
+      ],
+      "battle_members_all": [
+        "N13"
+      ]
+    },
+    "priority": 81,
+    "lines": [
+      {
+        "id": "rx_s03_b02_n13_01",
+        "speaker": "N13",
+        "text": "方才有个伤号央我给家里报平安。钱掌柜，匀我一张包布的纸，干净的那面好写字。",
+        "actors": [
+          {
+            "id": "N13",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S03_B02_N04": {
+    "id": "RX_S03_B02_N04",
+    "event_id": "S03",
+    "after_line": "s03_anchor_01",
+    "battle_id": "B02",
+    "conditions": {
+      "owned_all": [
+        "N04"
+      ],
+      "alive_all": [
+        "N04"
+      ],
+      "completed_all": [
+        "S02"
+      ],
+      "battle_members_all": [
+        "N04"
+      ]
+    },
+    "priority": 77,
+    "lines": [
+      {
+        "id": "rx_s03_b02_n04_01",
+        "speaker": "N04",
+        "text": "咱们进街时，那根幌子的影子还在墙上呢。都爬上药摊了，您还没数清？",
+        "actors": [
+          {
+            "id": "N04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S03_B02_N01": {
+    "id": "RX_S03_B02_N01",
+    "event_id": "S03",
+    "after_line": "s03_anchor_01",
+    "battle_id": "B02",
+    "conditions": {
+      "owned_all": [
+        "N01"
+      ],
+      "alive_all": [
+        "N01"
+      ],
+      "completed_all": [
+        "S02"
+      ],
+      "battle_members_all": [
+        "N01"
+      ]
+    },
+    "priority": 76,
+    "lines": [
+      {
+        "id": "rx_s03_b02_n01_01",
+        "speaker": "N01",
+        "text": "掌柜的，有水么？巷子里开路，唱了十来遍山歌，嗓子都哑了。",
+        "actors": [
+          {
+            "id": "N01",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S03_B02_N17": {
+    "id": "RX_S03_B02_N17",
+    "event_id": "S03",
+    "after_line": "s03_anchor_01",
+    "battle_id": "B02",
+    "conditions": {
+      "owned_all": [
+        "N17"
+      ],
+      "alive_all": [
+        "N17"
+      ],
+      "completed_all": [
+        "S02"
+      ],
+      "battle_members_all": [
+        "N17"
+      ]
+    },
+    "priority": 75,
+    "lines": [
+      {
+        "id": "rx_s03_b02_n17_01",
+        "speaker": "N17",
+        "text": "把那卷布给我。方才替我挡了一下的老哥，还拿围裙捂着胳膊呢。",
+        "actors": [
+          {
+            "id": "N17",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S04_CART": {
+    "id": "RX_S04_CART",
+    "event_id": "S04",
+    "after_line": "s04_gate_02",
+    "conditions": {
+      "completed_all": [
+        "B04"
+      ]
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "id": "rx_s04_cart_01",
+        "speaker": "",
+        "text": "撞开正栅的粮车停在路边，车板上扎满了箭。贾苇索从车底拽出一只滚落的粮袋。",
+        "actors": []
+      },
+      {
+        "id": "rx_s04_cart_02",
+        "speaker": "JIA",
+        "text": "好车！替咱们挡了这么多箭，一粒粮也没漏。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S04_NORTH": {
+    "id": "RX_S04_NORTH",
+    "event_id": "S04",
+    "after_line": "s04_gate_02",
+    "conditions": {
+      "completed_all": [
+        "B05"
+      ]
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "id": "rx_s04_north_01",
+        "speaker": "",
+        "text": "北侧门还开着。寨上几个弓手扔了弓，回头去看墙根下那条窄巷。",
+        "actors": []
+      },
+      {
+        "id": "rx_s04_north_02",
+        "speaker": "JIA",
+        "text": "刚才要是肯回头看一眼，也不至于叫本大爷摸到背后！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S04_CART_EMMA": {
+    "id": "RX_S04_CART_EMMA",
+    "event_id": "S04",
+    "after_line": "s04_gate_02",
+    "battle_id": "B03",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "B04"
+      ],
+      "battle_members_all": [
+        "F11"
+      ]
+    },
+    "priority": 90,
+    "lines": [
+      {
+        "id": "rx_s04_cart_emma_01",
+        "speaker": "F11",
+        "text": "粮车撞开了正栅，我往车后一躲，才发现你早蹲在那儿了。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s04_cart_emma_02",
+        "speaker": "JIA",
+        "text": "嘿，本大爷特意给你留了半边！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s04_cart_emma_03",
+        "speaker": "F11",
+        "text": "嗯。没轮子挡着的那半边。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S04_NORTH_EMMA": {
+    "id": "RX_S04_NORTH_EMMA",
+    "event_id": "S04",
+    "after_line": "s04_gate_02",
+    "battle_id": "B03",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "B05"
+      ],
+      "battle_members_all": [
+        "F11"
+      ]
+    },
+    "priority": 90,
+    "lines": [
+      {
+        "id": "rx_s04_north_emma_01",
+        "speaker": "JIA",
+        "text": "咱们绕进北侧门，寨上那帮弓手连本大爷的脚步声都没听见！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s04_north_emma_02",
+        "speaker": "F11",
+        "text": "他们倒听见你了。你在背后问人家，正门还有多远。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S04_B03_F04": {
+    "id": "RX_S04_B03_F04",
+    "event_id": "S04",
+    "after_line": "s04_anchor_01",
+    "battle_id": "B03",
+    "conditions": {
+      "owned_all": [
+        "F04"
+      ],
+      "alive_all": [
+        "F04"
+      ],
+      "completed_all": [
+        "S03"
+      ],
+      "battle_members_all": [
+        "F04"
+      ]
+    },
+    "priority": 87,
+    "lines": [
+      {
+        "id": "rx_s04_b03_f04_01",
+        "speaker": "F04",
+        "text": "我进寨时数过，东边那些空袋子也扎着口。三娘，借把剪子，咱俩验一验。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S04_B03_F03": {
+    "id": "RX_S04_B03_F03",
+    "event_id": "S04",
+    "after_line": "s04_anchor_01",
+    "battle_id": "B03",
+    "conditions": {
+      "owned_all": [
+        "F03"
+      ],
+      "alive_all": [
+        "F03"
+      ],
+      "completed_all": [
+        "S03"
+      ],
+      "battle_members_all": [
+        "F03"
+      ]
+    },
+    "priority": 85,
+    "lines": [
+      {
+        "id": "rx_s04_b03_f03_01",
+        "speaker": "F03",
+        "text": "刚才拿左手扶我的那个，别藏啦。右手给我，摊开。",
+        "actors": [
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S04_B03_N18": {
+    "id": "RX_S04_B03_N18",
+    "event_id": "S04",
+    "after_line": "s04_anchor_01",
+    "battle_id": "B03",
+    "conditions": {
+      "owned_all": [
+        "N18"
+      ],
+      "alive_all": [
+        "N18"
+      ],
+      "completed_all": [
+        "S03"
+      ],
+      "battle_members_all": [
+        "N18"
+      ]
+    },
+    "priority": 83,
+    "lines": [
+      {
+        "id": "rx_s04_b03_n18_01",
+        "speaker": "N18",
+        "text": "这半枚钱是我刚在寨门口捡的。你们瞧，年号还在！谁的？没人认领，我可收着了。",
+        "actors": [
+          {
+            "id": "N18",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S04_B03_N07": {
+    "id": "RX_S04_B03_N07",
+    "event_id": "S04",
+    "after_line": "s04_anchor_01",
+    "battle_id": "B03",
+    "conditions": {
+      "owned_all": [
+        "N07"
+      ],
+      "alive_all": [
+        "N07"
+      ],
+      "completed_all": [
+        "S03"
+      ],
+      "battle_members_all": [
+        "N07"
+      ]
+    },
+    "priority": 81,
+    "lines": [
+      {
+        "id": "rx_s04_b03_n07_01",
+        "speaker": "N07",
+        "text": "听，墙外还有人招呼同伴呢。方才我学鹌鹑叫，他也回了我两声。",
+        "actors": [
+          {
+            "id": "N07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F01_STAFF": {
+    "id": "RX_F01_STAFF",
+    "event_id": "F01",
+    "after_line": "f01_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "S04"
+      ],
+      "event_read_all": [
+        "CE01"
+      ]
+    },
+    "priority": 45,
+    "lines": [
+      {
+        "id": "rx_f01_staff_01",
+        "speaker": "F11",
+        "text": "看吧，用绳子就行。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f01_staff_02",
+        "speaker": "JIA",
+        "text": "谁说要借你的法杖了？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f01_staff_03",
+        "speaker": "F11",
+        "text": "你看了它三回。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F01_MEDICINE": {
+    "id": "RX_F01_MEDICINE",
+    "event_id": "F01",
+    "after_line": "f01_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F03"
+      ],
+      "alive_all": [
+        "F03"
+      ],
+      "completed_all": [
+        "S04"
+      ],
+      "event_read_all": [
+        "CE04"
+      ]
+    },
+    "priority": 51,
+    "lines": [
+      {
+        "id": "rx_f01_medicine_01",
+        "speaker": "F03",
+        "text": "十天的字据收好了。你打水的工钱，想从药钱里扣？",
+        "actors": [
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f01_medicine_02",
+        "speaker": "JIA",
+        "text": "这你都瞧出来了？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f01_medicine_03",
+        "speaker": "F03",
+        "text": "一桶抵一文。还打么？",
+        "actors": [
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B06_B06_F03": {
+    "id": "RX_B06_B06_F03",
+    "event_id": "B06",
+    "after_line": "b06_10",
+    "battle_id": "B06",
+    "conditions": {
+      "owned_all": [
+        "F03"
+      ],
+      "alive_all": [
+        "F03"
+      ],
+      "completed_all": [
+        "F01"
+      ],
+      "battle_members_all": [
+        "F03"
+      ]
+    },
+    "priority": 93,
+    "lines": [
+      {
+        "id": "rx_b06_b06_f03_01",
+        "speaker": "F03",
+        "text": "刚才下那几级台阶，胳膊颠疼了吧？松松手，我再给你垫块布。果子我替你拿。",
+        "actors": [
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B06_B06_F04": {
+    "id": "RX_B06_B06_F04",
+    "event_id": "B06",
+    "after_line": "b06_10",
+    "battle_id": "B06",
+    "conditions": {
+      "owned_all": [
+        "F04"
+      ],
+      "alive_all": [
+        "F04"
+      ],
+      "completed_all": [
+        "F01"
+      ],
+      "battle_members_all": [
+        "F04"
+      ]
+    },
+    "priority": 91,
+    "lines": [
+      {
+        "id": "rx_b06_b06_f04_01",
+        "speaker": "F04",
+        "text": "师父，果子是祖师爷请的。那我帮你拆供桌这一笔，功德簿上可别记成欠账呀。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B06_B06_F11": {
+    "id": "RX_B06_B06_F11",
+    "event_id": "B06",
+    "after_line": "b06_10",
+    "battle_id": "B06",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "F01"
+      ],
+      "battle_members_all": [
+        "F11"
+      ]
+    },
+    "priority": 88,
+    "lines": [
+      {
+        "id": "rx_b06_b06_f11_01",
+        "speaker": "F11",
+        "text": "在祠里还闭着眼睛，叫了半天也不应我。果子一来，倒知道挑个大的。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S05_SHRINE": {
+    "id": "RX_S05_SHRINE",
+    "event_id": "S05",
+    "after_line": "s05_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F05"
+      ],
+      "alive_all": [
+        "F05"
+      ],
+      "completed_all": [
+        "B06"
+      ]
+    },
+    "priority": 31,
+    "lines": [
+      {
+        "id": "rx_s05_shrine_01",
+        "speaker": "F05",
+        "text": "给守夜的添上。锅交给师父我看着，谁再来添第三碗，先报个生辰八字。",
+        "actors": [
+          {
+            "id": "F05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F03_PLATE": {
+    "id": "RX_F03_PLATE",
+    "event_id": "F03",
+    "after_line": "f03_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F05"
+      ],
+      "alive_all": [
+        "F05"
+      ],
+      "completed_all": [
+        "B06",
+        "S12"
+      ],
+      "event_read_all": [
+        "CE13"
+      ]
+    },
+    "priority": 55,
+    "lines": [
+      {
+        "id": "rx_f03_plate_01",
+        "speaker": "F05",
+        "text": "稀奇，知道给后来的人留饼了。",
+        "actors": [
+          {
+            "id": "F05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_plate_02",
+        "speaker": "JIA",
+        "text": "师父，赏句好话？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_plate_03",
+        "speaker": "F05",
+        "text": "有求必应！下回再见那位姓贾的饿死鬼，我替你夸他。",
+        "actors": [
+          {
+            "id": "F05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S05_LOOKOUT": {
+    "id": "RX_S05_LOOKOUT",
+    "event_id": "S05",
+    "after_line": "s05_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "M07"
+      ],
+      "alive_all": [
+        "M07"
+      ],
+      "completed_all": [
+        "B06"
+      ]
+    },
+    "priority": 34,
+    "lines": [
+      {
+        "id": "rx_s05_lookout_01",
+        "speaker": "M07",
+        "text": "道口那俩又抢着守头夜。再借两只碗，今儿我亲自给他们送去。",
+        "actors": [
+          {
+            "id": "M07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S05_SPARROWS": {
+    "id": "RX_S05_SPARROWS",
+    "event_id": "S05",
+    "after_line": "s05_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "N14"
+      ],
+      "alive_all": [
+        "N14"
+      ],
+      "completed_all": [
+        "B06"
+      ]
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "id": "rx_s05_sparrows_01",
+        "speaker": "N14",
+        "text": "这点粘在勺背上的米粒给我吧。荒祠那窝雀儿跟了一路，落在窗棂上啦。",
+        "actors": [
+          {
+            "id": "N14",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_WATER": {
+    "id": "RX_S06_WATER",
+    "event_id": "S06",
+    "after_line": "s06_15",
+    "conditions": {
+      "completed_all": [
+        "B08"
+      ]
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "id": "rx_s06_water_01",
+        "speaker": "JIA",
+        "text": "军械让侯成点。水门既然通了，船先给伤号坐。粮袋多等一会儿又不会喊疼。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_ARMORY": {
+    "id": "RX_S06_ARMORY",
+    "event_id": "S06",
+    "after_line": "s06_15",
+    "conditions": {
+      "completed_all": [
+        "B09"
+      ]
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "id": "rx_s06_armory_01",
+        "speaker": "JIA",
+        "text": "那你先给本大爷挑几架拒马，搁在旧街口。咱们打下这么大个军械库，总不能一件都不给用吧？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_WATER_MA": {
+    "id": "RX_S06_WATER_MA",
+    "event_id": "S06",
+    "after_line": "s06_15",
+    "battle_id": "B08",
+    "conditions": {
+      "owned_all": [
+        "F07"
+      ],
+      "alive_all": [
+        "F07"
+      ],
+      "completed_all": [
+        "B08"
+      ],
+      "battle_members_all": [
+        "F07"
+      ]
+    },
+    "priority": 87,
+    "lines": [
+      {
+        "id": "rx_s06_water_ma_01",
+        "speaker": "F07",
+        "text": "水门叫咱们打通了，船夫倒跟我讨起船钱来。",
+        "actors": [
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s06_water_ma_02",
+        "speaker": "JIA",
+        "text": "给了多少？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s06_water_ma_03",
+        "speaker": "F07",
+        "text": "两张饼。我说先送人，送完这三船，管他一顿饱。",
+        "actors": [
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_ARMORY_TAO": {
+    "id": "RX_S06_ARMORY_TAO",
+    "event_id": "S06",
+    "after_line": "s06_15",
+    "battle_id": "B09",
+    "conditions": {
+      "owned_all": [
+        "F08"
+      ],
+      "alive_all": [
+        "F08"
+      ],
+      "completed_all": [
+        "B09"
+      ],
+      "battle_members_all": [
+        "F08"
+      ]
+    },
+    "priority": 87,
+    "lines": [
+      {
+        "id": "rx_s06_armory_tao_01",
+        "speaker": "F08",
+        "text": "军械库里有几架拒马能用。横木新换的，我亲手敲过。推到旧街口，够他们撞一回！",
+        "actors": [
+          {
+            "id": "F08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_SEAL": {
+    "id": "RX_S06_SEAL",
+    "event_id": "S06",
+    "after_line": "s06_new04",
+    "conditions": {
+      "completed_all": [
+        "B10"
+      ]
+    },
+    "priority": 20,
+    "lines": [
+      {
+        "id": "rx_s06_seal_01",
+        "speaker": "JIA",
+        "text": "两个封库的，里外两道锁，守的就这么一只匣子？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s06_seal_02",
+        "speaker": "F10",
+        "text": "那两位要还站在门口，这一院子人，谁领得到粮？",
+        "actors": [
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_SEAL_COIN": {
+    "id": "RX_S06_SEAL_COIN",
+    "event_id": "S06",
+    "after_line": "s06_new04",
+    "battle_id": "B10",
+    "conditions": {
+      "owned_all": [
+        "N18"
+      ],
+      "alive_all": [
+        "N18"
+      ],
+      "completed_all": [
+        "B10"
+      ],
+      "battle_members_all": [
+        "N18"
+      ]
+    },
+    "priority": 81,
+    "lines": [
+      {
+        "id": "rx_s06_seal_coin_01",
+        "speaker": "N18",
+        "text": "咦，册子上这道印，我从库门上揭下来的那半张封皮上也有。两边一凑，年号齐了！",
+        "actors": [
+          {
+            "id": "N18",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_SHIP": {
+    "id": "RX_S06_SHIP",
+    "event_id": "S06",
+    "after_line": "s06_ship_06",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "S02"
+      ]
+    },
+    "priority": 45,
+    "lines": [
+      {
+        "id": "rx_s06_ship_01",
+        "speaker": "F11",
+        "text": "刚才那个“渡”字，能写给我看吗？慢一点……我家那边，末尾还多一笔。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s06_ship_02",
+        "speaker": "F02",
+        "text": "咦？你写在旁边。明儿找船工，咱们拿两样字给他看。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_B10_F05": {
+    "id": "RX_S06_B10_F05",
+    "event_id": "S06",
+    "after_line": "s06_anchor_01",
+    "battle_id": "B10",
+    "conditions": {
+      "owned_all": [
+        "F05"
+      ],
+      "alive_all": [
+        "F05"
+      ],
+      "completed_all": [
+        "B10"
+      ],
+      "battle_members_all": [
+        "F05"
+      ]
+    },
+    "priority": 94,
+    "lines": [
+      {
+        "id": "rx_s06_b10_f05_01",
+        "speaker": "F05",
+        "text": "库门上那道符是我揭的。开过仓再叫我一声，省得有人搬粮时又往封条上撞。",
+        "actors": [
+          {
+            "id": "F05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S06_B10_M07": {
+    "id": "RX_S06_B10_M07",
+    "event_id": "S06",
+    "after_line": "s06_anchor_01",
+    "battle_id": "B10",
+    "conditions": {
+      "owned_all": [
+        "M07"
+      ],
+      "alive_all": [
+        "M07"
+      ],
+      "completed_all": [
+        "B10"
+      ],
+      "battle_members_all": [
+        "M07"
+      ]
+    },
+    "priority": 90,
+    "lines": [
+      {
+        "id": "rx_s06_b10_m07_01",
+        "speaker": "M07",
+        "text": "封库的刚倒下，就有人扛着空袋往这儿跑。这事我熟。发粮的时候叫我去守后门。",
+        "actors": [
+          {
+            "id": "M07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F02_TEA": {
+    "id": "RX_F02_TEA",
+    "event_id": "F02",
+    "after_line": "f02_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F04",
+        "F09"
+      ],
+      "alive_all": [
+        "F04",
+        "F09"
+      ],
+      "completed_all": [
+        "S06"
+      ],
+      "event_read_all": [
+        "CE29"
+      ]
+    },
+    "priority": 41,
+    "lines": [
+      {
+        "id": "rx_f02_tea_01",
+        "speaker": "F04",
+        "text": "柳姑娘，茶水有了。起早抢的头一壶，肯赏脸么？",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f02_tea_02",
+        "speaker": "F09",
+        "text": "那天请我到你屋里，今儿怎么连桌子也省啦？",
+        "actors": [
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f02_tea_03",
+        "speaker": "F04",
+        "text": "往这边挪挪，石头上我铺了帕子。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F02_FAN": {
+    "id": "RX_F02_FAN",
+    "event_id": "F02",
+    "after_line": "f02_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F04",
+        "F09"
+      ],
+      "alive_all": [
+        "F04",
+        "F09"
+      ],
+      "completed_all": [
+        "S06"
+      ],
+      "event_read_all": [
+        "CE32"
+      ]
+    },
+    "priority": 52,
+    "lines": [
+      {
+        "id": "rx_f02_fan_01",
+        "speaker": "",
+        "text": "钱绮罗把扇子往柳晚晴那边偏了偏。",
+        "actors": []
+      },
+      {
+        "id": "rx_f02_fan_02",
+        "speaker": "F09",
+        "text": "送你的东西，怎么倒叫我一个人受用？",
+        "actors": [
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f02_fan_03",
+        "speaker": "F04",
+        "text": "这好办。你挨过来些。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S07_LIST": {
+    "id": "RX_S07_LIST",
+    "event_id": "S07",
+    "after_line": "s07_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "N18"
+      ],
+      "alive_all": [
+        "N18"
+      ],
+      "completed_all": [
+        "F02"
+      ]
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "id": "rx_s07_list_01",
+        "speaker": "N18",
+        "text": "城里寄存的药，数目对上了。两位，谁给我签个字？要不然回去又短我一箱！",
+        "actors": [
+          {
+            "id": "N18",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S03_MAP": {
+    "id": "RX_S03_MAP",
+    "event_id": "S03",
+    "after_line": "s03_ship_04",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "S02",
+        "B02"
+      ]
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "id": "rx_s03_map_01",
+        "speaker": "F11",
+        "text": "掌柜的，他骗了我一只耳环。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s03_map_02",
+        "speaker": "F04",
+        "text": "一只？这就找他讨回来！",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s03_map_03",
+        "speaker": "F11",
+        "text": "等等。你先帮我看看，背面倒着的这只船，水门还有人用这枚印么？",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s03_map_04",
+        "speaker": "F04",
+        "text": "到水门去问。旧票你可收好，别再掏一只耳环买张新的。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S10_LAMP": {
+    "id": "RX_S10_LAMP",
+    "event_id": "S10",
+    "after_line": "s10_n02",
+    "conditions": {
+      "completed_all": [
+        "B12"
+      ]
+    },
+    "priority": 26,
+    "lines": [
+      {
+        "id": "rx_s10_lamp_01",
+        "speaker": "",
+        "text": "巷里最后一点青光散了。几个躲在门后的街坊这才探出头，跟着车队往城门走。",
+        "actors": []
+      }
+    ]
+  },
+  "RX_S10_B12_F05": {
+    "id": "RX_S10_B12_F05",
+    "event_id": "S10",
+    "after_line": "s10_n02",
+    "battle_id": "B12",
+    "conditions": {
+      "owned_all": [
+        "F05"
+      ],
+      "alive_all": [
+        "F05"
+      ],
+      "completed_all": [
+        "B12"
+      ],
+      "battle_members_all": [
+        "F05"
+      ]
+    },
+    "priority": 98,
+    "lines": [
+      {
+        "id": "rx_s10_b12_f05_01",
+        "speaker": "F05",
+        "text": "别怕，灯阵散了。这点青火是师父我点的，照着台阶走！",
+        "actors": [
+          {
+            "id": "F05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S10_B12_F06": {
+    "id": "RX_S10_B12_F06",
+    "event_id": "S10",
+    "after_line": "s10_n02",
+    "battle_id": "B12",
+    "conditions": {
+      "owned_all": [
+        "F06"
+      ],
+      "alive_all": [
+        "F06"
+      ],
+      "completed_all": [
+        "B12"
+      ],
+      "battle_members_all": [
+        "F06"
+      ]
+    },
+    "priority": 93,
+    "lines": [
+      {
+        "id": "rx_s10_b12_f06_01",
+        "speaker": "F06",
+        "text": "都出来吧！方才隔着灯墙，只听见你们喊，怎么数也数不清。来，一个个报名字。",
+        "actors": [
+          {
+            "id": "F06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S10_B12_N08": {
+    "id": "RX_S10_B12_N08",
+    "event_id": "S10",
+    "after_line": "s10_n02",
+    "battle_id": "B12",
+    "conditions": {
+      "owned_all": [
+        "N08"
+      ],
+      "alive_all": [
+        "N08"
+      ],
+      "completed_all": [
+        "B12"
+      ],
+      "battle_members_all": [
+        "N08"
+      ]
+    },
+    "priority": 89,
+    "lines": [
+      {
+        "id": "rx_s10_b12_n08_01",
+        "speaker": "N08",
+        "text": "方才灯墙一过，我瞧见檐下蜷着一团，当是只灰鹞。走近才看清，是个抱着鸡的婆婆。",
+        "actors": [
+          {
+            "id": "N08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S10_BOATS": {
+    "id": "RX_S10_BOATS",
+    "event_id": "S10",
+    "after_line": "s10_cart_04",
+    "conditions": {
+      "completed_all": [
+        "B08",
+        "B11"
+      ]
+    },
+    "priority": 21,
+    "lines": [
+      {
+        "id": "rx_s10_boats_01",
+        "speaker": "",
+        "text": "沿河那条路上又赶来几个掉队的。水门一开，挤在岸边的人先坐船走了，岸上倒比街上快。",
+        "actors": []
+      }
+    ]
+  },
+  "RX_S10_BARRIERS": {
+    "id": "RX_S10_BARRIERS",
+    "event_id": "S10",
+    "after_line": "s10_cart_04",
+    "conditions": {
+      "completed_all": [
+        "B09",
+        "B11"
+      ]
+    },
+    "priority": 21,
+    "lines": [
+      {
+        "id": "rx_s10_barriers_01",
+        "speaker": "",
+        "text": "从军械库拖来的拒马还横在旧街口。亏它挡住头一拨追兵，最后几辆车才赶得上来。",
+        "actors": []
+      }
+    ]
+  },
+  "RX_S10_BOATMAN": {
+    "id": "RX_S10_BOATMAN",
+    "event_id": "S10",
+    "after_line": "s10_cart_04",
+    "battle_id": "B11",
+    "conditions": {
+      "owned_all": [
+        "F07"
+      ],
+      "alive_all": [
+        "F07"
+      ],
+      "completed_all": [
+        "B08",
+        "B11"
+      ],
+      "battle_members_all": [
+        "F07"
+      ]
+    },
+    "priority": 74,
+    "lines": [
+      {
+        "id": "rx_s10_boatman_01",
+        "speaker": "F07",
+        "text": "船家，这儿！饼给你留着呢。",
+        "actors": [
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s10_boatman_02",
+        "speaker": "JIA",
+        "text": "人呢？不是刚把船靠上么？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s10_boatman_03",
+        "speaker": "F07",
+        "text": "又回水门接人去了。嘿，一船挤得没地方下脚，连桨都是岸上的人替他扛着。",
+        "actors": [
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S10_BRACE": {
+    "id": "RX_S10_BRACE",
+    "event_id": "S10",
+    "after_line": "s10_cart_04",
+    "battle_id": "B11",
+    "conditions": {
+      "owned_all": [
+        "F08"
+      ],
+      "alive_all": [
+        "F08"
+      ],
+      "completed_all": [
+        "B09",
+        "B11"
+      ],
+      "battle_members_all": [
+        "F08"
+      ]
+    },
+    "priority": 72,
+    "lines": [
+      {
+        "id": "rx_s10_brace_01",
+        "speaker": "F08",
+        "text": "瞧见没？撞歪两架，没撞折一根横木。亏得把军械库的拒马搬来了！",
+        "actors": [
+          {
+            "id": "F08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S10_B12_N02": {
+    "id": "RX_S10_B12_N02",
+    "event_id": "S10",
+    "after_line": "s10_anchor_01",
+    "battle_id": "B12",
+    "conditions": {
+      "owned_all": [
+        "N02"
+      ],
+      "alive_all": [
+        "N02"
+      ],
+      "completed_all": [
+        "B12"
+      ],
+      "battle_members_all": [
+        "N02"
+      ]
+    },
+    "priority": 82,
+    "lines": [
+      {
+        "id": "rx_s10_b12_n02_01",
+        "speaker": "N02",
+        "text": "小黄！刚过灯阵还咬着我的裤腿，跑哪儿去了？……哎，虎头鞋上掉的那只耳朵，叫它叼回来啦！",
+        "actors": [
+          {
+            "id": "N02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S10_B12_F10": {
+    "id": "RX_S10_B12_F10",
+    "event_id": "S10",
+    "after_line": "s10_anchor_01",
+    "battle_id": "B12",
+    "conditions": {
+      "owned_all": [
+        "F10"
+      ],
+      "alive_all": [
+        "F10"
+      ],
+      "completed_all": [
+        "B12"
+      ],
+      "battle_members_all": [
+        "F10"
+      ]
+    },
+    "priority": 83,
+    "lines": [
+      {
+        "id": "rx_s10_b12_f10_01",
+        "speaker": "F10",
+        "text": "进灯巷时，那辆车上有五个人。出巷只见了四个。坐车尾的婆婆呢？……好，背着她那位，替她应一声就成。",
+        "actors": [
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S11_EMMA": {
+    "id": "RX_S11_EMMA",
+    "event_id": "S11",
+    "after_line": "s11_n18",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "S10"
+      ]
+    },
+    "priority": 30,
+    "lines": [
+      {
+        "id": "rx_s11_emma_01",
+        "speaker": "",
+        "text": "艾玛把背包递进门里，自己又退了出来。",
+        "actors": []
+      },
+      {
+        "id": "rx_s11_emma_02",
+        "speaker": "JIA",
+        "text": "你不是急着赶路么？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s11_emma_03",
+        "speaker": "F11",
+        "text": "我认得那个抬门板的。他一个人来回跑了三趟。下一趟我替他，你让开。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S11_B12_F02": {
+    "id": "RX_S11_B12_F02",
+    "event_id": "S11",
+    "after_line": "s11_anchor_01",
+    "battle_id": "B12",
+    "conditions": {
+      "owned_all": [
+        "F02"
+      ],
+      "alive_all": [
+        "F02"
+      ],
+      "completed_all": [
+        "B12"
+      ],
+      "battle_members_all": [
+        "F02"
+      ]
+    },
+    "priority": 83,
+    "lines": [
+      {
+        "id": "rx_s11_b12_f02_01",
+        "speaker": "F02",
+        "text": "那盏灯照过来的时候，是谁拉了我一把？红袄子的，叫你呢！来，我拉你上去。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S11_B12_F07": {
+    "id": "RX_S11_B12_F07",
+    "event_id": "S11",
+    "after_line": "s11_anchor_01",
+    "battle_id": "B12",
+    "conditions": {
+      "owned_all": [
+        "F07"
+      ],
+      "alive_all": [
+        "F07"
+      ],
+      "completed_all": [
+        "B12"
+      ],
+      "battle_members_all": [
+        "F07"
+      ]
+    },
+    "priority": 81,
+    "lines": [
+      {
+        "id": "rx_s11_b12_f07_01",
+        "speaker": "F07",
+        "text": "巷里躲过了那两排鬼灯，出了巷子倒要叫自家人挤倒了？跟我走，贴着墙根！",
+        "actors": [
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B15_B15_F06": {
+    "id": "RX_B15_B15_F06",
+    "event_id": "B15",
+    "after_line": "b15_07",
+    "battle_id": "B15",
+    "conditions": {
+      "owned_all": [
+        "F06"
+      ],
+      "alive_all": [
+        "F06"
+      ],
+      "completed_all": [
+        "S11"
+      ],
+      "battle_members_all": [
+        "F06"
+      ]
+    },
+    "priority": 95,
+    "lines": [
+      {
+        "id": "rx_b15_b15_f06_01",
+        "speaker": "F06",
+        "text": "曹休！你阵前那三个弩手，两个归了队，还有一个在沟里。听见没？他刚才应了我一声。",
+        "actors": [
+          {
+            "id": "F06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B15_B15_F03": {
+    "id": "RX_B15_B15_F03",
+    "event_id": "B15",
+    "after_line": "b15_07",
+    "battle_id": "B15",
+    "conditions": {
+      "owned_all": [
+        "F03"
+      ],
+      "alive_all": [
+        "F03"
+      ],
+      "completed_all": [
+        "S11"
+      ],
+      "battle_members_all": [
+        "F03"
+      ]
+    },
+    "priority": 91,
+    "lines": [
+      {
+        "id": "rx_b15_b15_f03_01",
+        "speaker": "F03",
+        "text": "刚才跟你挤在一处那人，肋下还在渗血。叫他回来！挂谁家的旗都得换块布。",
+        "actors": [
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B15_B15_F05": {
+    "id": "RX_B15_B15_F05",
+    "event_id": "B15",
+    "after_line": "b15_07",
+    "battle_id": "B15",
+    "conditions": {
+      "owned_all": [
+        "F05"
+      ],
+      "alive_all": [
+        "F05"
+      ],
+      "completed_all": [
+        "S11"
+      ],
+      "battle_members_all": [
+        "F05"
+      ]
+    },
+    "priority": 85,
+    "lines": [
+      {
+        "id": "rx_b15_b15_f05_01",
+        "speaker": "F05",
+        "text": "站住。你画的记号叫马蹄踩花了。用我的符纸。每张压块石头，别叫风卷跑了。",
+        "actors": [
+          {
+            "id": "F05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B15_B15_N05": {
+    "id": "RX_B15_B15_N05",
+    "event_id": "B15",
+    "after_line": "b15_07",
+    "battle_id": "B15",
+    "conditions": {
+      "owned_all": [
+        "N05"
+      ],
+      "alive_all": [
+        "N05"
+      ],
+      "completed_all": [
+        "S11"
+      ],
+      "battle_members_all": [
+        "N05"
+      ]
+    },
+    "priority": 81,
+    "lines": [
+      {
+        "id": "rx_b15_b15_n05_01",
+        "speaker": "N05",
+        "text": "说书的讲大将军回头救小卒，我还嫌他瞎编。嘿，今儿可叫我亲眼瞧见了。",
+        "actors": [
+          {
+            "id": "N05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S12_FERRY": {
+    "id": "RX_S12_FERRY",
+    "event_id": "S12",
+    "after_line": "s12_n15",
+    "conditions": {
+      "completed_all": [
+        "B13",
+        "B15"
+      ]
+    },
+    "priority": 40,
+    "lines": [
+      {
+        "id": "rx_s12_ferry_01",
+        "speaker": "F01",
+        "text": "你们守东门，我守渡口。等曹休的人都上了岸，我带人往他侧面一冲，弩手全散了。",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s12_ferry_02",
+        "speaker": "JIA",
+        "text": "难怪打到后来，河边的箭都停了。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s12_ferry_03",
+        "speaker": "F01",
+        "text": "别急着往回走。渡口还有骑兵。",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S12_GATE": {
+    "id": "RX_S12_GATE",
+    "event_id": "S12",
+    "after_line": "s12_n15",
+    "conditions": {
+      "completed_all": [
+        "B14",
+        "B15"
+      ]
+    },
+    "priority": 40,
+    "lines": [
+      {
+        "id": "rx_s12_gate_01",
+        "speaker": "F01",
+        "text": "渡口那面旗一亮，我就领人出了东门。曹休的人忙着往河边赶，后阵叫我们压住了。",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s12_gate_02",
+        "speaker": "JIA",
+        "text": "嘿，认得本大爷的旗了？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s12_gate_03",
+        "speaker": "F01",
+        "text": "认得。往旁边挪挪，你的旗挡着担架了。",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S12_RIBBON": {
+    "id": "RX_S12_RIBBON",
+    "event_id": "S12",
+    "after_line": "s12_news_04",
+    "conditions": {
+      "completed_all": [
+        "B15"
+      ],
+      "event_read_all": [
+        "CE11"
+      ]
+    },
+    "priority": 43,
+    "lines": [
+      {
+        "id": "rx_s12_ribbon_01",
+        "speaker": "",
+        "text": "有个从渡口来的船娘在找柳晚晴。她说旧楼那拨人里，有个姑娘拿青布束头发，右腕上缠着布。",
+        "actors": []
+      },
+      {
+        "id": "rx_s12_ribbon_02",
+        "speaker": "JIA",
+        "text": "茶摊上听过这一桩。手上那道烫伤，有谁见着了？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s12_ribbon_03",
+        "speaker": "",
+        "text": "船娘摇摇头，留下船名，赶去帮忙铺席子。",
+        "actors": []
+      }
+    ]
+  },
+  "RX_S12_SINGER": {
+    "id": "RX_S12_SINGER",
+    "event_id": "S12",
+    "after_line": "s12_news_04",
+    "conditions": {
+      "owned_all": [
+        "F09"
+      ],
+      "alive_all": [
+        "F09"
+      ],
+      "completed_all": [
+        "B15"
+      ],
+      "event_read_all": [
+        "CE11"
+      ]
+    },
+    "priority": 54,
+    "lines": [
+      {
+        "id": "rx_s12_singer_01",
+        "speaker": "F09",
+        "text": "船娘说，渡口那个姑娘也拿青布束头发。叫一声小荷，她回了头。",
+        "actors": [
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s12_singer_02",
+        "speaker": "JIA",
+        "text": "茶摊上说的那个？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s12_singer_03",
+        "speaker": "F09",
+        "text": "右腕还包着，谁也没瞧见那道烫伤。我教了船娘两句船歌，托她唱给那姑娘听。",
+        "actors": [
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s12_singer_04",
+        "speaker": "",
+        "text": "柳晚晴伸手在门上敲了两下，等了一等，又轻敲一下。",
+        "actors": []
+      }
+    ]
+  },
+  "RX_S12_B15_F08": {
+    "id": "RX_S12_B15_F08",
+    "event_id": "S12",
+    "after_line": "s12_anchor_01",
+    "battle_id": "B15",
+    "conditions": {
+      "owned_all": [
+        "F08"
+      ],
+      "alive_all": [
+        "F08"
+      ],
+      "completed_all": [
+        "B15"
+      ],
+      "battle_members_all": [
+        "F08"
+      ]
+    },
+    "priority": 85,
+    "lines": [
+      {
+        "id": "rx_s12_b15_f08_01",
+        "speaker": "F08",
+        "text": "方才那一爪子把轮箍都掀开了。给我把锤子，吃饭前保你把车推回去。",
+        "actors": [
+          {
+            "id": "F08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S12_B15_M08": {
+    "id": "RX_S12_B15_M08",
+    "event_id": "S12",
+    "after_line": "s12_anchor_01",
+    "battle_id": "B15",
+    "conditions": {
+      "owned_all": [
+        "M08"
+      ],
+      "alive_all": [
+        "M08"
+      ],
+      "completed_all": [
+        "B15"
+      ],
+      "battle_members_all": [
+        "M08"
+      ]
+    },
+    "priority": 80,
+    "lines": [
+      {
+        "id": "rx_s12_b15_m08_01",
+        "speaker": "M08",
+        "text": "拿根绳来。我从阵里带回三匹没主的马，拴在门外。谁丢了马，跟我去认。",
+        "actors": [
+          {
+            "id": "M08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F03_BOOK": {
+    "id": "RX_F03_BOOK",
+    "event_id": "F03",
+    "after_line": "f03_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F02",
+        "F11"
+      ],
+      "alive_all": [
+        "F02",
+        "F11"
+      ],
+      "completed_all": [
+        "S12"
+      ],
+      "event_read_all": [
+        "CE16"
+      ]
+    },
+    "priority": 72,
+    "lines": [
+      {
+        "id": "rx_f03_book_01",
+        "speaker": "F11",
+        "text": "路上见了座塔，我照你教的，喊了一声“蕾娜回来了”！",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_book_02",
+        "speaker": "F02",
+        "text": "有人提着剑跑出来吗？",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_book_03",
+        "speaker": "F11",
+        "text": "出来两个。拿的都是擀面杖。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_book_04",
+        "speaker": "F02",
+        "text": "……那还得往西找。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F03_BREAD": {
+    "id": "RX_F03_BREAD",
+    "event_id": "F03",
+    "after_line": "f03_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "S12"
+      ],
+      "event_read_all": [
+        "CE02"
+      ]
+    },
+    "priority": 65,
+    "lines": [
+      {
+        "id": "rx_f03_bread_01",
+        "speaker": "F11",
+        "text": "这回是热的，要是有块奶酪……",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_bread_02",
+        "speaker": "JIA",
+        "text": "奶酪还没问着。饼里夹块肉，成不成？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_bread_03",
+        "speaker": "F11",
+        "text": "成！你别拿酒里的那头牛来糊弄我。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F03_WINE": {
+    "id": "RX_F03_WINE",
+    "event_id": "F03",
+    "after_line": "f03_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F03"
+      ],
+      "alive_all": [
+        "F03"
+      ],
+      "completed_all": [
+        "S12"
+      ],
+      "event_read_all": [
+        "CE03"
+      ]
+    },
+    "priority": 61,
+    "lines": [
+      {
+        "id": "rx_f03_wine_01",
+        "speaker": "F03",
+        "text": "趁热吃，空着肚子别喝酒。",
+        "actors": [
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_wine_02",
+        "speaker": "JIA",
+        "text": "喝热的也不成？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_wine_03",
+        "speaker": "F03",
+        "text": "看来上回头疼，没耽误你惦记下一壶。",
+        "actors": [
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F03_DICE": {
+    "id": "RX_F03_DICE",
+    "event_id": "F03",
+    "after_line": "f03_anchor_01",
+    "conditions": {
+      "owned_all": [
+        "F08",
+        "F10"
+      ],
+      "alive_all": [
+        "F08",
+        "F10"
+      ],
+      "completed_all": [
+        "S12"
+      ],
+      "event_read_all": [
+        "CE30"
+      ]
+    },
+    "priority": 69,
+    "lines": [
+      {
+        "id": "rx_f03_dice_01",
+        "speaker": "F08",
+        "text": "三、六、九！",
+        "actors": [
+          {
+            "id": "F08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_dice_02",
+        "speaker": "F10",
+        "text": "小满，你在数什么？",
+        "actors": [
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_dice_03",
+        "speaker": "F08",
+        "text": "饼！数清了再拿，省得你又罚我两杯。",
+        "actors": [
+          {
+            "id": "F08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_f03_dice_04",
+        "speaker": "F10",
+        "text": "我只罚了你一杯。另一杯替谁喝的，忘了？",
+        "actors": [
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B16_B16_M06": {
+    "id": "RX_B16_B16_M06",
+    "event_id": "B16",
+    "after_line": "b16_horse_03",
+    "battle_id": "B16",
+    "conditions": {
+      "owned_all": [
+        "M06"
+      ],
+      "alive_all": [
+        "M06"
+      ],
+      "completed_all": [
+        "F03"
+      ],
+      "battle_members_all": [
+        "M06"
+      ]
+    },
+    "priority": 97,
+    "lines": [
+      {
+        "id": "rx_b16_b16_m06_01",
+        "speaker": "M06",
+        "text": "曹纯，点完人，把没人应的名字也给我一份。两边的河滩我都走一遍。",
+        "actors": [
+          {
+            "id": "M06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B16_B16_N11": {
+    "id": "RX_B16_B16_N11",
+    "event_id": "B16",
+    "after_line": "b16_horse_03",
+    "battle_id": "B16",
+    "conditions": {
+      "owned_all": [
+        "N11"
+      ],
+      "alive_all": [
+        "N11"
+      ],
+      "completed_all": [
+        "F03"
+      ],
+      "battle_members_all": [
+        "N11"
+      ]
+    },
+    "priority": 92,
+    "lines": [
+      {
+        "id": "rx_b16_b16_n11_01",
+        "speaker": "N11",
+        "text": "方才你们看见柳梢上那只纸鸢没有？我弟弟扎的。收队时他找不见我，就往高处放。",
+        "actors": [
+          {
+            "id": "N11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B16_B16_N15": {
+    "id": "RX_B16_B16_N15",
+    "event_id": "B16",
+    "after_line": "b16_horse_03",
+    "battle_id": "B16",
+    "conditions": {
+      "owned_all": [
+        "N15"
+      ],
+      "alive_all": [
+        "N15"
+      ],
+      "completed_all": [
+        "F03"
+      ],
+      "battle_members_all": [
+        "N15"
+      ]
+    },
+    "priority": 85,
+    "lines": [
+      {
+        "id": "rx_b16_b16_n15_01",
+        "speaker": "N15",
+        "text": "别催。我认得那几个人的乡音，唱一段送送他们。走得远了，怕他们听不见。",
+        "actors": [
+          {
+            "id": "N15",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B16_B16_N09": {
+    "id": "RX_B16_B16_N09",
+    "event_id": "B16",
+    "after_line": "b16_horse_03",
+    "battle_id": "B16",
+    "conditions": {
+      "owned_all": [
+        "N09"
+      ],
+      "alive_all": [
+        "N09"
+      ],
+      "completed_all": [
+        "F03"
+      ],
+      "battle_members_all": [
+        "N09"
+      ]
+    },
+    "priority": 81,
+    "lines": [
+      {
+        "id": "rx_b16_b16_n09_01",
+        "speaker": "N09",
+        "text": "那匹黑马别催它走。肚子底下钻进去只花猫，方才两趟来回都没踩着它。",
+        "actors": [
+          {
+            "id": "N09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S13_LEDGER": {
+    "id": "RX_S13_LEDGER",
+    "event_id": "S13",
+    "after_line": "s13_n22",
+    "conditions": {
+      "owned_all": [
+        "F10"
+      ],
+      "alive_all": [
+        "F10"
+      ],
+      "completed_all": [
+        "B16"
+      ]
+    },
+    "priority": 40,
+    "lines": [
+      {
+        "id": "rx_s13_ledger_01",
+        "speaker": "F10",
+        "text": "吕姑娘，伤者这页我抄了两份。进门一份，旁路一份。你那份在这儿。",
+        "actors": [
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s13_ledger_02",
+        "speaker": "F01",
+        "text": "好。家里人来问，照名字领他们去。",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F04_HORSE": {
+    "id": "RX_F04_HORSE",
+    "event_id": "F04",
+    "after_line": "f04_n06",
+    "conditions": {
+      "owned_all": [
+        "M05"
+      ],
+      "alive_all": [
+        "M05"
+      ],
+      "completed_all": [
+        "S13"
+      ]
+    },
+    "priority": 43,
+    "lines": [
+      {
+        "id": "rx_f04_horse_01",
+        "speaker": "M05",
+        "text": "卸了鞍的马都拴到泉边来。两边要打，让他们打，别再惊了牲口。",
+        "actors": [
+          {
+            "id": "M05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_F04_HEM": {
+    "id": "RX_F04_HEM",
+    "event_id": "F04",
+    "after_line": "f04_n06",
+    "conditions": {
+      "owned_all": [
+        "N12"
+      ],
+      "alive_all": [
+        "N12"
+      ],
+      "completed_all": [
+        "S13"
+      ]
+    },
+    "priority": 41,
+    "lines": [
+      {
+        "id": "rx_f04_hem_01",
+        "speaker": "N12",
+        "text": "袍角裂到膝弯了。站一会儿，三针就好。您嫌慢，等会儿叫自己绊上一跤更慢。",
+        "actors": [
+          {
+            "id": "N12",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B17_B17_M05": {
+    "id": "RX_B17_B17_M05",
+    "event_id": "B17",
+    "after_line": "b17_n10",
+    "battle_id": "B17",
+    "conditions": {
+      "owned_all": [
+        "M05"
+      ],
+      "alive_all": [
+        "M05"
+      ],
+      "completed_all": [
+        "F04"
+      ],
+      "battle_members_all": [
+        "M05"
+      ]
+    },
+    "priority": 99,
+    "lines": [
+      {
+        "id": "rx_b17_b17_m05_01",
+        "speaker": "M05",
+        "text": "高顺把路一封，陈宫就往空当里布阵。张辽，你倒会挑时候出来！回头两边真打起来，你们仨拦得住么？",
+        "actors": [
+          {
+            "id": "M05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B17_B17_M06": {
+    "id": "RX_B17_B17_M06",
+    "event_id": "B17",
+    "after_line": "b17_n10",
+    "battle_id": "B17",
+    "conditions": {
+      "owned_all": [
+        "M06"
+      ],
+      "alive_all": [
+        "M06"
+      ],
+      "completed_all": [
+        "F04"
+      ],
+      "battle_members_all": [
+        "M06"
+      ]
+    },
+    "priority": 97,
+    "lines": [
+      {
+        "id": "rx_b17_b17_m06_01",
+        "speaker": "M06",
+        "text": "你们三个刚才倒是分得开。张辽在我跟前一晃，回头连自己人在哪儿都看不见了。",
+        "actors": [
+          {
+            "id": "M06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B17_B17_F02": {
+    "id": "RX_B17_B17_F02",
+    "event_id": "B17",
+    "after_line": "b17_n10",
+    "battle_id": "B17",
+    "conditions": {
+      "owned_all": [
+        "F02"
+      ],
+      "alive_all": [
+        "F02"
+      ],
+      "completed_all": [
+        "F04"
+      ],
+      "battle_members_all": [
+        "F02"
+      ]
+    },
+    "priority": 95,
+    "lines": [
+      {
+        "id": "rx_b17_b17_f02_01",
+        "speaker": "F02",
+        "text": "张辽叫阵，我刚要上去，高顺的盾就到了。换你们来劝架，打算先拦哪一个？",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B17_B17_F06": {
+    "id": "RX_B17_B17_F06",
+    "event_id": "B17",
+    "after_line": "b17_n10",
+    "battle_id": "B17",
+    "conditions": {
+      "owned_all": [
+        "F06"
+      ],
+      "alive_all": [
+        "F06"
+      ],
+      "completed_all": [
+        "F04"
+      ],
+      "battle_members_all": [
+        "F06"
+      ]
+    },
+    "priority": 91,
+    "lines": [
+      {
+        "id": "rx_b17_b17_f06_01",
+        "speaker": "F06",
+        "text": "高顺，方才你那三路盾一分，正好留了条抬人的道。别撤。我在这头看着。",
+        "actors": [
+          {
+            "id": "F06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_B17_B17_F11": {
+    "id": "RX_B17_B17_F11",
+    "event_id": "B17",
+    "after_line": "b17_n10",
+    "battle_id": "B17",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "F04"
+      ],
+      "battle_members_all": [
+        "F11"
+      ]
+    },
+    "priority": 89,
+    "lines": [
+      {
+        "id": "rx_b17_b17_f11_01",
+        "speaker": "F11",
+        "text": "陈宫，你刚才那五处阵眼，哪处离城门最远？再动手，就把他俩往那边赶。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_B18_M02": {
+    "id": "RX_S14_B18_M02",
+    "event_id": "S14",
+    "after_line": "s14_anchor_01",
+    "battle_id": "B18",
+    "conditions": {
+      "owned_all": [
+        "M02"
+      ],
+      "alive_all": [
+        "M02"
+      ],
+      "completed_all": [
+        "B18"
+      ],
+      "battle_members_all": [
+        "M02"
+      ]
+    },
+    "priority": 115,
+    "lines": [
+      {
+        "id": "rx_s14_b18_m02_01",
+        "speaker": "M02",
+        "text": "刚才我在你身边拦那一戟，扯破了半幅披风。下回守水门，借你的旗补一补！",
+        "actors": [
+          {
+            "id": "M02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_m02_02",
+        "speaker": "JIA",
+        "text": "想得美！哪天过来喝酒，本大爷赔你一整件。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_m02_03",
+        "speaker": "M02",
+        "text": "酒先记着。我回内城复命。",
+        "actors": [
+          {
+            "id": "M02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_B18_M03": {
+    "id": "RX_S14_B18_M03",
+    "event_id": "S14",
+    "after_line": "s14_anchor_01",
+    "battle_id": "B18",
+    "conditions": {
+      "owned_all": [
+        "M03"
+      ],
+      "alive_all": [
+        "M03"
+      ],
+      "completed_all": [
+        "B18"
+      ],
+      "battle_members_all": [
+        "M03"
+      ]
+    },
+    "priority": 113,
+    "lines": [
+      {
+        "id": "rx_s14_b18_m03_01",
+        "speaker": "M03",
+        "text": "将军，方才庭柱碎了，砸坏一面盾。",
+        "actors": [
+          {
+            "id": "M03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_m03_02",
+        "speaker": "M01",
+        "text": "拿盾的人呢？",
+        "actors": [
+          {
+            "id": "M01",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_m03_03",
+        "speaker": "M03",
+        "text": "站在您面前，正等着领面新的。",
+        "actors": [
+          {
+            "id": "M03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_B18_M04": {
+    "id": "RX_S14_B18_M04",
+    "event_id": "S14",
+    "after_line": "s14_anchor_01",
+    "battle_id": "B18",
+    "conditions": {
+      "owned_all": [
+        "M04"
+      ],
+      "alive_all": [
+        "M04"
+      ],
+      "completed_all": [
+        "B18"
+      ],
+      "battle_members_all": [
+        "M04"
+      ]
+    },
+    "priority": 111,
+    "lines": [
+      {
+        "id": "rx_s14_b18_m04_01",
+        "speaker": "M04",
+        "text": "方才你看准了将军落脚的地方，抢先一步。守粮道这盘棋，也得抢个先手。",
+        "actors": [
+          {
+            "id": "M04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_m04_02",
+        "speaker": "JIA",
+        "text": "你当下棋呢？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_m04_03",
+        "speaker": "M04",
+        "text": "下棋？下棋我肯让你抢这一步？",
+        "actors": [
+          {
+            "id": "M04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_B18_N03": {
+    "id": "RX_S14_B18_N03",
+    "event_id": "S14",
+    "after_line": "s14_anchor_01",
+    "battle_id": "B18",
+    "conditions": {
+      "owned_all": [
+        "N03"
+      ],
+      "alive_all": [
+        "N03"
+      ],
+      "completed_all": [
+        "B18"
+      ],
+      "battle_members_all": [
+        "N03"
+      ]
+    },
+    "priority": 109,
+    "lines": [
+      {
+        "id": "rx_s14_b18_n03_01",
+        "speaker": "N03",
+        "text": "刚才庭柱一碎，怀里那只蝈蝈笼全散了架。嘿，还在叫！躲我领口去了。",
+        "actors": [
+          {
+            "id": "N03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_B18_N06": {
+    "id": "RX_S14_B18_N06",
+    "event_id": "S14",
+    "after_line": "s14_anchor_01",
+    "battle_id": "B18",
+    "conditions": {
+      "owned_all": [
+        "N06"
+      ],
+      "alive_all": [
+        "N06"
+      ],
+      "completed_all": [
+        "B18"
+      ],
+      "battle_members_all": [
+        "N06"
+      ]
+    },
+    "priority": 107,
+    "lines": [
+      {
+        "id": "rx_s14_b18_n06_01",
+        "speaker": "N06",
+        "text": "柱子一塌，眼跟前全黑了。我数着来时的步子，摸到了门边。六十三步，一步没差。",
+        "actors": [
+          {
+            "id": "N06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_B18_N10": {
+    "id": "RX_S14_B18_N10",
+    "event_id": "S14",
+    "after_line": "s14_anchor_01",
+    "battle_id": "B18",
+    "conditions": {
+      "owned_all": [
+        "N10"
+      ],
+      "alive_all": [
+        "N10"
+      ],
+      "completed_all": [
+        "B18"
+      ],
+      "battle_members_all": [
+        "N10"
+      ]
+    },
+    "priority": 105,
+    "lines": [
+      {
+        "id": "rx_s14_b18_n10_01",
+        "speaker": "N10",
+        "text": "那道戟影追过来，我头一回嫌自己跑得慢。水门到旧寨算几里地？我想再跑一趟。",
+        "actors": [
+          {
+            "id": "N10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_B18_F11": {
+    "id": "RX_S14_B18_F11",
+    "event_id": "S14",
+    "after_line": "s14_anchor_01",
+    "battle_id": "B18",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "B18"
+      ],
+      "battle_members_all": [
+        "F11"
+      ]
+    },
+    "priority": 102,
+    "lines": [
+      {
+        "id": "rx_s14_b18_f11_01",
+        "speaker": "F11",
+        "text": "刚才你拉我躲开了那一戟。谢谢。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_f11_02",
+        "speaker": "JIA",
+        "text": "那你还要走？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_f11_03",
+        "speaker": "F11",
+        "text": "当然。你也说过，人家愿意留，才让人家报名。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_B18_F02": {
+    "id": "RX_S14_B18_F02",
+    "event_id": "S14",
+    "after_line": "s14_anchor_01",
+    "battle_id": "B18",
+    "conditions": {
+      "owned_all": [
+        "F02"
+      ],
+      "alive_all": [
+        "F02"
+      ],
+      "completed_all": [
+        "B18"
+      ],
+      "battle_members_all": [
+        "F02"
+      ]
+    },
+    "priority": 99,
+    "lines": [
+      {
+        "id": "rx_s14_b18_f02_01",
+        "speaker": "F02",
+        "text": "你说你天下第一。刚才他多出两只手的时候，你还算过第几没有？",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_f02_02",
+        "speaker": "JIA",
+        "text": "你站哪头的？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_b18_f02_03",
+        "speaker": "F02",
+        "text": "刚才？你左边。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_SEAT": {
+    "id": "RX_S14_SEAT",
+    "event_id": "S14",
+    "after_line": "s14_lord_27",
+    "conditions": {
+      "owned_all": [
+        "F02"
+      ],
+      "alive_all": [
+        "F02"
+      ],
+      "completed_all": [
+        "S13",
+        "B18"
+      ],
+      "event_read_all": [
+        "CE15"
+      ]
+    },
+    "priority": 90,
+    "lines": [
+      {
+        "id": "rx_s14_seat_01",
+        "speaker": "",
+        "text": "堂下摆席，蕾娜搬了张凳子，紧挨着贾苇索坐下。",
+        "actors": []
+      },
+      {
+        "id": "rx_s14_seat_02",
+        "speaker": "JIA",
+        "text": "哟！白点数了半天，赢来的位子就在我旁边？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral",
+            "appearance": "lord_formal"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_seat_03",
+        "speaker": "F02",
+        "text": "今天我乐意坐这儿。那一席酒你还欠着。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_seat_04",
+        "speaker": "JIA",
+        "text": "好哇，还有下一回？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral",
+            "appearance": "lord_formal"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_seat_05",
+        "speaker": "F02",
+        "text": "有呀。那回你可别想着跑。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_KNEE": {
+    "id": "RX_S14_KNEE",
+    "event_id": "S14",
+    "after_line": "s14_lord_27",
+    "conditions": {
+      "owned_all": [
+        "F02"
+      ],
+      "alive_all": [
+        "F02"
+      ],
+      "completed_all": [
+        "S13",
+        "B18"
+      ],
+      "event_read_all": [
+        "CE15",
+        "CE35"
+      ]
+    },
+    "priority": 95,
+    "lines": [
+      {
+        "id": "rx_s14_knee_01",
+        "speaker": "",
+        "text": "蕾娜在贾苇索身旁添了把椅子。",
+        "actors": []
+      },
+      {
+        "id": "rx_s14_knee_02",
+        "speaker": "JIA",
+        "text": "咦？上回你挑的座儿，可没这么远。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral",
+            "appearance": "lord_formal"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_knee_03",
+        "speaker": "F02",
+        "text": "上回坐了半个时辰，谁才走三步就腿软了？",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_knee_04",
+        "speaker": "JIA",
+        "text": "这回不抖！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral",
+            "appearance": "lord_formal"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_knee_05",
+        "speaker": "F02",
+        "text": "好呀。也让他们瞧瞧，上回是谁抱着主公回去的。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_TEA": {
+    "id": "RX_S14_TEA",
+    "event_id": "S14",
+    "after_line": "s14_lord_27",
+    "conditions": {
+      "owned_all": [
+        "F04",
+        "F09"
+      ],
+      "alive_all": [
+        "F04",
+        "F09"
+      ],
+      "completed_all": [
+        "S13",
+        "B18"
+      ],
+      "event_read_all": [
+        "CE29"
+      ]
+    },
+    "priority": 78,
+    "lines": [
+      {
+        "id": "rx_s14_tea_01",
+        "speaker": "F04",
+        "text": "柳姑娘，今儿陪我喝茶吧？",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_tea_02",
+        "speaker": "F09",
+        "text": "两个人喝茶，摆三只杯子？",
+        "actors": [
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_tea_03",
+        "speaker": "F04",
+        "text": "嘘。有人想来挤，就说这儿有客了。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_LETTER": {
+    "id": "RX_S14_LETTER",
+    "event_id": "S14",
+    "after_line": "s14_lord_27",
+    "conditions": {
+      "owned_all": [
+        "F04",
+        "F09"
+      ],
+      "alive_all": [
+        "F04",
+        "F09"
+      ],
+      "completed_all": [
+        "S13",
+        "B18"
+      ],
+      "event_read_all": [
+        "CE32"
+      ]
+    },
+    "priority": 82,
+    "lines": [
+      {
+        "id": "rx_s14_letter_01",
+        "speaker": "",
+        "text": "钱绮罗把柳晚晴送的扇子横在身边的空凳上。",
+        "actors": []
+      },
+      {
+        "id": "rx_s14_letter_02",
+        "speaker": "JIA",
+        "text": "空着呢？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral",
+            "appearance": "lord_formal"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_letter_03",
+        "speaker": "F04",
+        "text": "有人订了。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_letter_04",
+        "speaker": "F09",
+        "text": "劳驾，借过。钱掌柜，今儿这座钱，还是半盏茶？",
+        "actors": [
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_letter_05",
+        "speaker": "F04",
+        "text": "你肯坐到茶凉，我再送一壶。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_LUGGAGE": {
+    "id": "RX_S14_LUGGAGE",
+    "event_id": "S14",
+    "after_line": "s14_lord_28",
+    "conditions": {
+      "owned_all": [
+        "F11"
+      ],
+      "alive_all": [
+        "F11"
+      ],
+      "completed_all": [
+        "S13",
+        "B18"
+      ]
+    },
+    "priority": 48,
+    "lines": [
+      {
+        "id": "rx_s14_luggage_01",
+        "speaker": "",
+        "text": "艾玛把法杖靠在膝上，翻出那张缺角的图，压平了，塞进行李最里层。",
+        "actors": []
+      },
+      {
+        "id": "rx_s14_luggage_02",
+        "speaker": "F11",
+        "text": "给我留个靠门的屋子吧。哪天有船往西开，叫我一声。行李我都收好了。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
+  },
+  "RX_S14_WINDOW": {
+    "id": "RX_S14_WINDOW",
+    "event_id": "S14",
+    "after_line": "s14_lord_28",
+    "conditions": {
+      "owned_all": [
+        "F02",
+        "F11"
+      ],
+      "alive_all": [
+        "F02",
+        "F11"
+      ],
+      "completed_all": [
+        "S13",
+        "B18"
+      ],
+      "event_read_all": [
+        "CE16"
+      ]
+    },
+    "priority": 54,
+    "lines": [
+      {
+        "id": "rx_s14_window_01",
+        "speaker": "F11",
+        "text": "行李收好了。蕾娜，帮我看看，书里少了一页。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_window_02",
+        "speaker": "F02",
+        "text": "好啊！你把欠条撕了？",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_window_03",
+        "speaker": "F11",
+        "text": "欠条在末页。撕的是前一页，给你画了我家的高窗。",
+        "actors": [
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "rx_s14_window_04",
+        "speaker": "F02",
+        "text": "窗边怎么空着？笔借我，把这本书也画上。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      }
+    ]
   }
 }

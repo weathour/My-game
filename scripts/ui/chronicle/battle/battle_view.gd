@@ -77,6 +77,8 @@ func _ready() -> void:
 	title_row.add_child(T.label(request.node.name, 22, T.LIGHT, true))
 	timing = T.label("", 14, T.LIGHT)
 	timing.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	timing.clip_text = true
+	timing.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_row.add_child(timing)
 	var pause_button := T.button("Esc 暂停", toggle_pause)
 	title_row.add_child(pause_button)
@@ -194,7 +196,12 @@ func _present_messages(events: Array) -> void:
 
 func refresh() -> void:
 	var seconds := int(battle.director.elapsed)
-	timing.text = "%02d:%02d" % [seconds / 60, seconds % 60]
+	var timer := "%02d:%02d" % [seconds / 60, seconds % 60]
+	# Field cues yield to combat messages. Never grow the HUD or interrupt input.
+	var situation: RefCounted = battle.situation
+	var show_cue: bool = message_time <= 0 and battle.outcome.is_empty() and not situation.caption.is_empty() \
+		and battle.director.elapsed - situation.changed_at < 3.4
+	timing.text = timer + "　·　" + str(situation.caption) if show_cue else timer
 	feedback.visible = message_time > 0
 	boss_row.visible = battle.director.boss_spawned
 	boss_bar.visible = battle.director.boss_spawned

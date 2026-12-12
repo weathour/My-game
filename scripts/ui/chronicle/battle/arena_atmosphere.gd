@@ -7,6 +7,7 @@ const SCENERY := preload("res://scripts/ui/chronicle/battle/chapter_scenery.gd")
 const INK := Color("181822")
 const MORTAR := Color("493b3d")
 const ASH := Color("d8a792")
+var dark_rows := 0
 var stage := ""
 var arena := Rect2()
 var decals: Array[Dictionary] = []
@@ -50,6 +51,7 @@ func collect_glow(vfx: VFX, view: Rect2, states: Array[Dictionary], war_depth: f
 	if pool == null: return
 	if stage == "B12":
 		for side in 2:
+			if side < dark_rows: continue
 			var inset := 1.0 if side == 0 else -1.0
 			for index in 10:
 				var foot := _eave_lantern_base(side, index) + Vector2(0, inset * 116)
@@ -166,6 +168,10 @@ func _eaves(painter: CanvasItem, visible: Rect2, clock: float, low_motion: bool)
 			var bulb := _eave_bulb(side, index, clock, low_motion)
 			if not visible.grow(93).has_point(bulb): continue
 			painter.draw_line(post + Vector2(0, inset * 14), bulb - Vector2(0, 17), Color("b28f63"), 2.0, true)
+			if side < dark_rows:
+				painter.draw_circle(bulb, 16, Color("453137"))
+				painter.draw_line(bulb - Vector2(9,14), bulb + Vector2(9,-14), Color("31232a"), 2)
+				continue
 			painter.draw_circle(bulb + Vector2(1, 1), 17.5, Color("652c28"))
 			painter.draw_circle(bulb, 15.5, Color("bf3b2c"))
 			painter.draw_circle(bulb + Vector2(-2, -1), 10.5, Color("e45e37"))

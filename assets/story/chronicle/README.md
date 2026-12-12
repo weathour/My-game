@@ -1,11 +1,17 @@
-# 剧情场景背景
+# 白门楼剧情场景
 
-初版三张背景由内置 ImageGen 为本项目生成，均为 1672×941 的 RGB PNG；剧情页将人物立绘、对白与界面分层叠加。
+[六幕演出与验证](../../../docs/implementation/2026-12-12_白门楼六幕与行军见闻.md)说明这些画面在阅读器中的用途。图片由本项目使用内置 ImageGen 生成。游戏分层叠加背景、人物与对白。
 
-- `road.png`：荒道，供 S01 和 S02 使用。
-- `market.png`：鬼市，供 S03 使用。
-- `camp.png`：寨中，供 S04、F01 和 S05 使用。
+| 原图 | 用处 | 制作记录 |
+| --- | --- | --- |
+| `road.png`、`market.png`、`camp.png` | 荒道、街巷和营地，1672 × 941 RGB | [最初的提示词](../../../design/story-20261028/background-prompts.json)和[清单](../../../design/story-20261028/background-manifest.json) |
+| `lord-hall.png`、`lord-chamber.png` | 外署正堂与内室，1536 × 864 RGB | [战后背景清单](../../../design/jia-lord-epilogue-20261106/backgrounds/manifest.json)和[换装记录](../../../docs/implementation/2026-11-06_白门楼战后拥立与诸侯日常.md) |
+| `white-gate/` 下的 12 幅场景 | 持续背景、单句插画与风物志配图，1672 × 941 RGB | [生成提示词](../../../design/story-20261212/prompts.json)和[文件清单](../../../design/story-20261212/manifest.json) |
+| `white-gate/JIA.png`、`F11.png`、`F01.png` | 贾苇索、艾玛、吕玲绮的近景，每人两格，1774 × 887 RGBA | 上述生成记录列出各自的参考图与哈希。[分格顺序和朝向](../../../scripts/content/chapters/white_gate/story_poses.gd)由内容目录定义 |
 
-初版三张背景的生成提示词见[提示词记录](../../../design/story-20261028/background-prompts.json)，来源、尺寸和哈希见[素材清单](../../../design/story-20261028/background-manifest.json)。
+`white-gate/market.png` 是有纸马的鬼市，和上一级目录的街巷图分开。场景文件名与实际用途如下。
 
-战后 S14 还使用 `lord-hall.png`（外署正堂）和 `lord-chamber.png`（外署内室），两张均为 1536×864 RGB PNG；战后主角按场景使用亲征战甲、诸侯正装或日常服。背景来源、提示词和哈希见[战后背景清单](../../../design/jia-lord-epilogue-20261106/backgrounds/manifest.json)，剧情及服装接入见[实施记录](../../../docs/implementation/2026-11-06_白门楼战后拥立与诸侯日常.md)。
+- 鬼市与山寨用 `market`、`pass`、`night`。山寨门前的两碗热饭是跨到旧寨生活的第一幕。
+- 官印、宅门、断轴的粮车分别用 `seal`、`courtyard`、`refuge`。宅院段只显示关上的门。
+- 守城和追击用 `gate`、`river`、`stairs`。古泉用 `spring`。
+- 战后拥立和深夜独饮用 `pledge` 与 `nightcap`。切回说话人时仍沿用正堂或内室。

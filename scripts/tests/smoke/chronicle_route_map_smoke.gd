@@ -164,6 +164,8 @@ func run() -> void:
 	await keyboard_and_modal()
 	await layout_and_navigation()
 	await progression_states()
+	await field_reports()
+	await invitation_history()
 	await explicit_forward()
 	await campaign_projection()
 	shell.queue_free()
@@ -292,6 +294,7 @@ func layout_and_navigation() -> void:
 			expect(control != null and bounds.encloses(control.get_global_rect()), "route layout fits " + id + " " + str(dimensions))
 		expect(visible_marker("B04") and visible_marker("B05"), "compact branching nodes remain inside map " + str(dimensions))
 		await capture("03-route-" + str(dimensions.x))
+		await inspect_both_choices()
 	viewport.size = Vector2i(1280,720)
 	await frames(14)
 	shell.route_map.focus_node("B04")
@@ -303,6 +306,7 @@ func layout_and_navigation() -> void:
 	shell.route_map.focus_segment(5)
 	await frames()
 	expect(shell.route_scroll > stored and shell.selected_node == "B04" and state.data.current == "B04", "map section positioning moves view without selecting or unlocking")
+	expect(shell.find_child("route_frontier", true, false).text.begins_with("远眺") and shell.find_child("route_current", true, false).text.contains("回前路"), "viewing a distant district offers a visible return, not a campaign change")
 	await capture("04-final-area-960")
 	viewport.size = Vector2i(1280,720)
 	await frames(14)
@@ -315,6 +319,15 @@ func layout_and_navigation() -> void:
 	await click("story_skip")
 	expect(shell.page == "route" and shell.selected_node == "S02" and is_equal_approx(shell.route_scroll, replay_offset), "completed story replay returns to same selected node and map view")
 	unchanged("map positioning, resize and completed-story replay")
+
+func inspect_both_choices() -> void:
+	var previous: String = shell.selected_node
+	for id in state.data.available:
+		await click("route_choice_" + id)
+		var scroll := shell.find_child("route_detail_scroll", true, false) as ScrollContainer
+		var comment := shell.find_child("route_node_summary", true, false) as Label
+		expect(scroll.get_global_rect().encloses(comment.get_global_rect()), "whole character aside visible without scrolling %s %d" % [id, viewport.size.x])
+	await click("route_choice_" + previous)
 
 func progression_states() -> void:
 	await fixture("B03", ["B03"], ["S01", "B01", "S02", "B02", "S03", "B04"])
@@ -357,6 +370,89 @@ func progression_states() -> void:
 	expect(MAP.state_for(state, "B07") == "available" and not (shell.find_child("route_forward", true, false) as Button).disabled, "authored later encounter is available after reaching its route")
 	await capture("07-authored-1280")
 	unchanged("authored available node remains inspection-only")
+
+func field_reports() -> void:
+	var path := ["S01","B01","S02","B02","S03","B04","B03","S04","F01","S05","B07","B08","S06","F02","S07","S08","S09","B11","S10","S11","B13","B15","S12","F03","B16","S13","F04","B17","B18","S14"]
+	for stage: String in ["S04","B08","F02","B11","B13","B15","S14"]:
+		var passed := path.slice(0, path.find(stage))
+		await fixture(stage, state.nodes[passed.back()].next, passed)
+		if stage == "S14":
+			var guide := shell.find_child("campaign_presenter", true, false) as TextureRect
+			expect(guide != null and guide.get_meta("character_id") == "JIA" and guide.get_meta("appearance") == "campaign", "Jia comes back from the gate in armor before S14")
+			await capture("before-acclamation")
+			state.guarded = false
+			state.advance(stage)
+			shell.render()
+			await frames(10)
+			watch()
+		var intel: RefCounted = shell.route_map.intel
+		expect(intel.sites.camp and intel.sites.office == ("S06" in passed) and intel.sites.siege == ("S10" in passed) and intel.sites.alliance == state.data.finished, "landmarks follow victories rather than the inspected area " + stage)
+		if intel.fork:
+			expect(intel.location.contains("前路待选") and not intel.location.contains(state.nodes[stage].name), "uncommitted fork " + stage)
+			for id in state.data.available:
+				expect(shell.find_child("route_effect_" + id, true, false) != null and shell.find_child("route_danger_" + id, true, false) != null, "cost and effect before choosing " + id)
+		if stage in ["B11", "B15"]:
+			expect(shell.find_child("route_effect_" + stage, true, false).text.contains("河岸" if stage == "B11" else "渡口"), "joined route reports actual committed advantage " + stage)
+		var sizes := [960, 1280, 1920] if stage in ["B08", "B13", "S14"] else [1280]
+		for width: int in sizes:
+			viewport.size = Vector2i(width, width * 9 / 16)
+			await frames(10)
+			await click("route_current")
+			await capture("march-%s-%d" % [stage, width])
+			if intel.fork:
+				await inspect_both_choices()
+				for id in state.data.available:
+					var rect: Rect2 = shell.find_child("route_choice_" + id, true, false).get_global_rect()
+					var note: Rect2 = shell.find_child("route_effect_" + id, true, false).get_global_rect()
+					expect(rect.encloses(note), "branch consequences fit %s %d" % [id, width])
+			if stage in ["S04", "F02", "B13", "S14"]:
+				shell.open_page("world")
+				await frames()
+				await capture("world-%s-%d" % [stage, width])
+				shell.open_page("route")
+				await frames()
+		unchanged("inspect field report " + stage)
+	viewport.size = Vector2i(1280,720)
+	await frames(10)
+
+func invitation_history() -> void:
+	await fixture("B04", ["B04", "B05"], ["S01", "B01", "S02", "B02", "S03"])
+	await click("route_choice_B05")
+	var offset: float = shell.route_scroll
+	var button := shell.find_child("route_invitation", true, false) as Button
+	expect(button != null and button.text.begins_with("未读"), "a new companion encounter appears on the map")
+	if button == null: return
+	var first: String = button.get_meta("story_id")
+	await click("route_invitation_next")
+	var id: String = button.get_meta("story_id")
+	expect(id != first, "companions can be browsed without reading or choosing a route")
+	unchanged("browse companion invitations")
+	state.guarded = false
+	button.grab_focus()
+	await click("route_invitation")
+	expect(shell.page == "optional" and state.data.optional_story_checkpoints.has(id), "a voluntary first reading starts the right story")
+	await key(KEY_ESCAPE)
+	button = shell.find_child("route_invitation", true, false) as Button
+	expect(shell.page == "route" and button != null and button.text.begins_with("续读") and button.get_meta("story_id") == id, "return to the interrupted invitation")
+	if button == null: return
+	expect(shell.selected_node == "B05" and is_equal_approx(shell.route_scroll, offset) and button.has_focus(), "retain route, scroll and keyboard focus after reading")
+	await click("route_invitation")
+	shell._advance_optional_story("")
+	await frames(12)
+	expect(shell.page == "route" and id in state.read_optional_stories(), "completed invitation returns directly to the map")
+	watch()
+	button = shell.find_child("route_invitation", true, false) as Button
+	for i in state.available_optional_stories().size():
+		if button.get_meta("story_id") == id: break
+		await click("route_invitation_next")
+	expect(button.text.begins_with("回顾") and button.get_meta("story_id") == id, "read invitation now opens historical replay")
+	await capture("invitation-replay-1280")
+	await click("route_invitation")
+	expect(shell.page == "replay" and shell.replay_event == id, "replay keeps original event")
+	shell.close_story_replay()
+	await frames()
+	expect(shell.page == "route" and shell.selected_node == "B05" and is_equal_approx(shell.route_scroll, offset), "historical invitation returns to inspected path")
+	unchanged("replay optional history")
 
 func explicit_forward() -> void:
 	await fixture("B04", ["B04", "B05"], ["S01", "B01", "S02", "B02", "S03"])
@@ -404,6 +500,7 @@ func campaign_projection() -> void:
 	shell.open_page("route")
 	await frames()
 	var map: Control = shell.route_map
+	expect(map.intel.notes.is_empty() and map.intel.sites.is_empty(), "another B01 never borrows the White Gate report")
 	expect(map.markers.keys() == ["B01", "S02", "S03", "B18"] and map._segments.size() == 2, "map order and stage count follow the fixture")
 	expect(map.positions.S02.x == map.positions.S03.x and map.positions.S02.y < map.positions.S03.y, "automatic lanes distinguish parallel successors")
 	expect(map.positions.B18.x > map.positions.S03.x, "joined path follows both predecessor nodes")

@@ -153,6 +153,7 @@ func start_battle() -> Dictionary:
 	active_attempt = "%s-%s-%s" % [data.current, Time.get_ticks_usec(), randi()]
 	in_battle = true
 	var request := {"campaign_id":campaign.id, "attempt_id":active_attempt, "node":nodes[data.current].duplicate(true), "members":roster(),
+		"completed":entry_snapshot.completed.duplicate(),
 		"characters":data.owned.duplicate(true), "equipment":data.equipped.duplicate(true), "stage":stage, "seed":stage.seed}
 	battle_requested.emit(request)
 	return request
@@ -232,15 +233,16 @@ func _initial_story_context(id: String) -> Dictionary:
 	return stories.select_context(id, data)
 
 func story_event(id: String, replay: bool = false) -> Dictionary:
-	var event: Dictionary = stories.optional_events().get(id, {})
-	if event.is_empty() and nodes.has(id): event = stories.for_node(nodes[id])
+	var event: Dictionary = stories.for_node(nodes[id]) if nodes.has(id) else stories.optional_events().get(id, {})
 	var contexts: Dictionary = data.get("story_contexts", {})
 	# Completed old scenes without historical context deliberately contain base lines only.
 	var context: Dictionary = contexts.get(id, {}) if replay or contexts.has(id) else _initial_story_context(id)
 	return stories.resolved(event, context)
 
 func optional_story_available(id: String) -> bool:
-	var catalog: Dictionary = stories.optional_events()
+	return _can_read(id, stories.optional_events())
+
+func _can_read(id: String, catalog: Dictionary) -> bool:
 	if not catalog.has(id) or id in data.get("optional_story_read", []): return false
 	if data.get("optional_story_checkpoints", {}).has(id): return true
 	return STORY_CONDITIONS.matches(catalog[id].get("conditions", {}), data)
@@ -250,8 +252,9 @@ func can_read_optional_story() -> bool:
 
 func available_optional_stories() -> Array[String]:
 	var result: Array[String] = []
-	for id in stories.optional_events():
-		if optional_story_available(id): result.append(id)
+	var catalog: Dictionary = stories.optional_events()
+	for id in catalog:
+		if _can_read(id, catalog): result.append(id)
 	return result
 
 func read_optional_stories() -> Array:

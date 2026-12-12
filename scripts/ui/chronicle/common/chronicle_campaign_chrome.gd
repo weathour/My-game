@@ -15,22 +15,21 @@ class StageSeal extends Control:
 
 	func _draw() -> void:
 		var k := minf(size.x / 144.0, size.y / 152.0)
-		var center := Vector2(size.x * .5, 60.0 * k)
-		var rim := 52.0 * k
-		draw_circle(center, rim + 5.0 * k, Color("151b15"))
-		draw_arc(center, rim + 3.0 * k, 0, TAU, 72, Color("8d774e"), 2.0 * k, true)
-		draw_arc(center, rim - 2.0 * k, 0, TAU, 72, Color("dfc187"), 1.0 * k, true)
+		var face := Rect2(Vector2(20, 7) * k, Vector2(104, 101) * k)
+		draw_rect(face.grow(3 * k), Color("191d16db"))
+		draw_rect(face, Color("6b3429"))
+		draw_rect(face.grow(-4 * k), Color("e5bf8b98"), false, 1.5 * k)
 		var heading := T.FONT.get_heading_font()
-		draw_string(heading, Vector2(0, 26 * k), "阶段", HORIZONTAL_ALIGNMENT_CENTER, size.x, int(18 * k), T.LIGHT)
-		draw_string(heading, Vector2(0, 85 * k), str(phase + 1), HORIZONTAL_ALIGNMENT_CENTER, size.x, int(52 * k), T.LIGHT)
-		draw_string(T.FONT.get_reading_font(), Vector2(0, 126 * k), "战役告捷" if finished else segments[phase], HORIZONTAL_ALIGNMENT_CENTER, size.x, maxi(12, int(14 * k)), T.GOLD)
+		var ordinal := "一二三四五六七八九十"[phase] if phase < 10 else str(phase + 1)
+		draw_string(heading, Vector2(0, 38 * k), "告捷" if finished else "行军", HORIZONTAL_ALIGNMENT_CENTER, size.x, int(17 * k), T.GOLD)
+		draw_string(heading, Vector2(0, 87 * k), ordinal, HORIZONTAL_ALIGNMENT_CENTER, size.x, int(43 * k), T.LIGHT)
 		var stride := minf(20.0, 100.0 / maxi(1, segments.size() - 1))
 		var dot_scale := minf(1.0, stride / 14.0)
 		for i in segments.size():
-			var at := Vector2((72.0 + (i - .5 * (segments.size() - 1)) * stride) * k, 145 * k)
+			var at := Vector2((72.0 + (i - .5 * (segments.size() - 1)) * stride) * k, 129 * k)
 			var color := Color("bda66a") if i <= phase else Color("26332a")
-			draw_circle(at, 5.0 * k * dot_scale, color)
-			draw_arc(at, 6.0 * k * dot_scale, 0, TAU, 20, T.GOLD if i == phase else T.BORDER, 1.0, true)
+			draw_circle(at, 3.0 * k * dot_scale, color)
+			draw_arc(at, 4.5 * k * dot_scale, 0, TAU, 20, T.GOLD if i == phase else T.BORDER, 1.0, true)
 
 static func build(shell: Control, parent: Control, mode: String) -> Dictionary:
 	var root := Control.new()
@@ -40,7 +39,7 @@ static func build(shell: Control, parent: Control, mode: String) -> Dictionary:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var viewport: Vector2 = shell.size
 	var shade := ColorRect.new()
-	shade.color = Color("0e1a1360")
+	shade.color = Color("0e1a1376")
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -96,7 +95,7 @@ static func build(shell: Control, parent: Control, mode: String) -> Dictionary:
 		root.add_child(world)
 		place(world, Rect2(128, 658, 112, 48), viewport)
 		_style_command(world, viewport)
-	var party := T.button("整备", func(): shell.open_page("roster"), true)
+	var party := T.button("整备", func(): shell.open_page("roster"))
 	party.name = "nav_party"
 	party.tooltip_text = "调整编队与行装"
 	root.add_child(party)
@@ -115,16 +114,26 @@ static func font_size(base: int, viewport: Vector2, minimum: int = 13) -> int:
 static func _panel(parent: Control, bounds: Rect2, viewport: Vector2, color: Color, padding: int, variant: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var inset := maxf(6.0, padding * minf(viewport.x / BASE.x, viewport.y / BASE.y))
-	panel.add_theme_stylebox_override("panel", T.box(color, T.BORDER, inset))
+	var edge := Color("a99571a0") if color == PAPER else Color("948a6f76")
+	var surface := T.box(color, edge, inset)
+	surface.set_border_width_all(1)
+	if variant == "banner":
+		surface.border_width_left = 4
+		surface.border_color = Color("af9870a3")
+	surface.shadow_size = 4
+	surface.shadow_color = Color("0e151344")
+	panel.add_theme_stylebox_override("panel", surface)
 	parent.add_child(panel)
 	place(panel, bounds, viewport)
-	T.FONT.apply_campaign_frame(panel, variant)
 	return panel
 
 static func _style_command(button: Button, viewport: Vector2) -> void:
 	button.custom_minimum_size = Vector2.ZERO
 	button.add_theme_font_size_override("font_size", font_size(18, viewport, 14))
-	T.FONT.apply_campaign_frame(button, "button")
+	for key in ["normal", "hover", "pressed"]:
+		var surface := T.box(Color("14241cf5") if key == "normal" else Color("365341"), Color("93866393"), 5)
+		surface.set_border_width_all(1)
+		button.add_theme_stylebox_override(key, surface)
 
 static func presenter_id(shell: Control) -> String:
 	for id in shell.session.data.party:
@@ -182,7 +191,7 @@ static func _party_member(shell: Control, parent: Control, id: String, index: in
 	tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal", "hover", "pressed", "disabled"]:
-		var surface := T.box(Color("2d382b") if state == "hover" else Color("18271f"), Color("7c7150"), 4)
+		var surface := T.box(Color("2d382b") if state == "hover" else Color("18271f"), Color("8b826545"), 4)
 		tile.add_theme_stylebox_override(state, surface)
 	parent.add_child(tile)
 	var owned: bool = not id.is_empty() and shell.session.data.owned.has(id)
@@ -204,7 +213,7 @@ static func _party_member(shell: Control, parent: Control, id: String, index: in
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 5)
 	var portrait := TextureRect.new()
-	portrait.texture = PORTRAITS.texture(id, JIA_APPEARANCE.for_campaign(shell.session.data))
+	portrait.texture = PORTRAITS.texture(id, JIA_APPEARANCE.for_scene(shell.session.data, shell.page))
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.custom_minimum_size.x = 44 * clampf(viewport.x / BASE.x, .75, 1.5)

@@ -66,8 +66,12 @@ static func for_campaign(data: Dictionary, context: String = "formal") -> String
 	return COMMON
 
 static func for_scene(data: Dictionary, scene: String) -> String:
+	# The last victory unlocks the title. The first change of clothes happens
+	# inside S14, so keep the returning army in battle dress until the ending.
+	if data.get("current") == "S14" and not data.get("finished", false) and "S14" not in data.get("completed", []):
+		return CAMPAIGN
 	# The existing post-chapter world/route surface is the returned camp.
-	# Roster, equipment and formal cards continue to use for_campaign directly.
+	# Roster, equipment and formal cards keep the formal context.
 	var context := "rest" if bool(data.get("finished", false)) and scene in ["world", "route"] else "formal"
 	return for_campaign(data, context)
 

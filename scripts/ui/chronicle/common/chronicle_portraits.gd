@@ -1,5 +1,6 @@
 extends RefCounted
 const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
+const POSES := preload("res://scripts/content/story_catalog.gd").POSES
 ## Portrait identity is presentation data. Atlas regions never affect character rules.
 const EMMA := preload("res://assets/ui/chronicle/emma.png")
 const JIA := preload("res://assets/ui/chronicle/cards/jia.png")
@@ -36,6 +37,20 @@ static var cache: Dictionary = {}
 static var sheets: Dictionary = {}
 static var standing_cache: Dictionary = {}
 static var dialogue_cache: Dictionary = {}
+
+static func gesture(actor: Dictionary, slot: String) -> Dictionary:
+	if not POSES.valid(actor): return {}
+	var strip: Dictionary = POSES.STRIPS[actor.id]
+	var side: int = strip.sides.find(actor.gesture)
+	var key: String = actor.id + ":" + actor.gesture
+	if not dialogue_cache.has(key):
+		var crop := AtlasTexture.new()
+		crop.atlas = load(strip.path)
+		var half := crop.atlas.get_width() / 2.0
+		crop.region = Rect2(half * side, 0, half, crop.atlas.get_height())
+		crop.filter_clip = true
+		dialogue_cache[key] = crop
+	return {"texture":dialogue_cache[key], "flip":bool(strip.faces_left[side]) != (slot == "right")}
 
 static func _lord_key(id: String, appearance: String, expression: String) -> String:
 	if id != "JIA" or appearance not in [JIA_APPEARANCE.LORD_FORMAL, JIA_APPEARANCE.LORD_CASUAL]: return ""

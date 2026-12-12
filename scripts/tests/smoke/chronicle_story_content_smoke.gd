@@ -29,9 +29,9 @@ func run() -> void:
 	expect(errors.is_empty(), "all story content validates: " + str(errors))
 	for id in REQUIRED: expect(STORIES.has_event(id), "authored required node " + id)
 	expect(STORIES.events().size() == REQUIRED.size(), "only established route scenes")
-	expect(STORIES.optional_events().size() == 32, "32 complete independent character stories")
-	expect(STORIES.reactions().size() == 49, "49 conditional reactions")
-	expect(not STORIES.lore().is_empty(), "read-only lore authored")
+	expect(STORIES.optional_events().size() == 52, "52 complete independent character stories")
+	expect(STORIES.reactions().size() == 138, "138 conditional reactions")
+	expect(STORIES.lore().size() == 42, "read-only lore authored")
 	malformed_content()
 	reaction_validation_and_ordering()
 	predicates()
@@ -130,13 +130,20 @@ func frozen_contexts() -> void:
 	unlock_optional(state)
 	state.data.current = "S03"; state.data.available = ["S03"]
 	var selected := STORIES.select_context("S03", state.data)
-	expect(selected.reactions.size() == 1, "one highest-priority reaction per S03 anchor")
+	expect(not selected.reactions.is_empty(), "S03 eligible anchor exists")
 	var resolved: Dictionary = state.story_event("S03")
 	expect(resolved.lines.size() > STORIES.events().S03.lines.size(), "selected reaction inserted into normal flat event")
 	var catalog := STORIES.reactions()
-	var winner: String = selected.reactions[0]
+	var winners := {}
+	for id in selected.reactions:
+		var anchor: String = catalog[id].after_line
+		expect(not winners.has(anchor), "one highest-priority reaction per S03 anchor " + anchor)
+		winners[anchor] = id
 	for id in catalog:
 		if catalog[id].event_id == "S03" and CONDITIONS.matches(catalog[id].conditions, state.data, str(catalog[id].get("battle_id", ""))):
+			var winner: String = winners.get(catalog[id].after_line, "")
+			expect(not winner.is_empty(), "eligible anchor has a winner " + id)
+			if winner.is_empty(): continue
 			expect(int(catalog[winner].get("priority", 0)) > int(catalog[id].get("priority", 0)) or (int(catalog[winner].get("priority", 0)) == int(catalog[id].get("priority", 0)) and winner <= id), "priority then lexical reaction ordering " + id)
 	state.data.story_contexts.clear()
 	expect(state.story_event("S03", true).lines == STORIES.events().S03.lines, "completed old scene without context replays base only")

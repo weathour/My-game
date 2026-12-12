@@ -122,7 +122,22 @@ func run() -> void:
 		await frames()
 		var scroll := shell.find_child("lore_scroll", true, false) as ScrollContainer
 		expect(scroll != null and scroll.size.y > 0, "long lore has scroll")
-		await capture("lore-1920")
+		for dimensions in [Vector2i(1920,1080), Vector2i(1280,720), Vector2i(960,540)]:
+			viewport.size = dimensions
+			await frames(10)
+			var plate := shell.find_child("lore_illustration", true, false) as TextureRect
+			expect(plate != null and plate.texture.resource_path == lore[0].illustration and plate.size.y > dimensions.y / 2, "illustrated lore " + str(dimensions))
+			var body := shell.find_child("lore_body", true, false) as Label
+			expect(body != null and body.text == lore[0].text and body.get_global_rect().end.x <= dimensions.x, "lore body remains readable")
+			await capture("lore-" + str(dimensions.x))
+		await click("lore_previous")
+		expect(shell.reader.lore_entry == lore.back().id, "wrap to last unlocked account")
+		await click("lore_next")
+		expect(shell.reader.lore_entry == lore.front().id, "skip locked entries")
+		await click("lore_character_F04")
+		expect(is_instance_valid(shell.character_sheet), "linked portrait opens character file")
+		shell.close_character_sheet()
+		await frames()
 		await click("page_back")
 		unchanged("lore viewing")
 	state.guarded = false

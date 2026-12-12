@@ -3,6 +3,7 @@ const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 signal presentation_events(events: Array)
 signal music_duck(gain: float)
 ## Scene/animation adapter. No Player, enemy AI, collision bodies, or save dependencies.
+const FIELD_SCENERY := preload("res://scripts/ui/chronicle/battle/field_scenery.gd")
 const CAMERA := preload("res://scripts/ui/chronicle/battle/boss_camera.gd")
 const COMBAT_FEEDBACK := preload("res://scripts/ui/chronicle/battle/combat_feedback.gd")
 const ACCENTS := preload("res://scripts/audio/boss_sound.gd")
@@ -490,6 +491,7 @@ func _sync_vfx() -> void:
 	var visible := Rect2(-origin / world_scale, size / world_scale)
 	vfx.begin_frame(boss_feedback.clock, SETTINGS.comfort_enabled("reduced_motion"), SETTINGS.comfort_enabled("reduced_flash"))
 	arena_states = battle.arena_presentation()
+	atmosphere.dark_rows = battle.situation.phase if battle.situation.scene == "plague" else 0
 	if battle.outcome != "failed":
 		manifestations.collect(vfx, authored_effects.skill.states.values(), visible)
 		impacts.collect(vfx, visible)
@@ -516,6 +518,7 @@ func _draw() -> void:
 	if atmosphere.pool != null:
 		atmosphere.draw(self, origin, world_scale, size, arena_states, vfx.vfx_time, vfx.reduced_motion, vfx.reduced_flash, _war_depth())
 	var visible_world := Rect2(-origin / world_scale, size / world_scale)
+	FIELD_SCENERY.draw(self, battle, visible_world, vfx.reduced_motion)
 	boss_feedback.skill_effects.draw_echoes(self, visible_world, vfx)
 	var font := get_theme_font("font")
 	var names := ["补给", "修习", "选卡精英", "装备精英"]

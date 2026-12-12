@@ -6,6 +6,7 @@ const GEOMETRY := preload("res://scripts/battle/enemy_geometry.gd")
 const THREATS := preload("res://scripts/ui/chronicle/presentation/enemy_threat_view.gd")
 const IMPACTS := preload("res://scripts/ui/chronicle/battle/battle_impacts.gd")
 const MIN_ZOOM := .60
+const MIN_CROSS_SCALE := .22
 const MAX_ZOOM := 1.0
 const ZOOM_HOLD := 1.8
 const WIDEN_RATE := 1.25
@@ -257,8 +258,16 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 		for obstacle in hud_obstacles:
 			cross_screen.end.y = minf(cross_screen.end.y, obstacle.position.y)
 		cross_screen = cross_screen.grow(-5.0 - MAX_SHAKE * base_scale)
+		# In a compact window the boss may stand beyond the far tips at the
+		# transition. Include his actual silhouette if the whole scene fits
+		# without shrinking the court excessively. Never sacrifice a fissure for a distant pose.
+		if boss != null and visual_bounds.has(boss.id):
+			var combined := cross.merge(visual_bounds[boss.id])
+			var fit := cross_screen.size / combined.size
+			if minf(fit.x, fit.y) >= MIN_CROSS_SCALE:
+				cross = combined
 		var cross_fit := minf(cross_screen.size.x / cross.size.x, cross_screen.size.y / cross.size.y) / base_scale
-		wanted_zoom = minf(wanted_zoom, maxf(.28 / base_scale, cross_fit))
+		wanted_zoom = minf(wanted_zoom, maxf(MIN_CROSS_SCALE / base_scale, cross_fit))
 	var ceremony := intro_push if boss != null and not reduced_motion and relevant.is_empty() and not cross.has_area() and not sweeping_wall else 0.0
 	wanted_zoom = minf(MAX_ZOOM, wanted_zoom * (1.0 + ceremony * .065))
 	if boss != null and bool(boss.current_action.get("major", false)) and boss.windup > 0:

@@ -135,7 +135,7 @@ func _plague_backlash(b: RefCounted, owner_id: int, prop_id: String, origin: Vec
 			b.begin_stagger(boss, context, direction)
 		b.add_presentation_fact({"kind":"lantern_backlash", "prop_id":prop_id, "enemy_id":boss.id,
 			"position":boss.position, "origin":origin, "direction":direction, "time":b.director.elapsed,
-			"hp_damage":prior_hp - boss.hp, "poise_damage":prior_poise - boss.poise, "wisps_cleared":cleared})
+			"remaining_lanterns":boss.plague_lanterns, "hp_damage":prior_hp - boss.hp, "poise_damage":prior_poise - boss.poise, "wisps_cleared":cleared})
 		if boss.dead:
 			b.hit_resolution.remember_lethal_source(boss.id, {"source":context.source, "ability":context.ability,
 				"cast":context.cast, "cast_id":context.cast, "direct":true, "direction":direction})

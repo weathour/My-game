@@ -428,6 +428,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			elif page in UTILITY_PAGES: return_from_utility()
 			elif page == "reward": show_notice("请完成本关选卡；也可以保存行军档，稍后继续同一组候选。")
 			elif page == "replay": close_story_replay()
+			elif page == "optional": open_page(reader.optional_return)
 			else: open_page(navigation.back_destination(page))
 		get_viewport().set_input_as_handled()
 

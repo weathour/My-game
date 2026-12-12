@@ -1,8 +1,10 @@
 extends RefCounted
 ## White Gate encounters in map order. Boss HP is absolute; wave HP and damage scale once.
+const SITUATIONS := preload("res://scripts/content/chapters/white_gate/battle_situations.gd")
 const ROUTE_ORDER := ["B01", "B02", "B04", "B05", "B03", "B06", "B07", "B08", "B09", "B10", "B11", "B12", "B13", "B14", "B15", "B16", "B17", "B18"]
 const STAGES := {
 	"B01": {
+		"situation": SITUATIONS.PLANS["B01"],
 		# 荒道。路碑分列大路两侧，首战留下贯通的东西走廊。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -72,6 +74,7 @@ const STAGES := {
 		"boss_min_time": 28.0
 	},
 	"B02": {
+		"situation": SITUATIONS.PLANS["B02"],
 		# 旧街。灯龛沿街错落，西侧空出近身绕行的余地。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -143,6 +146,7 @@ const STAGES := {
 		"boss_min_time": 29.0
 	},
 	"B04": {
+		"situation": SITUATIONS.PLANS["B04"],
 		# 运粮道。歪斜的车队与断开的车辙。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -215,6 +219,7 @@ const STAGES := {
 		"boss_min_time": 31.0
 	},
 	"B05": {
+		"situation": SITUATIONS.PLANS["B05"],
 		# 冥市。冷灯连成两弯月牙。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -288,6 +293,7 @@ const STAGES := {
 		"boss_min_time": 32.0
 	},
 	"B03": {
+		"situation": SITUATIONS.PLANS["B03"],
 		# 匪寨。两列寨栅夹住粮堆，阵门内可借火破围。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -360,6 +366,7 @@ const STAGES := {
 		"boss_min_time": 30.0
 	},
 	"B06": {
+		"situation": SITUATIONS.PLANS["B06"],
 		# 兵冢。墓碑错位，西侧残碑留有绕行缺口。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -433,6 +440,7 @@ const STAGES := {
 		"boss_min_time": 33.0
 	},
 	"B07": {
+		"situation": SITUATIONS.PLANS["B07"],
 		# 官署。前庭双灯与两道拒马。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -505,6 +513,7 @@ const STAGES := {
 		"boss_min_time": 34.0
 	},
 	"B08": {
+		"situation": SITUATIONS.PLANS["B08"],
 		# 水门。两对绞盘各守一道水闸。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -577,6 +586,7 @@ const STAGES := {
 		"boss_min_time": 35.0
 	},
 	"B09": {
+		"situation": SITUATIONS.PLANS["B09"],
 		# 军械库。层层矮栅与火油。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -651,6 +661,7 @@ const STAGES := {
 		"boss_min_time": 36.0
 	},
 	"B10": {
+		"situation": SITUATIONS.PLANS["B10"],
 		# 封库。双狮碑之间留出左右锁换位的中庭。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -725,6 +736,7 @@ const STAGES := {
 		"boss_min_time": 37.0
 	},
 	"B11": {
+		"situation": SITUATIONS.PLANS["B11"],
 		# 旧城。巷口散着弃车，交替形成掩体。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -799,6 +811,7 @@ const STAGES := {
 		"boss_min_time": 38.0
 	},
 	"B12": {
+		"situation": SITUATIONS.PLANS["B12"],
 		"arena_size": Vector2(2600, 1160),
 		"arena_solids": [
 			{"id":"cart_west", "kind":"cart", "a":Vector2(425, 320), "b":Vector2(505, 320), "radius":38.0},
@@ -842,6 +855,7 @@ const STAGES := {
 		]
 	},
 	"B13": {
+		"situation": SITUATIONS.PLANS["B13"],
 		# 东门。城垛夹道，守门军旗落在垛后。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -916,6 +930,7 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B14": {
+		"situation": SITUATIONS.PLANS["B14"],
 		# 外河。渡船的绞盘与转运的粮车。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -989,6 +1004,7 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B15": {
+		"situation": SITUATIONS.PLANS["B15"],
 		# 军阵。中间留一道冲营口，外侧两排木栅交错。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -1064,6 +1080,7 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B16": {
+		"situation": SITUATIONS.PLANS["B16"],
 		# 河岸帅营。岸边辘轳、残垛夹住东西两翼。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -1138,6 +1155,7 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B17": {
+		"situation": SITUATIONS.PLANS["B17"],
 		# 白门楼前。六段残垣分隔协同进攻的侧翼。
 		"arena_size": Vector2(3200, 1800),
 		"arena_solids": [
@@ -1212,6 +1230,7 @@ const STAGES := {
 		"boss_min_time": 40.0
 	},
 	"B18": {
+		"situation": SITUATIONS.PLANS["B18"],
 		"arena_size": Vector2(1900, 1500),
 		"arena_solids": [
 			{"id":"pillar_nw", "kind":"pillar", "a":Vector2(475, 465), "b":Vector2(475, 465), "radius":56.0},

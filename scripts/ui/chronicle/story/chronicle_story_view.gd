@@ -22,6 +22,7 @@ var _built := false
 var _busy := false
 var _pending := false
 var _revealed := 0.0
+var _beat_wait := 0.0
 var _last_request_msec := -1000
 var _background_path := ""
 var _background_tween: Tween
@@ -264,6 +265,7 @@ func show_line(line_id: String) -> void:
 	_completion_hint.text = "" if _replay else str(_event.get("completion_hint", ""))
 	_completion_hint.visible = not _replay and _line_index >= 0 and _line_index == _lines.size() - 1 and not _completion_hint.text.is_empty()
 	_revealed = 0.0
+	_beat_wait = 0.0
 	_words.visible_characters = -1 if SETTINGS.comfort_enabled("reduced_motion") or line.is_empty() else 0
 	_counter.text = "%02d / %02d" % [_line_index + 1, _lines.size()] if _line_index >= 0 else ""
 	_refresh_controls()
@@ -278,6 +280,10 @@ func _resolved_location() -> String:
 	return result
 
 func _resolved_background() -> String:
+	# A cutaway lasts one line, unlike a change of location. Never leak a
+	# close-up into the following line when resuming or reviewing history.
+	if _line_index >= 0 and _lines[_line_index].has("illustration"):
+		return _lines[_line_index].illustration
 	var result := str(_event.get("background", ""))
 	# Overrides persist when resuming directly into the middle of a scene.
 	for index in range(_line_index + 1):
@@ -330,7 +336,10 @@ func _set_actors(line: Dictionary) -> void:
 		var slot := str(actor.get("slot", "center"))
 		if slot not in ["left", "center", "right"]:
 			slot = "center"
-		desired[actor_id] = {"texture": texture, "slot": slot, "appearance":appearance, "expression":expression, "pose":JIA_APPEARANCE.portrait_pose(appearance, expression)}
+		var gesture := PORTRAITS.gesture(actor, slot) if actor.has("gesture") and appearance == JIA_APPEARANCE.COMMON else {}
+		desired[actor_id] = {"texture": gesture.get("texture", texture), "slot": slot, "appearance":appearance,
+			"expression":expression, "pose":JIA_APPEARANCE.portrait_pose(appearance, expression),
+			"flip":gesture.get("flip", false), "close_up":not gesture.is_empty()}
 	for actor_id: String in _actors.keys():
 		if desired.has(actor_id):
 			continue
@@ -361,14 +370,19 @@ func _set_actors(line: Dictionary) -> void:
 		_kill_actor_tween(actor_id)
 		var changed: bool = portrait.texture != desired[actor_id].texture
 		portrait.texture = desired[actor_id].texture
+		portrait.flip_h = desired[actor_id].flip
+		portrait.set_meta("close_up", desired[actor_id].close_up)
 		portrait.set_meta("slot", desired[actor_id].slot)
 		for field in ["appearance", "expression", "pose"]: portrait.set_meta(field, desired[actor_id][field])
 		var speaker := str(line.get("speaker", ""))
 		var tint := Color.WHITE if speaker == actor_id else Color(0.72, 0.76, 0.70)
 		if speaker in ["", "narrator"]:
 			tint = Color(0.88, 0.90, 0.84)
+		if line.get("reaction", "") == actor_id:
+			tint = Color("fff3dd")
+			_actor_layer.move_child(portrait, -1)
 		portrait.set_meta("target_modulate", tint)
-		if is_new:
+		if is_new or changed or SETTINGS.comfort_enabled("reduced_motion"):
 			_layout_actor(portrait)
 		if SETTINGS.comfort_enabled("reduced_motion"):
 			portrait.modulate = tint
@@ -398,6 +412,8 @@ func _actor_position(portrait: TextureRect) -> Vector2:
 		fraction = 0.25
 	elif slot == "right":
 		fraction = 0.75
+	if portrait.get_meta("close_up", false):
+		return Vector2(size.x * fraction - portrait.size.x * 0.5, _dialogue.position.y - portrait.size.y)
 	return Vector2(size.x * fraction - portrait.size.x * 0.5, size.y - _dialogue.size.y * 0.37 - portrait.size.y)
 
 func _actor_size() -> Vector2:
@@ -405,7 +421,10 @@ func _actor_size() -> Vector2:
 	return Vector2(minf(size.x * 0.45, height * 0.8), height)
 
 func _layout_actor(portrait: TextureRect) -> void:
-	portrait.size = _actor_size()
+	if portrait.get_meta("close_up", false):
+		portrait.size = Vector2.ONE * minf(size.x * 0.46, _dialogue.position.y - 90.0)
+	else:
+		portrait.size = _actor_size()
 	portrait.position = _actor_position(portrait)
 
 func _layout() -> void:
@@ -415,6 +434,8 @@ func _layout() -> void:
 	var width := minf(size.x - edge * 2.0, 1440.0)
 	var left := (size.x - width) * 0.5
 	var height := clampf(size.y * 0.29, 204.0, 310.0)
+	if _line_index >= 0 and _lines[_line_index].get("actors", []).is_empty() and _words.text.length() <= 54 and not _completion_hint.visible:
+		height = 168.0 if not SETTINGS.comfort_enabled("large_story_text") else 188.0
 	_dialogue.position = Vector2(left, size.y - height - 20.0)
 	_dialogue.size = Vector2(width, height)
 	_name_panel.position = Vector2(left + 18.0, _dialogue.position.y - 43.0)
@@ -449,7 +470,17 @@ func _layout() -> void:
 func _process(delta: float) -> void:
 	if not _built or not is_visible_in_tree() or is_history_open() or _restoring_state or _words.visible_characters < 0:
 		return
+	if _beat_wait > 0.0:
+		_beat_wait -= delta
+		return
+	var previous := int(_revealed)
 	_revealed += delta * TYPE_SPEED
+	for index in range(previous, mini(int(_revealed), _words.text.length())):
+		var mark := _words.text[index]
+		if mark in "，。！？……":
+			_beat_wait = 0.055 if mark == "，" else 0.11
+			_revealed = index + 1
+			break
 	_words.visible_characters = int(_revealed)
 	if _words.visible_characters >= _words.get_total_character_count():
 		reveal_current()
@@ -664,7 +695,7 @@ func reading_state() -> Dictionary:
 		return {}
 	return {
 		"event_id": str(_event.get("id", "")), "line_id": current_line_id, "replay": _replay,
-		"visible_characters": _words.visible_characters, "revealed": _revealed,
+		"visible_characters": _words.visible_characters, "revealed": _revealed, "beat_wait":_beat_wait,
 		"reading_scroll": _reading_scroll.scroll_vertical,
 		"history_open": is_history_open(), "history_scroll": _history.scroll_position() if is_history_open() else 0,
 		"history_scroll_delta": _history.pending_scroll_delta() if is_history_open() else 0,
@@ -679,6 +710,7 @@ func restore_reading_state(value: Dictionary) -> void:
 	_restoring_state = true
 	_words.visible_characters = clampi(int(value.get("visible_characters", -1)), -1, _words.get_total_character_count())
 	_revealed = maxf(0.0, float(value.get("revealed", 0.0)))
+	_beat_wait = maxf(0.0, float(value.get("beat_wait", 0.0)))
 	_error.text = str(value.get("error_text", ""))
 	_error.visible = bool(value.get("error_visible", false)) and not _error.text.is_empty()
 	if is_history_open():

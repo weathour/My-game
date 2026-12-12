@@ -2,6 +2,10 @@
 
 This file tracks bundled assets/plugins and their release readiness.
 
+## White Gate story illustrations and reactions
+
+The twelve scenes and three two-pose portrait strips in `assets/story/chronicle/white-gate/` were created with OpenAI's built-in ImageGen. The portraits use existing project character artwork as identity references. The [generation record](design/story-20261212/prompts.json) names each reference. The [image manifest](design/story-20261212/manifest.json) records input and output hashes. Existing character rights review still applies before distribution.
+
 ## Godot MCP addon
 
 - Path: `addons/godot_mcp/`

@@ -9,31 +9,87 @@
       {
         "id": "s01_01",
         "speaker": "",
-        "text": "荒道上连个歇脚的地方都难找，白门楼的消息倒传得快。",
+        "text": "风把荒道上那块路牌吹掉了半边。往徐州去的箭头还在，底下有人拿炭头添了两个大字，“闹鬼”。",
         "actors": []
       },
       {
         "id": "s01_new01",
         "speaker": "",
-        "text": "路边茶摊正收幌子。几个赶路人围着空茶碗，说到鬼城，声音便低了下去。",
+        "text": "路边有家茶摊，四张矮凳，坐了五个人。贾苇索来晚了，端着碗蹲在墙根听人说白门楼。",
         "actors": []
+      },
+      {
+        "id": "s01_tea_01",
+        "speaker": "",
+        "text": "下邳那座鬼城？我可不去。上回赶驴进城，夜里回来，驴还是那头驴，牵驴的人可换了。",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s01_tea_02",
+        "speaker": "",
+        "text": "换谁了？",
+        "actors": [],
+        "speaker_name": "茶摊主人"
+      },
+      {
+        "id": "s01_tea_03",
+        "speaker": "",
+        "text": "我爹。老头子死了八年，一听说我要卖驴，竟从城里一路骂到家门口。",
+        "actors": [],
+        "speaker_name": "脚夫"
       },
       {
         "id": "s01_new02",
         "speaker": "",
-        "text": "茶摊主人一指荒道。“谁说是座空城？城门还有人守呢，白门楼上住的就是吕家。”",
+        "text": "茶摊主人正收幌子，听得直乐。“你当满城都是你爹？白门楼上住的可是吕家。”",
         "actors": []
       },
       {
         "id": "s01_02",
         "speaker": "",
-        "text": "赶路人说，吕家有位公主，名叫吕玲绮，生得那叫一个美。",
+        "text": "“那你爹真有眼福。”挑花的汉子说，“吕家有位公主叫吕玲绮，生得那个美呀！”",
         "actors": []
+      },
+      {
+        "id": "s01_tea_04",
+        "speaker": "",
+        "text": "你倒说说，怎么个美法？",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s01_tea_05",
+        "speaker": "",
+        "text": "早上我挑一担山花进城。她骑马从身边过，勒住马，回头朝我招了招手。",
+        "actors": [],
+        "speaker_name": "卖花人"
+      },
+      {
+        "id": "s01_tea_06",
+        "speaker": "",
+        "text": "她叫了声“大哥”，我半边身子都酥了。连人带花跟出二里地去。",
+        "actors": [],
+        "speaker_name": "卖花人"
+      },
+      {
+        "id": "s01_tea_07",
+        "speaker": "",
+        "text": "买了你多少花？",
+        "actors": [],
+        "speaker_name": "茶摊主人"
+      },
+      {
+        "id": "s01_tea_08",
+        "speaker": "",
+        "text": "她是叫我回去捡鞋。我还奇怪，走着怎么一脚高一脚低呢。",
+        "actors": [],
+        "speaker_name": "卖花人"
       },
       {
         "id": "s01_new03",
         "speaker": "JIA",
-        "text": "慢着。刚才说鬼城里有位绝色公主，叫吕玲绮？",
+        "text": "兄台，打听一下。刚才那位绝色公主，叫吕玲绮？住白门楼？",
         "actors": [
           {
             "id": "JIA",
@@ -45,31 +101,52 @@
       {
         "id": "s01_new04",
         "speaker": "",
-        "text": "赶路人点头。“是她。你要去？可听好了，这一路上既有鬼，又有劫道的。”",
+        "text": "卖花人低头一瞧。蹲在墙根那人不知什么时候挪到了脚边。“是呀。你问这个做什么？”",
         "actors": []
+      },
+      {
+        "id": "s01_tea_09",
+        "speaker": "",
+        "text": "后生，听我一句劝。那一路上有鬼，有劫道的。到了城底下，还得过她爹吕布那一关！",
+        "actors": [],
+        "speaker_name": "脚夫"
       },
       {
         "id": "s01_03",
         "speaker": "JIA",
-        "text": "听见了。白门楼有位绝色公主！这就去！",
+        "text": "听见啦！白门楼有位绝色公主，本大爷这就去会她！",
         "actors": [
           {
             "id": "JIA",
             "slot": "left",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "laugh"
           }
         ]
       },
       {
         "id": "s01_new05",
         "speaker": "",
-        "text": "贾苇索把茶钱往桌上一撂，回身抄起墙边的刀。",
+        "text": "贾苇索撂下茶钱，回身抄起墙边的刀。茶摊主人在他背后喊，“哎，你那碗茶还没喝呢！”",
         "actors": []
+      },
+      {
+        "id": "s01_tea_10",
+        "speaker": "JIA",
+        "text": "回头我请她来喝，给我留两张凳子！这回可不蹲了！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral",
+            "gesture": "laugh"
+          }
+        ]
       },
       {
         "id": "s01_04",
         "speaker": "",
-        "text": "行囊往肩上一甩，他大步朝徐州去了。",
+        "text": "他甩起行囊，大步往徐州去。路过那块木牌，抬手把歪斜的箭头扳正了。",
         "actors": [
           {
             "id": "JIA",
@@ -82,7 +159,7 @@
       {
         "id": "s01_05",
         "speaker": "JIA",
-        "text": "天下这么大，总得有我一块地方。",
+        "text": "娘的，走到哪儿都得问人借个座。天下这么大，总得有块地方，老子爱坐哪儿就坐哪儿！",
         "actors": [
           {
             "id": "JIA",
@@ -94,7 +171,7 @@
       {
         "id": "s01_new06",
         "speaker": "",
-        "text": "他熟门熟路地拐上荒道。没走多远，林子里就响起一阵刀兵声。",
+        "text": "他熟门熟路地抄进山道。刚转过一道弯，林中刀兵声大作，一块无字的石碑朝他走了过来。",
         "actors": []
       }
     ],
@@ -104,7 +181,7 @@
   },
   "S02": {
     "id": "S02",
-    "title": "艾玛随行",
+    "title": "山道上的异乡客",
     "location": "白门楼山道",
     "background": "res://assets/story/chronicle/road.png",
     "music": "preparation",
@@ -112,7 +189,7 @@
       {
         "id": "s02_01",
         "speaker": "",
-        "text": "山道上，一个异乡女子攥着法杖。身后的树叶一响，她便转过身来。",
+        "text": "石碑倒下，碎石滚了一坡。山道上，一个持杖的异乡女子正举着张图，翻来覆去地看。",
         "actors": [
           {
             "id": "F11",
@@ -124,7 +201,7 @@
       {
         "id": "s02_02",
         "speaker": "JIA",
-        "text": "这荒山野岭的，怎么落下个美人？",
+        "text": "嚯，刚才那块丑石头背后，怎么还藏着这么一位美人？",
         "actors": [
           {
             "id": "JIA",
@@ -141,7 +218,7 @@
       {
         "id": "s02_03",
         "speaker": "F11",
-        "text": "你是谁？离我远点！",
+        "text": "你是谁？站在那儿说。别再往前走了！",
         "actors": [
           {
             "id": "JIA",
@@ -158,7 +235,7 @@
       {
         "id": "s02_04",
         "speaker": "JIA",
-        "text": "我叫贾苇索。你呢？",
+        "text": "我叫贾苇索。刚替你扫清了这条路。美人贵姓？拿图来，我给你指指。",
         "actors": [
           {
             "id": "JIA",
@@ -175,7 +252,149 @@
       {
         "id": "s02_05",
         "speaker": "F11",
-        "text": "艾玛。我从西方来，迷了路。你知道怎么回去吗？",
+        "text": "我叫艾玛，从西方来的。你认识这一带？那好，你告诉我，从这儿往西走，先过哪座桥？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_01",
+        "speaker": "JIA",
+        "text": "桥？往西走十里地都是松林。你绕到山背后也就一条沟，抬脚就跨过去了。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_02",
+        "speaker": "F11",
+        "text": "……那个人说，过了桥就能看见三道牌楼。最西边那一道，穿过去就是我的家乡。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_03",
+        "speaker": "JIA",
+        "text": "你叫人哄了！瞧这三座牌楼，底下还跪着两排人。啧，给死人烧的路引，你从哪儿捡的？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_04",
+        "speaker": "F11",
+        "text": "我买的。卖图的人在山下摆了一张桌子。我一个字一个字念了家乡的名字，他写给我的。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_05",
+        "speaker": "F11",
+        "text": "你笑什么？他说这是地名。那你念给我听。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_06",
+        "speaker": "JIA",
+        "text": "“早、登、极、乐”。他收了你多少？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_07",
+        "speaker": "F11",
+        "text": "一只耳环。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_08",
+        "speaker": "",
+        "text": "她把图纸翻过来，右下角缺了一块，背面还剩一枚小小的船印。船底朝着天。",
+        "actors": []
+      },
+      {
+        "id": "s02_road_09",
+        "speaker": "F11",
+        "text": "这只船我认得。我见过它，才肯拿耳环换的。你要是连船也认得，就告诉我怎么回家。",
         "actors": [
           {
             "id": "JIA",
@@ -192,7 +411,7 @@
       {
         "id": "s02_06",
         "speaker": "JIA",
-        "text": "回西边我可不认路。往白门楼去，跟着我就成！",
+        "text": "回你家那条路，我可指不出来。认这印子倒有个好去处。往白门楼去，跟我走！",
         "actors": [
           {
             "id": "JIA",
@@ -209,7 +428,7 @@
       {
         "id": "s02_07",
         "speaker": "F11",
-        "text": "我问的是回家的路。让一让。",
+        "text": "我要找卖图的人。让一让，我得趁着天还没黑回到山下。",
         "actors": [
           {
             "id": "JIA",
@@ -224,9 +443,49 @@
         ]
       },
       {
+        "id": "s02_road_10",
+        "speaker": "JIA",
+        "text": "你只管去。这个时辰他早收了摊。卖这种纸的，入夜全在鬼市上坐着呢。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_11",
+        "speaker": "F11",
+        "text": "鬼市。在哪儿？你指给我看就行了。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_12",
+        "speaker": "",
+        "text": "山道下起了薄雾。艾玛拿杖一点，杖头亮起一簇小火，把地上几行歪歪扭扭的脚印照得分明。",
+        "actors": []
+      },
+      {
         "id": "s02_08",
         "speaker": "JIA",
-        "text": "急什么？人长得好看，还会使魔法。嘿，正合本大爷的心意。",
+        "text": "好漂亮的火！啧，法师长得比这火还俊。正合本大爷的心意！",
         "actors": [
           {
             "id": "JIA",
@@ -243,7 +502,7 @@
       {
         "id": "s02_09",
         "speaker": "F11",
-        "text": "你合意了，问过我吗？",
+        "text": "你合意了，问过我吗？我只请你指个路。",
         "actors": [
           {
             "id": "JIA",
@@ -253,14 +512,15 @@
           {
             "id": "F11",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "retort"
           }
         ]
       },
       {
         "id": "s02_10",
         "speaker": "JIA",
-        "text": "我这队里缺个法师。就你了！",
+        "text": "这还用问？我队里正好缺个法师，就你了！",
         "actors": [
           {
             "id": "JIA",
@@ -270,14 +530,16 @@
           {
             "id": "F11",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "retort"
           }
-        ]
+        ],
+        "reaction": "F11"
       },
       {
         "id": "s02_11",
         "speaker": "F11",
-        "text": "少替我做主！你再不让开，我就——",
+        "text": "少替我做主！你再拦着，我就……",
         "actors": [
           {
             "id": "JIA",
@@ -287,14 +549,21 @@
           {
             "id": "F11",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "retort"
           }
         ]
       },
       {
+        "id": "s02_road_13",
+        "speaker": "",
+        "text": "那簇火往上蹿了蹿。贾苇索的两道眉毛给烘得发热。艾玛看了一眼他身后山道上的人影。",
+        "actors": []
+      },
+      {
         "id": "s02_new01",
         "speaker": "F11",
-        "text": "……我不想跟你打。你先走，等碰上别人，我自己问路。",
+        "text": "……算了。我不想跟你打。你先走，等后面的人上来，我自己问。",
         "actors": [
           {
             "id": "JIA",
@@ -311,7 +580,7 @@
       {
         "id": "s02_new02",
         "speaker": "JIA",
-        "text": "让你去问别人，一转眼你就跑了。那可不成！",
+        "text": "那可不成！叫后头那小子给你带路，我上哪儿再找这么个美人去？",
         "actors": [
           {
             "id": "JIA",
@@ -328,7 +597,7 @@
       {
         "id": "s02_12",
         "speaker": "",
-        "text": "话音没落，贾苇索一把抢过她的法杖，掉头就走。",
+        "text": "艾玛才把火收了，贾苇索一把夺过她的法杖，扛在肩上就走。",
         "actors": [
           {
             "id": "JIA",
@@ -345,7 +614,7 @@
       {
         "id": "s02_13",
         "speaker": "F11",
-        "text": "站住！把法杖还给我！",
+        "text": "站住！贾苇索，把法杖还给我！",
         "actors": [
           {
             "id": "JIA",
@@ -355,14 +624,15 @@
           {
             "id": "F11",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "retort"
           }
         ]
       },
       {
         "id": "s02_14",
         "speaker": "JIA",
-        "text": "那就跟上来。走完这段山路，咱们慢慢说。",
+        "text": "跟上来呀！走完这段山路，咱们慢慢说。",
         "actors": [
           {
             "id": "JIA",
@@ -372,14 +642,15 @@
           {
             "id": "F11",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "retort"
           }
         ]
       },
       {
         "id": "s02_15",
         "speaker": "F11",
-        "text": "我跟你没什么好说的！还我！",
+        "text": "我跟你没什么好说的。把手拿开！",
         "actors": [
           {
             "id": "JIA",
@@ -389,14 +660,15 @@
           {
             "id": "F11",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "retort"
           }
         ]
       },
       {
         "id": "s02_16",
         "speaker": "",
-        "text": "艾玛追上去夺回法杖。贾苇索却抓住她的胳膊，硬拖着她上了路。",
+        "text": "艾玛追上去夺回法杖。贾苇索却抓住她的胳膊，硬拖着她往山下走。",
         "actors": [
           {
             "id": "JIA",
@@ -413,7 +685,51 @@
       {
         "id": "s02_17",
         "speaker": "JIA",
-        "text": "哈！有法师啦！走，跟本大爷上白门楼！",
+        "text": "哈！本大爷有法师啦！走，咱们上白门楼！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral",
+            "gesture": "laugh"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral",
+            "gesture": "retort"
+          }
+        ],
+        "reaction": "F11"
+      },
+      {
+        "id": "s02_18",
+        "speaker": "F11",
+        "text": "放手！我根本不想跟你走！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F11",
+            "slot": "right",
+            "expression": "neutral",
+            "gesture": "retort"
+          }
+        ]
+      },
+      {
+        "id": "s02_road_14",
+        "speaker": "",
+        "text": "一直到了岔路口，他才松手。艾玛把图折成小小一方，走到路边，拦住个赶路人。",
+        "actors": []
+      },
+      {
+        "id": "s02_road_15",
+        "speaker": "F11",
+        "text": "请问，卖这种纸的铺子，在鬼市哪一头？",
         "actors": [
           {
             "id": "JIA",
@@ -428,9 +744,16 @@
         ]
       },
       {
-        "id": "s02_18",
+        "id": "s02_road_16",
+        "speaker": "",
+        "text": "从旧街进去，走到头，闻着烧纸味儿最重的地方就是。",
+        "actors": [],
+        "speaker_name": "赶路人"
+      },
+      {
+        "id": "s02_road_17",
         "speaker": "F11",
-        "text": "放手！我根本不想跟你走！",
+        "text": "谢谢。贾苇索，听清楚了？我要去那家铺子。你再敢碰我的杖，先把眉毛剃干净！",
         "actors": [
           {
             "id": "JIA",
@@ -453,19 +776,91 @@
     "id": "S03",
     "title": "鬼市落脚",
     "location": "鬼市",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/market.png",
     "music": "haunted_market",
     "lines": [
       {
         "id": "s03_01",
         "speaker": "",
-        "text": "鬼市里药香混着炭烟，几个伤者坐在檐下。",
+        "text": "到了鬼市，天已经黑透了。街口两盏大白灯，灯下一排纸马，正低着头嚼人家摊上的草鞋。",
+        "actors": []
+      },
+      {
+        "id": "s03_market_01",
+        "speaker": "",
+        "text": "谁家的马？饿死鬼投胎的！哎，老头儿，你倒管管它们！",
+        "actors": [],
+        "speaker_name": "草鞋贩子"
+      },
+      {
+        "id": "s03_market_02",
+        "speaker": "",
+        "text": "卖马的老头在后头追，捏着一把剪子，逮住一匹就给它剪去半张嘴。",
+        "actors": []
+      },
+      {
+        "id": "s03_market_03",
+        "speaker": "JIA",
+        "text": "剪了嘴还怎么卖？喏，这双啃坏的鞋我买了。等我穿旧了，再拿来喂你的马。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_market_04",
+        "speaker": "",
+        "text": "客官有影子，咱不做您的买卖。活人的钱，过了五更可就兑不出啦。",
+        "actors": [],
+        "speaker_name": "草鞋贩子"
+      },
+      {
+        "id": "s03_market_05",
+        "speaker": "",
+        "text": "旁边伸来一根秤杆，轻轻拨了拨贾苇索的钱袋。",
+        "actors": []
+      },
+      {
+        "id": "s03_market_06",
+        "speaker": "F04",
+        "text": "那边嫌您的钱烫手，我这儿有个好去处。借过，先让这几位伤了的坐下来！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          },
+          {
+            "id": "F03",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ],
+        "reaction": "F03"
+      },
+      {
+        "id": "s03_market_07",
+        "speaker": "",
+        "text": "两个脚夫搀着同伴进了棚子。棚里药气浓，炭火旁放着只空壶。贾苇索抢先占了半条板凳。",
         "actors": []
       },
       {
         "id": "s03_02",
         "speaker": "F03",
-        "text": "别缩。还有粒砂子，挑干净就好。",
+        "text": "别缩手。这儿还有一粒砂。疼就骂那个推你下坡的，骂响点儿。好，出来了。",
         "actors": [
           {
             "id": "F03",
@@ -477,7 +872,7 @@
       {
         "id": "s03_03",
         "speaker": "N18",
-        "text": "药材半筐，粮袋两包。还少绷布，我去问问摊主。",
+        "text": "半筐药，两袋粮。送来的有七个人，还少几条绷布。我去别家问问。",
         "actors": [
           {
             "id": "N18",
@@ -489,7 +884,7 @@
       {
         "id": "s03_t08",
         "speaker": "F03",
-        "text": "布钱先记我账上。那两袋粮别动，给伤重的留着。",
+        "text": "布就拿眼前的，钱先记我账上。两袋粮留下熬粥，省得半夜里一个个饿醒了来叫我。",
         "actors": [
           {
             "id": "F03",
@@ -501,7 +896,7 @@
       {
         "id": "s03_t09",
         "speaker": "JIA",
-        "text": "伤口还没裹上，账先记上了。敢问这位大夫贵姓？",
+        "text": "伤口还没裹上，你先欠下一笔账。敢问这位好心又好看的大夫贵姓？",
         "actors": [
           {
             "id": "JIA",
@@ -518,7 +913,7 @@
       {
         "id": "s03_t10",
         "speaker": "F03",
-        "text": "田秀。账糊涂了，下回拿什么买药？",
+        "text": "田秀。劳驾，你坐的是伤号的地方。要瞧病，后头排着去。",
         "actors": [
           {
             "id": "JIA",
@@ -535,7 +930,7 @@
       {
         "id": "s03_p01",
         "speaker": "F04",
-        "text": "田大夫，你给伤者用的药，照旧赊着。绷布也算在一处？",
+        "text": "田大夫，药钱照旧赊着。怎么，今儿连布也要记到月底啦？",
         "actors": [
           {
             "id": "F04",
@@ -547,7 +942,7 @@
       {
         "id": "s03_p02",
         "speaker": "F03",
-        "text": "药钱记上。钱绮罗，布另算，得挑过宽窄才知道要多少。",
+        "text": "钱绮罗，药你照方抓。布另算，我得看过宽窄才知道该扯多少。",
         "actors": [
           {
             "id": "F03",
@@ -559,7 +954,7 @@
       {
         "id": "s03_new01",
         "speaker": "JIA",
-        "text": "两位美人别算了，布钱本大爷出！细的多少，粗的多少？",
+        "text": "两位美人，凳子还你们，布钱也算我的！这下肯给我腾个座了吧？粗细各多少钱？",
         "actors": [
           {
             "id": "JIA",
@@ -577,7 +972,7 @@
       {
         "id": "s03_new02",
         "speaker": "F04",
-        "text": "细的十二文，粗的八文。客官，好大的手笔，买几卷呀？",
+        "text": "细的十二文，粗的八文。客官，腿往里收收，给您腾地方了。要几卷？",
         "actors": [
           {
             "id": "JIA",
@@ -594,7 +989,7 @@
       {
         "id": "s03_new03",
         "speaker": "JIA",
-        "text": "细的十文，粗的六文。现钱！",
+        "text": "各来一卷。细的十文，粗的六文。我给现钱，省你月底上门跑一趟。",
         "actors": [
           {
             "id": "JIA",
@@ -611,7 +1006,7 @@
       {
         "id": "s03_new04",
         "speaker": "F04",
-        "text": "好个豪爽的客官，两卷一共还掉四文！成，缺角的铜钱我可不要。",
+        "text": "还没坐稳就还掉四文。行，讨个开市的彩头。缺角的、纸糊的，可都别往我跟前送。",
         "actors": [
           {
             "id": "JIA",
@@ -623,12 +1018,13 @@
             "slot": "right",
             "expression": "neutral"
           }
-        ]
+        ],
+        "reaction": "JIA"
       },
       {
         "id": "s03_new05",
         "speaker": "JIA",
-        "text": "你挑钱，我也得挑布。拿来瞧瞧！",
+        "text": "你得挑我的钱，我也得挑你的布。拿来！",
         "actors": [
           {
             "id": "JIA",
@@ -645,13 +1041,13 @@
       {
         "id": "s03_new06",
         "speaker": "",
-        "text": "钱绮罗把两卷布放在摊上。贾苇索扯开一卷，拿胳膊比了比。",
+        "text": "钱绮罗把布卷往桌上一搁。贾苇索拽起布头，暗地里往袖中一掖，这才伸展胳膊去量。",
         "actors": []
       },
       {
         "id": "s03_new07",
         "speaker": "JIA",
-        "text": "短了吧？掌柜的，莫非偷剪了一截，打算给我绣个荷包？",
+        "text": "短了半尺！钱掌柜，莫非先剪了半尺，偷偷给我绣个贴身的荷包？",
         "actors": [
           {
             "id": "JIA",
@@ -668,7 +1064,7 @@
       {
         "id": "s03_new08",
         "speaker": "F04",
-        "text": "两头的印都在呢。客官，您这胳膊倒是长，隔着摊子就伸到我跟前了。",
+        "text": "客官，您往袖子里藏的那半尺，露出来啦。要绣也成。手工钱另算，贴身可又是个价。",
         "actors": [
           {
             "id": "JIA",
@@ -680,12 +1076,13 @@
             "slot": "right",
             "expression": "neutral"
           }
-        ]
+        ],
+        "reaction": "JIA"
       },
       {
         "id": "s03_new09",
         "speaker": "F03",
-        "text": "胳膊收回去，挡着我了。这卷太窄，裹不住那人的伤。",
+        "text": "袖子抬一抬，叫我也看一眼。嗯，窄了。那人伤在肩头，这么点布，往哪儿裹？",
         "actors": [
           {
             "id": "F03",
@@ -697,7 +1094,7 @@
       {
         "id": "s03_new10",
         "speaker": "F04",
-        "text": "田大夫要宽的？这儿，摊开瞧瞧。",
+        "text": "田大夫嫌窄，您看看这卷。多裁一幅给您试试，试过了我可不收回去。",
         "actors": [
           {
             "id": "F04",
@@ -709,7 +1106,7 @@
       {
         "id": "s03_new11",
         "speaker": "F03",
-        "text": "宽的给他裹胳膊。窄的裁开，后面几个人都用得上。",
+        "text": "成。宽的给他裹肩头，窄的我裁几条。那边躲在柱子后头的，你也过来。",
         "actors": [
           {
             "id": "F03",
@@ -721,7 +1118,7 @@
       {
         "id": "s03_p03",
         "speaker": "F04",
-        "text": "您放心，我开价是高了点儿，交到您手里的布短不了半寸。",
+        "text": "田大夫这双眼哪，布短半寸都瞒不过她。客官，现在放心了吧？",
         "actors": [
           {
             "id": "F04",
@@ -733,7 +1130,7 @@
       {
         "id": "s03_p04",
         "speaker": "JIA",
-        "text": "这么好的买卖，药也卖，布也卖。掌柜的卖不卖？",
+        "text": "放心！美人这摊上，药也卖，布也卖。掌柜的卖不卖？",
         "actors": [
           {
             "id": "JIA",
@@ -750,7 +1147,7 @@
       {
         "id": "s03_p05",
         "speaker": "F04",
-        "text": "好呀。您先报报家底，看看买不买得起。",
+        "text": "您先报个家底。家里多大一座宅子，外头几家铺面，夜里有几个人等着您回去？",
         "actors": [
           {
             "id": "JIA",
@@ -767,7 +1164,7 @@
       {
         "id": "s03_p06",
         "speaker": "JIA",
-        "text": "家底没有，倒欠了一屁股人情！",
+        "text": "告诉你也无妨。天底下，只要没让人先占了的地方，全是我贾苇索的！",
         "actors": [
           {
             "id": "JIA",
@@ -784,7 +1181,7 @@
       {
         "id": "s03_new12",
         "speaker": "F04",
-        "text": "人情您留着。咱俩当面点钱，这几枚成色可不一样，离了摊子我就不换了。",
+        "text": "好阔的家业。先把十六文拿来。您点仔细，那几枚薄钱上连字都是倒的！",
         "actors": [
           {
             "id": "F04",
@@ -796,7 +1193,7 @@
       {
         "id": "s03_anchor_01",
         "speaker": "JIA",
-        "text": "拿来！这鬼市本大爷熟得很，数钱还能叫你占了便宜？",
+        "text": "拿来我瞧瞧！这鬼市本大爷熟得很，还能叫你从我手里讹走一文？",
         "actors": [
           {
             "id": "JIA",
@@ -813,13 +1210,93 @@
       {
         "id": "s03_new13",
         "speaker": "",
-        "text": "钱绮罗点清铜钱，把布交给田秀。小吏接过宽的那卷，帮着垫在伤者臂下。",
+        "text": "钱绮罗当面点清铜钱，把布交给田秀。街对面有人高叫，“认准三道牌楼，西行路图！”",
         "actors": []
+      },
+      {
+        "id": "s03_ship_01",
+        "speaker": "JIA",
+        "text": "早登极乐那一家？这混账把死人用的路引当地图卖到山下，胆子可真不小。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_ship_02",
+        "speaker": "F04",
+        "text": "喏，街尾那家纸钱铺。图是假的，纸倒是老纸，拿官署水门收上来的旧船票翻过面印的。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          },
+          {
+            "id": "F03",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ],
+        "reaction": "F03"
+      },
+      {
+        "id": "s03_ship_03",
+        "speaker": "JIA",
+        "text": "你这买卖人怎么当的？连人家的纸是从哪儿来的都知道！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_ship_04",
+        "speaker": "F04",
+        "text": "我给他送过货呀。他要拿旧纸翻过来充新的卖，偏偏给我的还是旧纸的价。您说我能忘吗？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          },
+          {
+            "id": "F03",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ],
+        "reaction": "F03"
       },
       {
         "id": "s03_t01",
         "speaker": "JIA",
-        "text": "田大夫这双手可真好看。来，替本大爷也看看手相？",
+        "text": "这鬼市有意思，纸都能活两回。田大夫，你会看手相么？给我算算，命里能娶几房美人？",
         "actors": [
           {
             "id": "JIA",
@@ -836,7 +1313,7 @@
       {
         "id": "s03_t02",
         "speaker": "F03",
-        "text": "手伸过来。瞧见那把壶了？提去烧水。",
+        "text": "手伸过来。对，五根指头都能动。看见那把壶了？提去烧水。",
         "actors": [
           {
             "id": "JIA",
@@ -853,7 +1330,7 @@
       {
         "id": "s03_t03",
         "speaker": "JIA",
-        "text": "哎，我来瞧病的，怎么给你干起活了？",
+        "text": "嘿，我来瞧病的，怎么给你打起下手了？",
         "actors": [
           {
             "id": "JIA",
@@ -870,7 +1347,7 @@
       {
         "id": "s03_t04",
         "speaker": "F03",
-        "text": "这儿有三个还在流血。你呢？哪儿疼？",
+        "text": "这里七个伤号，三个还在流血。你呢？哪儿疼？",
         "actors": [
           {
             "id": "JIA",
@@ -887,7 +1364,7 @@
       {
         "id": "s03_t05",
         "speaker": "JIA",
-        "text": "心口疼，见了你就——",
+        "text": "心口疼，见了你就扑通扑通地——",
         "actors": [
           {
             "id": "JIA",
@@ -916,18 +1393,91 @@
             "slot": "right",
             "expression": "neutral"
           }
-        ]
+        ],
+        "reaction": "JIA"
       },
       {
         "id": "s03_new14",
         "speaker": "",
-        "text": "贾苇索拎起水壶，去炉边生火。",
+        "text": "贾苇索提起水壶。那躲在柱子后的脚夫把脸埋进掌心，发出一声极轻的笑。",
         "actors": []
       },
       {
-        "id": "s03_new15",
+        "id": "s03_goods_01",
+        "speaker": "",
+        "text": "方才还怕这手废了。田大夫，劳您给我包薄些。明儿我还得上山赎人。",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s03_goods_02",
+        "speaker": "JIA",
+        "text": "赎什么人？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_goods_03",
+        "speaker": "",
+        "text": "寨里劫了我们一行，留下几个看货的，要过路钱。我们七个逃出来，上哪儿给他凑去？",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s03_goods_04",
+        "speaker": "F04",
+        "text": "连人带货扣在寨里，过往的买卖都停了。我还等着收城里吕家小姐那趟药钱呢。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_goods_05",
+        "speaker": "JIA",
+        "text": "吕玲绮？她亲自来你这儿买药？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_goods_06",
+        "speaker": "F04",
+        "text": "可不！前几日她亲自押船，袖子高高一扎，站在船头撑篙。赶明儿我也雇个这样的伙计。",
+        "actors": [
+          {
+            "id": "F04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_goods_07",
         "speaker": "N18",
-        "text": "市口出去，运粮道让鬼卒堵了，暗巷也不太平。你们自个儿挑吧。",
+        "text": "那趟药先寄在官署。如今水门乱成一锅粥，吕小姐派人来催了两回，箱子还没能运走。",
         "actors": [
           {
             "id": "N18",
@@ -937,9 +1487,86 @@
         ]
       },
       {
+        "id": "s03_goods_08",
+        "speaker": "JIA",
+        "text": "哈！先上山领一座白送的寨子，再去官署会吕小姐。这趟来着了！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_goods_09",
+        "speaker": "",
+        "text": "谁说要送你？那寨门口站着个三张脸的鬼，你去讨人，怕连你也扣下！",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s03_goods_10",
+        "speaker": "JIA",
+        "text": "谁跟他讨？你们认人领货，我去占寨！这么大一座鬼市，往来的买卖都得从我门前过。哪条道近？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_new15",
+        "speaker": "N18",
+        "text": "运粮道上有鬼卒押着车往寨里赶。另一条穿过冥市暗巷，直通侧门，巷里可有个使冥灯的。",
+        "actors": [
+          {
+            "id": "N18",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s03_goods_11",
+        "speaker": "",
+        "text": "鞋钱我给你出！要真能把我弟弟从寨里救出来，我……我再给你挑一年担子！",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s03_goods_12",
+        "speaker": "JIA",
+        "text": "哈！那敢情好。头一样，给我挑把四平八稳的交椅来！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F03",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
         "id": "s03_04",
         "speaker": "",
-        "text": "炉火烧旺了。等街口让出路，贾苇索也收拾好行装，挤进了人群。",
+        "text": "壶嘴里一股白汽扑到街上。等雾气散了，贾苇索和那脚夫已经挤过马群，到了岔路口。",
         "actors": [
           {
             "id": "JIA",
@@ -956,7 +1583,7 @@
   },
   "S04": {
     "id": "S04",
-    "title": "第一批追随者",
+    "title": "寨主的交椅",
     "location": "匪寨寨门",
     "background": "res://assets/story/chronicle/camp.png",
     "music": "campaign_road",
@@ -964,19 +1591,44 @@
       {
         "id": "s04_01",
         "speaker": "",
-        "text": "匪寨的旗落了，寨门前还堆着折断的长矛。",
+        "text": "盘寨鬼魁轰然倒下，三张脸碎成了六瓣。寨旗落下来，寨门里又响起砰砰的敲门声。",
         "actors": []
+      },
+      {
+        "id": "s04_gate_01",
+        "speaker": "",
+        "text": "“开门呀！外头换了哪路好汉当家？先把我们放出来！”",
+        "actors": []
+      },
+      {
+        "id": "s04_gate_02",
+        "speaker": "",
+        "text": "木栅一开，一群灰头土脸的行商抢出来，各找各的货。有人抱着一卷花布，哭得直打嗝。",
+        "actors": []
+      },
+      {
+        "id": "s04_gate_03",
+        "speaker": "",
+        "text": "说话算话。贾爷，我弟弟找到了！您要的东西，咱也给您寻着了！",
+        "actors": [],
+        "speaker_name": "脚夫"
       },
       {
         "id": "s04_02",
         "speaker": "",
-        "text": "旧部聚在空地上议论去留。贾苇索搬正交椅，坐在寨门边。",
+        "text": "脚夫把交椅从大堂拖到寨门口。贾苇索抹了抹扶手上半个朱漆的“马”字，撩起衣摆坐下了。",
+        "actors": []
+      },
+      {
+        "id": "s04_gate_04",
+        "speaker": "",
+        "text": "寨里的人都在瞧一个红布束发的女人。她把满地的空粮袋踢开，站到石碾上。",
         "actors": []
       },
       {
         "id": "s04_03",
         "speaker": "F07",
-        "text": "寨里的听好了！要走的来领干粮，愿意留的到我这儿报个名。",
+        "text": "都给我听好了！要下山的，过来领干粮。打算留的，也过来，报个名，叫我知道你还活着！",
         "actors": [
           {
             "id": "F07",
@@ -988,7 +1640,7 @@
       {
         "id": "s04_t01",
         "speaker": "JIA",
-        "text": "我这交椅还没坐热，你倒分起我的粮来了？",
+        "text": "我这把交椅还没坐热，你倒先分起我的粮来了？",
         "actors": [
           {
             "id": "JIA",
@@ -1006,7 +1658,7 @@
       {
         "id": "s04_t02",
         "speaker": "F07",
-        "text": "你拿的是寨门，不是人的卖身契。",
+        "text": "你拿的是寨门。这里头哪一个把卖身契交给你了？要我也走，把椅子还我！",
         "actors": [
           {
             "id": "JIA",
@@ -1023,12 +1675,13 @@
       {
         "id": "s04_new01",
         "speaker": "JIA",
-        "text": "有胆子！叫什么？第二把交椅给你坐，本大爷封你做副寨主！",
+        "text": "嘿，怪不得坐着香呢！你叫什么名字？我给你添把交椅，封你个副寨主！",
         "actors": [
           {
             "id": "JIA",
             "slot": "left",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "laugh"
           },
           {
             "id": "F07",
@@ -1040,7 +1693,7 @@
       {
         "id": "s04_new02",
         "speaker": "F07",
-        "text": "马三娘。先点点你手里有几个人、几袋粮。副寨主好封，这一寨人你拿什么养？",
+        "text": "马三娘。大寨主，你先去看看仓里还剩几袋粮，填得饱几个肚子，再来给我封官。",
         "actors": [
           {
             "id": "JIA",
@@ -1057,13 +1710,139 @@
       {
         "id": "s04_new03",
         "speaker": "",
-        "text": "众人抬开歪倒的仓门，清点人手和粮食，写在册上。",
+        "text": "众人合力抬开倒了的仓门。墙根码着一排粮袋，往里一瞧，后头空荡荡的，连耗子洞都看得见。",
         "actors": []
+      },
+      {
+        "id": "s04_grain_01",
+        "speaker": "JIA",
+        "text": "怪不得下山抢。我放出来的那几个人，有个伤了胳膊，是谁干的？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_grain_02",
+        "speaker": "F07",
+        "text": "我当家的时候，拦车扣人，都是我下的令。你问我，我认。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_grain_03",
+        "speaker": "F07",
+        "text": "后来那三张脸的东西霸了山门。你看墙上挂的，哪一面旗没被撕个窟窿？这才轮到你坐我的椅子！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_grain_04",
+        "speaker": "",
+        "text": "当家的，我弟弟这只手，一冬天都挑不起担子了。你认了，叫我们喝西北风去？",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s04_grain_05",
+        "speaker": "F07",
+        "text": "碾子底下有串钱，拿去，给你弟弟治手。哎，腰给我直起来，我欠你们的，鞠什么躬！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_grain_06",
+        "speaker": "JIA",
+        "text": "货认清了就领走。那几袋没主的粟米，先拿一袋下锅。明儿往官署去，我再给你们弄粮！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_grain_07",
+        "speaker": "F07",
+        "text": "呵，打山下起，我就听说有人满道打听吕家小姐。你急着往官署去，图那几袋粮？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_grain_08",
+        "speaker": "JIA",
+        "text": "这也值得藏？我看中了吕家的美人。这条路，连着这座寨，本大爷也看中了！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
       },
       {
         "id": "s04_anchor_01",
         "speaker": "F07",
-        "text": "伤了的送后屋。这些干粮分给下山的。剩下的人，想清楚了再报名。",
+        "text": "伤了的送后屋，先给他们盛饭。要下山的，干粮在这儿。其余的听见了？愿意留才来报名。",
         "actors": [
           {
             "id": "F07",
@@ -1073,9 +1852,52 @@
         ]
       },
       {
+        "id": "s04_grain_09",
+        "speaker": "",
+        "text": "好半晌，没人上前。贾苇索刚坐回交椅，那脚夫又把脸凑了过来。",
+        "actors": []
+      },
+      {
+        "id": "s04_grain_10",
+        "speaker": "",
+        "text": "要是肯留下，明儿叫我押车去，行不行？我走这条道走了十二年，闭着眼都认得路。",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s04_grain_11",
+        "speaker": "JIA",
+        "text": "你不回去挑担子了？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_grain_12",
+        "speaker": "",
+        "text": "我给人挑一趟，山上就劫一趟。往后你真管得住这寨门，我就在这儿给你挑！",
+        "actors": [],
+        "speaker_name": "脚夫"
+      },
+      {
+        "id": "s04_grain_13",
+        "speaker": "",
+        "text": "碾子前头渐渐排出一队人。门外也有人高声招呼，拄着一根粗大的木棍，敲得门槛笃笃响。",
+        "actors": []
+      },
+      {
         "id": "s04_p04",
         "speaker": "M07",
-        "text": "山道还堵着，我带了几个人过来。敢问这寨里谁说了算？",
+        "text": "山道又堵上了！我带了几个弟兄过来，跟这儿的当家人商量件事。哪一位说了算？",
         "actors": [
           {
             "id": "M07",
@@ -1087,7 +1909,7 @@
       {
         "id": "s04_p05",
         "speaker": "JIA",
-        "text": "当然是本大爷！带人来投？报个名。",
+        "text": "坐交椅的这位！来投我呀？好汉报个名！",
         "actors": [
           {
             "id": "JIA",
@@ -1104,7 +1926,7 @@
       {
         "id": "s04_p06",
         "speaker": "M07",
-        "text": "臧霸。我那帮弟兄还在山道上，赶了一路，饿着肚子呢。",
+        "text": "臧霸。我那帮弟兄还在山路上，赶了一天，饿得连马吃的豆子都嚼上了。",
         "actors": [
           {
             "id": "JIA",
@@ -1121,7 +1943,7 @@
       {
         "id": "s04_new41",
         "speaker": "M07",
-        "text": "过了山还得赶路。寨里能匀点粮卖给我们么？我们自己开伙。",
+        "text": "借口锅，米我买。吃饱了，还得翻过那道岭去。",
         "actors": [
           {
             "id": "M07",
@@ -1133,7 +1955,7 @@
       {
         "id": "s04_new42",
         "speaker": "F07",
-        "text": "卖什么？后屋的伤号都分过饭了，锅里还有。把你的人叫进来。",
+        "text": "买什么米？后屋伤号都吃上了，现成的热饭摆在那儿。去，把你的人叫进来。",
         "actors": [
           {
             "id": "F07",
@@ -1145,7 +1967,7 @@
       {
         "id": "s04_new43",
         "speaker": "M07",
-        "text": "我这帮人饭量可不小，吃光了你们吃什么？",
+        "text": "那可有一群饭桶！锅底给你刮穿了，你这满院子的人吃什么？",
         "actors": [
           {
             "id": "M07",
@@ -1157,7 +1979,7 @@
       {
         "id": "s04_new44",
         "speaker": "F07",
-        "text": "仓刚点过，够吃好几顿。坐下吧，吃饱了再走。",
+        "text": "我看过了，够几顿的。敢刮我的锅，我就拿你当锅盖。还不过来！",
         "actors": [
           {
             "id": "F07",
@@ -1169,25 +1991,26 @@
       {
         "id": "s04_new45",
         "speaker": "JIA",
-        "text": "坐这儿，寨门边宽敞。谁手上有碗，都拿来！",
+        "text": "就在这儿吃，门口敞亮。碗呢？把堂上的大海碗拿来，留给我摆着下崽么？",
         "actors": [
           {
             "id": "JIA",
             "slot": "left",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "laugh"
           }
         ]
       },
       {
         "id": "s04_new46",
         "speaker": "",
-        "text": "臧霸叫等在外面的人进来。众人接过碗，坐在屋檐下吃饭。",
+        "text": "臧霸把弟兄们叫进来，大伙儿蹲了一溜。头一碗还没吃完，已经有人伸着脖子往锅里瞧了。",
         "actors": []
       },
       {
         "id": "s04_new47",
         "speaker": "F07",
-        "text": "你的人都进来了？",
+        "text": "你数数。都进来了？方才听见山底下还有人应你。",
         "actors": [
           {
             "id": "F07",
@@ -1199,7 +2022,7 @@
       {
         "id": "s04_new48",
         "speaker": "M07",
-        "text": "还俩，在道口看行李，顺带看着路。",
+        "text": "嗯，短两个。在道口看着马和行李。那俩小子嗓门大，隔座山也能跟人吵一架。",
         "actors": [
           {
             "id": "M07",
@@ -1211,7 +2034,7 @@
       {
         "id": "s04_new49",
         "speaker": "F07",
-        "text": "那两个吃什么？",
+        "text": "他俩的饭呢？",
         "actors": [
           {
             "id": "F07",
@@ -1223,7 +2046,7 @@
       {
         "id": "s04_new50",
         "speaker": "M07",
-        "text": "等我们吃完，给他俩捎点儿。",
+        "text": "我们几个吃完，给他俩捎点儿。吃不了你多少。",
         "actors": [
           {
             "id": "M07",
@@ -1235,7 +2058,7 @@
       {
         "id": "s04_new51",
         "speaker": "F07",
-        "text": "还等？盛两碗送去！山口风一吹，饭就凉了。",
+        "text": "谁跟你说多少！等你磨蹭完了，山风一吹，到嘴里饭都凉了。来，顶头这两位，一人端一碗去！",
         "actors": [
           {
             "id": "F07",
@@ -1247,7 +2070,7 @@
       {
         "id": "s04_new52",
         "speaker": "M07",
-        "text": "三娘，这顿饭我记下了。碗一搁，我们就回道口去。",
+        "text": "三娘，这顿饭我记下了。贾爷，冲你们这顿热乎的，咱们走前把道口那几棵倒树挪了。",
         "actors": [
           {
             "id": "M07",
@@ -1259,7 +2082,7 @@
       {
         "id": "s04_new53",
         "speaker": "JIA",
-        "text": "好！谁肯帮忙开路，我贾苇索也记他一份。路通以后，去留随你们。",
+        "text": "好！谁愿意搭把手，吃饱了跟他去。山道通了，去留随你们。",
         "actors": [
           {
             "id": "JIA",
@@ -1271,13 +2094,54 @@
       {
         "id": "s04_new54",
         "speaker": "",
-        "text": "臧霸接过两碗饭，叫人送去道口。马三娘卷起旧旗，连旗杆一并收好。",
+        "text": "两个才报了名的寨丁各捧着一碗热饭，前后脚跑下山去。马三娘拾起旧旗，连杆子一并收了。",
+        "actors": [],
+        "illustration": "res://assets/story/chronicle/white-gate/pass.png"
+      },
+      {
+        "id": "s04_flag_01",
+        "speaker": "JIA",
+        "text": "那杆子倒挺直。明儿换个“贾”字，也省得我另找一根。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_flag_02",
+        "speaker": "F07",
+        "text": "想得美！我马三娘要是哪天再立旗，总不能现上山砍树去。瞧你这出息，连根木头都要抢！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F07",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_flag_03",
+        "speaker": "",
+        "text": "她扛起旗，一脚跨过门槛，朝底下喝了一声，“端稳了！饭撒了你俩回来喝风！”",
         "actors": []
       },
       {
         "id": "s04_p01",
         "speaker": "",
-        "text": "断矛堆旁传来敲打声，陶小满正替寨里的人修刀。",
+        "text": "断矛堆旁，打铁声一阵紧似一阵。陶小满还在替寨里的人修刀，火星落在围裙上，眨眼就暗了。",
         "actors": [
           {
             "id": "F08",
@@ -1289,7 +2153,7 @@
       {
         "id": "s04_p02",
         "speaker": "JIA",
-        "text": "姑娘好力气！也替本大爷瞧瞧这把刀？",
+        "text": "好大的力气！姑娘，劳你也替本大爷瞧瞧这把——",
         "actors": [
           {
             "id": "JIA",
@@ -1306,7 +2170,41 @@
       {
         "id": "s04_p03",
         "speaker": "F08",
-        "text": "哎哟，磕出这么大个豁口。先给我看刀，夸人的话等磨完再说。",
+        "text": "拿来！好长一道口子。哎，你老往我这边挤什么？凑近了我看不全。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_forge_01",
+        "speaker": "JIA",
+        "text": "你倒说清楚，看不全我，还是看不全刀？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s04_forge_02",
+        "speaker": "F08",
+        "text": "都看全了。刀口缺了块铁，你呢，脸皮上倒富余不少。",
         "actors": [
           {
             "id": "JIA",
@@ -1323,7 +2221,7 @@
       {
         "id": "s04_p08",
         "speaker": "F08",
-        "text": "就你，腾只手，替我扶着炉架！",
+        "text": "往那头站，腾只手出来帮我扶着炉架。笑什么？说的就是你！",
         "actors": [
           {
             "id": "F08",
@@ -1335,13 +2233,13 @@
       {
         "id": "s04_new15",
         "speaker": "",
-        "text": "贾苇索扶住炉架。陶小满一锤敲下，他的手震得一缩，又赶紧按稳。",
+        "text": "陶小满一锤下去，贾苇索手上一震，炉架跟着晃了晃。炉边一只空水桶骨碌碌滚到他的脚边。",
         "actors": []
       },
       {
         "id": "s04_new16",
         "speaker": "JIA",
-        "text": "……咳，水桶在哪儿？趁天还亮，先去找口井，叫大伙儿有水喝。",
+        "text": "……咳，怎么连口水都没给你备好！这寨子后头有井吧？去，把空桶都给我找来。",
         "actors": [
           {
             "id": "JIA",
@@ -1353,7 +2251,7 @@
       {
         "id": "s04_04",
         "speaker": "",
-        "text": "贾苇索提起桶，转身去查看寨后的水井。",
+        "text": "他提桶绕到寨后。背后有人打趣，说新寨主上任，头一桩差事，给个打铁的姑娘跑腿。",
         "actors": [
           {
             "id": "JIA",
@@ -1371,31 +2269,43 @@
     "id": "F01",
     "title": "寨后古井",
     "location": "寨后古井",
-    "background": "res://assets/story/chronicle/camp.png",
+    "background": "res://assets/story/chronicle/white-gate/spring.png",
     "music": "rest_spring",
     "lines": [
       {
         "id": "f01_01",
         "speaker": "",
-        "text": "寨后的残墙下有口老井。风吹过来，井水里那半截墙微微一晃。",
+        "text": "寨后半截残墙，墙下有口井。贾苇索探头一看，井里倒是座齐齐整整的门楼。",
         "actors": []
+      },
+      {
+        "id": "f01_well_01",
+        "speaker": "JIA",
+        "text": "奇了，地上这半截墙，怎么到了底下，连檐角那只鸟都长全了？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
       },
       {
         "id": "f01_new01",
         "speaker": "",
-        "text": "贾苇索提桶过来，井边的寨中人指了指井绳。",
+        "text": "井边坐着个头发花白的寨丁，伸手捞住快滑下去的井绳。",
         "actors": []
       },
       {
         "id": "f01_new02",
         "speaker": "",
-        "text": "“这桶轻，不肯吃水。你要不会摆，给它拴块砖头。”",
+        "text": "“那是旧时候的倒影。您老往下瞅，它也上不来。这桶轻，不肯吃水，不会摆就拴块砖。”",
         "actors": []
       },
       {
         "id": "f01_new03",
         "speaker": "JIA",
-        "text": "笑话，本大爷还打不上一桶水？",
+        "text": "笑话！往年我一肩挑四桶，山上山下走个来回，水面上的树叶都不带打转的！",
         "actors": [
           {
             "id": "JIA",
@@ -1407,13 +2317,13 @@
       {
         "id": "f01_new04",
         "speaker": "",
-        "text": "桶往下一放，稳稳当当浮在水面上。",
+        "text": "木桶骨碌碌滚下去，在水面上转了三圈。等那座门楼又在水里站稳了，桶还浮着。",
         "actors": []
       },
       {
         "id": "f01_new05",
         "speaker": "JIA",
-        "text": "……它怎么还漂着？哎，你说的那个摆，怎么摆？",
+        "text": "……哎，老哥，你方才说的那个摆，怎么摆来着？",
         "actors": [
           {
             "id": "JIA",
@@ -1425,19 +2335,19 @@
       {
         "id": "f01_new06",
         "speaker": "",
-        "text": "“提起来，往旁边甩一下，叫桶口斜着下水。对，就这么着！”",
+        "text": "“稍微提一提，往旁边甩。对，让桶口斜着下去。咱们这儿第一桶，得等它自己张嘴。”",
         "actors": []
       },
       {
         "id": "f01_anchor_01",
         "speaker": "",
-        "text": "贾苇索照着一摆，木桶咕咚一声沉了下去。他把头一桶水提上来，递给井边等着的人。",
+        "text": "贾苇索照着一摆，桶口一斜，咕咚一声。他两三把提起满满一桶，递给井边等着的人。",
         "actors": []
       },
       {
         "id": "f01_new07",
         "speaker": "JIA",
-        "text": "看人家打了多少回水，今儿才算学会。这桶先送后屋给伤号，剩下的我来打。",
+        "text": "成了！这桶给后屋的伤号。给我留个空桶，我就不信，今儿还能让它看第二回笑话！",
         "actors": [
           {
             "id": "JIA",
@@ -1449,7 +2359,7 @@
       {
         "id": "f01_new08",
         "speaker": "",
-        "text": "井边人接过桶。贾苇索坐上石沿，歇了一会儿，听着水从绳梢一滴滴落回井里。",
+        "text": "等水声停了，贾苇索靠着井沿坐了一会儿。水里那只鸟忽然扑了扑翅膀，从门楼上飞走了。",
         "actors": []
       }
     ],
@@ -1459,7 +2369,7 @@
   },
   "B06": {
     "id": "B06",
-    "title": "荒祠战后",
+    "title": "荒祠的供桌",
     "location": "荒祠",
     "background": "res://assets/story/chronicle/camp.png",
     "music": "campaign_road",
@@ -1467,13 +2377,13 @@
       {
         "id": "b06_01",
         "speaker": "",
-        "text": "荒祠中的烟尘散去，供桌旁还有人蹲着收拾符纸。",
+        "text": "祠脊上的石兽倒了。瓦堆里还有一只铃铛在响，底下蹲着个女道士，正用两根手指捡符灰。",
         "actors": []
       },
       {
         "id": "b06_02",
         "speaker": "F05",
-        "text": "别踩！那张符还没烧完。",
+        "text": "落脚留神！左脚，左脚！底下那张符还没烧完。你踩了它，今夜有得听了。",
         "actors": [
           {
             "id": "F05",
@@ -1485,7 +2395,7 @@
       {
         "id": "b06_03",
         "speaker": "JIA",
-        "text": "这位姑娘，鬼都叫我打跑了，怎么也不谢我一声？",
+        "text": "鬼都叫我赶跑了，难不成还有人唱曲给我听？姑娘，你连声谢也没有啊？",
         "actors": [
           {
             "id": "JIA",
@@ -1502,7 +2412,7 @@
       {
         "id": "b06_04",
         "speaker": "F05",
-        "text": "我叫祝青蘅。你先叫声师父，师父再来谢你。",
+        "text": "祝青蘅。照祠里的规矩，得先叫我声师父。你叫得好听，师父我再谢你。",
         "actors": [
           {
             "id": "JIA",
@@ -1519,7 +2429,24 @@
       {
         "id": "b06_05",
         "speaker": "JIA",
-        "text": "师父这么俊，叫一辈子我都乐意！",
+        "text": "这么俊的师父，叫一辈子都成！师父，咱们这一门，许不许师徒两个成亲？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b06_shrine_01",
+        "speaker": "F05",
+        "text": "先给祖师磕头。磕足了三千六百个，我再替你问问。可有一样，祖师耳背，你得……",
         "actors": [
           {
             "id": "JIA",
@@ -1536,13 +2463,13 @@
       {
         "id": "b06_new01",
         "speaker": "",
-        "text": "门外传来呻吟声。",
+        "text": "一声呻吟从门外传来。祝青蘅撂下符纸，提起袍角跑了出去。",
         "actors": []
       },
       {
         "id": "b06_new03",
         "speaker": "JIA",
-        "text": "外头是谁？",
+        "text": "等等，外头谁在喊？",
         "actors": [
           {
             "id": "JIA",
@@ -1559,7 +2486,7 @@
       {
         "id": "b06_new04",
         "speaker": "F05",
-        "text": "祠前还有几个伤了的，起不来。",
+        "text": "一块儿躲进来的香客。有两个伤了腿，还在祠前起不来。天快黑了，得把他们送到大路上去。",
         "actors": [
           {
             "id": "JIA",
@@ -1576,7 +2503,7 @@
       {
         "id": "b06_new05",
         "speaker": "JIA",
-        "text": "早说呀！本大爷帮你把人抬到路边歇着。",
+        "text": "这好办。我背一个，你找人帮忙抬一个。哎，抬人的家伙呢？",
         "actors": [
           {
             "id": "JIA",
@@ -1593,7 +2520,7 @@
       {
         "id": "b06_07",
         "speaker": "F05",
-        "text": "好。撤下供桌上那块布，再把桌板拆了，正好抬人。",
+        "text": "把供桌上的布揭下来。桌板拆掉，一头拴根绳。两个人都能抬，少叫他们颠这一路。",
         "actors": [
           {
             "id": "F05",
@@ -1605,7 +2532,7 @@
       {
         "id": "b06_08",
         "speaker": "JIA",
-        "text": "哟，刚才一张纸都不许碰，这会儿要拆供桌了？",
+        "text": "刚才一张破符都舍不得让我踩，这会儿你倒舍得拆祖师的桌子了？",
         "actors": [
           {
             "id": "JIA",
@@ -1622,7 +2549,7 @@
       {
         "id": "b06_09",
         "speaker": "F05",
-        "text": "符还没烧完，你踩它做什么？供桌能救人，师父我说拆就拆！",
+        "text": "那张符镇着底下整座兵冢。供桌么，祖师爷坐了这么多年，站着吃顿饭怎么了？",
         "actors": [
           {
             "id": "JIA",
@@ -1639,7 +2566,7 @@
       {
         "id": "b06_new06",
         "speaker": "JIA",
-        "text": "成，听师父的！布给我，你领路，我抬这头。",
+        "text": "得令！师父领路，桌子我来扛。祖师爷要是怪罪下来，您可得替徒儿说几句好话。",
         "actors": [
           {
             "id": "JIA",
@@ -1656,13 +2583,19 @@
       {
         "id": "b06_new02",
         "speaker": "",
-        "text": "一名荒祠咒师从廊下抱来绳子，与众人一起捆住拆下的桌板。",
+        "text": "廊下的咒师抱来绳子。几人合力捆好桌板，祝青蘅正要抬人，转身又跑进了祠里。",
+        "actors": []
+      },
+      {
+        "id": "b06_shrine_02",
+        "speaker": "",
+        "text": "她冲那尊缺了半边脸的泥像摊开一只手，极快地说了几句。回头便把香案上仅剩的半篮果子拎走了。",
         "actors": []
       },
       {
         "id": "b06_10",
         "speaker": "",
-        "text": "青蘅收好剩下的符纸，招呼众人把祠前的伤者抬到路旁。",
+        "text": "到了大路，青蘅放下桌板，先给伤者一人塞了个果子，抬起袖子擦了把汗。",
         "actors": [
           {
             "id": "F05",
@@ -1674,7 +2607,7 @@
       {
         "id": "b06_new07",
         "speaker": "F05",
-        "text": "多谢诸位。让他们歇口气，我再看看伤。",
+        "text": "多谢诸位。歇一歇，我再看看伤。徒弟，你那门亲事我也问过了。祖师爷说，他没听清。",
         "actors": [
           {
             "id": "JIA",
@@ -1697,25 +2630,25 @@
     "id": "S05",
     "title": "寨中一夜",
     "location": "寨中",
-    "background": "res://assets/story/chronicle/camp.png",
+    "background": "res://assets/story/chronicle/white-gate/night.png",
     "music": "story_warmth",
     "lines": [
       {
         "id": "s05_01",
         "speaker": "",
-        "text": "夜里风穿过破寨墙，篝火映着一地旧旗帜。",
+        "text": "夜里风钻进寨墙，把篝火吹得倒向一边。贾苇索叫人把交椅往火边挪了三回，烟也跟了他三回。",
         "actors": []
       },
       {
         "id": "s05_03",
         "speaker": "",
-        "text": "门外偶有鬼声，守夜人添了根木柴。",
+        "text": "守夜人添了根柴。门外鬼哭了大半夜，忽然有人轻轻咳嗽，他站起来说，“这回是活人。”",
         "actors": []
       },
       {
         "id": "s05_p01",
         "speaker": "",
-        "text": "一个女子赶到寨门，挨个儿问守夜人，可见过旧楼走散的人。",
+        "text": "一个女子从山坡上赶来。气还没喘匀，已经攀着寨门，挨个儿打听有没有旧楼里走散的人。",
         "actors": [
           {
             "id": "F09",
@@ -1728,13 +2661,13 @@
       {
         "id": "s05_02",
         "speaker": "",
-        "text": "院里还在点粮食和家什。守夜人把她请到火边，盛了碗粥，又在旁边搁下一只空碗。",
+        "text": "院里正收拾粮食家什。守夜人把她让到火边，给她盛了碗热粥，又在旁边搁下一只空碗。",
         "actors": []
       },
       {
         "id": "s05_p02",
         "speaker": "F09",
-        "text": "我叫柳晚晴。旧楼散了好几个人，有个姑娘拿青布带子束头发。你们见过她吗？",
+        "text": "我叫柳晚晴，在旧楼唱曲的。楼里走散了几个人，有个拿青布带子束头发的姑娘，见过吗？",
         "actors": [
           {
             "id": "F09",
@@ -1746,7 +2679,7 @@
       {
         "id": "s05_p03",
         "speaker": "JIA",
-        "text": "没见着。你先喝口热的，告诉我往哪儿找。找着了，赏本大爷一支曲子？",
+        "text": "还真没见着。你先喝口热的，告诉我往哪儿找。要是替你找着了，赏本大爷一支曲子？",
         "actors": [
           {
             "id": "JIA",
@@ -1763,7 +2696,7 @@
       {
         "id": "s05_p04",
         "speaker": "F09",
-        "text": "人找着了，我欠你一曲。她叫小荷，前天还在旧楼后街，昨天就没了消息。",
+        "text": "好，找着了我欠你一曲。她叫小荷。前天在旧楼后街，我俩还合用一把梳子，昨天就没了信。",
         "actors": [
           {
             "id": "JIA",
@@ -1780,7 +2713,7 @@
       {
         "id": "s05_new01",
         "speaker": "F09",
-        "text": "她怕生，你隔远些先喊声“小荷”。上去就拦，她准跑。",
+        "text": "她怕生，隔远些喊一声“小荷”就好。你这副模样，风风火火上去拦人家，她准跑。",
         "actors": [
           {
             "id": "F09",
@@ -1792,7 +2725,7 @@
       {
         "id": "s05_new02",
         "speaker": "JIA",
-        "text": "小荷，青布发带，旧楼后街。记住了。哎，锅里还有粥么？",
+        "text": "小荷，青布发带，旧楼后街。好记！哎，这锅里还有没有粥？我也陪你喝一碗。",
         "actors": [
           {
             "id": "JIA",
@@ -1809,7 +2742,7 @@
       {
         "id": "s05_new03",
         "speaker": "F09",
-        "text": "有，自己盛。可别光顾着背名字，见了人认不出来。",
+        "text": "有，自己盛。光凭这三样你就认得人了？我还没往下说呢。",
         "actors": [
           {
             "id": "JIA",
@@ -1826,13 +2759,13 @@
       {
         "id": "s05_new04",
         "speaker": "",
-        "text": "贾苇索盛了一碗粥，几口下去，碗就空了。",
+        "text": "柳晚晴低头吹了吹碗里的热气。等她抬起头，贾苇索手里的碗已经空了。",
         "actors": []
       },
       {
         "id": "s05_new05",
         "speaker": "F09",
-        "text": "咦？粥呢？顺领口灌进去了？",
+        "text": "咦？哪儿去了？莫不是趁我低头，顺着领口倒进去了？",
         "actors": [
           {
             "id": "JIA",
@@ -1849,7 +2782,7 @@
       {
         "id": "s05_new06",
         "speaker": "JIA",
-        "text": "喝了！不信再给我一碗，这回你看仔细了。",
+        "text": "喝了！不信你给我盛一碗，坐近些，睁大眼睛瞧着！",
         "actors": [
           {
             "id": "JIA",
@@ -1866,7 +2799,7 @@
       {
         "id": "s05_new07",
         "speaker": "F09",
-        "text": "好，张嘴。我可连眼都不眨。",
+        "text": "得，今儿轮到我坐台下看戏了。来，张嘴。这一回我可连眼都不眨。",
         "actors": [
           {
             "id": "JIA",
@@ -1883,13 +2816,36 @@
       {
         "id": "s05_new08",
         "speaker": "",
-        "text": "柳晚晴接过勺子，又给他盛了一碗。贾苇索端起来一气喝光。",
+        "text": "柳晚晴挨着他坐下，亲手盛了满满一碗。贾苇索在她眼皮子底下仰起脖子，一口喝了个底朝天。",
         "actors": []
+      },
+      {
+        "id": "s05_song_01",
+        "speaker": "",
+        "text": "一桌人哄然叫好。柳晚晴拿勺沿在锅边一敲，起了个调门。",
+        "actors": []
+      },
+      {
+        "id": "s05_song_02",
+        "speaker": "F09",
+        "text": "“好一个下山擒虎的英雄汉，入夜拿住了两碗粥……”哎，英雄，怎么眼泪汪汪的？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
       },
       {
         "id": "s05_new09",
         "speaker": "F09",
-        "text": "你这嗓子是铁打的？不烫？",
+        "text": "烫着了？哎哟，这要是我的嗓子，往后半个月，生意都甭做了。",
         "actors": [
           {
             "id": "JIA",
@@ -1906,7 +2862,7 @@
       {
         "id": "s05_new10",
         "speaker": "JIA",
-        "text": "美人盛的粥，烫也好喝。再来一碗！",
+        "text": "好粥！叫美人挨着我这么一坐，滚油都喝得下。来，再给我盛一碗！",
         "actors": [
           {
             "id": "JIA",
@@ -1923,7 +2879,7 @@
       {
         "id": "s05_anchor_01",
         "speaker": "F09",
-        "text": "这勺可得给守夜的留着。等他们吃上了，再给你添。",
+        "text": "停！这勺得给守夜的留着。等他们吃上了，你要喝油，我替你问问厨房。",
         "actors": [
           {
             "id": "JIA",
@@ -1940,7 +2896,7 @@
       {
         "id": "s05_new11",
         "speaker": "JIA",
-        "text": "那就快叫他们进来。明儿我一路给你打听，到了官署再问一遍。",
+        "text": "快，叫人换他们进来。晚晴，明儿我就往官署去，路上替你打听，到了官署再问一遍。",
         "actors": [
           {
             "id": "JIA",
@@ -1957,7 +2913,7 @@
       {
         "id": "s05_new12",
         "speaker": "F09",
-        "text": "还有，右手腕上有道烫伤。你要找着小荷，我那支曲子就归你点。",
+        "text": "还有一样，右手腕上有道烫伤。去年她替我端茶落下的。你要找着她，想听什么，随你点。",
         "actors": [
           {
             "id": "JIA",
@@ -1974,7 +2930,7 @@
       {
         "id": "s05_p05",
         "speaker": "JIA",
-        "text": "一言为定！得给本大爷留个头排的座儿。",
+        "text": "一言为定！头排给我留个座儿，离你越近越好。台底下看得见，够不着，多叫人心痒！",
         "actors": [
           {
             "id": "JIA",
@@ -1989,9 +2945,66 @@
         ]
       },
       {
+        "id": "s05_song_03",
+        "speaker": "F09",
+        "text": "那你坐到台上来。方才那一曲我还缺个人，到了要紧处，你就把领口往下一扯。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s05_song_04",
+        "speaker": "JIA",
+        "text": "还有这等好事？扯了领口，咱俩演什么？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s05_song_05",
+        "speaker": "F09",
+        "text": "演到这儿，满楼的客人都伸长了脖子，等着瞧你胸口藏的那碗粥呢！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s05_song_06",
+        "speaker": "",
+        "text": "贾苇索也笑了，扯开领子给她瞧。柳晚晴在他胸口轻轻一拍，凑过去低声说了句，“还挺烫。”",
+        "actors": []
+      },
+      {
         "id": "s05_new13",
         "speaker": "JIA",
-        "text": "小荷，青布发带，右手腕上有伤。记得牢吧？……哎，你那碗怎么还没喝完？",
+        "text": "小荷，青布发带，右手腕有烫伤。记牢了。哎，你手里那碗放这么久，总该凉了吧？",
         "actors": [
           {
             "id": "JIA",
@@ -2008,7 +3021,7 @@
       {
         "id": "s05_new14",
         "speaker": "F09",
-        "text": "刚记住手腕，就惦记上我手里这碗了？不许碰。",
+        "text": "这碗不许碰。我这嗓子得喝温的。你呀，舌头都烫直了，还惦记着来抢我的。",
         "actors": [
           {
             "id": "JIA",
@@ -2025,13 +3038,37 @@
       {
         "id": "s05_new15",
         "speaker": "",
-        "text": "柳晚晴把碗挪到身边。门外守夜人抱柴回来，笑着揭开了锅盖。",
+        "text": "守夜人抱柴进来，笑着掀起锅盖。柳晚晴把碗挪到身旁，问他这寨里还能借住几个人。",
         "actors": []
+      },
+      {
+        "id": "s05_song_07",
+        "speaker": "",
+        "text": "西厢房昨儿腾出来了。就是半夜有鬼敲窗，姑娘怕不怕？",
+        "actors": [],
+        "speaker_name": "守夜人"
+      },
+      {
+        "id": "s05_song_08",
+        "speaker": "F09",
+        "text": "旧楼唱到三更，头排坐的就没几个喘气的。等我把人找齐了，给你们唱一场，窗户索性敞着！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F09",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
       },
       {
         "id": "s05_04",
         "speaker": "",
-        "text": "山道上还是黑的。贾苇索望了一眼，等天一亮就动身去官署问人。",
+        "text": "贾苇索朝黑漆漆的山道望了一眼，含混地把“小荷”念了两遍。天一亮，就去官署。",
         "actors": [
           {
             "id": "JIA",
@@ -2055,13 +3092,13 @@
       {
         "id": "s06_01",
         "speaker": "",
-        "text": "官署外院一片狼藉，几个人正把受困者从断梁旁拉出来。",
+        "text": "官署外街横着半幅巨大的印痕。院墙塌了一截，有人扒着断梁往外爬。人堆里忽然探出一只手。",
         "actors": []
       },
       {
         "id": "s06_02",
         "speaker": "F02",
-        "text": "绳子卡死了！谁帮我把旁边那把剑递过来？",
+        "text": "那把剑！谁肯递给我？往左边一点……哎，别把它踩进泥里去！",
         "actors": [
           {
             "id": "F02",
@@ -2073,7 +3110,7 @@
       {
         "id": "s06_03",
         "speaker": "M08",
-        "text": "绳结在梁底下。先别挣，越挣越紧！",
+        "text": "绳子叫横梁压住了。姑娘，先别挣，你越挣，后面拴着的那几个也跟着遭罪！",
         "actors": [
           {
             "id": "M08",
@@ -2085,7 +3122,7 @@
       {
         "id": "s06_04",
         "speaker": "JIA",
-        "text": "好漂亮的姑娘，等着！天下无敌的贾苇索亲自来救你！",
+        "text": "好漂亮的姑娘！别怕，天下无敌的贾苇索亲自来救你了！",
         "actors": [
           {
             "id": "JIA",
@@ -2103,7 +3140,7 @@
       {
         "id": "s06_new14",
         "speaker": "F02",
-        "text": "看够了没有？要救就快把绳子解开！",
+        "text": "那就劳这位天下无敌的先生，先把脚从我的剑上挪开！",
         "actors": [
           {
             "id": "JIA",
@@ -2115,18 +3152,19 @@
             "slot": "right",
             "expression": "neutral"
           }
-        ]
+        ],
+        "reaction": "JIA"
       },
       {
         "id": "s06_new01",
         "speaker": "",
-        "text": "有人递过剑来，贾苇索招呼院里的人一同去抬断梁。",
+        "text": "贾苇索一低头，赶紧让开。旁边有人递过剑来，他招呼院里的人一起去抬断梁。",
         "actors": []
       },
       {
         "id": "s06_06",
         "speaker": "",
-        "text": "梁一抬起，贾苇索便解开了绳结。蕾娜揉揉手腕，拿回自己的剑。",
+        "text": "横梁刚离地，贾苇索就把绳结解了。蕾娜抽出手，接过剑，头一件事是把上头的大脚印擦掉。",
         "actors": [
           {
             "id": "F02",
@@ -2138,7 +3176,7 @@
       {
         "id": "s06_new15",
         "speaker": "F02",
-        "text": "谢了。还有，那句“好漂亮的姑娘”，不许再喊了。",
+        "text": "谢谢！还有，刚才你叫“好漂亮的姑娘”，后头有六个人在应。下次直接叫我的名字。",
         "actors": [
           {
             "id": "JIA",
@@ -2167,7 +3205,7 @@
       {
         "id": "s06_07",
         "speaker": "F02",
-        "text": "好！出去就和我比一场！",
+        "text": "我也在找这样的人。出门就跟我比一场！",
         "actors": [
           {
             "id": "JIA",
@@ -2184,7 +3222,7 @@
       {
         "id": "s06_08",
         "speaker": "JIA",
-        "text": "比就比！本大爷要是赢了，你得陪我——",
+        "text": "好，打就打！本大爷要是赢了，你得陪我睡——",
         "actors": [
           {
             "id": "JIA",
@@ -2201,7 +3239,7 @@
       {
         "id": "s06_09",
         "speaker": "F02",
-        "text": "你先赢再说！",
+        "text": "你先赢再说。要是我赢了，晚饭坐哪儿，睡在哪儿，都由我挑，你可不许耍赖！",
         "actors": [
           {
             "id": "JIA",
@@ -2216,9 +3254,80 @@
         ]
       },
       {
+        "id": "s06_ship_01",
+        "speaker": "",
+        "text": "她弯腰从水洼里捞起一块木牌，拿衣袖拭去泥浆。牌面上的字弯弯曲曲，像一串打了卷的藤。",
+        "actors": []
+      },
+      {
+        "id": "s06_ship_02",
+        "speaker": "F02",
+        "text": "等等。你们这地方，还有人会写我们那边的字？",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_ship_03",
+        "speaker": "F02",
+        "text": "这个字是“渡”。别的都泡掉了。咦，后头还有只船。你们这儿的船都底朝天走吗？",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_ship_04",
+        "speaker": "JIA",
+        "text": "又是这只倒船！山道上我就见过，印在一张糊弄人的破图背面。这牌子打哪儿来的？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_ship_05",
+        "speaker": "M08",
+        "text": "从前水门收船票，木的纸的，全送来这儿封存。去问问摆渡的老船工，也许有人认得。",
+        "actors": [
+          {
+            "id": "M08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_ship_06",
+        "speaker": "F02",
+        "text": "那我得去找他。哎，你放心，今儿的比试我记着。哪怕真找到了回家的船，也等我赢了你再走。",
+        "actors": [
+          {
+            "id": "F02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
         "id": "s06_10",
         "speaker": "F06",
-        "text": "我是秦雁。守城的，先报人数，伤了的也应一声。箭袋待会儿再点。",
+        "text": "我是秦雁。守过水门和军械库的，听见我点名就答一声！伤了的，敲一下碗也成。先别数箭。",
         "actors": [
           {
             "id": "F06",
@@ -2229,21 +3338,28 @@
         "music": "preparation"
       },
       {
+        "id": "s06_office_01",
+        "speaker": "",
+        "text": "点到后院，里面果然传来叮的一声。秦雁把名册翻过来，背面已经用炭头划了几道。",
+        "actors": []
+      },
+      {
         "id": "s06_new03",
         "speaker": "JIA",
-        "text": "官署归本大爷了！往后你们所有人的事，全由我亲自管！",
+        "text": "听好了！从今往后这官署归我贾苇索！这儿所有人的事，大小全由本大爷亲自管！",
         "actors": [
           {
             "id": "JIA",
             "slot": "left",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "laugh"
           }
         ]
       },
       {
         "id": "s06_11",
         "speaker": "JIA",
-        "text": "秦雁是吧？好，管弓弩的全交给你。本大爷会用人吧？",
+        "text": "你叫秦雁？好，守城的弓弩手，往后都交你管。瞧，本大爷多会用人！",
         "actors": [
           {
             "id": "JIA",
@@ -2260,7 +3376,7 @@
       {
         "id": "s06_12",
         "speaker": "F10",
-        "text": "“全由我亲自管”，这句还记不记？管弓弩的可都交给秦雁了。",
+        "text": "我替你记着呢。“大小全由本大爷亲自管。”才记到这个“大”字，弓弩手就归秦雁了。",
         "actors": [
           {
             "id": "JIA",
@@ -2272,12 +3388,13 @@
             "slot": "right",
             "expression": "neutral"
           }
-        ]
+        ],
+        "reaction": "JIA"
       },
       {
         "id": "s06_13",
         "speaker": "JIA",
-        "text": "你谁呀？我话还没说完，怎么就记上了？",
+        "text": "你谁呀？我一句话没说完，你的笔跑得倒比我的嘴快！",
         "actors": [
           {
             "id": "JIA",
@@ -2294,7 +3411,7 @@
       {
         "id": "s06_14",
         "speaker": "F10",
-        "text": "陆知微。你把话说准了，账册、人手，我都能替你理清。",
+        "text": "陆知微。以前在这儿当差。你把话说准了，仓里剩多少东西，院里多少人，我都能替你理清。",
         "actors": [
           {
             "id": "JIA",
@@ -2311,7 +3428,7 @@
       {
         "id": "s06_15",
         "speaker": "M08",
-        "text": "我叫侯成。军械先别往外搬，等我清点过，挑能用的。",
+        "text": "侯成。军械库那头我熟，先别忙着往外搬。等我去看过，能领走的给你拣出来。",
         "actors": [
           {
             "id": "M08",
@@ -2323,7 +3440,7 @@
       {
         "id": "s06_16",
         "speaker": "F06",
-        "text": "缺两个。名册给我，我去后院找。",
+        "text": "短两个。刚才敲碗的是谁？我去后院找。册子给我，别人喊，他们未必肯应。",
         "actors": [
           {
             "id": "F06",
@@ -2335,14 +3452,49 @@
       {
         "id": "s06_new04",
         "speaker": "",
-        "text": "陆知微从倒翻的案下取出一只木匣，打开后把官印和仓册放在桌上。",
-        "actors": []
+        "text": "陆知微钻到翻倒的案下，拖出只沉甸甸的木匣。盖子一开，官印连着褪了色的长绶滚了出来。",
+        "actors": [],
+        "illustration": "res://assets/story/chronicle/white-gate/seal.png"
       },
       {
         "id": "s06_new05",
         "speaker": "F10",
-        "text": "印还在，旧管事逃得急，没带走。仓钥匙压在匣底。官署你占了，印和账就交给你。",
+        "text": "管事的逃得急，没带走印。仓钥匙压在匣底。你占了官署，这外署的官印和仓册就交给你。",
         "actors": [
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_seal_01",
+        "speaker": "JIA",
+        "text": "这么小？街口那个混账东西，一下就在地上盖了个磨盘大的印。我还当得派八个人来抬！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_seal_02",
+        "speaker": "F10",
+        "text": "这颗小的，过去三个月，也没人敢拿。您还要么？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
           {
             "id": "F10",
             "slot": "right",
@@ -2353,13 +3505,65 @@
       {
         "id": "s06_anchor_01",
         "speaker": "",
-        "text": "贾苇索接过官印，陆知微逐项核对仓册，侯成带人开仓清点。",
-        "actors": []
+        "text": "贾苇索把官印往掌心里一扣。陆知微展开仓册，侯成取了钥匙，领人开仓。",
+        "actors": [],
+        "illustration": "res://assets/story/chronicle/white-gate/seal.png"
+      },
+      {
+        "id": "s06_seal_03",
+        "speaker": "JIA",
+        "text": "这官印本大爷要了！替我写张告示。今后这条道上，谁敢再扣行商，就叫他来找这个印的主人！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_seal_04",
+        "speaker": "F10",
+        "text": "写过了，门上贴了五张。贼来一回添一张。上一张还是我亲手糊的。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_seal_05",
+        "speaker": "JIA",
+        "text": "揭下来，给我写在背面。正面叫官兵捉贼，背面叫贼头子亲自押车。明儿就让他们瞧瞧！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
       },
       {
         "id": "s06_new06",
         "speaker": "F10",
-        "text": "仓里有多少粮，照点出来的数记。先分一份给院里这些伤了的、困住的，再留足官署几天的口粮。",
+        "text": "成。先看这一页。仓粮点了实数，得分一份给院里这些人，再扣下官署几天的口粮。",
         "actors": [
           {
             "id": "F10",
@@ -2371,7 +3575,7 @@
       {
         "id": "s06_new07",
         "speaker": "JIA",
-        "text": "余下的分一批送旧寨，给守寨的弟兄。谁搬了多少，谁领了多少，都给我记牢。敢私拿的，来见我！",
+        "text": "那几车送旧寨，昨儿答应他们的。过手的给我留个名。路上要是少了粮，我好挨个问去。",
         "actors": [
           {
             "id": "JIA",
@@ -2388,7 +3592,7 @@
       {
         "id": "s06_new08",
         "speaker": "F10",
-        "text": "好，去向我记，领粮的按手印。下回要再运，水门到旧寨这一路，谁来看着？",
+        "text": "少了好问。下回再从水门往寨里送，路上还有鬼，还有人拦车。谁去看路？",
         "actors": [
           {
             "id": "F10",
@@ -2400,7 +3604,7 @@
       {
         "id": "s06_new09",
         "speaker": "JIA",
-        "text": "我守！愿意留下的，跟我守官署、看粮道。想走的也吃饱了再走。",
+        "text": "我去！愿意领我这份粮的，留几个守官署，其余的跟我去。打通了路，你们也有饭吃！",
         "actors": [
           {
             "id": "JIA",
@@ -2410,15 +3614,89 @@
         ]
       },
       {
+        "id": "s06_box_01",
+        "speaker": "",
+        "text": "一辆小车从仓里推出来。最上面一只药箱，麻绳捆得结结实实，一张红封条从箱盖贴到锁眼。",
+        "actors": []
+      },
+      {
+        "id": "s06_box_02",
+        "speaker": "F10",
+        "text": "这箱不能往寨里送。吕小姐托船家捎来的药，搁在这儿寄存，没入官仓。收条在她手上。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_box_03",
+        "speaker": "JIA",
+        "text": "就是这箱？摆到前院去。叫来取药的人回去传个话，吕玲绮亲自来，我才放行！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_box_04",
+        "speaker": "F10",
+        "text": "你可看清楚落款了。箱子是寄在咱们这儿的。她要是领兵来取，门外那五张纸可挡不住。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F10",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_box_05",
+        "speaker": "JIA",
+        "text": "本大爷大老远跑到徐州来，图的就是见她！你替我找身像样的衣裳，别的不用管。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "F06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
         "id": "s06_new10",
         "speaker": "",
-        "text": "秦雁带回两名失散的守卒，其中一人负伤。后院还有几个被困的人，正由守卒扶出来。",
+        "text": "秦雁扶着两名守卒回来，其中一人伤了腿。跟着从后院出来的，还有几个蓬头垢面的妇人。",
         "actors": []
       },
       {
         "id": "s06_new11",
         "speaker": "JIA",
-        "text": "对了，谁见过一个叫小荷的姑娘？青布发带，右手腕上有道烫伤。旧楼的柳晚晴托我问的。",
+        "text": "哎，打听个人。旧楼里有个小荷，结青布发带，右手腕有道烫伤。柳晚晴托我来问。",
         "actors": [
           {
             "id": "JIA",
@@ -2430,7 +3708,7 @@
       {
         "id": "s06_new12",
         "speaker": "F06",
-        "text": "后院挨个儿问过了，册上也没这个名字。等后街的人出来，我再问。",
+        "text": "后院挨个儿问过了，没这个人。待会儿后街还有人来，见着了我再问。",
         "actors": [
           {
             "id": "F06",
@@ -2442,7 +3720,7 @@
       {
         "id": "s06_new13",
         "speaker": "JIA",
-        "text": "那就添上她的名字。谁见过她，给寨里捎个信！",
+        "text": "也把她名字添上。谁见过人，给寨子里捎口信！",
         "actors": [
           {
             "id": "JIA",
@@ -2452,9 +3730,46 @@
         ]
       },
       {
+        "id": "s06_drum_01",
+        "speaker": "",
+        "text": "门外一通更鼓。笃，笃，咚。院里还没人应声，远远的，河对岸也答了这么三下。",
+        "actors": []
+      },
+      {
+        "id": "s06_drum_02",
+        "speaker": "M08",
+        "text": "谁敲的鼓？叫他住手。",
+        "actors": [
+          {
+            "id": "M08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s06_drum_03",
+        "speaker": "",
+        "text": "照例报个时辰。老侯，打我爷爷那辈起，水门上就敲这几下。对面怎么也跟着敲？",
+        "actors": [],
+        "speaker_name": "更夫"
+      },
+      {
+        "id": "s06_drum_04",
+        "speaker": "M08",
+        "text": "我年轻时听过这个。曹军隔河下寨，两边换更，鼓就是这么答的。那边早没了营盘，哪来的鼓？",
+        "actors": [
+          {
+            "id": "M08",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
         "id": "s06_17",
         "speaker": "",
-        "text": "众人各自忙开，官署门前终于腾出一条可以通行的路。",
+        "text": "官署门前渐渐腾出一条路。更夫把鼓槌夹到腋下。河那边等了许久，又把那三下从头敲了一遍。",
         "actors": []
       }
     ],
@@ -2466,19 +3781,19 @@
     "id": "F02",
     "title": "官署旧泉",
     "location": "官署旧泉",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/spring.png",
     "music": "rest_spring",
     "lines": [
       {
         "id": "f02_new01",
         "speaker": "",
-        "text": "官署后墙下有一眼旧泉，水沿石槽流入浅池。有人把空水囊排在池边。",
+        "text": "官署后墙下有眼旧泉。水沿石槽流进浅池，水囊一个挨着一个，排到了墙角。",
         "actors": []
       },
       {
         "id": "f02_new04",
         "speaker": "JIA",
-        "text": "再往旧城走，哪儿还有地方歇脚？",
+        "text": "喂，老哥，再往旧城走，前头还有没有地方歇脚？我倒想先找个清静地儿洗把脸。",
         "actors": [
           {
             "id": "JIA",
@@ -2490,13 +3805,13 @@
       {
         "id": "f02_new05",
         "speaker": "",
-        "text": "泉边人抬手指了指街上。“往前看看，车挤着人，人挤着车。就在这儿歇吧，灌满了水再走。”",
+        "text": "泉边人往街上一努嘴。“您瞅瞅，车挤着人，人挤着车。要洗脸还是在这儿吧，把水也灌上。”",
         "actors": []
       },
       {
         "id": "f02_new06",
         "speaker": "JIA",
-        "text": "那倒省事。从这儿过去还远么？",
+        "text": "从这儿过去，到旧城还远吗？",
         "actors": [
           {
             "id": "JIA",
@@ -2508,13 +3823,13 @@
       {
         "id": "f02_new07",
         "speaker": "",
-        "text": "“沿街走就是旧城。要没人车挡着，一会儿就到了。”",
+        "text": "“隔了条街。街上没人，一会儿就到。可您瞧，前头那个推车的，打我坐下就没动过窝。”",
         "actors": []
       },
       {
         "id": "f02_new02",
         "speaker": "JIA",
-        "text": "好个地方！连井绳都省了，本大爷只管伸手接。",
+        "text": "好地方！连井绳都省了。这回只管把水囊往底下一伸，谁也甭教我！",
         "actors": [
           {
             "id": "JIA",
@@ -2526,7 +3841,25 @@
       {
         "id": "f02_anchor_01",
         "speaker": "",
-        "text": "贾苇索蹲下身，接满一囊水，递给旁边等着的人，又掬了一捧，洗去手上的灰。",
+        "text": "贾苇索蹲下接满一囊水，递给旁边等着的人。又掬了一捧，洗去脸上和手上的灰。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "f02_spring_01",
+        "speaker": "",
+        "text": "水里漾开一片红，怎么洗也洗不净。贾苇索低头一看，手心里印着四四方方一个倒字。",
+        "actors": []
+      },
+      {
+        "id": "f02_spring_02",
+        "speaker": "JIA",
+        "text": "嘿，这颗印倒好。官瘾还没过，先把自个儿盖上了。",
         "actors": [
           {
             "id": "JIA",
@@ -2538,7 +3871,7 @@
       {
         "id": "f02_new03",
         "speaker": "",
-        "text": "石槽边慢慢空了。歇够的人背起水囊，往旧城去了。",
+        "text": "等石槽边空下来，街上那辆小车总算动了。有人提起车把，掉了个头，朝官署推了回来。",
         "actors": []
       }
     ],
@@ -2548,7 +3881,7 @@
   },
   "S07": {
     "id": "S07",
-    "title": "吕玲绮正式登场",
+    "title": "来拿贾苇索",
     "location": "官署与旧城之间",
     "background": "res://assets/story/chronicle/market.png",
     "music": "preparation",
@@ -2559,8 +3892,20 @@
       {
         "id": "s07_n01",
         "speaker": "",
-        "text": "一个持枪女子领着守军来到官署外的街口。她听说贾苇索占了官署，赶来找回城里寄存在仓中的药。",
+        "text": "推车人身后，一队守军转过街角。领头的女子提着长枪，腕缠红绳。有人喊了声“吕小姐”。",
         "actors": []
+      },
+      {
+        "id": "s07_box_01",
+        "speaker": "F01",
+        "text": "前排跟我去取药。后头的把街口让出来，车过来就接应。见到贴红封条的箱子，认这张收条。",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ]
       },
       {
         "id": "s07_n02",
@@ -2577,7 +3922,7 @@
       {
         "id": "s07_n03",
         "speaker": "JIA",
-        "text": "找贾苇索？先报个名来！",
+        "text": "嘿，找贾苇索找到门上来了？先报个名！",
         "actors": [
           {
             "id": "JIA",
@@ -2594,38 +3939,41 @@
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "rally"
           }
         ]
       },
       {
         "id": "s07_n05",
         "speaker": "JIA",
-        "text": "哈哈，找对人了！你就是白门楼那位公主？",
+        "text": "哈！人就在这儿。你就是白门楼那位公主？卖花那小子倒还真没骗我！",
         "actors": [
           {
             "id": "JIA",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "laugh"
           }
         ]
       },
       {
         "id": "s07_n06",
         "speaker": "F01",
-        "text": "官印你拿了，仓也归了你。城里那批药呢？",
+        "text": "官署你占了，官印你也拿了。仓里寄存的药呢？我派来取药的人，你凭什么给我拦回去？",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s07_n07",
         "speaker": "JIA",
-        "text": "一见面就要拿我，拿到了再问药也不迟。",
+        "text": "我说了，得请你亲自来。人都到我跟前了，怎么尽管问药？方才还说要拿我呢！",
         "actors": [
           {
             "id": "JIA",
@@ -2637,7 +3985,7 @@
       {
         "id": "s07_n08",
         "speaker": "F01",
-        "text": "你抢我官署，我来拿你，还得挑个好日子？",
+        "text": "你扣着我的药逼我来这一趟，我拿了你，顺道押回城去。两件事都办得成。",
         "actors": [
           {
             "id": "F01",
@@ -2649,7 +3997,7 @@
       {
         "id": "s07_n09",
         "speaker": "JIA",
-        "text": "好！你们一块儿上，本大爷怕过谁？",
+        "text": "好大的口气！你带来的这些人，一块儿上吧！",
         "actors": [
           {
             "id": "JIA",
@@ -2661,25 +4009,26 @@
       {
         "id": "s07_n10",
         "speaker": "F01",
-        "text": "你也尽管叫人。今天我就拿你一个！",
+        "text": "他们有他们的差事。你也尽管叫人。今天我就拿你一个！",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "rally"
           }
         ]
       },
       {
         "id": "s07_n11",
         "speaker": "",
-        "text": "吕玲绮挺枪上前，贾苇索拔刀迎住。两人各不相让，枪杆和刀背撞在一处。",
+        "text": "话音未落，吕玲绮已经到了跟前。刀背与枪杆当的一碰，震得贾苇索倒退半步，撞翻了门边的木盆。",
         "actors": []
       },
       {
         "id": "s07_n12",
         "speaker": "JIA",
-        "text": "好本事！",
+        "text": "好本事！这一记险些叫我也丢只鞋！",
         "actors": [
           {
             "id": "JIA",
@@ -2691,25 +4040,26 @@
       {
         "id": "s07_n13",
         "speaker": "",
-        "text": "贾苇索扣住枪杆。吕玲绮往后一带，他也跟上一步。守军赶到，两边的人好不容易才把他们隔开。",
+        "text": "贾苇索一把扣住枪杆。吕玲绮往回一带，他也跟上一步。两边的人一拥而上，硬把他俩隔开了。",
         "actors": []
       },
       {
         "id": "s07_n14",
         "speaker": "",
-        "text": "小姐，药找着了！前街还等着救人，这箱子往哪儿送？",
+        "text": "小姐，红封还在，收条也对上了！前街等着用药，车往哪边走？",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s07_n15",
         "speaker": "F01",
-        "text": "送到内门，叫人先分给伤者。",
+        "text": "送到内门！按我昨晚定的份数，先给前街。你跟车去，别叫人再扣下。",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "rally"
           }
         ]
       },
@@ -2728,25 +4078,26 @@
       {
         "id": "s07_n17",
         "speaker": "F01",
-        "text": "自家的药，我谢你什么？",
+        "text": "我自家的药，在你这儿耽搁了多久？我还得谢你？",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s07_anchor_01",
         "speaker": "",
-        "text": "守门人带着药箱离开，街口的人仍看着两人。",
+        "text": "药箱和几卷布一起上了车。守门人拉起车把，街口的人纷纷让开，眼睛还盯着这两个人。",
         "actors": []
       },
       {
         "id": "s07_n19",
         "speaker": "JIA",
-        "text": "吕玲绮。好，这名字本大爷记住了。",
+        "text": "好个吕玲绮！这一盆水，本大爷可记牢了！",
         "actors": [
           {
             "id": "JIA",
@@ -2758,28 +4109,29 @@
       {
         "id": "s07_n20",
         "speaker": "F01",
-        "text": "记牢了。下回不必再问。",
+        "text": "记牢了。下回我的人拿着收条来，你要是还敢扣我的药，泼在你身上的可就不止这盆水了。",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s07_n21",
         "speaker": "",
-        "text": "吕玲绮收枪往旧城走。贾苇索望着她的背影，随即带人跟了上去。",
+        "text": "水淌进了靴子。吕玲绮独自往旧城去了。手下人问：“药都交割清了，还跟？”贾苇索跺了跺脚，一招手：“跟上！”",
         "actors": []
       }
     ]
   },
   "S08": {
     "id": "S08",
-    "title": "吕家风波",
+    "title": "旧城宅院",
     "location": "旧城宅院",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/courtyard.png",
     "music": "aftermath",
     "source_refs": [
       "原创必要桥接；逐场来源和差异见后半剧情来源与审读。"
@@ -2788,7 +4140,7 @@
       {
         "id": "s08_n01",
         "speaker": "",
-        "text": "吕玲绮回到旧城宅院，正要合门，贾苇索带人挤了进来。",
+        "text": "吕玲绮回到旧城吕家的宅院，正在合门。贾苇索带人挤了进来。",
         "actors": []
       },
       {
@@ -2818,7 +4170,7 @@
       {
         "id": "s08_n04",
         "speaker": "F01",
-        "text": "听不懂吗？出去！",
+        "text": "我叫你们出去！这里是我家。",
         "actors": [
           {
             "id": "F01",
@@ -2830,7 +4182,7 @@
       {
         "id": "s08_n05",
         "speaker": "",
-        "text": "院里堆着刚搬回来的粮袋和木箱。贾苇索吩咐手下开箱，伸手去拉吕玲绮。",
+        "text": "廊下堆着刚运回来的粮袋和木箱。贾苇索叫手下开箱搬东西，伸手去拉吕玲绮。",
         "actors": []
       },
       {
@@ -2860,28 +4212,28 @@
       {
         "id": "s08_n08",
         "speaker": "",
-        "text": "吕玲绮挣开他的手，抓起身旁的短刃。贾苇索制住她，叫人掩上门。",
+        "text": "吕玲绮挣开他的手，抓起身旁的短刃。贾苇索制住她，叫人把门掩上。",
         "actors": []
       },
       {
         "id": "s08_n09",
         "speaker": "",
-        "text": "门在身后关上。贾苇索劫掠了宅院，并强行侵犯了吕玲绮。",
+        "text": "门关上了。贾苇索劫掠了吕家的宅院，并强行侵犯了吕玲绮。",
         "actors": []
       },
       {
         "id": "s08_n10",
         "speaker": "",
-        "text": "过了很久，院门才又打开。粮袋和箱子都被搬走了。",
+        "text": "过了很久，院门才又打开。廊下的粮袋和木箱都叫人搬走了。",
         "actors": []
       }
     ]
   },
   "S09": {
     "id": "S09",
-    "title": "事后对立",
+    "title": "门闩落下",
     "location": "旧城宅院",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/courtyard.png",
     "music": "aftermath",
     "source_refs": [
       "原创必要桥接；逐场来源和差异见后半剧情来源与审读。"
@@ -2890,7 +4242,7 @@
       {
         "id": "s09_n01",
         "speaker": "",
-        "text": "天快黑了。吕玲绮已经理好衣襟，站在屋门边，手里仍横着那把短刃。",
+        "text": "天快黑了。屋里没有点灯。吕玲绮手里横着那把短刃，靠着门框站了一会儿，才站直了身子。",
         "actors": []
       },
       {
@@ -2901,14 +4253,15 @@
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s09_n03",
         "speaker": "JIA",
-        "text": "刀还冲着我呢，就想叫我的人走？",
+        "text": "你还拿刀指着我，倒先叫我的人走？",
         "actors": [
           {
             "id": "JIA",
@@ -2925,14 +4278,33 @@
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s09_n05",
         "speaker": "",
-        "text": "贾苇索朝门外摆了摆手。脚步声只退开了几步。",
+        "text": "贾苇索朝门外摆了摆手。脚步声退开几步就停了。吕玲绮望着映在窗纸上的几个人影。",
+        "actors": []
+      },
+      {
+        "id": "s09_leave_01",
+        "speaker": "F01",
+        "text": "我听得见。叫他们走出这条巷子！",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s09_leave_02",
+        "speaker": "",
+        "text": "这回贾苇索喊了一声。人影从窗上一一退去。",
         "actors": []
       },
       {
@@ -2962,7 +4334,7 @@
       {
         "id": "s09_n08",
         "speaker": "JIA",
-        "text": "我还有话——",
+        "text": "我还有话跟你说——",
         "actors": [
           {
             "id": "JIA",
@@ -2986,13 +4358,13 @@
       {
         "id": "s09_n10",
         "speaker": "",
-        "text": "贾苇索站了一会儿，退到门外。门闩立刻落了下来。",
+        "text": "贾苇索站了片刻，跨出门去。门闩立刻在他身后落了下来。",
         "actors": []
       },
       {
         "id": "s09_n11",
         "speaker": "JIA",
-        "text": "随你恨去。本大爷就在这条街上。",
+        "text": "随你恨去。要找本大爷，我就在这条街上！",
         "actors": [
           {
             "id": "JIA",
@@ -3004,7 +4376,7 @@
       {
         "id": "s09_n12",
         "speaker": "F01",
-        "text": "好，我记住了。",
+        "text": "好。你记着，贾苇索，只要我还守着那道门，你就休想带人进内城。",
         "actors": [
           {
             "id": "F01",
@@ -3016,13 +4388,13 @@
       {
         "id": "s09_n13",
         "speaker": "",
-        "text": "等他的脚步声远了，吕玲绮才从另一侧小门出去，叫住一个相熟的守门人。",
+        "text": "脚步声远了。吕玲绮摸了两回才抽开侧门的闩。巷口有人唤她，是白天押车去送药的守门人。",
         "actors": []
       },
       {
         "id": "s09_n14",
         "speaker": "F01",
-        "text": "去找我爹。告诉他我在哪儿。贾苇索干的事，一件也别漏。",
+        "text": "去找我爹。告诉他我在这儿，告诉他贾苇索抢了什么，对我做了什么。我说，你听，一件也别漏。",
         "actors": [
           {
             "id": "F01",
@@ -3032,28 +4404,35 @@
         ]
       },
       {
+        "id": "s09_leave_03",
+        "speaker": "",
+        "text": "她说到一半，停了许久。守门人立在门外，等她把话说完。",
+        "actors": []
+      },
+      {
         "id": "s09_n15",
         "speaker": "",
-        "text": "小姐，你先回城里——",
+        "text": "小姐，我先送你回城里吧。家里我叫人来守着。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s09_n16",
         "speaker": "F01",
-        "text": "我自己走。路上还有我的东西，还有人受了伤。你去，把话带到。",
+        "text": "我自己走。路上还有我的东西，前街还躺着伤兵。你去，把话带到。内门换防，等我亲自过去。",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s09_n17",
         "speaker": "",
-        "text": "守门人领命离开。吕玲绮拾起散落的药包，往旧城巷子里走去。",
+        "text": "守门人走后，吕玲绮俯身拾起散在地上的药包。拐过巷口，前街亮着灯，有人在喊她的名字。",
         "actors": []
       }
     ]
@@ -3071,27 +4450,40 @@
       {
         "id": "s10_n01",
         "speaker": "",
-        "text": "旧城巷战刚停。贾苇索正叫人推开堵路的车，一匹哨马从城外直奔街口。",
+        "text": "旧城巷战刚停，街沿上到处是烧焦的伞骨。贾苇索正叫人推开堵路的车，哨马从城外直冲进来。",
         "actors": []
       },
       {
         "id": "s10_n02",
         "speaker": "",
-        "text": "鬼曹大军到外河了！船筏正往水里放，眼看就要渡河！",
+        "text": "鬼曹大军到外河了！船筏全下了水，对岸的马已经牵下河滩了！",
+        "actors": [],
+        "speaker_name": "报信人"
+      },
+      {
+        "id": "s10_drum_01",
+        "speaker": "",
+        "text": "河上传来三下鼓。笃，笃，咚。隔了一会儿，整个河滩都响起来，近处的屋瓦簌簌往下落。",
+        "actors": []
+      },
+      {
+        "id": "s10_drum_02",
+        "speaker": "",
+        "text": "曹休的骑队先到，见了旗就咬上来。我从河堤上跑下来，回头一看，跟我出门的马只剩这一匹了！",
         "actors": [],
         "speaker_name": "报信人"
       },
       {
         "id": "s10_n03",
         "speaker": "",
-        "text": "城门还关着！拖着这么多人，等挪到城下，鬼曹军早追上了。咱们先走吧！",
+        "text": "城门还关着。贾爷，趁他们的大队还没过河，咱们从南边绕回寨子去！带上这一街人，谁也走不了！",
         "actors": [],
         "speaker_name": "随行人"
       },
       {
         "id": "s10_n04",
         "speaker": "JIA",
-        "text": "先走？你回头看看，后面还有多少人！",
+        "text": "走？你回头看看，从哪儿起是你要撇下的人？",
         "actors": [
           {
             "id": "JIA",
@@ -3103,14 +4495,14 @@
       {
         "id": "s10_n05",
         "speaker": "",
-        "text": "看见了！再磨蹭一会儿，咱们也走不脱。",
+        "text": "我看见了。有才下山的弟兄，有给咱们带路的。可再不动身，连咱们也得陷在这儿！",
         "actors": [],
         "speaker_name": "随行人"
       },
       {
         "id": "s10_n06",
         "speaker": "JIA",
-        "text": "他们跟我走到这儿。眼看要到城门了，叫我撇下他们跑？",
+        "text": "老子昨天在寨门口招的人，今天就扔给曹军？再往南，过了我的官署就是我的寨子，还往哪儿跑！",
         "actors": [
           {
             "id": "JIA",
@@ -3120,52 +4512,67 @@
         ]
       },
       {
+        "id": "s10_cart_01",
+        "speaker": "",
+        "text": "街心那辆大车歪在墙根。车头卡住了，车尾横到药铺门口，把一条街拦得死死的。",
+        "actors": []
+      },
+      {
         "id": "s10_n07",
         "speaker": "",
-        "text": "一块门板抬到了车前。板上躺着个伤了腿的孩子，抬人的停下脚，等贾苇索让路。",
+        "text": "一块门板抬到车前，板上躺着个伤了腿的孩子。抬的人想侧身挤过去，孩子疼得揪住了他的衣襟。",
         "actors": []
       },
       {
         "id": "s10_n08",
         "speaker": "JIA",
-        "text": "车轮卡死了？那就砸断车轴！把路给我腾出来！",
+        "text": "别挤！车轮卡住了就砸车轴，先把这条路给我腾出来！",
         "actors": [
           {
             "id": "JIA",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "command"
           }
         ]
       },
       {
         "id": "s10_n09",
         "speaker": "",
-        "text": "砸了车，粮袋怎么办？",
+        "text": "南道堵死了，送旧寨的车全退回来了。车上是你亲手盖印放的粮，往哪儿搬？",
         "actors": [],
         "speaker_name": "随行人"
       },
       {
         "id": "s10_n10",
         "speaker": "JIA",
-        "text": "先让孩子过去！粮能搬多少搬多少，剩下的靠墙堆。",
+        "text": "先放这孩子过去！能扛的扛走，扛不动的靠墙堆，谁缺粮谁来拿。车也好、粮也好，算我的！",
         "actors": [
           {
             "id": "JIA",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "command"
           }
         ]
       },
       {
         "id": "s10_n11",
         "speaker": "",
-        "text": "车轴一断，门板便从空隙里抬了过去。有人俯身去搬粮袋，有人回头一声声喊着家里人的名字。",
+        "text": "车轴一断，粮袋轰然滚落。门板从空当里抬了过去，贾苇索弯腰替那孩子捡回一只鞋。",
+        "actors": [],
+        "illustration": "res://assets/story/chronicle/white-gate/refuge.png"
+      },
+      {
+        "id": "s10_cart_02",
+        "speaker": "",
+        "text": "那孩子没哭，手伸得老长。鞋头上绣着只黄老虎，耳朵蹭掉了一只。",
         "actors": []
       },
       {
-        "id": "s10_n12",
+        "id": "s10_cart_03",
         "speaker": "JIA",
-        "text": "你快去城门报信！就说鬼曹军到了，叫他们开门，先放伤者进去！",
+        "text": "拿好！一会儿到了门口，谁敢不放你进去，你就拿大老虎吓他！",
         "actors": [
           {
             "id": "JIA",
@@ -3175,22 +4582,41 @@
         ]
       },
       {
+        "id": "s10_cart_04",
+        "speaker": "",
+        "text": "头一个扛起粮袋的，回头望了望，又把粮撂下，背起一个跑不动的老婆婆。后头的人跟着学了样。",
+        "actors": []
+      },
+      {
+        "id": "s10_n12",
+        "speaker": "JIA",
+        "text": "去城门报信！就说鬼曹军到了，叫他们开门，先放伤者进去！我的人留下，跟我断后！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "center",
+            "expression": "neutral",
+            "gesture": "command"
+          }
+        ]
+      },
+      {
         "id": "s10_n13",
         "speaker": "",
-        "text": "东门城墙、外河渡口，两边都瞧见骑队了。这话我也带去！",
+        "text": "东门城墙、外河渡口，两头都见着骑队了。这话我也带去！",
         "actors": [],
         "speaker_name": "报信人"
       },
       {
         "id": "s10_anchor_01",
         "speaker": "",
-        "text": "城外的烟尘逼近了。人群挤到城门下，再也走不动了。",
+        "text": "城外的烟尘压过屋脊。人群挤到城门下，再也走不动了。门板上那孩子举起了手里的鞋。",
         "actors": []
       },
       {
         "id": "s10_n15",
         "speaker": "JIA",
-        "text": "还愣着干什么？快去叫门！",
+        "text": "门上喘气的都哪儿去了？替我喊！白门楼，开门！",
         "actors": [
           {
             "id": "JIA",
@@ -3203,9 +4629,9 @@
   },
   "S11": {
     "id": "S11",
-    "title": "暂时协力守城",
+    "title": "城门开了一线",
     "location": "白门楼外门",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/gate.png",
     "music": "gate_battle",
     "source_refs": [
       "《三国演义》第四十三回孙权与孔明商议抗曹：问新败之后能否抗敌、说明尚有兵力及曹军远来疲敝和水战不熟、提出协力并达成起兵共识的完整对答；本作将谋士会谈改为守门人与贾商量城内外兵力，旧怨及伤者放行为必要桥接。https://zh.wikisource.org/wiki/三國演義/第043回"
@@ -3214,13 +4640,13 @@
       {
         "id": "s11_n01",
         "speaker": "",
-        "text": "城门开了一条缝。吕玲绮领着守门人出来，门板上的孩子还在等。",
+        "text": "城门开了条缝。门里有人捉住那只举得高高的虎头鞋。门又宽了些，吕玲绮带着守军走了出来。",
         "actors": []
       },
       {
         "id": "s11_n02",
         "speaker": "JIA",
-        "text": "你爹的人呢？把门开大些，先让他们进去！",
+        "text": "吕玲绮！你爹的人呢？把门开大些，先让这些人进去！",
         "actors": [
           {
             "id": "JIA",
@@ -3232,56 +4658,59 @@
       {
         "id": "s11_n03",
         "speaker": "F01",
-        "text": "留条路给伤者！守门的，不许往外推人。",
+        "text": "留出当中这条道！把门边的人往两侧引，别再往外推，底下有人摔倒了！",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "rally"
           }
         ]
       },
       {
         "id": "s11_n04",
         "speaker": "",
-        "text": "小姐，万一混进来敌兵呢？",
+        "text": "小姐，后头都是乱兵，谁认得清？万一叫曹军混进门呢？",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s11_n05",
         "speaker": "F01",
-        "text": "看清了放，一回五个。让孩子和抬他的人先过。",
+        "text": "跟着我一个一个看。先放五个，孩子和抬他的两个走头里。背着老婆婆的那位，您也跟上！",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "rally"
           }
         ]
       },
       {
         "id": "s11_n06",
         "speaker": "",
-        "text": "门边的人照着她的话排开。吕玲绮回过头，看着贾苇索。",
+        "text": "守军依言排开。吕玲绮把小鞋搁回门板上。等抬人的走过去，她才转身看贾苇索。",
         "actors": []
       },
       {
         "id": "s11_n07",
         "speaker": "F01",
-        "text": "我爹已经知道你干了什么。鬼曹军来得急，你欠我的账，还没算呢。",
+        "text": "我爹已经听过我的话了。贾苇索，今日城门为这些人开。你留在门外。",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s11_n08",
         "speaker": "JIA",
-        "text": "打完了再算！总不能眼睁睁看着这群东西进城。",
+        "text": "我也没打算进去躲着！外头那么多张嘴吃我的粮，曹军一来，连我的锅都得给我端了！",
         "actors": [
           {
             "id": "JIA",
@@ -3293,19 +4722,20 @@
       {
         "id": "s11_n09",
         "speaker": "F01",
-        "text": "我可没替我爹答应你。要打鬼曹军，城外去打。你休想趁乱带兵进内门。",
+        "text": "要打，去城外打。你欠我的，打完我照样跟你算。你的大队人马休想趁乱踏进内门一步。",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s11_n10",
         "speaker": "JIA",
-        "text": "我的人还在街上！东门、渡口，两边都告急，你说我先挡哪头？",
+        "text": "外头东门、渡口都在叫救命。老子只有一个，劈成两半给你使？",
         "actors": [
           {
             "id": "JIA",
@@ -3317,14 +4747,14 @@
       {
         "id": "s11_n11",
         "speaker": "",
-        "text": "东门墙根窄，挤不进几匹马。外河远些，能截住另一队。哪头都丢不得。",
+        "text": "东门墙脚窄，马一多就挤住了。渡口远些，出事的是渡船。缆绳一断，两岸的人全得留在外头。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s11_n12",
         "speaker": "JIA",
-        "text": "你们刚吃了败仗，手里还剩多少人？",
+        "text": "你们才吃了败仗，手里还有多少人？别我一走，这两扇门就没人看了！",
         "actors": [
           {
             "id": "JIA",
@@ -3336,14 +4766,14 @@
       {
         "id": "s11_n13",
         "speaker": "",
-        "text": "墙上的弩手都在，外河也有人守船。曹军一路追来，队伍早拉散了，这里的水路他们又不熟。",
+        "text": "城上的弩手都在，河上还有船户帮忙。曹军一路追得远，前头几队都快到城下了，后头的才上岸。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s11_n14",
         "speaker": "JIA",
-        "text": "光在墙上、船上守着，城外这两拨骑兵，谁迎上去挡？",
+        "text": "那个曹休可在收拢人马。你们光在墙头瞪眼，等他把两头一围，门里门外喝西北风去？",
         "actors": [
           {
             "id": "JIA",
@@ -3355,14 +4785,14 @@
       {
         "id": "s11_n15",
         "speaker": "",
-        "text": "正缺你这拨人。你从外头迎上去，城里也得有人接应。",
+        "text": "外头正缺一拨能迎上去的！你有旗，有人。你瞧我，手里就剩这把钥匙了。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s11_n16",
         "speaker": "JIA",
-        "text": "好哇，倒给本大爷派上差事了！",
+        "text": "好哇，拿把钥匙就想差遣本大爷！",
         "actors": [
           {
             "id": "JIA",
@@ -3374,20 +4804,63 @@
       {
         "id": "s11_n17",
         "speaker": "",
-        "text": "东门、渡口，你挑一处，我调人去另一处！再迟一会儿，鬼兵过了河，这一街人往哪儿跑？",
+        "text": "东门、渡口，你挑一处。我替你调人去另一处，城头替你看着动静。再迟就来不及了！",
+        "actors": [],
+        "speaker_name": "守门人"
+      },
+      {
+        "id": "s11_watch_01",
+        "speaker": "F01",
+        "text": "谁叫你替我调人了？你守你的门。贾苇索，这两处随你挑，余下那一路我亲自去！",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s11_watch_02",
+        "speaker": "JIA",
+        "text": "你去了，谁管这扇门？外头打得热闹，门里来个胆小的，把咱们一块儿关在外头怎么办？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s11_watch_03",
+        "speaker": "F01",
+        "text": "我带出去的兵，家里都有人在这儿。门上这一位，他儿子也跟我去。你还有什么不放心的？",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s11_watch_04",
+        "speaker": "",
+        "text": "小姐，那小子腿脚快，叫他给你跑个信。要是敢躲在后头，回来我收拾他！",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s11_n18",
         "speaker": "",
-        "text": "门里催得紧，门缝又宽了些。抬门板的人停下道谢，吕玲绮摆摆手，催他们快走。",
+        "text": "门里有人喊，那孩子抬过去了。守门人应了一声，把钥匙往腰带里掖了掖，回头等贾苇索答话。",
         "actors": []
       },
       {
         "id": "s11_n19",
         "speaker": "JIA",
-        "text": "行，两边分头守。我的大队人马不进内门。先说好，别从我背后放箭！",
+        "text": "行，两边分头守。我带去的人马不进内门。你可也给我听好，我在前头打，别从背后给我一箭！",
         "actors": [
           {
             "id": "JIA",
@@ -3399,7 +4872,32 @@
       {
         "id": "s11_n20",
         "speaker": "F01",
-        "text": "记住你这句话。你去哪边，就亮出你的旗。我会吩咐守军，看不清先喊话。",
+        "text": "你往哪儿去，先把旗亮出来。我叫守军认你的旗。我的人要从你那儿过，你也得答应，立刻让路。",
+        "actors": [
+          {
+            "id": "F01",
+            "slot": "center",
+            "expression": "neutral",
+            "gesture": "rally"
+          }
+        ]
+      },
+      {
+        "id": "s11_watch_05",
+        "speaker": "JIA",
+        "text": "认旗就认旗。你那一路要是顶不住，趁早捎句话过来。我把你的人放回去，你也得让我过。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "s11_watch_06",
+        "speaker": "F01",
+        "text": "好。只要你的人当真去打曹军，两边的路都给你开着。谁敢掉头往内门来，我照样拿他。",
         "actors": [
           {
             "id": "F01",
@@ -3411,31 +4909,32 @@
       {
         "id": "s11_anchor_01",
         "speaker": "",
-        "text": "窄路上，担架一副接一副往里抬。东门的急报刚到，外河又来了人。",
+        "text": "担架一副接一副往里抬。东门来的传令兵还没下马，渡口又有人骑着光背的马赶到了。",
         "actors": []
       },
       {
         "id": "s11_n22",
         "speaker": "JIA",
-        "text": "旗拿来！谁敢堵这条路，先过我这一关！",
+        "text": "旗拿来！把我那身甲也抬过来。都跟紧了，谁敢再堵这条路，先叫他认得我贾苇索！",
         "actors": [
           {
             "id": "JIA",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "command"
           }
         ]
       },
       {
         "id": "s11_n23",
         "speaker": "",
-        "text": "吕玲绮一直守在门边。最后一副担架过去，她才示意守门人合门。",
+        "text": "吕玲绮站在门边。最后一副担架过去，她点了点头，守门人把门往回推。她带的那队人留在了门外。",
         "actors": []
       },
       {
         "id": "s11_n24",
         "speaker": "JIA",
-        "text": "喂，别把门封死了！打完本大爷还要回来！",
+        "text": "喂，拿钥匙的！门可别封死了。打完这一仗，本大爷还找你开门！",
         "actors": [
           {
             "id": "JIA",
@@ -3447,7 +4946,7 @@
       {
         "id": "s11_n25",
         "speaker": "",
-        "text": "城门在身后合上。",
+        "text": "两扇大门在身后合上。门里有人扯着嗓子说了声“等你”。吕玲绮牵过马，翻身上去。",
         "actors": []
       }
     ]
@@ -3456,7 +4955,7 @@
     "id": "S12",
     "title": "城门重开",
     "location": "白门楼外门",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/gate.png",
     "music": "preparation",
     "source_refs": [
       "《老乞大》卷上官店安置单元：确认人数车马、看房、商量自炊器具、接同伴、先铺席再搬入；本作改为伤者安置并另写医护判断。https://zh.wikisource.org/wiki/老乞大/卷上"
@@ -3465,20 +4964,20 @@
       {
         "id": "s12_n01",
         "speaker": "",
-        "text": "围城的军阵一散，城门又开了。街上的车已推到两旁，又一批伤者被抬了进来。",
+        "text": "天蒙蒙亮，白门楼外门重开。贾苇索循着人声回来，隔着半条街就听见那守门人的大嗓门。",
         "actors": []
       },
       {
         "id": "s12_n02",
         "speaker": "",
-        "text": "慢点儿，门槛高！",
+        "text": "慢点儿，门槛高！后头那个，把头低下！",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_n03",
         "speaker": "JIA",
-        "text": "让让，给本大爷腾个地方！",
+        "text": "让让！给本大爷腾个地方！",
         "actors": [
           {
             "id": "JIA",
@@ -3490,14 +4989,14 @@
       {
         "id": "s12_n04",
         "speaker": "",
-        "text": "你等等，伤者还没抬完！",
+        "text": "你说回来就回来，倒真快。等会儿，伤者还没抬完！",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_n05",
         "speaker": "JIA",
-        "text": "谁说我要抢在他们前头了？",
+        "text": "谁抢你的路了？你抬着那一头，拿什么掏钥匙？给我！",
         "actors": [
           {
             "id": "JIA",
@@ -3509,13 +5008,13 @@
       {
         "id": "s12_n06",
         "speaker": "",
-        "text": "他伸手托起门板一角，等前头抬人的跨过门槛，才松开手。",
+        "text": "贾苇索伸手接住门板一角。两人一道跨过门槛，守门人总算腾出只手，解下腰间那串钥匙。",
         "actors": []
       },
       {
         "id": "s12_ext01",
         "speaker": "JIA",
-        "text": "后头还要往里送。你这儿有地方安顿人么？",
+        "text": "后头还得往里送。你这儿哪间屋子空着？别光开了门，叫人睡在门洞里。",
         "actors": [
           {
             "id": "JIA",
@@ -3527,14 +5026,14 @@
       {
         "id": "s12_ext02",
         "speaker": "",
-        "text": "来多少人？后头带车没有？",
+        "text": "我这儿几间都满了。你那边还有多少人？带车没有？",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_ext03",
         "speaker": "JIA",
-        "text": "眼下就有四副担架，后头还有车。",
+        "text": "四副担架，另有车。车厢装得满，腿脚好的全下地走了。",
         "actors": [
           {
             "id": "JIA",
@@ -3546,14 +5045,14 @@
       {
         "id": "s12_ext04",
         "speaker": "",
-        "text": "东边有间空屋。你自个儿瞧去，我这儿腾不开身。",
+        "text": "东边倒还有间屋。空了大半年，门上这把锁也不知道开不开得动。你自个儿去瞧瞧？",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_ext05",
         "speaker": "JIA",
-        "text": "就一眼！你领我去瞧瞧，搁得下搁不下，我得回去给人捎句话。",
+        "text": "我去瞧，钥匙会长脚跟着我去？走，领我看一眼，我还得给后头捎句话！",
         "actors": [
           {
             "id": "JIA",
@@ -3565,20 +5064,20 @@
       {
         "id": "s12_ext06",
         "speaker": "",
-        "text": "行，快去快回。跟我走。",
+        "text": "哎，我这双脚也快跑断了。跟我来。你给我往这边使点劲，门底下生根了！",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_ext07",
         "speaker": "",
-        "text": "两人进门看过那间空屋，转眼又赶回门口。",
+        "text": "两人一齐撞开门。晨光从破窗照进来，墙上还贴着褪色的双喜字，屋里空空荡荡。",
         "actors": []
       },
       {
         "id": "s12_ext08",
         "speaker": "JIA",
-        "text": "放得下。有锅灶么？碗碟呢？",
+        "text": "嚯，这么大间新房！睡得下。陪嫁的锅灶呢？碗碟有么？",
         "actors": [
           {
             "id": "JIA",
@@ -3590,14 +5089,14 @@
       {
         "id": "s12_ext09",
         "speaker": "",
-        "text": "都有。伤者交给大夫，腾得出手的去做饭。",
+        "text": "后头小厨房里都有。办喜事那天我来抬过箱子，我知道。慢着，先掸掸里头的灰！",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_ext10",
         "speaker": "JIA",
-        "text": "好！先铺席子、垫草荐，再往里抬人。水也烧上！",
+        "text": "行，锅里先烧上水，屋里垫上草荐铺好席子，就往这儿抬。谁脚程快，替我跑这一趟！",
         "actors": [
           {
             "id": "JIA",
@@ -3607,16 +5106,42 @@
         ]
       },
       {
+        "id": "s12_news_01",
+        "speaker": "",
+        "text": "门口挤进来个小伙子，一瘸一拐的。守门人手里的钥匙哗啷掉了一地。",
+        "actors": []
+      },
+      {
+        "id": "s12_news_02",
+        "speaker": "",
+        "text": "你……叫你跟着小姐去送信，你腿怎么了？",
+        "actors": [],
+        "speaker_name": "守门人"
+      },
+      {
+        "id": "s12_news_03",
+        "speaker": "",
+        "text": "爹！是这只靴子大了两号，我一跑就掉。信早送到了。你别拽我，我还得去叫人抬担架。",
+        "actors": [],
+        "speaker_name": "传令兵"
+      },
+      {
+        "id": "s12_news_04",
+        "speaker": "",
+        "text": "小伙子踢了靴子，赤着一只脚往街上跑。贾苇索弯下腰，给他爹把钥匙一把把捡了回来。",
+        "actors": []
+      },
+      {
         "id": "s12_n07",
         "speaker": "",
-        "text": "你听，外头还有马蹄声！阵旗倒了，骑兵还在往北边聚，没退干净。",
+        "text": "你听，外头还有马蹄声！阵旗倒了，骑兵还在往北边聚。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_n08",
         "speaker": "JIA",
-        "text": "听见了。鬼曹主将在哪儿？",
+        "text": "听着了。鬼曹主将曹纯，他那面旗在哪儿？",
         "actors": [
           {
             "id": "JIA",
@@ -3628,14 +5153,14 @@
       {
         "id": "s12_n09",
         "speaker": "",
-        "text": "城外河道那头。将军已经派人盯着了，等这些人进了门，我们就去接应。",
+        "text": "外河。将军早派人盯着了。等这几车伤者都进来，咱们也去接应。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_n10",
         "speaker": "JIA",
-        "text": "等你们腾出手，他早跑了。我这就带人去追！",
+        "text": "等你们腾出手，他早收齐了人马，再掉头来上一回，难道我还得替你撞一回门？我这就去！",
         "actors": [
           {
             "id": "JIA",
@@ -3647,14 +5172,14 @@
       {
         "id": "s12_n11",
         "speaker": "",
-        "text": "可别追散了！外河还陷着几辆车，乱哄哄的，哪边是自己人都分不清。",
+        "text": "可别光顾着追他。河湾有几辆车陷进泥里了，人马混在一处，你认得哪边是自家人？",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_n12",
         "speaker": "JIA",
-        "text": "怎么，守个城门就要教我打仗了？",
+        "text": "好哇，跟你抬了一回门板，你还要教本大爷打仗了？",
         "actors": [
           {
             "id": "JIA",
@@ -3666,14 +5191,14 @@
       {
         "id": "s12_n13",
         "speaker": "",
-        "text": "那几辆车装的全是城里的粮。你要堵死了路，门里这些人明天吃什么？",
+        "text": "那几辆车上是城里明天吃的粮。你把路堵死了，咱俩就是趴在地上啃那扇门，也啃不出一粒米来。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s12_n14",
         "speaker": "JIA",
-        "text": "行，粮车的路给你留着。本大爷去趟外河，打完就回！",
+        "text": "行，车走的路给你留着。跟你儿子说，下回给本大爷送信，赏他一双合脚的靴子！",
         "actors": [
           {
             "id": "JIA",
@@ -3685,19 +5210,25 @@
       {
         "id": "s12_n15",
         "speaker": "",
-        "text": "吕玲绮扶稳一副担架，等抬人的跨过门槛，转身回了城。",
+        "text": "两人赶回门口，正遇上吕玲绮扶稳担架，等抬人的跨过门槛。",
+        "actors": []
+      },
+      {
+        "id": "s12_back_01",
+        "speaker": "",
+        "text": "她看了看河上传来的旗号，跟着担架进了城。",
         "actors": []
       },
       {
         "id": "s12_anchor_01",
         "speaker": "",
-        "text": "门内的人清点伤者，城外仍不时传来追兵的号声。",
+        "text": "城门里挨个儿点着伤者的名字。门外的号角却越吹越近，几匹空鞍的马从街口跑过。",
         "actors": []
       },
       {
         "id": "s12_n17",
         "speaker": "",
-        "text": "门边就有眼古泉。去那儿喘口气吧，水囊灌满了再走。",
+        "text": "门边有眼古泉。去那儿歇口气，水囊灌满了再走。贾爷，我的钥匙……哎，你倒还我呀！",
         "actors": [],
         "speaker_name": "守门人"
       }
@@ -3707,7 +5238,7 @@
     "id": "F03",
     "title": "城门古泉",
     "location": "城门古泉",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/spring.png",
     "music": "rest_spring",
     "source_refs": [
       "《西游记》第五十九回，遇卖糕人买糕烫手、追问食物来处，乃至说明本地粮食来源的连续场景；本作将火焰山与借芭蕉扇改为围城时仓粮和泉水来源，已明确改动。https://zh.wikisource.org/wiki/西遊記/第059回"
@@ -3716,20 +5247,20 @@
       {
         "id": "f03_n01",
         "speaker": "",
-        "text": "城门墙根下，古泉的水漫过石槽，顺着台阶往下淌。",
+        "text": "古泉藏在城门墙根下，石槽里的水满得盛不住，顺着台阶往下淌。铜钥匙搁在石头上，亮闪闪的。",
         "actors": []
       },
       {
         "id": "f03_n02",
         "speaker": "",
-        "text": "桶别搁台阶上！抬人的看不见脚底下，绊着怎么办？",
+        "text": "桶往边上搁！抬人的瞧不见脚底下。哎，这串钥匙原来在这儿。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "f03_n03",
         "speaker": "JIA",
-        "text": "这泉好。打了一桶，转眼又满了。",
+        "text": "好一眼泉。打满一桶，转个身的工夫，它也满了。真该叫我寨里那口井过来瞧瞧！",
         "actors": [
           {
             "id": "JIA",
@@ -3741,14 +5272,14 @@
       {
         "id": "f03_n04",
         "speaker": "",
-        "text": "当年修城的人凿的。城门一关，里头外头的人都靠它打水。",
+        "text": "当年修城的人凿的。城门一关，里外都能取水。小时候我爹值夜，我就在这石台上睡觉。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "f03_n05",
         "speaker": "JIA",
-        "text": "先灌一壶。等本大爷回来，要还有口热饭吃就美了。",
+        "text": "你儿子倒比你忙。先灌它一壶。等我从外河回来，要能吃上口热饭，就什么都有了。",
         "actors": [
           {
             "id": "JIA",
@@ -3760,20 +5291,20 @@
       {
         "id": "f03_n06",
         "speaker": "",
-        "text": "锅就在门里。你得回来，才吃得上。",
+        "text": "锅灶都看过了，还怕短你口吃的？你得回来，才吃得上。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "f03_n07",
         "speaker": "",
-        "text": "一个卖饼的推着小车到泉边歇脚。盖布一揭，白汽直往上冒。",
+        "text": "说话间，一辆小车吱呀吱呀推到泉边。卖饼的把盖布一掀，半条街都是热面香。",
         "actors": []
       },
       {
         "id": "f03_n08",
         "speaker": "JIA",
-        "text": "嘿，饭没等到，倒等来个卖饼的！拿一块来。",
+        "text": "嘿，说什么来什么！头一个，焦边的，拿来！",
         "actors": [
           {
             "id": "JIA",
@@ -3785,13 +5316,13 @@
       {
         "id": "f03_n09",
         "speaker": "",
-        "text": "饼一到手，他就从左手倒到右手，又从右手倒回左手。",
+        "text": "饼一到手，贾苇索就从左手倒到右手，又从右手倒回左手。卖饼的倒也不急，搓着手看他倒。",
         "actors": []
       },
       {
         "id": "f03_n10",
         "speaker": "JIA",
-        "text": "烫，烫！这叫人怎么下嘴？",
+        "text": "烫，烫烫烫！你这是拿什么烙的？我这双手都快跟着一块儿熟了！",
         "actors": [
           {
             "id": "JIA",
@@ -3803,14 +5334,14 @@
       {
         "id": "f03_n11",
         "speaker": "",
-        "text": "再倒两回手就成了。刚出锅，谁让你抢头一块的？",
+        "text": "再倒腾两回就能下嘴了。往日里头一个都给我自己吃的，您倒会挑！",
         "actors": [],
         "speaker_name": "卖饼人"
       },
       {
         "id": "f03_n12",
         "speaker": "JIA",
-        "text": "外头围成这样，你哪儿还弄得到面？",
+        "text": "别小气，明儿我再来照顾你。哎，外头围成这样，你哪儿弄的面？",
         "actors": [
           {
             "id": "JIA",
@@ -3822,14 +5353,14 @@
       {
         "id": "f03_n13",
         "speaker": "",
-        "text": "关门前仓里还存了些粮。面是门里磨的，水么，喏，你壶里就有。",
+        "text": "仓里去年存的麦子，门里现磨的面，水嘛，喏，您刚才灌进壶里的就是。明儿还有没有，可难说啦。",
         "actors": [],
         "speaker_name": "卖饼人"
       },
       {
         "id": "f03_n14",
         "speaker": "JIA",
-        "text": "难怪一进门就闻着香。再包一块，给后头来的人留着。",
+        "text": "成，趁今天有，再包一块。给后来歇脚的人留着，也叫他烫一烫！",
         "actors": [
           {
             "id": "JIA",
@@ -3841,19 +5372,45 @@
       {
         "id": "f03_n15",
         "speaker": "",
-        "text": "卖饼人包好饼，搁在泉边的石台上。贾苇索摸出铜钱，压在纸包上。",
+        "text": "卖饼的包了个焦边的，搁在泉边的石台上。贾苇索掏出几文钱压在纸包上，免得风把纸吹开。",
         "actors": []
+      },
+      {
+        "id": "f03_cake_01",
+        "speaker": "",
+        "text": "客官，多给一文！",
+        "actors": [],
+        "speaker_name": "卖饼人"
+      },
+      {
+        "id": "f03_cake_02",
+        "speaker": "JIA",
+        "text": "京里来的规矩？给人留块饼还得多收钱？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "center",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "f03_cake_03",
+        "speaker": "",
+        "text": "哎呀，我说的是您多给了我一文！还您。要是肯再来，这一文留着，明儿我给您烙个双面的焦边。",
+        "actors": [],
+        "speaker_name": "卖饼人"
       },
       {
         "id": "f03_anchor_01",
         "speaker": "",
-        "text": "有人提水，有人倚墙歇脚。两只木桶在石台边轻轻碰了一下。",
+        "text": "有人递水，有人靠墙歇脚。木桶在石台边轻轻一碰。贾苇索把那枚温热的铜钱揣了起来。",
         "actors": []
       },
       {
         "id": "f03_n17",
         "speaker": "JIA",
-        "text": "走！鬼曹主将还在外河，可不能叫他也歇够了！",
+        "text": "走！曹纯还在外河，我可没答应留他的饼！",
         "actors": [
           {
             "id": "JIA",
@@ -3866,9 +5423,9 @@
   },
   "S13": {
     "id": "S13",
-    "title": "救城之后，旧仇仍在",
+    "title": "楼上有人喊我",
     "location": "白门楼外",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/stairs.png",
     "music": "aftermath",
     "source_refs": [
       "原创必要桥接；逐场来源和差异见后半剧情来源与审读。"
@@ -3877,13 +5434,13 @@
       {
         "id": "s13_n01",
         "speaker": "",
-        "text": "鬼曹主将败退。城外听不见成队的马蹄声了，守军在路口竖起新旗，清点伤者。",
+        "text": "曹纯败退，最后一匹马没入芦苇。城头换了面新旗。打从那通更鼓响起，头一回听见了鸟叫。",
         "actors": []
       },
       {
         "id": "s13_n02",
         "speaker": "JIA",
-        "text": "外头收拾干净了。开内门！本大爷要见吕布！",
+        "text": "开内门！我答应的事办到了，曹纯走了。去叫吕布，我贾苇索要见他！",
         "actors": [
           {
             "id": "JIA",
@@ -3895,14 +5452,14 @@
       {
         "id": "s13_n03",
         "speaker": "",
-        "text": "将军有令，伤者和百姓放行。你的人，到这儿为止。",
+        "text": "将军有令，百姓和伤者放行。你的人马，到这儿为止。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s13_n04",
         "speaker": "JIA",
-        "text": "我也出力守了这座城。怎么，守住了倒不让我进了？",
+        "text": "你这把钥匙，我早知道就不还了！我出城去打退曹军，怎么，回来倒要吃闭门羹？",
         "actors": [
           {
             "id": "JIA",
@@ -3914,20 +5471,26 @@
       {
         "id": "s13_n05",
         "speaker": "",
-        "text": "将军记得你守过城。小姐托人带回去的话，将军也记得。",
+        "text": "将军知道你守了城。你在小姐家里干的那些事，也是我亲口禀给将军的。",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s13_n06",
         "speaker": "",
-        "text": "城楼上，旗旁多了个人影。吕布的声音从头顶传了下来。",
+        "text": "楼上有人扶着栏杆往下看。两根长翎在暮色里一动，底下嘈杂的人声便静了。",
+        "actors": []
+      },
+      {
+        "id": "s13_call_01",
+        "speaker": "",
+        "text": "那人开口时，声音并不高。隔着两道门、半条长街，连倚在最远处歇脚的人也坐直了。",
         "actors": []
       },
       {
         "id": "s13_n07",
         "speaker": "M01",
-        "text": "贾苇索！敢做，就敢上来见我！",
+        "text": "贾苇索！敢做，可敢上来见我？",
         "actors": [
           {
             "id": "M01",
@@ -3939,7 +5502,7 @@
       {
         "id": "s13_n08",
         "speaker": "JIA",
-        "text": "我人都到了，你倒是开门啊！",
+        "text": "吕布，等你这句话，等得我腿都站酸了！你倒是叫人开门哪！",
         "actors": [
           {
             "id": "JIA",
@@ -3951,7 +5514,7 @@
       {
         "id": "s13_n09",
         "speaker": "M01",
-        "text": "叫你的人马留在外头。你自己来，敢么？",
+        "text": "这是我吕布守的门。你把人马留在外头，自己来见我。敢么？",
         "actors": [
           {
             "id": "M01",
@@ -3963,7 +5526,7 @@
       {
         "id": "s13_n10",
         "speaker": "JIA",
-        "text": "我有什么不敢！",
+        "text": "有什么不敢？本大爷来你这徐州的时候，连匹驮行李的马都没有！",
         "actors": [
           {
             "id": "JIA",
@@ -3975,7 +5538,7 @@
       {
         "id": "s13_n11",
         "speaker": "M01",
-        "text": "你对我女儿做了什么，今天当着我的面说清楚！",
+        "text": "我问你！在我女儿家里，你干了什么？",
         "actors": [
           {
             "id": "M01",
@@ -3985,9 +5548,15 @@
         ]
       },
       {
+        "id": "s13_call_02",
+        "speaker": "",
+        "text": "门楼下鸦雀无声。有人回过头去，望向那条才通了车的长街。",
+        "actors": []
+      },
+      {
         "id": "s13_n12",
         "speaker": "JIA",
-        "text": "说清楚又怎么着？要打，本大爷奉陪！",
+        "text": "我抢了她的东西，强占了她。人就在你眼前。吕布，你要打，我奉陪！",
         "actors": [
           {
             "id": "JIA",
@@ -3997,6 +5566,12 @@
         ]
       },
       {
+        "id": "s13_call_03",
+        "speaker": "",
+        "text": "栏杆在吕布掌下断了。半截木头砸在石阶上，碎片飞出去老远。",
+        "actors": []
+      },
+      {
         "id": "s13_n13",
         "speaker": "F01",
         "text": "爹！",
@@ -4004,32 +5579,40 @@
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "rally"
           }
         ]
       },
       {
         "id": "s13_n14",
         "speaker": "",
-        "text": "吕玲绮从门内走出来，站在守门人身边。",
+        "text": "吕玲绮从门里出来，站到守门人身旁。她看也没看贾苇索，仰起头去看父亲。",
         "actors": []
       },
       {
         "id": "s13_n15",
         "speaker": "F01",
-        "text": "爹，该说的我都当面跟他说过了。伤者还没走完，你们要打，到楼前去！",
+        "text": "我把这件事告诉你，没叫你替我当街再问一遍。底下还有我的人在走。你们要打，到楼前去！",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
+        "id": "s13_call_04",
+        "speaker": "",
+        "text": "吕布放开手。楼下远远传来有人喊抬不动了，吕玲绮指了两名守卒过去接手。",
+        "actors": []
+      },
+      {
         "id": "s13_n16",
         "speaker": "JIA",
-        "text": "好！吕布，你下来！咱们楼前见！",
+        "text": "好！吕布，你下来！楼前见！",
         "actors": [
           {
             "id": "JIA",
@@ -4041,7 +5624,7 @@
       {
         "id": "s13_n17",
         "speaker": "M01",
-        "text": "楼前见。你的人马留在外头，谁也不许闯进内门！",
+        "text": "楼前见。你的人马敢闯内门，我连你带你那面旗，一起扔到河里去。",
         "actors": [
           {
             "id": "M01",
@@ -4053,19 +5636,20 @@
       {
         "id": "s13_n18",
         "speaker": "F01",
-        "text": "伤者跟我走，走旁边那条路。",
+        "text": "走不动的往我这边来。把楼前那条道空出来，后面都跟着我走旁路。",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "rally"
           }
         ]
       },
       {
         "id": "s13_n19",
         "speaker": "M01",
-        "text": "张辽、高顺、陈宫！先拦住贾苇索。伤者没走完，不许他到楼前来！",
+        "text": "张辽！高顺！陈宫！替我拦住他。伤者没走完，贾苇索一步也不许踏上石阶！",
         "actors": [
           {
             "id": "M01",
@@ -4077,14 +5661,14 @@
       {
         "id": "s13_n20",
         "speaker": "",
-        "text": "小姐，泉边那条路绕得开石阶，抬人好走！",
+        "text": "小姐，泉边那条路绕得开石阶。叫抬人的跟我来，咱们从廊下过去！",
         "actors": [],
         "speaker_name": "守门人"
       },
       {
         "id": "s13_n21",
         "speaker": "JIA",
-        "text": "把我叫来，又要拦我？好，我先会会你这三位！",
+        "text": "把我叫到跟前，又派了三个来拦我。好，白门楼的诸位，我先会会你们！",
         "actors": [
           {
             "id": "JIA",
@@ -4096,13 +5680,13 @@
       {
         "id": "s13_n22",
         "speaker": "",
-        "text": "吕玲绮握刀退到门边，让一副副担架从身前过去。",
+        "text": "吕玲绮握着短刃退到门边，叫那几个挤在墙角的先过。她点到一个名字，就有人在外头接一声。",
         "actors": []
       },
       {
         "id": "s13_n23",
         "speaker": "",
-        "text": "守军引着担架拐上旁路。楼前渐渐空了，石阶底下，还有人没来得及抬走。",
+        "text": "担架拐上旁路，露出一段空荡荡的石阶。盾牌一面挨一面合拢，从泉边望过去，连最底下那一级也瞧不见了。",
         "actors": []
       }
     ]
@@ -4111,7 +5695,7 @@
     "id": "F04",
     "title": "楼前整备",
     "location": "白门楼前",
-    "background": "res://assets/story/chronicle/market.png",
+    "background": "res://assets/story/chronicle/white-gate/spring.png",
     "music": "rest_spring",
     "source_refs": [
       "原创必要桥接；逐场来源和差异见后半剧情来源与审读。"
@@ -4120,13 +5704,13 @@
       {
         "id": "f04_n01",
         "speaker": "",
-        "text": "往楼前去，得经过一口小泉。担架从石阶下抬来，陆续绕过泉边，转上旁路。",
+        "text": "楼前一眼小泉，水浅得只够没过手背。担架从石阶下抬来，过了泉眼，便有人接手转去廊下。",
         "actors": []
       },
       {
         "id": "f04_n02",
         "speaker": "JIA",
-        "text": "刚才还跟我一道挡鬼曹军，这会儿倒拿盾拦起我来了！",
+        "text": "方才一块儿挡曹军，这会儿倒拿盾拦起我来了。你看那个领头的，走到哪儿眼睛都黏在我身上！",
         "actors": [
           {
             "id": "JIA",
@@ -4138,14 +5722,14 @@
       {
         "id": "f04_n03",
         "speaker": "",
-        "text": "吕布发了话，得等伤者过完。就算你一个人上去，他们也不肯放。",
+        "text": "那是张辽。说好了抬完人就让路的。贾爷，再等一等吧？",
         "actors": [],
         "speaker_name": "随行人"
       },
       {
         "id": "f04_n04",
         "speaker": "JIA",
-        "text": "本大爷偏要过去！大队都守在外头，谁也不许跟着往城里闯。",
+        "text": "担架都过去了，叫吕布等我到几时？传话下去，大队留在外头。我上去见他，谁也不许跟着往内城闯！",
         "actors": [
           {
             "id": "JIA",
@@ -4157,14 +5741,20 @@
       {
         "id": "f04_n05",
         "speaker": "",
-        "text": "楼上那位，可还等着替他女儿讨账呢。",
+        "text": "你听过楼上那位发怒的动静没有？我小时候住在河对岸，有一夜睡得正香，满屋的瓦全跳起来了。",
         "actors": [],
         "speaker_name": "随行人"
       },
       {
+        "id": "f04_steps_01",
+        "speaker": "",
+        "text": "忽然，泉里浮起一圈细纹。随行人住了嘴。又一圈细纹荡开，楼上有人一步一步走下来了。",
+        "actors": []
+      },
+      {
         "id": "f04_n06",
         "speaker": "JIA",
-        "text": "找的就是我。他要打，陪他打个够！",
+        "text": "找的就是我。打完这一场，老子倒要看看，是他这座楼结实，还是我的脑袋硬！",
         "actors": [
           {
             "id": "JIA",
@@ -4176,28 +5766,28 @@
       {
         "id": "f04_n07",
         "speaker": "",
-        "text": "他喝了一口水，把水囊拧紧，朝楼前走去。",
+        "text": "他掬了捧水，把水囊塞回腰间。廊下脚步声渐远。石阶之上，张辽已经迎了下来。",
         "actors": []
       }
     ]
   },
   "B15": {
     "id": "B15",
-    "title": "军阵战后",
+    "title": "倒了的军旗",
     "location": "城外军阵",
-    "background": "res://assets/story/chronicle/camp.png",
+    "background": "res://assets/story/chronicle/white-gate/river.png",
     "music": "preparation",
     "lines": [
       {
         "id": "b15_01",
         "speaker": "",
-        "text": "阵前旗帜歪倒，曹休收住兵刃，望向后方散开的骑队。",
+        "text": "围城的阵旗颓然倒地。那头巨兽的影子从旗上缩回去，曹休立在原处，手里还握着长弓。",
         "actors": []
       },
       {
         "id": "b15_02",
         "speaker": "M06",
-        "text": "住手，别追了！先把伤者接回来。",
+        "text": "到此为止。前骑收回来！谁再擅自追出十步，回来先到我马前领罪。",
         "actors": [
           {
             "id": "M06",
@@ -4209,7 +5799,7 @@
       {
         "id": "b15_03",
         "speaker": "N11",
-        "text": "后路还有人，我带轻骑去接！",
+        "text": "将军，后头还缺几个人！我带轻骑回去接！",
         "actors": [
           {
             "id": "N11",
@@ -4219,9 +5809,27 @@
         ]
       },
       {
+        "id": "b15_ford_01",
+        "speaker": "M06",
+        "text": "西边倒了棵柳树，柳树底下两个。还有一个在沟里，方才举手了。叫他再举一次，我看着你们过去。",
+        "actors": [
+          {
+            "id": "M06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b15_ford_02",
+        "speaker": "",
+        "text": "轻骑刚走，身后几十匹马也跟着一动。曹休把手往下一压，整排马头便都垂了下去。",
+        "actors": []
+      },
+      {
         "id": "b15_n01",
         "speaker": "JIA",
-        "text": "骑队都撤了，你还杵在这儿干什么？",
+        "text": "眼睛真毒。隔这么远，连沟里的人都看得见。怎么没瞧见，你的骑队都撤了？",
         "actors": [
           {
             "id": "JIA",
@@ -4233,7 +5841,7 @@
       {
         "id": "b15_n02",
         "speaker": "M06",
-        "text": "后面还有几个走不动的。马倒了，箭也尽了。我一走，谁带他们回去？",
+        "text": "看得见。我站在这里，你的人就只看着我。我一走，那几个人爬得过这片空地么？",
         "actors": [
           {
             "id": "M06",
@@ -4245,7 +5853,7 @@
       {
         "id": "b15_n03",
         "speaker": "JIA",
-        "text": "嘿，刚才你可还拿箭招呼我呢！",
+        "text": "哈，你倒会替我算！刚才一连三箭招呼过来，我只当你这双眼里容不下旁人呢。",
         "actors": [
           {
             "id": "JIA",
@@ -4257,7 +5865,7 @@
       {
         "id": "b15_n04",
         "speaker": "M06",
-        "text": "你闯我的阵，我当然射你。如今阵散了，射倒你，换得回我那几个人么？",
+        "text": "第一箭，你往左让。第二箭，你还往左让。第三箭，你回头看了看自己那面旗。",
         "actors": [
           {
             "id": "M06",
@@ -4267,9 +5875,43 @@
         ]
       },
       {
+        "id": "b15_hunt_01",
+        "speaker": "JIA",
+        "text": "第四箭你准知道往哪儿放。可惜没等到。曹休，你那副爪子伸出来，倒叫我开了眼！",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b15_hunt_02",
+        "speaker": "M06",
+        "text": "你也叫我开了眼。第三箭我瞄的就是那面旗。我还当你怎么也舍得让它倒一回。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M06",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
         "id": "b15_04",
         "speaker": "JIA",
-        "text": "败了还知道回头找人。好，曹休，你这号人本大爷还想再会一会。",
+        "text": "旗往下一倒，后头多少人跟着往回跑？你败了还肯留在这儿等人。好，曹休，我还要会会你！",
         "actors": [
           {
             "id": "JIA",
@@ -4286,7 +5928,7 @@
       {
         "id": "b15_05",
         "speaker": "M06",
-        "text": "先让我带他们走。人安顿好了，往后走哪条路，再说。",
+        "text": "等他们过了这片地，往后的路怎么走，我自会来跟你谈。",
         "actors": [
           {
             "id": "JIA",
@@ -4303,7 +5945,7 @@
       {
         "id": "b15_n05",
         "speaker": "M06",
-        "text": "曹纯还在外河。他若再领骑队回头攻城，我去劝。劝不住，我也得拦他一拦。",
+        "text": "曹纯还在外河。他若要回头攻城，我去劝他。劝不住，我也得拦他一拦。",
         "actors": [
           {
             "id": "M06",
@@ -4315,7 +5957,7 @@
       {
         "id": "b15_n06",
         "speaker": "JIA",
-        "text": "好，领着他们走吧。咱们还有再见的时候！",
+        "text": "就凭你这几匹马？好，叫他们回来。我给你让条路！",
         "actors": [
           {
             "id": "JIA",
@@ -4327,7 +5969,7 @@
       {
         "id": "b15_06",
         "speaker": "N09",
-        "text": "弩手收箭！别把自己人冲散了！",
+        "text": "弩手收箭！我盯着他呢，别把来接人的挤到沟里去！",
         "actors": [
           {
             "id": "N09",
@@ -4339,7 +5981,7 @@
       {
         "id": "b15_07",
         "speaker": "N15",
-        "text": "路上还留着咒印。我去把能走的地方标出来。",
+        "text": "咒印还没散。看我走，能落脚的地方我来标。",
         "actors": [
           {
             "id": "N15",
@@ -4351,7 +5993,7 @@
       {
         "id": "b15_08",
         "speaker": "JIA",
-        "text": "让路！伤者先过。咱们的账，往后再算。",
+        "text": "成，先放伤者过。曹休，回去把这三箭记清。下一回，我可要跟你算算哪一箭射偏了！",
         "actors": [
           {
             "id": "JIA",
@@ -4368,28 +6010,28 @@
       {
         "id": "b15_09",
         "speaker": "",
-        "text": "军阵让出一条窄路，双方各自收拢仍能行动的人。",
+        "text": "两边各退开几步。沟里颤巍巍举起一只手。曹休抬起胳膊，隔着这片空地，也向他举了举手。",
         "actors": []
       }
     ]
   },
   "B16": {
     "id": "B16",
-    "title": "主将战后",
+    "title": "河岸收兵",
     "location": "鬼曹军阵",
-    "background": "res://assets/story/chronicle/camp.png",
+    "background": "res://assets/story/chronicle/white-gate/river.png",
     "music": "preparation",
     "lines": [
       {
         "id": "b16_01",
         "speaker": "",
-        "text": "尘土落下，曹纯抬手示意骑队停步。",
+        "text": "虎豹甲骑的巨影从河滩上退去。六道深痕里涌满了水。曹纯一抬手，身后杂乱的马蹄声戛然而止。",
         "actors": []
       },
       {
         "id": "b16_02",
         "speaker": "M05",
-        "text": "收队。报数，能走的还有多少？",
+        "text": "收队！报数。我要听见人的声音，别拿马凑数。",
         "actors": [
           {
             "id": "M05",
@@ -4401,7 +6043,7 @@
       {
         "id": "b16_03",
         "speaker": "N12",
-        "text": "后头还落了几个重骑，我去接！",
+        "text": "将军，河滩上有匹空马跟着咱们跑，鞍上全是血。我去找人！",
         "actors": [
           {
             "id": "N12",
@@ -4411,9 +6053,45 @@
         ]
       },
       {
+        "id": "b16_horse_01",
+        "speaker": "M05",
+        "text": "少了几声？",
+        "actors": [
+          {
+            "id": "M05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b16_horse_02",
+        "speaker": "N12",
+        "text": "……两声。方才有个人下马，把缰绳塞给我，自己折回去找伤号了。",
+        "actors": [
+          {
+            "id": "N12",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b16_horse_03",
+        "speaker": "M05",
+        "text": "牵上那匹空马。等我再点到你们这一排，缺的两声，我都得听见。",
+        "actors": [
+          {
+            "id": "M05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
         "id": "b16_n01",
         "speaker": "M05",
-        "text": "伤了的上马。走得动的牵马，让开河边。",
+        "text": "伤了的上马。走得动的下地牵马。给河边那几辆粮车让开，别叫我说第二遍。",
         "actors": [
           {
             "id": "M05",
@@ -4425,7 +6103,7 @@
       {
         "id": "b16_n02",
         "speaker": "JIA",
-        "text": "好家伙，你们这一趟冲过来，险些连我的旗都踩了！",
+        "text": "好家伙！头一趟从我旗底下冲过去，我还当你跑了。再一回身，连人带旗都险些叫你踏平了！",
         "actors": [
           {
             "id": "JIA",
@@ -4447,9 +6125,15 @@
         ]
       },
       {
+        "id": "b16_horse_04",
+        "speaker": "",
+        "text": "贾苇索回头点起了人。河堤上应声不断，点到一个寨丁，等了好久，才听见堤下有人骂了一声。那人还在泥里拔腿。",
+        "actors": []
+      },
+      {
         "id": "b16_04",
         "speaker": "JIA",
-        "text": "打得痛快！曹纯，连你这队人马一块儿，跟了本大爷怎么样？",
+        "text": "打得痛快！曹纯，你这支人马我瞧着眼馋。连你带这群宝贝疙瘩，都来跟我干，怎么样？",
         "actors": [
           {
             "id": "JIA",
@@ -4466,7 +6150,7 @@
       {
         "id": "b16_05",
         "speaker": "M05",
-        "text": "马归我管。人肯不肯，问他们自己。",
+        "text": "马听我的。人肯不肯，你一个一个去问。你倒也先问问我，跟了你，要往哪儿去？",
         "actors": [
           {
             "id": "JIA",
@@ -4483,7 +6167,7 @@
       {
         "id": "b16_06",
         "speaker": "JIA",
-        "text": "行，我让路。曹休还说怕你回头攻城，要来拦你。你们过了河，可不许再回来抢粮！",
+        "text": "回去守我的大路！你过河，我让路。曹休说要来拦你，别真叫他撞见你回头抢粮。",
         "actors": [
           {
             "id": "JIA",
@@ -4500,7 +6184,58 @@
       {
         "id": "b16_07",
         "speaker": "M05",
-        "text": "用不着他拦。我收队就过河，绝不回头劫粮。你今日让了路，往后要借骑队，派人来找我。",
+        "text": "用不着他拦。我说收队，就收队。今日过河，决不回头劫粮。日后你缺人手，倒可以派个人来问问。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b16_horse_05",
+        "speaker": "JIA",
+        "text": "问你借骑队，你就肯借？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b16_horse_06",
+        "speaker": "M05",
+        "text": "先说清楚谁领兵，往哪儿去，几时回。还得说清楚，有人落在后头，你等不等。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M05",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b16_horse_07",
+        "speaker": "JIA",
+        "text": "老子这边刚点过，有个还坐在泥里的。你瞧，我走了没有？",
         "actors": [
           {
             "id": "JIA",
@@ -4517,7 +6252,7 @@
       {
         "id": "b16_08",
         "speaker": "",
-        "text": "骑队让开道路，曹纯仍站在队伍前头清点人手。",
+        "text": "曹纯又点了一遍。堤上有人应声，紧跟着，马背上趴着的那个也喊了声“到”。曹纯这才领队渡河。",
         "actors": [
           {
             "id": "M05",
@@ -4530,21 +6265,21 @@
   },
   "B17": {
     "id": "B17",
-    "title": "楼前战后",
+    "title": "最后一副担架",
     "location": "白门楼前",
-    "background": "res://assets/story/chronicle/camp.png",
+    "background": "res://assets/story/chronicle/white-gate/stairs.png",
     "music": "aftermath",
     "lines": [
       {
         "id": "b17_01",
         "speaker": "",
-        "text": "倒下的阵旗被风掀起一角。石阶下，最后一副担架绕过了小泉。",
+        "text": "风把阵旗掀起一角，映在旗上的夜叉影散了。小泉那边，最后一副担架总算转过廊角。",
         "actors": []
       },
       {
         "id": "b17_02",
         "speaker": "M02",
-        "text": "担架过去了。停手！守军退到门边。",
+        "text": "好了，停手！最末那人送过去了。守军退到门边，跟得上的搭他一把！",
         "actors": [
           {
             "id": "M02",
@@ -4556,7 +6291,7 @@
       {
         "id": "b17_03",
         "speaker": "M03",
-        "text": "盾列分开。让后头的弟兄先过去！",
+        "text": "盾列分开。把中间空出来，叫后头的弟兄先过。靠墙那一排，原地等我！",
         "actors": [
           {
             "id": "M03",
@@ -4568,7 +6303,7 @@
       {
         "id": "b17_n01",
         "speaker": "JIA",
-        "text": "让开路，本大爷要见吕布！",
+        "text": "这回总该让路了吧？吕布候了我半天，你们三个倒先跟我打了个痛快！",
         "actors": [
           {
             "id": "JIA",
@@ -4580,7 +6315,7 @@
       {
         "id": "b17_n02",
         "speaker": "M02",
-        "text": "石阶下已经没人了。你去见将军吧。你的人马，照旧留在外头。",
+        "text": "石阶下没人了。你去见将军。你的大队人马，照旧留在外头。",
         "actors": [
           {
             "id": "M02",
@@ -4592,7 +6327,7 @@
       {
         "id": "b17_n03",
         "speaker": "M03",
-        "text": "方才你再往前闯几步，就要撞上抬人的了。我能让你过么？",
+        "text": "你说痛快。刚才再往前闯几步，就踩着那个站不起来的了。我能让你过么？",
         "actors": [
           {
             "id": "M03",
@@ -4604,7 +6339,7 @@
       {
         "id": "b17_n04",
         "speaker": "JIA",
-        "text": "我只找吕布。你护着你的人，我走我的路！",
+        "text": "你那三排盾合得好快，我眼前一黑，哪儿还瞧得见底下有个人！",
         "actors": [
           {
             "id": "JIA",
@@ -4614,9 +6349,43 @@
         ]
       },
       {
+        "id": "b17_steps_01",
+        "speaker": "M02",
+        "text": "是我背他下去的。你在看盾，没瞧着我。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b17_steps_02",
+        "speaker": "M04",
+        "text": "也没瞧见我。那就好。我还怕第三处阵眼一亮，你便看穿了我们在忙什么。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
         "id": "b17_04",
         "speaker": "JIA",
-        "text": "倒是你们三个，好身手，好脑子！都来给本大爷做事，怎么样？",
+        "text": "好个张辽！高顺，还有那位笑眯眯的陈先生，你们干脆都来给本大爷做事吧。官随你们挑！",
         "actors": [
           {
             "id": "JIA",
@@ -4633,7 +6402,7 @@
       {
         "id": "b17_05",
         "speaker": "M03",
-        "text": "守军还没送出门。你这官，留着封别人吧。",
+        "text": "你先看看我那排弟兄。撤到墙边了，脚底下还排得齐齐整整。换你，你舍得撂下他们去做官？",
         "actors": [
           {
             "id": "JIA",
@@ -4650,7 +6419,7 @@
       {
         "id": "b17_06",
         "speaker": "M04",
-        "text": "城外还没太平，你倒忙着封官。眼下这条路，该让谁走，又该留谁守？",
+        "text": "官好挑。容我先替你想想，待会儿你往楼前一站，谁给你守住背后这条路？",
         "actors": [
           {
             "id": "JIA",
@@ -4667,7 +6436,7 @@
       {
         "id": "b17_07",
         "speaker": "M02",
-        "text": "我只答应放你上去。叫我们跟你走，凭什么？",
+        "text": "路我让了。要我陪你走这一趟，凭什么？",
         "actors": [
           {
             "id": "JIA",
@@ -4682,9 +6451,32 @@
         ]
       },
       {
+        "id": "b17_steps_03",
+        "speaker": "JIA",
+        "text": "你这话有趣。你家将军一个人对付我，还用得着你们替他助阵？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b17_steps_04",
+        "speaker": "",
+        "text": "张辽没答。他回过身，叫近处两名守卒往廊下站。几人脚底下的石板上，忽地多出一条极长的影子。",
+        "actors": []
+      },
+      {
         "id": "b17_n08",
         "speaker": "M02",
-        "text": "听好！将军若现了战相，楼前的人都退远些。真要上去拦，先护住将军和城门。",
+        "text": "将军来了。听我号令，待会儿若是现了战相，楼前的人全退开！还能动的，先护住将军和城门。",
         "actors": [
           {
             "id": "M02",
@@ -4696,7 +6488,7 @@
       {
         "id": "b17_n09",
         "speaker": "M03",
-        "text": "盾列留在这里，守住旁路。伤者还没走远，不能让这场仇杀牵连城里。",
+        "text": "盾列守住旁路。担架过了廊下，还没出院。别叫他们再受一回殃。",
         "actors": [
           {
             "id": "M03",
@@ -4708,7 +6500,7 @@
       {
         "id": "b17_n10",
         "speaker": "M04",
-        "text": "将军的账，由将军自己讨。要是两边都收不住手，总得有人把他们分开。",
+        "text": "将军要亲自讨这个公道，我们岂敢代劳？可要是你俩都收不住手，总得有人上去，能把你们分开。",
         "actors": [
           {
             "id": "M04",
@@ -4718,9 +6510,43 @@
         ]
       },
       {
+        "id": "b17_steps_05",
+        "speaker": "JIA",
+        "text": "嘿，怕你们将军吃亏？曹休、曹纯的战相我都见过了。白门楼上这位，能有多大排场？",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M02",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
+        "id": "b17_steps_06",
+        "speaker": "M04",
+        "text": "看见那一双翎子了么？将军的战相一现，四条胳膊往墙上一映，他身后那半座楼便黑了。",
+        "actors": [
+          {
+            "id": "JIA",
+            "slot": "left",
+            "expression": "neutral"
+          },
+          {
+            "id": "M04",
+            "slot": "right",
+            "expression": "neutral"
+          }
+        ]
+      },
+      {
         "id": "b17_08",
         "speaker": "JIA",
-        "text": "好，路给我让开！等人都走稳当了，有什么话再来跟我争。",
+        "text": "好！这场面要是错过了，我白来一趟徐州！路给我让开，有本事回头咱们再争！",
         "actors": [
           {
             "id": "JIA",
@@ -4737,7 +6563,7 @@
       {
         "id": "b17_n05",
         "speaker": "M04",
-        "text": "且慢。你去见将军，麾下的人呢？还往内门走么？",
+        "text": "且慢。你这一上去，外头的人等不及，跟着往内门闯呢？",
         "actors": [
           {
             "id": "M04",
@@ -4749,7 +6575,7 @@
       {
         "id": "b17_n06",
         "speaker": "JIA",
-        "text": "我的人马留在外头，你们也别跟上来！",
+        "text": "我早把话传下去了。大队留在外头！你们几个谁要跟上来，先想好了，到时候拉得住谁！",
         "actors": [
           {
             "id": "JIA",
@@ -4761,7 +6587,7 @@
       {
         "id": "b17_n07",
         "speaker": "M02",
-        "text": "将军要亲自见你。我们守在这儿。",
+        "text": "听见了。谁上去，谁守门，各自有数。将军要亲自见你，走吧！",
         "actors": [
           {
             "id": "M02",
@@ -4771,9 +6597,15 @@
         ]
       },
       {
+        "id": "b17_steps_07",
+        "speaker": "",
+        "text": "高顺把守门的差事交代完，陈宫收了阵图。张辽朝石阶上一望，抬手让出一条道。",
+        "actors": []
+      },
+      {
         "id": "b17_09",
         "speaker": "",
-        "text": "张辽、高顺与陈宫分别安排守军，双方暂且收住兵刃。",
+        "text": "楼前再没有旁人挡路。吕布独自立在庭柱之间，提着方天画戟。双翎在风里高高扬起。",
         "actors": []
       }
     ]
@@ -4782,19 +6614,19 @@
     "id": "S14",
     "title": "一方之主",
     "location": "白门楼",
-    "background": "res://assets/story/chronicle/camp.png",
+    "background": "res://assets/story/chronicle/white-gate/stairs.png",
     "music": "campaign_road",
     "lines": [
       {
         "id": "s14_01",
         "speaker": "",
-        "text": "厮杀声歇了。城楼上那面残旗，还在风里响。",
+        "text": "最后一道火光熄了。碎裂的庭柱横倒在石阶上。那四条手臂的影子渐渐合拢，楼顶残旗还在风里响。",
         "actors": []
       },
       {
         "id": "s14_02",
         "speaker": "M01",
-        "text": "我败了。白门楼还在，守城的弟兄不能散。",
+        "text": "我败了。叫守楼的弟兄们回来。旗倒了，再立一面。白门楼还在，我看谁敢散！",
         "actors": [
           {
             "id": "M01",
@@ -4806,7 +6638,7 @@
       {
         "id": "s14_03",
         "speaker": "JIA",
-        "text": "这白门楼能留下来，本大爷也出了力！",
+        "text": "嗬，还这么大嗓门！白门楼能留到今天，本大爷也出了一份力。你这回得听我说句话了吧？",
         "actors": [
           {
             "id": "JIA",
@@ -4824,7 +6656,7 @@
       {
         "id": "s14_04",
         "speaker": "F01",
-        "text": "你救了城，我记得。贾苇索，我没原谅你。",
+        "text": "你救了城，我记得。贾苇索，我没原谅你。往后我怎么找你算这笔账，今天这一仗也定不了。",
         "actors": [
           {
             "id": "JIA",
@@ -4835,7 +6667,8 @@
           {
             "id": "F01",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ],
         "music": "aftermath"
@@ -4843,7 +6676,7 @@
       {
         "id": "s14_05",
         "speaker": "JIA",
-        "text": "你要找我算账，尽管来。城里这一摊子事，谁管？",
+        "text": "行，你来找我，我等着。吕布，你我打成这样，外头那两拨人还在等。你打算叫他们等到几时？",
         "actors": [
           {
             "id": "JIA",
@@ -4854,14 +6687,16 @@
           {
             "id": "F01",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
-        ]
+        ],
+        "reaction": "F01"
       },
       {
         "id": "s14_06",
         "speaker": "M01",
-        "text": "玲绮的事，她自己说了算。你我只议守城。内城我守，外头有敌情，先传信再出兵。",
+        "text": "玲绮的事，她自己做主。你我只议守城。明日曹军再过河，楼上望见你的旗，算敌算友？",
         "actors": [
           {
             "id": "JIA",
@@ -4879,7 +6714,7 @@
       {
         "id": "s14_n01",
         "speaker": "JIA",
-        "text": "行，内城你管。外署可是我打下的。水门外头，一直到旧寨，那条粮道也是我带人打通的！",
+        "text": "你要我替你守门，趁早免了。外署是我打下的，水门外头直到旧寨，都是我的人趟出来的路。",
         "actors": [
           {
             "id": "JIA",
@@ -4892,7 +6727,7 @@
       {
         "id": "s14_n02",
         "speaker": "M01",
-        "text": "外署你打下的，准你驻兵。水门仍归城里。",
+        "text": "外署你驻兵，水门归内城。两家兵马到门前，都得勒住马。你肯不肯？",
         "actors": [
           {
             "id": "M01",
@@ -4904,7 +6739,7 @@
       {
         "id": "s14_n03",
         "speaker": "JIA",
-        "text": "好，我驻外署，守水门外到旧寨的粮道。我的人走到水门口，你可别又拿箭招呼！",
+        "text": "我的人马停得住。追上来的曹军可不听你的。难道等他把我连人带马吞了，你才开门？",
         "actors": [
           {
             "id": "JIA",
@@ -4917,7 +6752,7 @@
       {
         "id": "s14_n04",
         "speaker": "M01",
-        "text": "守好你的路。不许带兵进内城，不许借守路的名义抢百姓的粮。",
+        "text": "有敌过河，我便出城接战。你不许带兵闯进内城，也不许扯着守路的旗号，再去抢百姓的粮。",
         "actors": [
           {
             "id": "M01",
@@ -4929,7 +6764,7 @@
       {
         "id": "s14_n05",
         "speaker": "JIA",
-        "text": "那你的人也不许抢！修路还得出人，外头的车马行人都得过得去。",
+        "text": "你家兵也得照办！河湾那几辆车还陷在泥里，要我出人修路，你得把门里的木料运出来。",
         "actors": [
           {
             "id": "JIA",
@@ -4942,7 +6777,7 @@
       {
         "id": "s14_n06",
         "speaker": "M01",
-        "text": "伤者、百姓，谁也不许拦。城里的仓粮归城里。外署的先点清，留给旧城人的那份，一粒也不许动。",
+        "text": "好。百姓、伤者两下通行，谁也不许拦。内仓归城里，外署留给旧城人的粮，一粒都不能少。",
         "actors": [
           {
             "id": "M01",
@@ -4954,7 +6789,7 @@
       {
         "id": "s14_n07",
         "speaker": "JIA",
-        "text": "余下的给驻守的弟兄吃。行！外署和旧寨，本大爷接了！",
+        "text": "那就这么定了！余下的我养兵。外署和旧寨，本大爷都有地方安置他们。",
         "actors": [
           {
             "id": "JIA",
@@ -4967,7 +6802,7 @@
       {
         "id": "s14_08",
         "speaker": "JIA",
-        "text": "等粮点清了，册子我派人送进来。",
+        "text": "吕玲绮，粮册我叫人送进城去。你院里搬出去的那些东西，也给你另开一张单子。",
         "actors": [
           {
             "id": "JIA",
@@ -4985,7 +6820,7 @@
       {
         "id": "s14_07",
         "speaker": "F01",
-        "text": "我要回城了。贾苇索，你再敢碰我，我就用这把刀砍你。",
+        "text": "被你抢走的，我会一样一样来拿。你再敢碰我，我就用这把刀砍你。",
         "actors": [
           {
             "id": "JIA",
@@ -4996,26 +6831,28 @@
           {
             "id": "F01",
             "slot": "right",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "defy"
           }
         ]
       },
       {
         "id": "s14_n15",
         "speaker": "F01",
-        "text": "给担架让路。往后要是再有敌兵，我照样出城迎敌。",
+        "text": "让条道，后头还要抬人。爹，我回城了。下回外头有战事，用不着等你叫我，我自己领兵出来。",
         "actors": [
           {
             "id": "F01",
             "slot": "center",
-            "expression": "neutral"
+            "expression": "neutral",
+            "gesture": "rally"
           }
         ]
       },
       {
         "id": "s14_n13",
         "speaker": "M01",
-        "text": "内城我守，水门外到旧寨你守。敌军再过河，你我互通消息，一同迎敌！",
+        "text": "贾苇索，内城我守，水门外到旧寨你守。今日你我在此立盟。敌兵再渡河，互通消息，一同迎敌！",
         "actors": [
           {
             "id": "M01",
@@ -5027,7 +6864,7 @@
       {
         "id": "s14_n14",
         "speaker": "JIA",
-        "text": "好！找我，来外署！",
+        "text": "好！再听见河那边的更鼓，就往外署找我！",
         "actors": [
           {
             "id": "JIA",
@@ -5040,20 +6877,20 @@
       {
         "id": "s14_anchor_01",
         "speaker": "",
-        "text": "两人议定各守一方，也定下了通行的规矩。说话间，又有一副担架从门下抬过。",
+        "text": "吕布叫守兵敞开门，贾苇索也叫人往两旁退。两面旗下，一副担架抬了过去，一路没人拦问。",
         "actors": []
       },
       {
         "id": "s14_09",
         "speaker": "",
-        "text": "吕玲绮回了城。贾苇索去外署清点人马。城门合上，两边的守兵都留在原处。",
+        "text": "吕玲绮进了城。吕布转身登楼。贾苇索带着自己的人往外署走，沿途不断有人从屋檐下站起来。",
         "actors": [],
         "music": "campaign_road"
       },
       {
         "id": "s14_lord_01",
         "speaker": "",
-        "text": "次日，外署正堂挤得满满当当。连门外都站满了赶粮车的乡人和旧寨的弟兄。",
+        "text": "次日，外署正堂挤得满满当当。赶粮车的乡人站到了窗台上，叫后头的帮忙托住脚。",
         "actors": [],
         "background": "res://assets/story/chronicle/lord-hall.png",
         "location": "外署正堂"
@@ -5061,7 +6898,7 @@
       {
         "id": "s14_lord_02",
         "speaker": "",
-        "text": "贾苇索换下战甲，穿上深绛锦袍，扶正小冠，大步迈进堂来。",
+        "text": "贾苇索换下战甲，穿了身深绛锦袍，扶正小冠，大步进了堂。往正中间一看，空着。",
         "actors": [
           {
             "id": "JIA",
@@ -5074,7 +6911,7 @@
       {
         "id": "s14_lord_03",
         "speaker": "JIA",
-        "text": "嚯，来得这么齐！哪位要请本大爷喝酒？",
+        "text": "嚯！来得这么齐，哪位要请本大爷喝酒？就算是罚站，也总该有个座吧？",
         "actors": [
           {
             "id": "JIA",
@@ -5087,34 +6924,34 @@
       {
         "id": "s14_lord_04",
         "speaker": "",
-        "text": "一个旧寨老兵挤到案前，摊开一册簿子。守路的义勇和城外乡人都围了上来。",
+        "text": "一个旧寨老兵挤到案前，摊开一册簿子。门边的几个义勇对个眼色，悄悄溜了出去。",
         "actors": []
       },
       {
         "id": "s14_lord_05",
         "speaker": "",
-        "text": "酒且慢喝。贾爷，水门外头这条路，一直通到旧寨。往后咱们听谁的？",
+        "text": "贾爷，酒备下了，且慢喝。先问你一句，水门外头这条路，往后咱们过日子，听谁的？",
         "actors": [],
         "speaker_name": "老兵"
       },
       {
         "id": "s14_lord_06",
         "speaker": "",
-        "text": "上回鬼兵一来，各寨只顾守自家的门。粮车走到半道，全散了。",
+        "text": "上回鬼兵一来，各寨只顾关自家的门。我爹赶着车在半道上拍了一夜的门，没一家肯开。",
         "actors": [],
         "speaker_name": "乡人"
       },
       {
         "id": "s14_lord_07",
         "speaker": "",
-        "text": "这回跟着你，大伙儿才把人和粮送进了城。下一趟粮车出门，谁带我们守路？",
+        "text": "这回跟着你，他那辆破车倒一直赶到了白门楼。可你要是跟旁人一样，打完一仗，转身就走呢？",
         "actors": [],
         "speaker_name": "乡人"
       },
       {
         "id": "s14_lord_08",
         "speaker": "JIA",
-        "text": "这还用问？路是本大爷打通的，我守！",
+        "text": "走？好容易打下这么大一片地盘，我屁股都没坐稳，就叫我走？老子守在这儿，谁来撵一个试试！",
         "actors": [
           {
             "id": "JIA",
@@ -5127,20 +6964,20 @@
       {
         "id": "s14_lord_09",
         "speaker": "",
-        "text": "老兵把名册翻到前头，指给贾苇索看。",
+        "text": "老兵把簿子往前送了送。第一页上打头那个名字歪歪斜斜，还涂黑了半边。贾苇索伸手指了指。",
         "actors": []
       },
       {
         "id": "s14_lord_10",
         "speaker": "",
-        "text": "这一排，旧寨愿意留下的弟兄。这几排，守粮道的义勇。边上是各寨出多少人、有多少粮。",
+        "text": "头一个，给你找交椅的。再往下，旧寨的弟兄、守路的义勇、各寨来的乡亲，都在这儿。",
         "actors": [],
         "speaker_name": "老兵"
       },
       {
         "id": "s14_lord_11",
         "speaker": "JIA",
-        "text": "嗬，这么些名字！都肯跟我干？",
+        "text": "那天在我跟前，扭扭捏捏半天也凑不齐一桌人。怎么一转眼，这么些人都肯跟我了？",
         "actors": [
           {
             "id": "JIA",
@@ -5153,34 +6990,34 @@
       {
         "id": "s14_lord_12",
         "speaker": "",
-        "text": "肯！大伙儿商量过了，推你做一方诸侯。你坐镇外署，领咱们守水门外头和旧寨！",
+        "text": "肯！咱们几个寨子都认你这个主。你在外署坐镇，带着大伙儿守住这条路！",
         "actors": [],
         "speaker_name": "老兵"
       },
       {
         "id": "s14_lord_13",
         "speaker": "",
-        "text": "门口的乡人也挤了进来，把几块按了手印的木牌往案前一放。",
+        "text": "窗台上的乡人险些栽进来，干脆翻过窗，抢先把几块按了手印的木牌放到案上。",
         "actors": []
       },
       {
         "id": "s14_lord_14",
         "speaker": "",
-        "text": "贾爷，我们认你为主。地里的粮收上来，得有路送得出去呀！",
+        "text": "这是各寨的凭据。修桥补路，我爹头一个赶车来！可他还有句话要问。往后拦车抢粮的，万一是你手底下的人呢？",
         "actors": [],
         "speaker_name": "乡人"
       },
       {
         "id": "s14_lord_15",
         "speaker": "",
-        "text": "贾爷，大伙儿还等着你一句话呢！",
+        "text": "贾爷，给句痛快话。咱们也好回去告诉乡亲！",
         "actors": [],
         "speaker_name": "义勇"
       },
       {
         "id": "s14_lord_16",
         "speaker": "JIA",
-        "text": "怎么还叫贾爷？跟了我，往后得叫主公！",
+        "text": "把人捆了，连车带粮，一道押到我跟前来！……哎，怎么还叫贾爷？往后得叫主公！",
         "actors": [
           {
             "id": "JIA",
@@ -5193,7 +7030,7 @@
       {
         "id": "s14_lord_17",
         "speaker": "",
-        "text": "堂上静了一瞬。人群里有人笑起来，带头喊了一声。",
+        "text": "堂上静了一瞬。窗边那人先笑出声，憋足一口气，领着满堂的人朝他喊了一声。",
         "actors": []
       },
       {
@@ -5206,7 +7043,7 @@
       {
         "id": "s14_lord_19",
         "speaker": "JIA",
-        "text": "哈哈哈，好！刚才没听够，再叫一声！",
+        "text": "哈哈哈哈！好！再来一回。方才光顾着乐，没听够！",
         "actors": [
           {
             "id": "JIA",
@@ -5226,20 +7063,22 @@
       {
         "id": "s14_lord_21",
         "speaker": "",
-        "text": "人群从中间分开，一杆新旗抬进堂来。深红旗面上，好大一个“贾”字。",
-        "actors": []
+        "text": "那两个送过热饭的寨丁抬进一杆新旗，深红旗面上好大一个“贾”字。几个义勇抬着一把交椅。",
+        "actors": [],
+        "illustration": "res://assets/story/chronicle/white-gate/pledge.png"
       },
       {
         "id": "s14_lord_22",
         "speaker": "",
-        "text": "主公，人马、粮数、驻地，都在这册子上。往后听你号令！",
+        "text": "主公，人马、粮数、驻地都在册上。至于座儿，这些人说，非得把你头一天坐的那把抬来才像样！",
         "actors": [],
-        "speaker_name": "老兵"
+        "speaker_name": "老兵",
+        "illustration": "res://assets/story/chronicle/white-gate/pledge.png"
       },
       {
         "id": "s14_lord_23",
         "speaker": "",
-        "text": "贾苇索接过名册，在末尾按下手印。",
+        "text": "贾苇索摸摸扶手，半个朱漆的“马”字还在。他撩起袍子坐下，在名册末尾重重按了个手印。",
         "actors": [
           {
             "id": "JIA",
@@ -5252,7 +7091,7 @@
       {
         "id": "s14_lord_24",
         "speaker": "JIA",
-        "text": "外署就是本大爷的府，旧寨驻我的兵！水门外到旧寨，沿路各处关口都听我调度！",
+        "text": "好！外署就是本大爷的府，旧寨驻我的兵！沿路各处关口，往后听我贾苇索的号令！",
         "actors": [
           {
             "id": "JIA",
@@ -5265,7 +7104,7 @@
       {
         "id": "s14_lord_25",
         "speaker": "JIA",
-        "text": "粮册留一份，再送一份进城。谁敢劫这条路上的粮，我亲自去揍他！",
+        "text": "给城里送一份粮册。再把我的话传出去，明早头一趟车，我亲自送。还有谁想劫道，尽管来！",
         "actors": [
           {
             "id": "JIA",
@@ -5278,14 +7117,14 @@
       {
         "id": "s14_lord_26",
         "speaker": "",
-        "text": "主公，那吕布那边……",
+        "text": "主公，那白门楼上要是也竖起旗来呢？",
         "actors": [],
         "speaker_name": "老兵"
       },
       {
         "id": "s14_lord_27",
         "speaker": "JIA",
-        "text": "他守内城，我守这片地。敌军过河，先通个信，合伙打！平日里，谁也别往谁府里乱闯。",
+        "text": "先问他哪儿有仗打！我跟吕布立了盟，他守内城，我守这片地。外敌一来，两家合伙揍他！",
         "actors": [
           {
             "id": "JIA",
@@ -5298,13 +7137,13 @@
       {
         "id": "s14_lord_28",
         "speaker": "",
-        "text": "当天，贾字旗就立在了外署门前。守路人领了号令，分头回岗。",
+        "text": "当天，贾字旗立在外署门前。贾苇索做了一方诸侯。送饭那两个寨丁还在旗底下争，究竟是谁挑的旗杆。",
         "actors": []
       },
       {
         "id": "s14_lord_29",
         "speaker": "",
-        "text": "入夜，外署内室里，深绛锦袍和小冠搁在屏风旁。",
+        "text": "入夜，外署内室还亮着灯。屏风旁搁着深绛锦袍和小冠。窗外有人踩着梯子，把新挂的灯笼拨正了。",
         "actors": [],
         "background": "res://assets/story/chronicle/lord-chamber.png",
         "music": "hero_daily",
@@ -5313,7 +7152,7 @@
       {
         "id": "s14_lord_30",
         "speaker": "",
-        "text": "贾苇索穿着浅色家常衣，松开腰带，伸了个懒腰。",
+        "text": "贾苇索穿着浅色家常衣，松开腰带，舒舒服服伸了个懒腰。腰一伸直，交椅就跟着吱呀一声。",
         "actors": [
           {
             "id": "JIA",
@@ -5326,7 +7165,7 @@
       {
         "id": "s14_lord_31",
         "speaker": "JIA",
-        "text": "还是这身衣裳舒服！那顶冠戴了半天，险些把本大爷的脖子压断。",
+        "text": "还是这身舒服！那顶冠压得我脖子都快断了。哎，你这把破椅子，怎么也跟我哼哼上了？",
         "actors": [
           {
             "id": "JIA",
@@ -5339,13 +7178,13 @@
       {
         "id": "s14_lord_32",
         "speaker": "",
-        "text": "门外传来一阵说笑声。远处起了风，旗杆轻轻作响。",
+        "text": "门外传来一阵女子的说笑声。贾苇索竖起耳朵，伸手又从案底摸出一只酒盏。",
         "actors": []
       },
       {
         "id": "s14_lord_33",
         "speaker": "JIA",
-        "text": "谁呀，笑得这么好听？进来，陪本大爷喝一杯！",
+        "text": "谁呀？笑得这么好听，进来给本大爷认认人！来，陪我喝一杯！",
         "actors": [
           {
             "id": "JIA",
@@ -5358,13 +7197,14 @@
       {
         "id": "s14_lord_34",
         "speaker": "",
-        "text": "笑声渐渐远了。风从门缝里钻进来，把案上的粮册翻了一页。",
-        "actors": []
+        "text": "笑声转过廊角，渐渐远了。案头那本粮册给风翻开，纸角碰着空酒盏，沙沙地响。",
+        "actors": [],
+        "illustration": "res://assets/story/chronicle/white-gate/nightcap.png"
       },
       {
         "id": "s14_lord_35",
         "speaker": "JIA",
-        "text": "明早头一趟粮车……可别出了门，就在本大爷的地盘上叫人给劫了。",
+        "text": "明早头一趟粮车……嘿，这可好。才当上主公，赶个大早，又给人家押车去。",
         "actors": [
           {
             "id": "JIA",
@@ -5377,7 +7217,7 @@
       {
         "id": "s14_lord_36",
         "speaker": "",
-        "text": "他伸手按住那一页，把酒盏往旁边挪了挪。",
+        "text": "他把空盏挪到对面，按住账页。忽听见窗下有人商量，明早押车的弟兄起得早，今夜上哪儿歇脚。",
         "actors": [
           {
             "id": "JIA",
@@ -5390,7 +7230,7 @@
       {
         "id": "s14_lord_37",
         "speaker": "JIA",
-        "text": "嘿，叫两声主公，就得先看完账才有酒喝。成！明早谁敢挡路，叫他来找我！",
+        "text": "还找什么客店？住我家！哎，把正堂的凳子拼两排，谁爱睡哪儿睡哪儿！我那把交椅可不许动！",
         "actors": [
           {
             "id": "JIA",
@@ -5403,8 +7243,9 @@
       {
         "id": "s14_lord_38",
         "speaker": "",
-        "text": "外署门前，贾字旗迎着夜风展开。",
-        "actors": []
+        "text": "外署门前，贾字旗迎风展开。堂里一阵搬凳子的响动。贾苇索歪在交椅上，慢慢喝干了手里这盏酒。",
+        "actors": [],
+        "illustration": "res://assets/story/chronicle/white-gate/nightcap.png"
       }
     ]
   }

@@ -183,6 +183,7 @@ func campaign_path(branch: String) -> void:
 	team(state)
 	if not await play(state, branch, 2): return
 	expect(state.data.pending.is_empty() and state.data.deferred_reward.get("id") == "B06" and "N14" not in state.data.pool and "F05" not in state.data.pool, "elite victory waits for its story before pool unlock and reward generation")
+	expect(reports.back().card_elite and state.data.deferred_reward.extra, "B06 challenge defeated before boss and extra deferred " + branch)
 	expect(state.save_slot("3") and state.load_slot("3") and state.data.deferred_reward.get("id") == "B06", "unread elite story and its deferred reward survive reload")
 	expect(state.resolve_event() and "N14" in state.data.pool and "F05" in state.data.pool, "elite story unlocks curse characters before reward generation")
 	expect(state.data.pending.candidates.size() == 5 and state.data.pending.picks == 3, "post-story elite reward retains the chosen card-field extra")
@@ -216,6 +217,14 @@ func play(state: RefCounted, branch: String, field: int) -> bool:
 		# separately by the frozen balance probe.
 		var movement: Vector2 = LOCAL_DRIVER.drive(b)
 		if b.director.field == -1: movement = (b.director.field_positions[field]-b.position).normalized()
+		elif id == "B06" and not b.director.card_elite:
+			# The shrine opens up mid-wave. Chase the actual card elite, which
+			# can retreat beyond the breach while the driver targets nearer mobs.
+			for enemy in b.enemies:
+				if enemy.dead or enemy.kind != "card_elite": continue
+				if b.position.distance_to(enemy.position) > 105.0:
+					movement = b.position.direction_to(enemy.position)
+				break
 		if b.current().hp < b.current().stats.hp * .4:
 			for slot in b.members.size():
 				var candidate: RefCounted = b.characters[b.members[slot]]

@@ -4,6 +4,7 @@ const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const SPATIAL := preload("res://scripts/battle/enemy_spatial_grid.gd")
 const C := preload("res://scripts/content/combat_catalog.gd")
 const CHARACTER := preload("res://scripts/battle/character_runtime.gd")
+const SITUATION := preload("res://scripts/battle/battle_situation.gd")
 const DIRECTOR := preload("res://scripts/battle/stage_director.gd")
 const DELIVERY := preload("res://scripts/battle/ability_delivery.gd")
 const MOTION := preload("res://scripts/battle/projectile_motion.gd")
@@ -25,6 +26,7 @@ var members: Array
 var characters: Dictionary = {}
 var roster: Dictionary
 var equipment: Dictionary
+var situation := SITUATION.new()
 var director: RefCounted
 var position := SPACE.CENTER
 var facing := Vector2.RIGHT
@@ -73,12 +75,13 @@ func _init(request: Dictionary) -> void:
 	members = request.members.duplicate()
 	roster = request.characters.duplicate(true)
 	equipment = request.equipment.duplicate(true)
-	director = DIRECTOR.new(request.stage, int(request.seed))
+	director = DIRECTOR.new(situation.prepare(request.stage, request.get("completed", [])), int(request.seed))
 	arena_bounds = director.bounds
 	solid_obstacles = director.solids
 	props = PROPS.new(director.config if director.configuration_error.is_empty() else {})
 	director.props = props
-	position = arena_bounds.get_center()
+	position = director.config.get("entry", arena_bounds.get_center())
+	situation.focus = position
 	var bonuses := C.owned_bonuses(roster)
 	for id in members: characters[id] = CHARACTER.new(id, roster[id], C.attributes(id, int(roster[id].level), bonuses, equipment))
 	mechanics = MECHANICS.new(self)
@@ -129,6 +132,7 @@ func tick(delta: float, movement: Vector2) -> void:
 	_collect_form_events()
 	_cleanup_sources()
 	var boss_dead := hit_resolution.remove_defeated(self)
+	situation.advance(self)
 	_finish_frame(actor, boss_dead, delta)
 
 func _advance_clocks(delta: float) -> void:

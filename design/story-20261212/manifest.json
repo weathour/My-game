@@ -1,0 +1,143 @@
+{
+  "prompts_sha256": "3ea5c0faf11f8fce3b227376aeed8d8063908026e21bc352cf719b37dd8cf404",
+  "images": {
+    "F01": {
+      "path": "assets/story/chronicle/white-gate/F01.png",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "39e078583e9d4461e9b4e96c0bb53a7a9e739c593925a8ef16865b03f446f1b7",
+      "reference_sha256": "d57bd999aaae76bdf68acd0dbecca43995be7aae3aa915da426bebca13562321"
+    },
+    "F11": {
+      "path": "assets/story/chronicle/white-gate/F11.png",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "7f3f5ac5b76d682b438ae1b3b620f7b873b45e3374b5717184330f1266a99b13",
+      "reference_sha256": "b2a3cc7bac947afff83d611ca7b403bd9074c19e8f025516d81ec92cc6733a37"
+    },
+    "JIA": {
+      "path": "assets/story/chronicle/white-gate/JIA.png",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "441b4cf37a6e4c69d1f8f45601fadae376596d299a7d9884b4c4f577ed0def3f",
+      "reference_sha256": "ec7770b817fc907fa50f921a66206f50e10b99b5a79540b98681c6d3655789f3"
+    },
+    "courtyard": {
+      "path": "assets/story/chronicle/white-gate/courtyard.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "bf19d90432c0729378dbe4f03399dec51eeaf4cbefe35770e20cfff15fea56e9"
+    },
+    "gate": {
+      "path": "assets/story/chronicle/white-gate/gate.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "1841e27af8e80e18a334092faa8503783912656a3cfb0999ebf63e296414dbc9"
+    },
+    "market": {
+      "path": "assets/story/chronicle/white-gate/market.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "c7cf8076f43681de5248580e8d6e713ef25474cbe8e5da06459f3796e095e953"
+    },
+    "night": {
+      "path": "assets/story/chronicle/white-gate/night.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "368593582cf30b7eedb499c69f57acd727edae22fd46be7845cd6cf63411fc2f"
+    },
+    "nightcap": {
+      "path": "assets/story/chronicle/white-gate/nightcap.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "7b40da2bea6237eaacdc7dbee6081e15a2461767a5354c5bf4a4a9f2352be214"
+    },
+    "pass": {
+      "path": "assets/story/chronicle/white-gate/pass.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "aa2269071146991edd1bf96855621a246bea46920991b4c80aa9d664f2f9ced7"
+    },
+    "pledge": {
+      "path": "assets/story/chronicle/white-gate/pledge.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "173dcc4da003a2d0fc0e561f0dfb4b7cdc711d95b95082ea730d527f65bc95e5"
+    },
+    "refuge": {
+      "path": "assets/story/chronicle/white-gate/refuge.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "0ed38022e777e41c9ef989f55619a32f45ab9d9674a84142e26711c7ca1da760"
+    },
+    "river": {
+      "path": "assets/story/chronicle/white-gate/river.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "f791ea7db2a82a6cb561329bff1b05c6cf9d0caf88e8c08f67fef2d22709caff"
+    },
+    "seal": {
+      "path": "assets/story/chronicle/white-gate/seal.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "3137f03a164883d031df0d1c329e5863bd3439f22db712f06d135fd8eae45e28"
+    },
+    "spring": {
+      "path": "assets/story/chronicle/white-gate/spring.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "70986b2c26f8c13ca029fddc5bbfdfa4d1270c5e5ea1d186e9fa0a2f3c6f61af"
+    },
+    "stairs": {
+      "path": "assets/story/chronicle/white-gate/stairs.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "f9dbb1c8048601d5990b3c218bbd32072b6e54ae690fed80e40c50f3367a36be"
+    }
+  }
+}

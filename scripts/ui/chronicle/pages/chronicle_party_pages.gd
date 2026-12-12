@@ -1,7 +1,7 @@
 extends RefCounted
 const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 const T := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
-const CARD := preload("res://scripts/ui/chronicle/pages/chronicle_card.gd")
+const DETAILS := preload("res://scripts/ui/chronicle/common/character_detail_projection.gd")
 const DRAG_CARD := preload("res://scripts/ui/chronicle/pages/chronicle_party_drag_card.gd")
 const DROP_ZONE := preload("res://scripts/ui/chronicle/pages/chronicle_party_drop_zone.gd")
 const SUMMARY := preload("res://scripts/ui/chronicle/pages/chronicle_party_summary.gd")
@@ -17,7 +17,8 @@ static func build(shell: Control, preparation: bool = false) -> void:
 	column.add_theme_constant_override("separation", 5 if compact else 8)
 	var heading := T.row(column)
 	heading.add_child(T.label("出战整备" if preparation else "整备", 25 if compact else 30, T.LIGHT, true))
-	if preparation: heading.add_child(T.label(state.nodes[state.data.current].name, 16, T.GOLD))
+	if preparation and SUMMARY.briefing(state, true).is_empty():
+		heading.add_child(T.label(state.nodes[state.data.current].name, 16, T.GOLD))
 	T.space(heading)
 	shell.quiet_action(heading, "返回路线" if preparation else "返回", func(): shell.open_page(shell.party_return), "page_back")
 	if preparation: shell.action(heading, "进入战斗", shell.start_battle, "prep_start", true)
@@ -32,7 +33,7 @@ static func build(shell: Control, preparation: bool = false) -> void:
 	else: controls.add_child(T.label("人物卡库", 16, T.GOLD))
 	var search := LineEdit.new()
 	search.name = "roster_search"
-	search.placeholder_text = "查找人物"
+	search.placeholder_text = "姓名、身份或能力"
 	search.text = shell.search_text
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	controls.add_child(search)
@@ -47,45 +48,53 @@ static func build(shell: Control, preparation: bool = false) -> void:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.follow_focus = true
-	row.add_child(scroll)
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
 	var list := DROP_ZONE.new()
 	list.name = "party_library_drop_zone"
 	list.host = shell
 	list.tooltip_text = "拖回人物列表移出编队；也可用空格拾起人物卡，Tab选择辅助位，Enter放入，Esc取消。"
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.add_child(list)
+	row.add_child(list)
+	list.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.name = "party_library_grid"
-	grid.columns = 7 if shell.size.x >= 1700 else 5 if shell.size.x >= 1150 else 6
+	grid.columns = 7 if shell.size.x >= 1700 else 5 if shell.size.x >= 1150 else 4
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 7)
 	grid.add_theme_constant_override("v_separation", 7)
-	list.add_child(grid)
-	var count := 0
+	scroll.add_child(grid)
+	var shown: Array[String] = []
 	for id in state.characters:
 		var person: Dictionary = state.characters[id]
 		var owned: bool = state.data.owned.has(id)
 		if (preparation or shell.roster_filter == "owned") and not owned: continue
 		if not preparation and shell.roster_filter == "pool" and id not in state.data.pool: continue
-		var terms := "%s %s %s" % [person.name, PROFILES.find(id).get("title", person.get("title", "")), person.role]
+		var terms := "%s %s %s %s" % [person.name, PROFILES.find(id).get("title", person.get("title", "")), person.role, DETAILS.CARD_ACTIONS.get(id, "")]
 		if not shell.search_text.is_empty() and not terms.contains(shell.search_text): continue
-		count += 1
+		shown.append(id)
+	if not shown.is_empty() and shell.selected_character not in shown and shell.selected_character not in state.roster():
+		shell.selected_character = shown.front()
+	for id in shown:
 		var card := make_card(shell, str(id), -1)
 		card.name = "character_" + id
-		card.custom_minimum_size = Vector2(0, 112 if compact else 200 if shell.size.x >= 1700 else 144)
+		card.custom_minimum_size = Vector2(0, 124 if compact else 200 if shell.size.x >= 1700 else 157)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(card)
+	var count := shown.size()
 	if count > 0 and count < grid.columns:
 		for i in range(grid.columns - count):
 			var filler := Control.new()
 			filler.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			filler.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			grid.add_child(filler)
-	if count == 0: list.add_child(T.paragraph("没有找到符合条件的人物。"))
-	if not compact: detail(shell, row)
-	var hint := T.label("拖入辅助位上阵；拖回卡库移出。空格拾起，Tab选择位置，Enter放入，Esc取消。", 11 if compact else 12, T.MUTED)
+	if count == 0:
+		grid.visible = false
+		scroll.add_child(T.paragraph("没有找到符合条件的人物。"))
+	detail(shell, row)
+	var hint := T.label("拖入辅助位上阵，拖回卡库移出。右键看详情。空格拿起，Tab 选位置，Enter 放下，Esc 取消。", 11 if compact else 12, T.MUTED)
 	hint.name = "party_drag_hint"
+	hint.set_meta("idle", hint.text)
 	column.add_child(hint)
 	if not state.data.pending.is_empty(): hint.text = "请先完成本关选卡，再调整编队。"
 
@@ -113,8 +122,8 @@ static func party_strip(shell: Control, parent: Node) -> void:
 		slot.add_child(card)
 		if not id.is_empty():
 			var record: Dictionary = state.data.owned[id]
-			var hp := "生命 %d / %d" % [record.hp, state.resource_max(id, "hp")]
-			var mp := "魔法 %d / %d" % [record.mp, state.resource_max(id, "mp")]
+			var hp := "生命 %s / %s" % [DETAILS.number(record.hp), DETAILS.number(state.resource_max(id, "hp"))]
+			var mp := "魔法 %s / %s" % [DETAILS.number(record.mp), DETAILS.number(state.resource_max(id, "mp"))]
 			slot.add_child(T.label(hp, 11 if compact else 12, T.MUTED))
 			slot.add_child(T.label(mp, 11 if compact else 12, T.MUTED))
 		else:
@@ -168,23 +177,24 @@ static func make_card(shell: Control, id: String, target_slot: int) -> Button:
 	var owned: bool = shell.session.data.owned.has(id)
 	card.important = person.kind == "重要人物"
 	card.fallen = owned and bool(shell.session.data.owned[id].dead)
-	var tag := "尚未入池" if id not in shell.session.data.pool else "未获得"
-	if owned: tag = "主角" if id == "JIA" else "辅助" if id in shell.session.data.party else ""
-	var subtitle: String = "Lv.%d · %s" % [shell.session.data.owned[id].level, person.role] if owned else person.role
-	card.configure(id, person.name, subtitle, tag, shell.selected_character == id, person.get("rarity", "common"), JIA_APPEARANCE.for_campaign(shell.session.data))
-	card.tooltip_text += "\n" + ("主角固定出战" if id == "JIA" else "尚未获得，可预览能力" if not owned else "已阵亡，无法上阵" if card.fallen else "请先完成本关选卡，再调整编队" if not shell.session.data.pending.is_empty() else "拖入辅助位；拖回人物列表移出编队。空格拾起，Tab选择位置，Enter放入，Esc取消。")
+	var tag := "尚未入池" if id not in shell.session.data.pool else "可抽取"
+	if owned:
+		tag = "主角" if id == "JIA" else "已编入" if id in shell.session.data.party else ""
+		if target_slot >= 0: tag = "辅助"
+	var action: String = DETAILS.CARD_ACTIONS.get(id, person.role)
+	var subtitle: String = "Lv.%d · %s" % [shell.session.data.owned[id].level, action] if owned else action
+	card.configure(id, person.name, subtitle, tag, shell.selected_character == id, person.get("rarity", "common"), JIA_APPEARANCE.for_scene(shell.session.data, shell.page))
+	card.tooltip_text += "\n" + ("主角固定出战" if id == "JIA" else "尚未获得，可预览能力" if not owned else "已阵亡，无法上阵" if card.fallen else "请先完成本关选卡，再调整编队" if not shell.session.data.pending.is_empty() else "拖入辅助位，拖回人物列表移出编队。空格拿起，Tab 选位置，Enter 放下，Esc 取消。")
 	card.pressed.connect(func():
 		if DRAG_CARD.suppressing_click(shell): return
-		_select_character(shell, id)
-		if shell.size.y < 650: shell.inspect_character(id)
-		else: shell.render())
+		if shell.size.y < 650: card.inspect()
+		else:
+			shell.selected_character = id
+			shell.render())
 	return card
 
 static func detail(shell: Control, parent: Node) -> void:
 	SHEET.build_preview(shell, parent)
-
-static func _select_character(shell: Control, id: String) -> void:
-	shell.selected_character = id
 
 static func cancel_interaction(shell: Control) -> void:
 	DRAG_CARD.cancel(shell)

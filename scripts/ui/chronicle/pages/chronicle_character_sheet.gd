@@ -93,6 +93,7 @@ func _ready() -> void:
 	portrait.name = "CharacterStanding"
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art_column.add_child(portrait)
@@ -164,15 +165,17 @@ func _refresh() -> void:
 	var person: Dictionary = state.characters[character_id]
 	title.text = str(person.name)
 	identity.text = _identity_text(person,profile)
-	portrait.texture = ART.standing(character_id, appearance_context if not appearance_context.is_empty() else JIA_APPEARANCE.for_campaign(state.data))
+	portrait.texture = ART.standing(character_id, appearance_context if not appearance_context.is_empty() else JIA_APPEARANCE.for_scene(state.data, "roster"))
 	level_status.name = "character_sheet_status" if model.owned else "character_preview"
 	if model.owned:
-		resources.text = "Lv.%d   生命 %s / %s   魔法 %s / %s%s" % [model.level,_number(model.resources.hp),_number(model.resources.max_hp),_number(model.resources.mp),_number(model.resources.max_mp)," · 阵亡" if model.dead else ""]
-		level_status.text = "阵亡" if model.dead else "已配置" if model.configured else "主角" if character_id == "JIA" else "未上阵"
+		resources.text = "Lv.%d   生命 %s / %s   魔法 %s / %s%s" % [model.level,DETAILS.number(model.resources.hp),DETAILS.number(model.resources.max_hp),DETAILS.number(model.resources.mp),DETAILS.number(model.resources.max_mp)," · 阵亡" if model.dead else ""]
+		var record := "本章暂无参战记录" if model.battles.is_empty() else "本章参战记录 · %d 场胜仗" % model.battles.size()
+		level_status.text = model.status + "\n" + record
 	else:
-		resources.text = "生命上限 %s   魔法上限 %s" % [_number(model.stats.hp),_number(model.stats.mp)]
-		level_status.text = "能力预览 · 入手等级 Lv.%d" % model.level
+		resources.text = "生命上限 %s   魔法上限 %s" % [DETAILS.number(model.stats.hp),DETAILS.number(model.stats.mp)]
+		level_status.text = "%s\n能力预览 · 获得时 Lv.%d" % [model.status, model.level]
 		level_status.name = "character_preview"
+	level_status.add_theme_color_override("font_color", Color("ffba9d") if model.dead else T.GOLD)
 	for key in tabs:
 		var selected: bool = key == active_tab
 		var style := T.box(Color("3e4230") if selected else Color.TRANSPARENT,T.GOLD if selected else Color.TRANSPARENT,9)
@@ -355,7 +358,7 @@ func _build_owned_rows() -> void:
 
 func _build_stats() -> void:
 	var experience := T.row(content)
-	var xp_text := "经验 %s / %s" % [_number(model.experience.value),_number(model.experience.required)] if model.experience.available else "经验 —"
+	var xp_text := "经验 %s / %s" % [DETAILS.number(model.experience.value),DETAILS.number(model.experience.required)] if model.experience.available else "经验 —"
 	var xp := T.label(xp_text,14,T.GOLD);xp.name = "character_experience";experience.add_child(xp)
 	if model.experience.available:
 		var bar := T.bar(experience,float(model.experience.value),float(model.experience.required),T.GOLD)
@@ -376,7 +379,7 @@ func _build_stats() -> void:
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		table.add_child(label)
 	for row in model.attribute_rows:
-		var values := [row.title,_number(row.current),_number(row.base),DETAILS.signed(row.growth),DETAILS.signed(row.owned),DETAILS.signed(row.equipment)]
+		var values := [row.title,DETAILS.number(row.current),DETAILS.number(row.base),DETAILS.signed(row.growth),DETAILS.signed(row.owned),DETAILS.signed(row.equipment)]
 		var keys := ["title","current","base","growth","owned","equipment"]
 		for index in values.size():
 			var label := T.label(str(values[index]),14,T.GOLD if index == 1 else T.LIGHT)
@@ -390,17 +393,23 @@ func _build_profile() -> void:
 	_words("“%s”" % str(profile.get("quote","")),"CharacterQuote",T.GOLD,18)
 	_words(str(profile.get("biography","")),"CharacterBiography",T.LIGHT,15)
 	_section("获取条件")
+	if character_id != "JIA":
+		_words("本章可抽取" if model.in_pool else "本章尚未入池", "character_pool_state", T.LIGHT)
 	_words(str(model.gate),"character_acquisition",T.MUTED)
-	_section("同行关系")
+	if model.owned:
+		_section("本章参战记录")
+		var places: Array[String] = []
+		for stage in model.battles:
+			if stage in state.nodes: places.append(state.nodes[stage].name)
+		_words("、".join(places) if not places.is_empty() else "暂无记录。", "character_participation", T.LIGHT)
+		_words("只列出本章胜利时有进场名单的关卡。", "character_participation_note", T.MUTED, 12)
+	_section("人物关系")
 	_words(str(profile.get("relationship","")),"CharacterRelationship",T.MUTED,14)
 
 static func _identity_text(person: Dictionary, authored: Dictionary) -> String:
 	var rarity: String = CARD.RARITY.style(person.get("rarity","common")).label
 	var role := str(authored.get("title",person.get("title",person.get("role",""))))
 	return rarity if role.is_empty() or role == rarity else rarity + " · " + role
-
-static func _number(value: float) -> String:
-	return str(int(value)) if is_equal_approx(value,roundf(value)) else String.num(value,3)
 
 func _sync_focus() -> void:
 	var controls: Array[Control] = []
@@ -443,24 +452,57 @@ func _unhandled_key_input(_event: InputEvent) -> void:
 static func build_preview(shell: Control, parent: Node) -> void:
 	var id: String = shell.selected_character
 	var person: Dictionary = shell.session.characters[id]
-	var profile := PROFILES.find(id)
-	var panel := T.panel(parent,false,12)
+	var detail := DETAILS.build(shell.session.data, shell.session.characters, id)
+	var compact: bool = shell.size.y < 650
+	var large: bool = shell.size.x >= 1700 and shell.size.y >= 900
+	var panel := T.panel(parent, false, 8 if compact else 14, false)
 	panel.name = "character_preview_panel"
-	panel.custom_minimum_size.x = 320
+	var style := T.box(Color("1e3228b8"), Color.TRANSPARENT, 8 if compact else 14)
+	style.set_border_width_all(0)
+	panel.add_theme_stylebox_override("panel", style)
+	panel.custom_minimum_size.x = 290 if compact else 355 if large else 322
 	panel.size_flags_horizontal = Control.SIZE_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var column := T.column(panel)
-	column.add_theme_constant_override("separation",8)
+	column.add_theme_constant_override("separation", 3 if compact else 10 if large else 7)
 	var heading := T.row(column)
 	heading.name = "character_preview_heading"
-	var name_label := T.label(str(person.name),24,T.LIGHT,true)
+	var name_label := T.label(str(person.name), 18 if compact else 24, T.LIGHT, true)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.name = "character_preview_name";heading.add_child(name_label)
-	var details := T.quiet_button("详情",func(): shell.inspect_character(id,"abilities"))
-	details.name = "character_preview_expand";heading.add_child(details)
-	var title_label := T.paragraph(_identity_text(person,profile),T.GOLD,15)
-	title_label.name = "character_preview_title";column.add_child(title_label)
-	var overview := T.paragraph(str(INFO.character(id).get("overview", "")),T.LIGHT,16)
-	overview.name = "character_preview_playstyle"
-	overview.add_theme_constant_override("line_spacing",4)
-	column.add_child(overview)
+	name_label.name = "character_preview_name"
+	heading.add_child(name_label)
+	var details := T.quiet_button("详情", func(): shell.inspect_character(id, "abilities"))
+	details.name = "character_preview_expand"
+	heading.add_child(details)
+	T.compact_button(details)
+	var status := T.label(detail.status, 13 if compact else 14, Color("ffba9d") if detail.dead else T.GOLD)
+	status.name = "character_preview_title"
+	if compact:
+		heading.add_child(status)
+		heading.move_child(details, -1)
+	else:
+		status.text += "  ·  " + _identity_text(person, PROFILES.find(id))
+		column.add_child(status)
+	var support := str(detail.support_info.get("summary", detail.support_state))
+	if detail.dead: support = "阵亡，支援停止。持有加成仍有效。"
+	elif not detail.support.is_empty() and not detail.support.unlocked:
+		support = "Lv.%d 解锁 · %s" % [detail.support.unlock_level, support]
+	if large:
+		var art := TextureRect.new()
+		art.texture = ART.standing(id, JIA_APPEARANCE.for_scene(shell.session.data, shell.page))
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(art)
+	for front in [true, false]:
+		var row := T.row(column)
+		row.add_theme_constant_override("separation", 6)
+		var points := 13 if compact else 17 if large else 15
+		var caption := T.label("登场" if front else "后台", points, T.GOLD)
+		caption.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(caption)
+		var summary := T.paragraph(str(detail.intro_info.summary) if front else support, T.LIGHT, points)
+		summary.name = "character_preview_playstyle" if front else "character_preview_support"
+		row.add_child(summary)

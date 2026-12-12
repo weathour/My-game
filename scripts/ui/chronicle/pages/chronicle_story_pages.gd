@@ -8,6 +8,7 @@ const MUSIC := preload("res://scripts/audio/chronicle_music.gd")
 
 var shell: Control
 var optional_event := ""
+var optional_return := "journal"
 var lore_entry := ""
 var replay_event := ""
 var replay_line := ""
@@ -38,6 +39,7 @@ func open_optional(id: String) -> bool:
 	if shell.page == "battle" or not shell.session.can_read_optional_story() or not shell.session.optional_story_available(id):
 		return false
 	optional_event = id
+	optional_return = "route" if shell.page == "route" else "journal"
 	shell.open_page("optional")
 	return true
 
@@ -55,7 +57,7 @@ func build_scene(optional: bool) -> void:
 	var id: String = optional_event if optional else state.data.current
 	if optional:
 		if not state.can_read_optional_story() or not state.optional_story_available(id):
-			shell.open_page("journal")
+			shell.open_page(optional_return)
 			return
 	elif not state.data.pending.is_empty() or id not in state.data.available or not state.event_available(id):
 		shell.page = "reward" if not state.data.pending.is_empty() else "route"
@@ -64,7 +66,7 @@ func build_scene(optional: bool) -> void:
 	var event := content(id)
 	var checkpoint: Dictionary = state.data.get("story_checkpoint", {})
 	if optional:
-		event.return_label = "返回见闻"
+		event.return_label = "返回见闻" if optional_return == "journal" else "返回路线"
 		event.finish_label = "读完"
 		var saved_line: String = state.data.get("optional_story_checkpoints", {}).get(id, "")
 		checkpoint = {} if saved_line.is_empty() else {"event":id, "line":saved_line}
@@ -73,7 +75,7 @@ func build_scene(optional: bool) -> void:
 		if not hint.is_empty(): event.completion_hint = hint
 		if state.nodes[id].kind == "spring": event.finish_label = "饮泉休整"
 	var line: String = shell.session.stories.line_id(event, checkpoint)
-	var origin := "journal" if optional else "route"
+	var origin := optional_return if optional else "route"
 	if checkpoint != {"event":id, "line":line} or not state.data.get("story_contexts", {}).has(id):
 		if not _save_checkpoint(id, line, optional):
 			_save_error(origin)
@@ -100,11 +102,11 @@ func advance_scene(line: String, optional: bool) -> void:
 	if line.is_empty():
 		var completed: bool = state.complete_optional_story(id) if optional else state.resolve_event()
 		if not completed: reader.show_error("未能保存本次结果，请重试。")
-		elif optional: shell.open_page("journal")
+		elif optional: shell.open_page(optional_return)
 		else: shell.resume_view()
 		return
 	if not shell.session.stories.has_line(content(id), line):
-		reader.show_error("未找到这段对白，请返回见闻后重试。" if optional else "未找到这段对白，请返回路线后重试。")
+		reader.show_error("未找到这段对白，请返回见闻后重试。" if optional and optional_return == "journal" else "未找到这段对白，请返回路线后重试。")
 		return
 	if _save_checkpoint(id, line, optional): reader.show_line(line)
 	else: reader.show_error("未能保存阅读位置，请重试。")
