@@ -11,12 +11,13 @@ static var INTRO := _introductions()
 static func _introductions() -> Dictionary:
 	var profiles := {}
 	for id: String in ENEMIES.boss_ids():
-		var title: String = ENEMIES.DEFINITIONS[id].name
+		var profile := ENEMIES.definition(id)
+		var title: String = profile.name
 		if id == "B10": title = title.get_slice("·", 0)
 		elif id == "B12": title = "瘟灯鬼巷 · 瘟灯阵主"
 		elif id == "B18": title = "白门楼 · 温侯 吕布"
-		elif ENEMIES.BOSS_FORMS.FORM_DEFINITIONS.has(id):
-			title = ENEMIES.BOSS_FORMS.FORM_DEFINITIONS[id][0].name
+		elif profile.has("forms"):
+			title = profile.forms[0].name
 		profiles[id] = {"title":title, "accent":SKILL_EFFECTS.LIVERY[id],
 			"cue":"intro_alley" if id in ["B05", "B07", "B08", "B11", "B12", "B14"] else "intro_court"}
 	return profiles

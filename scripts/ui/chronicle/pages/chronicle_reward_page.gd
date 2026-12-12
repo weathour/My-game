@@ -1,4 +1,5 @@
 extends RefCounted
+const LABELS := preload("res://scripts/ui/chronicle/common/chronicle_campaign_labels.gd")
 const T := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
 const CARD := preload("res://scripts/ui/chronicle/pages/chronicle_card.gd")
 const DETAILS := preload("res://scripts/ui/chronicle/common/character_detail_projection.gd")
@@ -28,14 +29,14 @@ static func build(shell: Control) -> void:
 	var column := T.column(T.panel(shell.page_margin(), true, 18 if compact else 28))
 	column.add_theme_constant_override("separation", 8 if compact else 12)
 	var heading := T.row(column)
-	heading.add_child(T.label("章末战果" if pending.node == "B18" else "关末战果", 29 if compact else 36, T.LIGHT, true))
+	heading.add_child(T.label("章末战果" if pending.node == state.campaign.final_stage else "关末战果", 29 if compact else 36, T.LIGHT, true))
 	heading.add_child(T.label("选择 %d 张" % pending.picks, 17, T.GOLD))
 	T.space(heading)
 	heading.add_child(T.label("已选 %d / %d" % [pending.selected.size(), pending.picks], 21, T.GOLD))
 	shell.action(heading, "菜单", shell.open_menu, "reward_menu")
 	var line: String = state.nodes[pending.node].name
 	if pending.extra: line += "  ·  精英奖励，多选 1 张"
-	if pending.node == "B01": line += "  ·  艾玛的剧情加入不占选卡名额。"
+	line += LABELS.reward_hint(state, pending.node)
 	column.add_child(T.label(line, 13 if compact else 15, T.MUTED))
 	var center := CenterContainer.new()
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL

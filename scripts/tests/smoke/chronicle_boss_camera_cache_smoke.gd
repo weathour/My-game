@@ -1,4 +1,7 @@
 extends SceneTree
+const C := preload("res://scripts/content/combat_catalog.gd")
+const RUNTIME := preload("res://scripts/battle/character_runtime.gd")
+const RESOLVER := preload("res://scripts/battle/combat_resolver.gd")
 const CAMERA := preload("res://scripts/ui/chronicle/battle/boss_camera.gd")
 const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const SPACE := preload("res://scripts/battle/battle_space.gd")
@@ -22,8 +25,9 @@ class FixtureBattle extends RefCounted:
 	var telegraphs: Array[Dictionary] = []
 	var hazards: Array[Dictionary] = []
 	var enemy_slow := 0.0
-	var actor := {"shield":0.0, "haste":0.0, "stats":{"move":240.0}}
-	func current() -> Dictionary: return actor
+	var actor := RUNTIME.new("JIA", C.record("JIA"), C.attributes("JIA", 1))
+	func _init() -> void: actor.stats.move = 240.0
+	func current() -> RefCounted: return actor
 
 class FixtureBoss extends RefCounted:
 	var rank := "boss"
@@ -88,7 +92,7 @@ func run() -> void:
 	update(7, "movement speed")
 	battle.enemy_slow = .2
 	update(8, "slow changes true speed")
-	battle.actor.haste = 1.0
+	RESOLVER.hit_character(battle.actor, 1.0, {"armor":"cloth_armor"})
 	update(9, "haste changes true speed")
 	battle.position += Vector2(3, 1)
 	update(10, "player movement")

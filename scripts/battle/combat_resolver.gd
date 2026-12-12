@@ -1,11 +1,14 @@
 extends RefCounted
 ## No character-specific branches. Reactions never recursively call this resolver.
+const C := preload("res://scripts/content/combat_catalog.gd")
+const GEAR := preload("res://scripts/content/equipment_catalog.gd")
+
 static func hit_enemy(enemy: RefCounted, context: Dictionary) -> bool:
 	if enemy.dead or not enemy.targetable: return false
 	enemy = enemy.damage_owner()
 	if enemy.dead: return false
-	var amount: float = context.damage
-	if context.get("enchant", "") == "ember_seal": amount *= 1.15
+	var enchant: Dictionary = GEAR.DATA.get(context.get("enchant", ""), {}).get("enchant", {})
+	var amount: float = context.damage * (1.0 + float(enchant.get("damage_bonus", 0.0)))
 	# A settled curse is an existing damage budget, not new enchanted direct damage.
 	var settled := float(context.get("curse_settled", 0.0))
 	var vulnerability := 1.0 + float(context.get("vulnerability", 0.0))
@@ -21,7 +24,9 @@ static func hit_enemy(enemy: RefCounted, context: Dictionary) -> bool:
 	enemy.receive_damage(amount)
 	var slow: float = context.slow
 	var duration: float = context.duration
-	if context.get("enchant", "") == "frost_jade": slow = maxf(slow, 0.35); duration = maxf(duration, 1.5)
+	if enchant.has("slow"):
+		slow = maxf(slow, enchant.slow)
+		duration = maxf(duration, enchant.duration)
 	if duration > 0:
 		enemy.slow = maxf(enemy.slow, slow)
 		enemy.slow_time = maxf(enemy.slow_time, duration)
@@ -42,8 +47,14 @@ static func hit_character(character: RefCounted, raw: float, equipment: Dictiona
 	character.hurt_lock = 0.3
 	character.dead = character.hp <= 0
 	if not character.dead and damage > 0:
-		if equipment.get("armor") == "cloth_armor": character.haste = 1.5
-		if equipment.get("armor") == "iron_armor" and character.cooldowns.get("armor_guard", 0.0) <= 0:
-			character.shield = minf(character.stats.hp * 0.35, character.shield + 6)
-			character.cooldowns["armor_guard"] = 2.0
+		var armor: Dictionary = GEAR.DATA.get(equipment.get("armor", ""), {})
+		if armor.has("on_damage"): apply_armor_reaction(character, armor.on_damage)
 	return damage
+
+static func apply_armor_reaction(character: RefCounted, effect: Dictionary) -> void:
+	if effect.has("haste"):
+		character.haste = effect.duration
+		character.haste_bonus = effect.haste
+	if effect.has("shield") and character.cooldowns.get("armor_guard", 0.0) <= 0:
+		character.shield = minf(character.stats.hp * C.SHIELD_CAP, character.shield + effect.shield)
+		character.cooldowns["armor_guard"] = effect.cooldown

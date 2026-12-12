@@ -13,9 +13,9 @@ static func build(shell: Control, page: String) -> void:
 	match page:
 		"roster": roster(shell)
 		"reward": reward(shell)
-		"event": event_page(shell)
-		"replay": shell.build_story_replay()
-		"optional": shell.build_optional_story()
+		"event": shell.reader.build_scene(false)
+		"replay": shell.reader.build_replay()
+		"optional": shell.reader.build_scene(true)
 		"lore": story_lore(shell)
 		"preparation": preparation(shell)
 		"failure": failure(shell)
@@ -55,9 +55,6 @@ static func roster(shell: Control) -> void:
 static func reward(shell: Control) -> void:
 	REWARD.build(shell)
 
-static func event_page(shell: Control) -> void:
-	shell.build_story()
-
 static func preparation(shell: Control) -> void:
 	PARTY.build(shell, true)
 
@@ -74,7 +71,7 @@ static func saves(shell: Control) -> void:
 		info.add_child(T.label(MENU_TEXT.text("saves", "automatic") if slot == "auto" else MENU_TEXT.text("saves", "manual") + " " + slot, 22, T.INK, true))
 		if saved.is_empty(): info.add_child(T.label(MENU_TEXT.text("saves", "empty"), 15, T.MUTED))
 		else:
-			var location: String = state.nodes[saved.current].name
+			var location: String = state.campaign_for(saved).nodes[saved.current].name
 			var time := Time.get_datetime_string_from_unix_time(FileAccess.get_modified_time(state.directory.path_join(slot + ".json")))
 			info.add_child(T.label("%s · %d 人物 · %d 节点已过" % [location, saved.owned.size(), saved.completed.size()], 16))
 			info.add_child(T.label(time.replace("T", " ") + (" · 待选卡" if not saved.pending.is_empty() else ""), 13, T.MUTED))
@@ -103,6 +100,7 @@ static func failure(shell: Control) -> void:
 	shell.action(column, "返回路线", func(): shell.open_page("route"), "failure_back")
 
 static func journal(shell: Control) -> void:
+	var campaign: Dictionary = shell.session.campaign
 	var column := scaffold(shell, "行军见闻", "记录已经走过的节点与人物加入。")
 	var list := scroll_column(column, "journal_scroll")
 	list.add_child(T.label("剧情回顾", 21, T.GOLD))
@@ -115,7 +113,7 @@ static func journal(shell: Control) -> void:
 	list.add_child(HSeparator.new())
 	list.add_child(T.label("人物故事", 21, T.GOLD))
 	list.add_child(T.paragraph("人物在途中留下的片段。", T.MUTED, 14))
-	var optional: Dictionary = shell.STORIES.optional_events()
+	var optional: Dictionary = shell.session.stories.optional_events()
 	var available: Array = shell.session.available_optional_stories()
 	var read: Array = shell.session.read_optional_stories()
 	if available.is_empty() and read.is_empty(): list.add_child(T.paragraph("暂无可读的人物故事。", T.MUTED, 14))
@@ -130,24 +128,24 @@ static func journal(shell: Control) -> void:
 			else: shell.open_optional_story(target), "journal_optional_" + id)
 		button.disabled = not was_read and not shell.session.can_read_optional_story()
 	list.add_child(HSeparator.new())
-	list.add_child(T.label("白门楼资料", 21, T.GOLD))
+	list.add_child(T.label(campaign.title + "资料", 21, T.GOLD))
 	for entry in shell.session.available_story_lore():
 		var target: String = entry.id
 		shell.action(list, str(entry.title), func(): shell.open_story_lore(target), "journal_lore_" + target)
 	list.add_child(HSeparator.new())
 	list.add_child(T.label("行军记录", 21, T.GOLD))
-	if shell.session.data.log.is_empty(): list.add_child(T.paragraph("尚未启程。白门楼的传闻正从徐州传来。"))
+	if shell.session.data.log.is_empty(): list.add_child(T.paragraph("尚未启程。%s的传闻正从%s传来。" % [campaign.title, campaign.province]))
 	else:
 		var index := 1
 		for line in shell.session.data.log:
 			list.add_child(T.label("%02d    %s" % [index, line], 18))
 			list.add_child(HSeparator.new())
 			index += 1
-	if shell.session.data.finished: column.add_child(T.label("白门楼战役完成 · 全员已返营休整", 24, T.GOLD, true))
+	if shell.session.data.finished: column.add_child(T.label(campaign.title + "战役完成 · 全员已返营休整", 24, T.GOLD, true))
 
 static func story_lore(shell: Control) -> void:
 	for entry in shell.session.available_story_lore():
-		if entry.id != shell.lore_entry: continue
+		if entry.id != shell.reader.lore_entry: continue
 		var column := scaffold(shell, str(entry.title), "")
 		var list := scroll_column(column, "lore_scroll")
 		list.add_child(T.paragraph(str(entry.text), T.INK, 18))
@@ -252,7 +250,7 @@ static func menu(shell: Control) -> void:
 	column.add_child(T.label(MENU_TEXT.text("menu", "title"), 26 if compact else 30, T.LIGHT, true))
 	var started: bool = shell.session.data.started
 	var resume_text := MENU_TEXT.text("menu", "return" if started else "return_inspection")
-	var resume := _menu_button(shell, column, resume_text, func(): shell.open_page(shell.menu_return), "menu_resume", true)
+	var resume := _menu_button(shell, column, resume_text, func(): shell.open_page(shell.navigation.menu_return), "menu_resume", true)
 	column.add_child(HSeparator.new())
 	var groups := T.row(column)
 	groups.add_theme_constant_override("separation", 20 if compact else 28)

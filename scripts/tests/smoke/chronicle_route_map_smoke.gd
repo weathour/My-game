@@ -31,6 +31,7 @@ var changed_count := 0
 var capture_dir := ""
 var viewport: SubViewport
 var shell: Control
+var catalog := preload("res://scripts/content/campaigns/campaign_catalog.gd").new()
 var state: GuardedCampaign
 var baseline: Dictionary
 var baseline_changes := 0
@@ -145,7 +146,7 @@ func run() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(viewport)
 	shell = SHELL.instantiate()
-	state = GuardedCampaign.new()
+	state = GuardedCampaign.new(catalog)
 	state.directory = "user://route_map_" + str(Time.get_ticks_usec())
 	state.changed.connect(func(): changed_count += 1)
 	shell.session = state
@@ -164,6 +165,7 @@ func run() -> void:
 	await layout_and_navigation()
 	await progression_states()
 	await explicit_forward()
+	await campaign_projection()
 	shell.queue_free()
 	await frames()
 	viewport.queue_free()
@@ -365,3 +367,68 @@ func explicit_forward() -> void:
 	await click("route_forward")
 	expect(shell.page == "preparation" and state.data.current == "B05" and state.choose_calls == 1, "only explicit right-side action chooses and commits route")
 	expect(state.read_slot("auto").current == "B05", "confirmed forward action persists chosen branch")
+
+func campaign_projection() -> void:
+	# Local-only fixture: four existing node IDs, a different first node and two
+	# segments. No campaign selector or playable content is added to the product.
+	var published: Dictionary = state.campaign
+	var alternate: Dictionary = published.stages.B18.duplicate(true)
+	alternate.boss_name = "测试首领"
+	var probe := {
+		"id":"map_test", "title":"测试", "province":"青州", "start":"B01", "segments":["甲", "乙"],
+		"route":[
+			{"id":"B01", "name":"同号测试入口", "kind":"battle", "segment":0, "next":["S02", "S03"]},
+			{"id":"S02", "name":"甲支", "kind":"event", "segment":0, "next":["B18"]},
+			{"id":"S03", "name":"乙支", "kind":"event", "segment":0, "next":["B18"]},
+			{"id":"B18", "name":"出口", "kind":"boss", "segment":1, "next":[]}
+		],
+		"stories":published.stories, "stages":{"B01":alternate, "B18":published.stages.B18},
+		"initial_pool":published.initial_pool,
+		"final_stage":"B18", "unlocks":{"S02":["F03"]}
+	}
+	expect(catalog.register(probe), "local projection fixture registered")
+	expect(state.save_slot("1"), "retain a manual slot on the original map")
+	var saved := state.read_slot("1")
+	if not state.switch_campaign(probe.id):
+		expect(false, "activate projection fixture")
+		return
+	shell.resume_view()
+	await frames()
+	shell.open_page("world")
+	await frames()
+	var card := shell.find_child("world_campaign_card", true, false) as Button
+	expect(shell.selected_province == probe.province and card.text.begins_with("测试 · 甲"), "world card uses the newly bound chapter")
+	expect(shell.selected_node == "B01" and not shell.world_tasks_open, "inspection state does not leak across maps")
+	await click("world_tasks")
+	expect(shell.find_child("world_task_map_test", true, false) != null, "task key belongs to the active definition")
+	shell.open_page("route")
+	await frames()
+	var map: Control = shell.route_map
+	expect(map.markers.keys() == ["B01", "S02", "S03", "B18"] and map._segments.size() == 2, "map order and stage count follow the fixture")
+	expect(map.positions.S02.x == map.positions.S03.x and map.positions.S02.y < map.positions.S03.y, "automatic lanes distinguish parallel successors")
+	expect(map.positions.B18.x > map.positions.S03.x, "joined path follows both predecessor nodes")
+	expect(shell.find_child("campaign_stage_seal", true, false).tooltip_text == "甲", "seal reads the active segment")
+	expect(shell.ROUTE_PAGE.effect_text(shell, "S02").ends_with(state.characters.F03.name), "no chapter-local recruit leaks to a reused node ID")
+	await click("route_enemy_codex")
+	var codex: Control = shell.enemy_codex
+	expect(codex.stage_only and codex._scope_ids() == ["B18"], "reused B01 shows this chapter's duel instead of White Gate waves")
+	expect((codex.find_child("enemy_codex_B18", true, false) as Button).text.begins_with("测试首领·"), "the roster shows the same local boss title")
+	expect(codex._selected_definition().name == "测试首领·人形", "title follows the inspected stage even when two stages share a boss")
+	codex.set_scope(false)
+	codex.set_scope(true)
+	expect(codex.selected_id == "B18" and codex._scope_ids() == ["B18"], "toggling scope retains the bound encounter")
+	codex.closed.emit()
+	await frames()
+	shell.open_page("saves")
+	await frames()
+	var slot_name: String = published.nodes[saved.current].name
+	var found := false
+	for label in shell.frame.find_children("*", "Label", true, false):
+		if label.text.begins_with(slot_name + " · "): found = true
+	expect(found, "slot label resolves against the saved campaign even when the active map lacks its node")
+	expect(state.load_slot("1"), "load the original campaign and restore its route")
+	shell.resume_view()
+	await frames()
+	expect(state.campaign.id == published.id and shell.selected_province == published.province
+		and shell.selected_node == saved.current and shell.route_map.markers.size() == published.nodes.size(),
+		"restoring a slot rebinds province, selected marker and topology")

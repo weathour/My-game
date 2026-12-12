@@ -27,6 +27,18 @@ class ArchitectureContractTest(unittest.TestCase):
     def design(self) -> str:
         return "\n".join(contract.check_design_paths(contract.ProjectScripts(self.root)))
 
+    def test_chapter_identity_and_cosmetic_boundaries(self) -> None:
+        self.write("scripts/content/chapters/example/stages.gd", 'const START = "S01"\n')
+        self.write("scripts/battle/enemy.gd", 'var label = action.get("vfx", "") # B01\n')
+        self.assertEqual(self.architecture(), "")
+        self.write("scripts/campaign/progress.gd", 'var stage = "B01"\n')
+        self.write("scripts/battle/enemy.gd", 'var live = action.has("vfx")\n')
+        self.write("scripts/ui/pages/map.gd", 'const S = preload("res://scripts/content/chapters/example/stages.gd")\n')
+        failures = self.architecture()
+        self.assertIn("campaign-local ID", failures)
+        self.assertIn("VFX availability", failures)
+        self.assertIn("through a catalog", failures)
+
     def test_global_class_cycle(self) -> None:
         self.write("scripts/content/a.gd", "class_name Alpha\nvar other: Beta\n")
         self.write("scripts/content/b.gd", "class_name Beta\n")

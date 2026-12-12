@@ -23,6 +23,10 @@ FAIL_WORD = re.compile(r"(?i)(?:^|[^A-Za-z0-9])(?:FAIL(?:ED)?|ERROR)(?:$|[^A-Za-
 # These integration tests must finish their own complete assertion sequence;
 # an incidental success line from a loaded subsystem cannot substitute for it.
 REQUIRED_SUCCESS = {
+    "chronicle_campaign_isolation_smoke": "CHRONICLE_CAMPAIGN_ISOLATION_SMOKE PASS",
+    "chronicle_equipment_contract_smoke": "CHRONICLE_EQUIPMENT_CONTRACT_SMOKE PASS",
+    "chronicle_mechanic_order_smoke": "CHRONICLE_MECHANIC_ORDER_SMOKE PASS",
+    "chronicle_boss_contract_smoke": "CHRONICLE_BOSS_CONTRACT_SMOKE PASS",
     "chronicle_enemy_pack_smoke": "ENEMY_PACK_SMOKE PASS",
     "chronicle_music_pack_smoke": "CHRONICLE_MUSIC_PACK_SMOKE PASS",
     "chronicle_story_pack_smoke": "CHRONICLE_STORY_PACK_SMOKE PASS",

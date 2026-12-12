@@ -6,11 +6,24 @@ const HURTBOX := preload("res://scripts/battle/player_hurtbox.gd")
 const PATTERNS := preload("res://scripts/battle/projectile_patterns.gd")
 const FISSURE_ARM_LENGTH := 625.0
 
+static func collaborator_spawn(enemy: RefCounted, geometry: Dictionary) -> Dictionary:
+	var profile: Dictionary = enemy.params.collaborator_profiles[geometry.collaborator]
+	return {"definition_id":geometry.collaborator, "position":enemy.position + Vector2(80, -50), "parent_id":enemy.id,
+		"lifetime":geometry.collaboration_lifetime, "visual_id":profile.visual_ids[enemy.form_index],
+		"body_height":profile.body_heights[enemy.form_index]}
+
 static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bounds: Rect2,
 		solids: Dictionary, props: RefCounted, previous: Dictionary = {}) -> Dictionary:
+	if action.action == "collaboration":
+		var partners: Array = enemy.params.collaborators
+		action.collaborator = partners[int(enemy.params.get("collaboration_index", 0)) % partners.size()]
+		action.shape = enemy.params.collaborator_profiles[action.collaborator].shape
 	var g := GEOMETRY.descriptor(enemy, action, actor, bounds)
 	var beat := int(action.get("beat", 0))
 	g.beat = beat
+	if action.action in ["slam", "charge"] and action.get("major", false) \
+			and enemy.params.has("major_breaks_pillars_from_form"):
+		g.breaks_pillars = enemy.form_index >= int(enemy.params.major_breaks_pillars_from_form)
 	g.vfx = str(action.get("vfx", ""))
 	g.warning_lead = float(action.get("warning_lead", g.total))
 	if action.has("secondary_pattern") or (action.action == "fan" and action.id != "soul_wisp"):
@@ -61,18 +74,24 @@ static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bound
 			for i in 3:
 				_bar(g, g.origin, Vector2(g.direction).rotated(i * PI / 3), g.length, bounds)
 		"human_formation", "war_formation":
-			if action.get("collaborator", "") == "M04_WAR":
+			var profile: Dictionary = enemy.params.collaborator_profiles[action.collaborator]
+			g.collaborator = action.collaborator
+			g.collaborator_role = profile.role
+			g.collaboration_lifetime = float(g.total) + float(g.recovery)
+			g.impact_delay = float(action.impact_delay) if g.shape == "marker" else 0.0
+			if g.shape == "marker":
 				g.vfx = "ground_slam"
-			elif action.id == "war_formation":
+			elif enemy.form_index > 0 and profile.has("war_row_spacing"):
 				g.shape = "union"
 				g.vfx = "formation"
-				_parallel_rows(g, bounds, 213.0, true)
+				_parallel_rows(g, bounds, float(profile.war_row_spacing), true)
 		"plague_lanterns":
 			var sites: Array = props.plague_sites(enemy, actor, bounds, solids) if props != null else []
 			g.sites = sites
 			g.parts = []
 			for point: Vector2 in sites: g.parts.append({"shape":"marker", "origin":point, "radius":34.0})
 		"lantern_wall":
+			g.hit_on_release = false # Contact is sampled along the moving walls.
 			g.parts = _wall_rows(actor, bounds, enemy.plague_lanterns)
 		"soul_wisp":
 			g.origin = enemy.position + Vector2(0, -64)
@@ -88,7 +107,9 @@ static func warning(enemy: RefCounted, action: Dictionary, actor: Vector2, bound
 			if beat == 0:
 				g.origin = SPACE.open_point(g.origin, enemy.radius + 10.0, solids, bounds)
 				g.throw_from = enemy.position - Vector2(0, enemy.body_height * .81)
+				g.planted_time = float(action.followups[0].windup)
 			else:
+				g.trace_advance = true
 				_advance_at_end(g, enemy.position, previous.origin, float(action.advance_time))
 		"cross_fissure":
 			g.origin = SPACE.clamp_point(HURTBOX.center(actor), Vector2.ONE * 95.0, bounds)
@@ -192,7 +213,6 @@ static func _umbrella_pots(g: Dictionary, bounds: Rect2) -> void:
 		var marker := template.duplicate()
 		marker.origin = spot
 		marker.kind = "pot_marker"
-		marker.pot_duration = 2.1
 		marker.remaining = float(g.total) + absi(i) * .36
 		marker.total = marker.remaining
 		marker.warning_lead = marker.remaining
@@ -210,7 +230,7 @@ static func followup(action: Dictionary, geometry: Dictionary) -> Dictionary:
 	next.opening = opening
 	next.beat = beat
 	if str(next.id) == "sky_halberd_array":
-		next.windup = (geometry.sites.size() - 1) * float(next.plant_interval) + float(next.charge_time)
+		next.windup = geometry.planted_time
 	return next
 
 static func lasting_hazards(enemy: RefCounted, g: Dictionary, hazards: Array, bounds: Rect2) -> void:
@@ -237,7 +257,7 @@ static func lasting_hazards(enemy: RefCounted, g: Dictionary, hazards: Array, bo
 			var ring := _provenance(g)
 			ring.merge({"kind":"planted_halberd", "phase":"active", "shape":"ring", "origin":g.origin,
 				"radius":133.0, "inner_radius":47.0, "held":true, "damage":enemy.damage * .48,
-				"remaining":1.8, "total":1.8, "until":.35, "interval":.41})
+				"remaining":g.planted_time, "total":g.planted_time, "until":.35, "interval":.41})
 			hazards.append(ring)
 		"cross_fissure":
 			for part: Dictionary in g.parts:
@@ -264,7 +284,7 @@ static func remove_held(hazards: Array, owner_id: int) -> void:
 			hazards.remove_at(index)
 
 static func _provenance(g: Dictionary) -> Dictionary:
-	return {"owner_id":g.owner_id, "action_id":g.action_id, "move_id":g.move_id, "vfx":g.vfx,
+	return {"owner_id":g.owner_id, "action_id":g.action_id, "move_id":g.move_id, "vfx":g.get("vfx", ""),
 		"sound_definition_id":g.sound_definition_id, "sound_form_index":g.sound_form_index,
 		"sound_major":g.sound_major, "visual_id":g.visual_id, "action_serial":g.action_serial}
 

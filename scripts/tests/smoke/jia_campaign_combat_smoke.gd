@@ -209,7 +209,7 @@ func check_all_clips(actor: Node2D) -> void:
 				var actual := texture.get_image().get_used_rect()
 				expect(actual.has_area() and BOUNDS.used_rect(texture) == actual, "imported alpha agrees with precomputed boundary "+str(name)+str(index))
 	expect(BOUNDS.readbacks == reads, "all campaign cells use metadata without runtime GPU readback")
-	ART.fit_actor(actor,"JIA",false)
+	ART.fit_actor(actor, "JIA")
 	expect(actor.scale.is_equal_approx(Vector2.ONE*.9), "fit uses authored body height rather than transparent canvas")
 
 func check_hud_portraits() -> void:

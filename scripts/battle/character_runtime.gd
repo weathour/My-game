@@ -20,6 +20,7 @@ var shield := 0.0:
 var timed_shield := 0.0
 var timed_shield_remaining := 0.0
 var haste := 0.0
+var haste_bonus := 0.0
 var hurt_lock := 0.0
 const COMBO_RESET := 2.2
 var combo_step := 1
@@ -30,6 +31,7 @@ func clear_temporary() -> void:
 	shield = 0.0
 	timed_shield_remaining = 0.0
 	haste = 0.0
+	haste_bonus = 0.0
 	hurt_lock = 0.0
 	combo_step = 1
 	combo_remaining = 0.0
@@ -44,6 +46,9 @@ func _init(key: String, record: Dictionary, attributes: Dictionary) -> void:
 	mp = clampf(float(record.mp), 0, stats.mp)
 	dead = record.dead
 	cooldowns = record.cooldowns.duplicate(true)
+
+func movement_speed(enemy_slow: float) -> float:
+	return stats.move * (1.0 - enemy_slow) * (1.0 + haste_bonus if haste > 0 else 1.0)
 
 func tick(delta: float) -> void:
 	# Death stops capabilities, but assigned characters retain their clock.

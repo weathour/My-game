@@ -67,17 +67,25 @@ static func descriptor(enemy: RefCounted, action: Dictionary, actor: Vector2, bo
 	if direction == Vector2.ZERO: direction = Vector2.RIGHT
 	direction = direction.rotated(float(action.get("aim_offset", 0.0)))
 	var shape := str(action.get("shape", "sector"))
-	var origin: Vector2 = target_point if str(action.get("shape", "")) == "marker" or str(action.get("action", action.get("id", ""))) in ["pot", "marker"] else enemy.position
+	var kind := str(action.get("action", action.get("id", "")))
+	var origin: Vector2 = target_point if shape == "marker" or kind in ["pot", "marker"] else enemy.position
 	var length := float(action.get("length", 240))
 	# Clip along the locked ray. Clamping x/y independently changes its angle;
 	# reusing that endpoint's distance with the original direction can overshoot.
 	if shape == "line": length = bounded_ray_length(origin, direction, length, enemy.radius, bounds)
-	return {"action_id":str(action.get("action", action.get("id", ""))), "move_id":str(action.get("id", action.get("action", ""))), "owner_id":enemy.id, "action_serial":enemy.action_serial, "attack_step":enemy.attack_index, "phase":"tell", "shape":shape,
+	var windup := float(action.get("windup", .9))
+	var projectile_only := kind in ["shot", "fan"]
+	var g := {"action_id":kind, "move_id":str(action.get("id", kind)), "owner_id":enemy.id,
+		"action_serial":enemy.action_serial, "attack_step":enemy.attack_index, "phase":"tell", "shape":shape,
 		"origin":origin, "direction":direction, "length":length, "radius":float(action.get("radius", action.get("range", 70))),
 		"half_width":float(action.get("half_width", enemy.radius)), "spread":float(action.get("spread", 1.7)),
 		"inner_radius":float(action.get("inner_radius", 0)), "gap_angle":direction.angle() + float(action.get("gap_angle", 0)),
-		"gap_width":float(action.get("gap_width", 1.2)), "remaining":float(action.get("windup", 0.9)), "total":float(action.get("windup", 0.9)),
-		"warning_policy":str(action.get("warning_policy","none" if str(action.get("action","")) in ["shot","fan"] else "area")), "projectile_only":str(action.get("action","")) in ["shot","fan"], "visual_id":enemy.visual_id, "damage":0.0 if str(action.get("action", "")) in ["heal", "command", "summon"] else enemy.damage * float(action.get("damage_scale", 1))}
+		"gap_width":float(action.get("gap_width", 1.2)), "remaining":windup, "total":windup,
+		"recovery":float(action.get("recovery", 1.6)), "projectile_only":projectile_only, "visual_id":enemy.visual_id,
+		"warning_policy":str(action.get("warning_policy", "none" if projectile_only else "area")),
+		"damage":0.0 if kind in ["heal", "command", "summon"] else enemy.damage * float(action.get("damage_scale", 1))}
+	if kind == "pot": g.pot_duration = float(action.get("duration", 3.0))
+	return g
 
 static func bounded_ray_length(origin: Vector2, direction: Vector2, requested: float, body_radius: float, bounds: Rect2 = SPACE.BOUNDS) -> float:
 	var lower := bounds.position + Vector2.ONE * body_radius

@@ -180,6 +180,18 @@ func check_availability_and_readonly() -> void:
 		var actual: bool = oracle._cast(C.definition("JIA").manual[1],oracle.current(),true,true)
 		expect(available==actual and snapshot(query)==snap,"query agrees with real activation at reach boundary without paying "+str(distance))
 
+	# A destructible prop alone can satisfy a direct thrust. Inspection must
+	# neither damage it nor spend the cost of the real activation.
+	var props_only := fixture(["JIA"])
+	var prop: RefCounted = props_only.props.items[0]
+	props_only.position = prop.position + Vector2.LEFT * 60
+	var original_hp: float = prop.hp
+	var untouched := snapshot(props_only)
+	var ready: bool = INFO.manual_model(props_only, "JIA", 1).state == "ready"
+	expect(snapshot(props_only) == untouched and prop.hp == original_hp, "query leaves a prop intact")
+	var paid: bool = props_only._cast(C.definition("JIA").manual[1], props_only.current(), true, true)
+	expect(ready and paid and prop.hp < original_hp, "prop-only manual agrees with actual thrust")
+
 func check_mechanic_oracles() -> void:
 	var b := fixture(["JIA","F11"]);enemy(b);b.active=1
 	var actor: RefCounted = b.current();var attack: float = actor.stats.attack

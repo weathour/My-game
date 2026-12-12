@@ -113,6 +113,25 @@ func _init(key: int, value: Dictionary, point: Vector2, bounds: Rect2 = SPACE.BO
 func damage_owner() -> RefCounted:
 	return hp_owner if hp_owner != null else self
 
+# A shared-HP proxy uses the same attack rules as its owning boss.
+func is_boss_body() -> bool:
+	return damage_owner().rank == "boss"
+
+func advance_status(delta: float, actor: Vector2) -> void:
+	age += delta
+	if behavior_id == "E04":
+		var was_guarding: bool = guard_active
+		var duration := float(params.guard_duration)
+		guard_active = windup <= 0 and stagger_remaining <= 0 and wall_stun_remaining <= 0 \
+			and fmod(age, duration + 1.4) < duration
+		if guard_active and (not was_guarding or not initialized):
+			aim = position.direction_to(actor)
+	slow_time = maxf(0, slow_time - delta)
+	if slow_time <= 0: slow = 0
+	command_remaining = maxf(0, command_remaining - delta)
+	rule_cooldown = maxf(0, rule_cooldown - delta)
+	protection_remaining = maxf(0, protection_remaining - delta)
+
 func phase_protected() -> bool:
 	return transition_remaining > 0 or observation_remaining > 0
 
@@ -141,7 +160,7 @@ func advance_control(delta: float) -> void:
 	poise_immunity_remaining = maxf(0, poise_immunity_remaining - delta)
 
 func apply_wall_stun() -> bool:
-	if damage_owner().rank == "boss" or wall_stun_remaining > 0 or wall_stun_immunity_remaining > 0: return false
+	if is_boss_body() or wall_stun_remaining > 0 or wall_stun_immunity_remaining > 0: return false
 	_drop_guard()
 	wall_stun_remaining = WALL_STUN_DURATION
 	wall_stun_immunity_remaining = WALL_STUN_IMMUNITY

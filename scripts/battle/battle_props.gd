@@ -58,6 +58,15 @@ func nearest(origin: Vector2, reach: float, melee: bool, kind: String = "") -> R
 			distance = gap
 	return best
 
+## Regular props are a fallback target. A nearby summoned lantern competes with enemies.
+func pick_target(enemy: RefCounted, origin: Vector2, reach: float, melee: bool) -> RefCounted:
+	if items.is_empty(): return enemy
+	if enemy == null: return nearest(origin, reach, melee)
+	var lantern := nearest(origin, reach, melee, "plague_lantern")
+	if lantern != null and origin.distance_squared_to(lantern.position) < origin.distance_squared_to(enemy.position):
+		return lantern
+	return enemy
+
 func hit_shape(battle: RefCounted, origin: Vector2, direction: Vector2, reach: float, narrow: bool, circle: bool, context: Dictionary, cover: Dictionary = {}) -> void:
 	if not bool(context.get("direct", false)): return
 	for prop in items:
@@ -85,7 +94,7 @@ func hit_prop(battle: RefCounted, prop: Prop, original: Dictionary) -> void:
 		"radius":prop.radius, "source":original.source, "cast":original.cast, "time":battle.director.elapsed,
 		"direction":original.get("impact_direction", Vector2.ZERO)}
 	if prop.kind == "plague_lantern":
-		battle.plague_backlash(prop.owner_id, prop.key, prop.position, original)
+		_plague_backlash(battle, prop.owner_id, prop.key, prop.position, original)
 	elif prop.kind == "oil_jar":
 		var context: Dictionary = battle.delivery_context(battle.mechanics.secondary(original))
 		context.merge({"damage":112.0, "knockback":465.0, "slow":0.0, "duration":0.0, "impact_origin":prop.position,
@@ -101,6 +110,36 @@ func hit_prop(battle: RefCounted, prop: Prop, original: Dictionary) -> void:
 		fact.recipient = actor.id
 		fact.destination = battle.position
 	battle.add_presentation_fact(fact)
+
+func _plague_backlash(b: RefCounted, owner_id: int, prop_id: String, origin: Vector2, context: Dictionary) -> void:
+	for index in range(b.hazards.size() - 1, -1, -1):
+		if b.hazards[index].get("prop_id", "") == prop_id: b.hazards.remove_at(index)
+	for boss in b.enemies:
+		if boss.id != owner_id or boss.dead: continue
+		boss.plague_lanterns = maxi(0, boss.plague_lanterns - 1)
+		var cleared := 0
+		for wisp: Dictionary in b.projectiles:
+			if wisp.get("move_id", "") != "soul_wisp" or int(wisp.get("source_id", 0)) != owner_id or wisp.get("dispelled", false):
+				continue
+			var point: Vector2 = wisp.position
+			if point.distance_squared_to(origin) > 310.0 * 310.0 and point.distance_squared_to(boss.position) > 310.0 * 310.0:
+				continue
+			# A ranged shatter can happen during the projectile iteration.
+			wisp.dispelled = true
+			cleared += 1
+		var prior_hp: float = boss.hp
+		var prior_poise: float = boss.poise
+		var direction := origin.direction_to(boss.position)
+		boss.receive_damage(boss.max_hp * .09, true)
+		if not boss.dead and boss.apply_poise_damage(boss.max_poise * .35, true):
+			b.begin_stagger(boss, context, direction)
+		b.add_presentation_fact({"kind":"lantern_backlash", "prop_id":prop_id, "enemy_id":boss.id,
+			"position":boss.position, "origin":origin, "direction":direction, "time":b.director.elapsed,
+			"hp_damage":prior_hp - boss.hp, "poise_damage":prior_poise - boss.poise, "wisps_cleared":cleared})
+		if boss.dead:
+			b.hit_resolution.remember_lethal_source(boss.id, {"source":context.source, "ability":context.ability,
+				"cast":context.cast, "cast_id":context.cast, "direct":true, "direction":direction})
+		break
 
 func plague_sites(boss: RefCounted, actor: Vector2, bounds: Rect2, solids: Dictionary) -> Array[Vector2]:
 	var points: Array[Vector2] = []

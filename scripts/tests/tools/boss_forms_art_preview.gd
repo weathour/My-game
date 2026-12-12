@@ -59,7 +59,7 @@ func run() -> void:
 		sheet.add_child(head)
 		var ally: Node2D = ART.actor(PAIRS[i][2]).instantiate()
 		sheet.add_child(ally)
-		ART.fit_actor(ally, PAIRS[i][2], false)
+		ART.fit_actor(ally, PAIRS[i][2])
 		ally.position = origin + Vector2(60,475)
 		ally.set_moving(false,Vector2.RIGHT)
 		var line := Line2D.new()

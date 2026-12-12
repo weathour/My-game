@@ -2,6 +2,7 @@ extends RefCounted
 ## Read-only explanations. Never activates an ability or changes battle intent/targets.
 const C := preload("res://scripts/content/combat_catalog.gd")
 const A := preload("res://scripts/content/ability_definition.gd")
+const TEXT := preload("res://scripts/content/combat_descriptions.gd")
 const COPY_PATH := "res://assets/data/chronicle/skill_information_copy.json"
 const WINDOW_MECHANICS := ["guard", "projectile_guard", "temper", "rally", "extend", "field", "refund_settle"]
 static var _copy: Dictionary = {}
@@ -16,7 +17,7 @@ static func _load_copy() -> Dictionary:
 	return _copy
 
 static func number(value: float) -> String:
-	return str(roundi(value)) if is_equal_approx(value, roundf(value)) else ("%.2f" % value).rstrip("0").rstrip(".")
+	return TEXT.number(value)
 
 static func text(key: String, values: Dictionary = {}) -> String:
 	var value: Variant = _load_copy().get("templates", {}).get(key, "")
@@ -80,17 +81,17 @@ static func describe(view: Dictionary, slot: String, character_id: String) -> Di
 	var seconds := number(float(view.get("cooldown", 0)))
 	var definition: Dictionary = C.definition(character_id)
 	if mechanic not in WINDOW_MECHANICS:
-		if kind == "HEAL": _add(facts,"fact.heal",{"amount":number(power+float(view.get("level",1))*1.5),"scope":scope})
+		if kind == "HEAL": _add(facts,"fact.heal",{"amount":number(A.heal_amount(power, int(view.get("level", 1)))),"scope":scope})
 		elif kind == "MANA": _add(facts,"fact.mana",{"amount":number(power),"scope":scope})
 		elif kind == "WARD":
-			if power > 0: _add(facts,"fact.shield",{"amount":number(power),"scope":scope,"cap_percent":number(100*float(p.get("shield_cap_ratio",.35)))})
+			if power > 0: _add(facts,"fact.shield",{"amount":number(power),"scope":scope,"cap_percent":number(100*A.shield_limit(p))})
 		else: _add(facts,"fact.damage",{"percent":number(power*100),"damage_type":text("damage_type."+str(view.get("damage_type","PHYSICAL")))})
 	if mechanic not in WINDOW_MECHANICS: _add(details,"detail.shape."+kind)
 	if slow > 0 and duration > 0: _add(facts,"fact.slow",{"percent":number(slow*100),"seconds":number(duration)})
 	if float(view.get("knockback",0)) > 0: _add(facts,"fact.knockback")
 	if float(view.get("poise_damage",0)) > 0: _add(details,"detail.poise_damage",{"amount":number(float(view.poise_damage))})
 	if p.has("overheal_ratio"):
-		_add(facts,"fact.party_heal",{"cap_percent":number(100*float(p.get("shield_cap_ratio",.35)))})
+		_add(facts,"fact.party_heal",{"cap_percent":number(100*A.shield_limit(p))})
 		_add(conditions,"condition.party_heal")
 	if bool(p.get("cleanse", false)): _add(facts,"fact.cleanse")
 	if p.has("clear_radius"): _add(facts,"fact.clear_radius",{"radius":number(p.clear_radius)})
@@ -208,12 +209,9 @@ static func _trait(id: String) -> Dictionary:
 	return result
 
 static func _view(ability: Resource, level: int, attack: float, speed: float) -> Dictionary:
-	if ability == null: return {}
-	return {"id":str(ability.id),"title":ability.title,"unlock_level":ability.unlock_level,"unlocked":level>=ability.unlock_level,"level":level,"attack":attack,
-		"cooldown":1.0/speed if str(ability.id).ends_with("_basic") and speed>0 else ability.cooldown,"mana_cost":ability.mana_cost,"nominal_mana_cost":ability.mana_cost,
-		"reach":ability.reach,"kind":A.Kind.keys()[ability.kind],"damage_scale":ability.damage_scale,"slow":ability.slow,"duration":ability.duration,"damage_type":A.DamageType.keys()[ability.damage_type],
-		"knockback":ability.knockback,"poise_damage":ability.poise_damage,
-		"mechanic":ability.mechanic,"params":ability.params.duplicate(true),"target_scope":ability.target_scope}
+	var view := A.snapshot(ability, level, attack, speed)
+	if not view.is_empty(): view.nominal_mana_cost = ability.mana_cost
+	return view
 
 static func _ability(id: String, slot: String, equipment: Dictionary, index: int = 0) -> Resource:
 	var definition: Dictionary = C.definition(id)
@@ -263,7 +261,7 @@ static func manual_model(battle: RefCounted, id: String, slot: int) -> Dictionar
 		model.paused=battle.paused
 		model.remaining=maxf(0,float(actor.cooldowns.get(ability.id,0)))
 		model.target_required=ability.needs_target()
-		model.has_target=not model.target_required or (battle.outcome.is_empty() and _has_target(battle,ability,actor))
+		model.has_target=not model.target_required or (battle.outcome.is_empty() and battle.has_ability_target(ability, actor))
 		if actor.dead: model.state="dead"
 		elif not model.unlocked: model.state="locked"
 		elif not battle.outcome.is_empty(): model.state="ended"
@@ -274,13 +272,3 @@ static func manual_model(battle: RefCounted, id: String, slot: int) -> Dictionar
 		else: model.state="ready"
 	model.state_text=text("state."+str(model.state),{"level":ability.unlock_level,"seconds":number(model.remaining),"amount":number(cost)})
 	return model
-
-static func _has_target(battle: RefCounted, ability: Resource, actor: RefCounted) -> bool:
-	# Match activation's circular eligibility pass. Do not choose or hold a target.
-	var reach: float = battle.mechanics.query_reach(ability,actor,true)
-	var melee: bool = ability.kind in [A.Kind.SWEEP,A.Kind.THRUST]
-	for enemy in battle.enemies:
-		if enemy.dead or not enemy.targetable: continue
-		var distance: float = battle.position.distance_to(enemy.position)
-		if distance <= reach + (float(enemy.radius) if melee else 0.0): return true
-	return false

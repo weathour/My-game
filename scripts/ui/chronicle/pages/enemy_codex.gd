@@ -15,6 +15,9 @@ const GOLD := Color("bdab7b")
 const WORDS := Color("e4dfd1")
 const MUTED := Color("aaa69b")
 var stage_id := ""
+var _stages: Dictionary
+var _stage_entries: Array = []
+var _boss_titles := {}
 var selected_id := ""
 var selected_form := 0
 var stage_only := false
@@ -47,17 +50,25 @@ var pause_button: Button
 var _closing := false
 var _index_generation := 0
 
+# Standalone art previews use the published catalog. The shell supplies only
+# its active encounter definitions, never the campaign service or save.
+func _init(stages: Dictionary = STAGES.STAGES) -> void:
+	_stages = stages
+
 static func all_ids() -> Array:
 	return CATALOG.ordinary_ids() + ["L00"] + CATALOG.elite_ids() + CATALOG.boss_ids() + CATALOG.derivative_ids()
 
-static func stage_ids(id: String) -> Array:
-	var config: Dictionary = STAGES.STAGES.get(id, {})
+static func stage_ids(id: String, stages: Dictionary = STAGES.STAGES) -> Array:
+	var config: Dictionary = stages.get(id, {})
 	var ids: Array = []
 	for wave in config.get("waves", []):
 		for key in wave.get("cycle", []):
 			if not ids.has(key): ids.append(key)
 	for key in config.get("field_elites", []):
 		if not ids.has(key): ids.append(key)
+	for encounter in config.get("encounter_elites", []):
+		var elite := str(encounter.get("id", ""))
+		if not elite.is_empty() and not ids.has(elite): ids.append(elite)
 	var boss := str(config.get("boss_definition", ""))
 	if not boss.is_empty() and not ids.has(boss): ids.append(boss)
 	return ids
@@ -166,8 +177,17 @@ func _ready() -> void:
 		pause_button.text = "继续" if animation_paused else "暂停", false, "enemy_preview_pause")
 	animation_controls.add_child(pause_button)
 	resized.connect(_layout)
-	stage_only = not stage_ids(stage_id).is_empty()
-	var initial := stage_ids(stage_id) if stage_only else all_ids()
+	_stage_entries = stage_ids(stage_id, _stages)
+	# Node IDs are local to each chapter. Several encounters may also use the
+	# same boss, so the inspected stage's title takes precedence.
+	for key in _stages:
+		var config: Dictionary = _stages[key]
+		var boss := str(config.get("boss_definition", ""))
+		var title := str(config.get("boss_name", ""))
+		if not boss.is_empty() and not title.is_empty() and (key == stage_id or not _boss_titles.has(boss)):
+			_boss_titles[boss] = title
+	stage_only = not _stage_entries.is_empty()
+	var initial := _scope_ids()
 	if selected_id.is_empty() or selected_id not in initial: selected_id = str(initial[0])
 	_layout()
 	show_entry(selected_id)
@@ -202,7 +222,15 @@ func _clear(parent: Node) -> void:
 	for child in parent.get_children(): parent.remove_child(child); child.queue_free()
 
 func _scope_ids() -> Array:
-	return stage_ids(stage_id) if stage_only else all_ids()
+	return _stage_entries if stage_only else all_ids()
+
+func _entry_label(id: String) -> String:
+	var definition := CATALOG.definition(id)
+	var title := str(definition.name)
+	if not _boss_titles.has(id): return title
+	var alias: String = _boss_titles[id]
+	if definition.get("forms", []).is_empty(): return alias
+	return alias + title.trim_prefix(title.get_slice("·", 0))
 
 func _build_roster() -> void:
 	_index_generation += 1
@@ -210,7 +238,7 @@ func _build_roster() -> void:
 	for scope in [true, false]:
 		var stage_scope: bool = scope
 		var button := _quiet("本关" if stage_scope else "全部", func(): set_scope(stage_scope), stage_only == stage_scope, "codex_scope_stage" if stage_scope else "codex_scope_all")
-		button.disabled = stage_scope and stage_ids(stage_id).is_empty()
+		button.disabled = stage_scope and _stage_entries.is_empty()
 		scope_row.add_child(button)
 	_clear(category_row)
 	var scope_ids := _scope_ids()
@@ -230,16 +258,16 @@ func _build_roster() -> void:
 		if category_for(CATALOG.definition(str(id))) == selected_category: entries.append(id)
 	for raw in entries:
 		var id := str(raw)
-		var definition := CATALOG.definition(id)
-		var button := _quiet(str(definition.name), func(): show_entry(id), selected_id == id, "enemy_codex_" + id)
+		var label := _entry_label(id)
+		var button := _quiet(label, func(): show_entry(id), selected_id == id, "enemy_codex_" + id)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.clip_text = true
 		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		button.tooltip_text = str(definition.name)
+		button.tooltip_text = label
 		roster.add_child(button)
 
 func set_scope(value: bool) -> void:
-	stage_only = value and not stage_ids(stage_id).is_empty()
+	stage_only = value and not _stage_entries.is_empty()
 	var ids := _scope_ids()
 	if selected_id not in ids:
 		selected_id = str(ids[0])
@@ -259,7 +287,7 @@ func show_entry(id: String) -> void:
 	if id != selected_id: selected_form = 0
 	selected_id = id
 	var value := _selected_definition()
-	if stage_only and id not in stage_ids(stage_id): stage_only = false
+	if stage_only and id not in _stage_entries: stage_only = false
 	selected_category = category_for(value)
 	if roster == null: return
 	_build_roster()
@@ -342,20 +370,22 @@ func _select_clip(index: int) -> void:
 
 func _create_preview(value: Dictionary) -> void:
 	var runtime: RefCounted = RUNTIME.new(0, value, Vector2.ZERO)
-	preview = ART.create_enemy(runtime, stage_id if not stage_id.is_empty() else "B02")
+	preview = ART.create_enemy(runtime, stage_id)
 	animation_stage.add_child(preview)
 	_fit_active_preview()
 
 func _selected_definition() -> Dictionary:
 	var value := CATALOG.definition(selected_id)
 	var forms: Array = value.get("forms", [])
-	if forms.is_empty(): return value
+	if forms.is_empty():
+		if _boss_titles.has(selected_id): value.name = _boss_titles[selected_id]
+		return value
+	var character_name := str(_boss_titles.get(selected_id, str(value.name).get_slice("·", 0)))
 	selected_form = clampi(selected_form, 0, forms.size() - 1)
 	var form: Dictionary = forms[selected_form]
 	value.erase("forms")
 	value.merge(form, true)
 	value.visual_id = selected_id + ("_human" if selected_form == 0 else "")
-	var character_name := str(STAGES.stage(selected_id).get("boss_name", str(value.name)))
 	value.name = character_name + "·" + ("人形" if selected_form == 0 else str(form.name))
 	value.hp = float(value.hp) * (float(value.params.get("phase_hp_fraction", 0.4)) if selected_form == 0 else 1.0 - float(value.params.get("phase_hp_fraction", 0.4)))
 	return value

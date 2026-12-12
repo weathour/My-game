@@ -2,7 +2,7 @@ extends RefCounted
 ## Route inspection stays in UI state; only the explicit forward action commits a node.
 const T := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
 const MAP := preload("res://scripts/ui/chronicle/pages/chronicle_route_map.gd")
-const CAMPAIGN := preload("res://scripts/campaign/campaign_service.gd")
+const LABELS := preload("res://scripts/ui/chronicle/common/chronicle_campaign_labels.gd")
 
 const CHROME := preload("res://scripts/ui/chronicle/common/chronicle_campaign_chrome.gd")
 const DETAIL_INK := Color("302d23")
@@ -11,7 +11,7 @@ const DETAIL_MUTED := Color("5b5544")
 static func build(shell: Control) -> void:
 	var slots: Dictionary = CHROME.build(shell, shell.body, "route")
 	var context: VBoxContainer = slots.context
-	context.add_child(T.label("白门楼 · " + CAMPAIGN.SEGMENTS[int(shell.session.nodes[shell.session.data.current].segment)], CHROME.font_size(25, shell.size, 21), T.LIGHT, true))
+	context.add_child(T.label(shell.session.campaign.title + " · " + LABELS.phase(shell.session), CHROME.font_size(25, shell.size, 21), T.LIGHT, true))
 	var current: Dictionary = shell.session.nodes[shell.session.data.current]
 	context.add_child(T.label("当前行军：" + current.name, CHROME.font_size(15, shell.size, 15), T.MUTED))
 	var map_region: Control = slots.map
@@ -20,6 +20,7 @@ static func build(shell: Control) -> void:
 	shell.route_map.preserve_left_overlay = true
 	shell.route_map._previous_view_size = shell.route_view_size
 	shell.route_map.session = shell.session
+	shell.route_map.terrain = shell.page_frame.terrain
 	shell.route_map.selected = shell.selected_node
 	shell.route_map.scroll_offset = shell.route_scroll
 	shell.route_map.offset_changed.connect(func(value: float): shell.route_scroll = value)
@@ -117,14 +118,14 @@ static func locate_current(shell: Control) -> void:
 	shell.selected_node = shell.session.data.current
 	shell.route_scroll = -1.0
 	reset_detail_scroll(shell)
-	shell.focus_memory.erase("route")
+	shell.page_frame.focus_memory.erase("route")
 	shell.render()
 
 static func reset_detail_scroll(shell: Control) -> void:
 	if is_instance_valid(shell.frame):
 		var scroll := shell.frame.find_child("route_detail_scroll", true, false) as ScrollContainer
 		if scroll != null: scroll.scroll_vertical = 0
-	if shell.scroll_memory.has("route"): shell.scroll_memory.route.erase("route_detail_scroll")
+	if shell.page_frame.scroll_memory.has("route"): shell.page_frame.scroll_memory.route.erase("route_detail_scroll")
 
 static func build_details(shell: Control, column: VBoxContainer) -> void:
 	column.add_theme_constant_override("separation", 4)
@@ -206,15 +207,7 @@ static func build_action(shell: Control, parent: Control, id: String, key: Strin
 		action.tooltip_text = action.text
 
 static func effect_text(shell: Control, id: String) -> String:
-	if id == "S02" and not shell.session.data.owned.has("F11"):
-		return "剧情结束后：艾玛加入队伍并进入卡池。"
-	if shell.session.nodes[id].kind == "spring":
-		return "饮泉休整后：已获得人物生命、魔法回满，阵亡辅助复活。"
-	if shell.session.UNLOCKS.has(id):
-		var names: Array[String] = []
-		for person in shell.session.UNLOCKS[id]: names.append(shell.session.characters[person].name)
-		return ("战后剧情结束后加入卡池：" if shell.session.nodes[id].kind in ["battle", "elite", "boss"] else "剧情结束后加入卡池：") + "、".join(names)
-	return ""
+	return LABELS.completion_hint(shell.session, id, true)
 
 static func state_color(key: String) -> Color:
 	if key in ["available", "reward"]: return T.GOLD

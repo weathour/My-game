@@ -138,7 +138,7 @@ func refresh() -> void:
 		portrait.size = Vector2.ONE * (78 if active else 61)
 		portrait.position = Vector2(117 if active else 96.5, base_height * .5) - portrait.size * .5
 		portrait.set_role_scene(id, ART.portrait(id, jia_appearance))
-		portrait.modulate = ART.tint(id)
+		portrait.modulate = Color.WHITE
 		portrait.set_state(battle.switch_cooldown / .5, active)
 		var definition := C.definition(id)
 		var routine: Array = definition.get("automatic", [])

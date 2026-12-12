@@ -24,6 +24,8 @@ ALLOWED_DEPENDENCIES = {
 }
 PURE_MODULES = {"battle", "campaign", "content"}
 PURE_BASES = {"RefCounted", "Resource"}
+RETIRED_ASSETS = ("effects", "assets/players/sword", "assets/players/gun", "assets/players/wizard",
+                  "assets/enemies/skullmage", "assets/ui/legacy_facility")
 NON_EXPORT_DIRS = ("addons", "artifacts", "builds", "design", "docs", "graphify-out", "tools",
                    "scripts/graphify-out", "scripts/tests", "scripts/tools")
 GENERATED_DIRS = {".git", ".godot", ".venv", "__pycache__", "artifacts", "builds", "graphify-out"}
@@ -285,8 +287,19 @@ def check_runtime_architecture(project: ProjectScripts | None = None) -> list[st
         module = module_of(path)
         files = project.dependencies(path)
         file_graph[path] = sorted(files & runtime_paths)
+        if module in {"battle", "campaign"}:
+            tokens = project.sources[path].tokens
+            for index, token in enumerate(tokens):
+                literal = string_value(token)
+                if literal and re.fullmatch(r"[BS]\d{2}", literal):
+                    failures.append(f"{path}: campaign-local ID {literal} belongs in content")
+                if (module == "battle" and literal == "vfx" and index >= 2
+                        and tokens[index - 2]["name"] == "has" and tokens[index - 1]["symbol"] == "("):
+                    failures.append(f"{path}: combat cannot branch on VFX availability")
         for target in sorted(files):
             target_module = module_of(target)
+            if module != "content" and target.startswith("scripts/content/chapters/"):
+                failures.append(f"{path}: access chapter definitions through a catalog, not {target}")
             if not runtime_script(target):
                 failures.append(f"{path} ({module}) has a forbidden dependency on non-exportable {target}")
             elif module in ALLOWED_DEPENDENCIES and target_module != module and target_module not in ALLOWED_DEPENDENCIES[module]:
@@ -413,12 +426,15 @@ def main() -> int:
     failures.extend(check_music_routing([token[0] for token in tokenize(shell)]))
     if "chronicle_session.gd" in shell or "chronicle_battle.gd" in shell:
         failures.append("chronicle_shell.gd must use the production campaign/battle modules")
-    for retired in ("scenes/main_menu.tscn", "scenes/endless_save_select.tscn", "scripts/achievements/achievement_service.gd"):
+    for retired in ("scenes/main_menu.tscn", "scenes/endless_save_select.tscn",
+                    "scripts/achievements/achievement_service.gd", *RETIRED_ASSETS):
         if (ROOT / retired).exists():
             failures.append(f"retired legacy entry still exists in active tree: {retired}")
     for path in ROOT.joinpath("scripts").rglob("*.gd"):
         text = path.read_text(encoding="utf-8-sig")
-        if "res://scripts/game/" in text or "res://scripts/player.gd" in text:
+        if ("res://scripts/game/" in text or "res://scripts/player.gd" in text
+                or (runtime_script(path.relative_to(ROOT).as_posix()) and
+                    any(f"res://{retired}/" in text for retired in RETIRED_ASSETS))):
             failures.append(f"active script keeps a retired legacy gameplay reference: {path.relative_to(ROOT)}")
 
     project = ProjectScripts(ROOT)

@@ -4,7 +4,6 @@ const ENEMY_MANIFEST := preload("res://scripts/ui/chronicle/presentation/enemy_v
 const ENEMY_ACTOR := preload("res://scripts/ui/chronicle/presentation/enemy_actor.gd")
 const ENEMY_PLACEHOLDER := preload("res://scripts/ui/chronicle/presentation/enemy_placeholder.gd")
 const BATTLE_SPACE := preload("res://scripts/battle/battle_space.gd")
-const SWORD := preload("res://assets/players/sword/sword.tscn")
 const JIA := preload("res://assets/players/jia/jia.tscn")
 const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 const JIA_CAMPAIGN := preload("res://assets/players/jia-campaign/jia-campaign.tscn")
@@ -97,37 +96,15 @@ const FRIENDLY_HEADS := {
 	"M05": preload("res://assets/enemies/baimen/M05/friendly-head.tscn"),
 	"M06": preload("res://assets/enemies/baimen/M06/friendly-head.tscn"),
 }
-const FRIENDLY_HUMAN_IDS := {
-	"M01": "B18_human", "M02": "B17_human", "M03": "M03_human",
-	"M04": "M04_human", "M05": "B16_human", "M06": "B15_human",
-}
-const MAGE := preload("res://assets/players/wizard/wizard.tscn")
-const GUN := preload("res://assets/players/gun/gun.tscn")
-const SWORD_HEAD := preload("res://assets/ui/legacy_facility/swordchange.tscn")
-const MAGE_HEAD := preload("res://assets/ui/legacy_facility/witchchange.tscn")
-const GUN_HEAD := preload("res://assets/ui/legacy_facility/gunchange.tscn")
-const SLASH := preload("res://effects/sword/slash3/slasheffect3.tscn")
-const NOVA := preload("res://effects/wizard/boom/boom.tscn")
-const FIELD := preload("res://effects/wizard/field/field.tscn")
-const BOLTS := [preload("res://effects/gun/bullet/1.png"), preload("res://effects/gun/bullet/2.png"), preload("res://effects/gun/bullet/3.png"), preload("res://effects/gun/bullet/4.png")]
-const COLORS := {"JIA":Color.WHITE, "F11":Color.WHITE, "N01":Color("c6cbd4"), "N04":Color("dfc2a5"), "N07":Color("d9c9ad"), "N13":Color("a2d8c0"), "N16":Color("e5cdbc"), "N17":Color("b9c4df")}
 const ENVIRONMENT_MANIFEST := "res://assets/data/chronicle/battle_environments.json"
 static var _environment_manifest: Dictionary = {}
 static var _ground_textures: Dictionary = {}
 static var _ground_previews: Dictionary = {}
 
-# Measured opaque animation bounds after the scene's own authored transforms.
-# Vector2 = height, bottom/ground coordinate. Never normalize by transparent frame size.
-const BODY_SWORD_IDLE := Vector2(93.0, 46.4752)
-const BODY_SWORD_RUN := Vector2(94.24, 48.05)
-const BODY_MAGE_IDLE := Vector2(50.05, 26.6)
-const BODY_MAGE_RUN := Vector2(52.65, 27.95)
-const BODY_GUN_IDLE := Vector2(81.84, 40.238)
-const BODY_GUN_RUN := Vector2(81.84, 41.602)
 const ACTOR_HEIGHT := BATTLE_SPACE.ACTOR_BODY_HEIGHT
 
-static func fit_actor(visual: Node2D, id: String, moving: bool) -> void:
-	if ROSTER.has(id):
+static func fit_actor(visual: Node2D, id: String) -> void:
+	if id == "JIA" or ROSTER.has(id):
 		_fit_body(visual, visual.body_profile(), ACTOR_HEIGHT)
 		return
 	if FRIENDLY.has(id):
@@ -137,19 +114,14 @@ static func fit_actor(visual: Node2D, id: String, moving: bool) -> void:
 		var body_height := float(metadata.get("body_height_px", 224.0))
 		_fit_body(visual, Vector2(body_height, 0.0), ACTOR_HEIGHT)
 		return
-	if id == "JIA":
-		_fit_body(visual, visual.body_profile(), ACTOR_HEIGHT)
-		return
 	if WOMEN.has(id):
 		# Authored standing body is 80px, feet at the scene origin. Preserve
 		# the natural crouch/run height instead of stretching every pose.
 		_fit_body(visual, Vector2(80, 0), ACTOR_HEIGHT)
 		return
-	var profile := BODY_SWORD_RUN if moving else BODY_SWORD_IDLE
-	if actor(id) == MAGE: profile = BODY_MAGE_RUN if moving else BODY_MAGE_IDLE
-	elif actor(id) == GUN: profile = BODY_GUN_RUN if moving else BODY_GUN_IDLE
-	_fit_body(visual, profile, ACTOR_HEIGHT)
+	push_error("Unknown combat body profile for character '%s'" % id)
 
+# Profiles describe visible height and foot position after authored scene transforms.
 static func _fit_body(visual: Node2D, profile: Vector2, height: float) -> void:
 	var factor := height / profile.x
 	visual.scale = Vector2.ONE * factor
@@ -162,24 +134,16 @@ static func actor(id: String, appearance: String = JIA_APPEARANCE.COMMON) -> Pac
 	if id == "JIA": return JIA_CAMPAIGN if appearance == JIA_APPEARANCE.CAMPAIGN else JIA
 	if FRIENDLY.has(id): return FRIENDLY[id]
 	if WOMEN.has(id): return WOMEN[id]
-	if id in ["F11", "N13", "N16", "N14", "N18"]: return MAGE
-	if id == "N07": return GUN
-	return SWORD
+	push_error("Missing combat actor for character '%s'" % id)
+	return null
 
 static func portrait(id: String, appearance: String = JIA_APPEARANCE.COMMON) -> PackedScene:
 	if ROSTER_HEADS.has(id): return ROSTER_HEADS[id]
 	if id == "JIA": return JIA_CAMPAIGN_HEAD if appearance == JIA_APPEARANCE.CAMPAIGN else JIA_HEAD
 	if FRIENDLY_HEADS.has(id): return FRIENDLY_HEADS[id]
 	if WOMEN_HEADS.has(id): return WOMEN_HEADS[id]
-	if id in ["F11", "N13", "N16", "N14", "N18"]: return MAGE_HEAD
-	if id == "N07": return GUN_HEAD
-	return SWORD_HEAD
-
-static func tint(id: String) -> Color:
-	if ROSTER.has(id): return Color.WHITE
-	if id == "N14": return Color("b7b0dc")
-	if id == "N18": return Color("d6ca9f")
-	return COLORS.get(id, Color.WHITE)
+	push_error("Missing combat portrait for character '%s'" % id)
+	return null
 
 static func create_enemy(value: RefCounted, stage: String) -> Node2D:
 	var identity := str(value.visual_id)

@@ -77,7 +77,7 @@ func run() -> void:
 		var actor: Node2D = view.canvas.actor_visual
 		expect(actor.scene_file_path == ART.WOMEN[id].resource_path and actor.character_id == id, id + " dedicated actor identity")
 		expect(actor.scale == Vector2.ONE * .9 and actor.position == Vector2.ZERO, id + " fixed scale and feet")
-		expect(ART.tint(id) == Color.WHITE, id + " authored identity colors")
+		expect(actor.modulate == Color.WHITE, id + " authored identity colors")
 		var portrait: Node2D = ART.portrait(id).instantiate()
 		viewport.add_child(portrait)
 		expect(portrait.get_node("Sprite2D").texture.get_size() == Vector2(128,128), id + " dedicated HUD portrait")

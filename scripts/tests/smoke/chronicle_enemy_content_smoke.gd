@@ -45,6 +45,31 @@ func data_contract() -> void:
 	expect(E.validate().is_empty(), "enemy definition schema: " + str(E.validate()))
 	expect(S.validate().is_empty(), "stage schema: " + str(S.validate()))
 	expect(E.ordinary_ids().size() == 12 and E.elite_ids().size() == 6 and E.boss_ids().size() == 18, "12 ordinary, 6 rules, 18 boss identities")
+	expect(S.STAGES.size() == 18 and S.ROUTE_ORDER.size() == 18, "White Gate has eighteen stages")
+	for id in S.ROUTE_ORDER:
+		var encounter := S.stage(id)
+		var duel: bool = encounter.get("encounter_mode", "") == "boss_duel"
+		var number := int(id.substr(1))
+		var slots := 2 if duel else (3 if number <= 6 else (4 if number <= 12 else 5))
+		expect(duel or (encounter.enemy_cap >= 58 and encounter.enemy_cap <= 94), id + " ordinary cap range")
+		expect(encounter.action_budget.major == slots, id + " simultaneous major actions")
+	var subset := {"other":S.stage("B02")}
+	expect(S.validate(subset, ["other"]).is_empty(), "independent encounter order")
+	expect(not S.validate(subset, ["other", "other"]).is_empty(), "reject duplicated encounter")
+	expect(not S.validate(subset, []).is_empty(), "reject omitted encounter")
+	expect(not S.validate(subset, ["other", "unknown"]).is_empty(), "reject missing encounter")
+	var broken := E.definition("B17")
+	broken.forms[1].attacks.clear()
+	expect(not E.runtime_errors(broken).is_empty(), "second form also needs attacks")
+	broken = E.definition("B17")
+	broken.params.collaborators = []
+	expect(not E.runtime_errors(broken).is_empty(), "a collaboration requires a partner")
+	broken = E.definition("B17")
+	broken.params.collaborator_profiles.M03_WAR.visual_ids.pop_back()
+	expect(not E.runtime_errors(broken).is_empty(), "partner art must cover each form")
+	broken = E.definition("B17")
+	broken.params.collaborator_profiles.erase("M04_WAR")
+	expect(not E.runtime_errors(broken).is_empty(), "missing collaboration profile")
 	var families := {}
 	for id in E.boss_ids(): families[E.definition(id).behavior_id] = true
 	expect(families.size() == 10, "ten boss action families")

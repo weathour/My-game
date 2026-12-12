@@ -119,16 +119,16 @@ func consume(events: Array, battle: RefCounted) -> void:
 			warmup()
 			# Gao Shun's war formation uses multiple rows. Its union shape
 			# must not make the presenter look up Chen Gong's proxy.
-			var collaborator := str(g.get("collaborator", "M03_WAR" if g.get("shape") == "line" else "M04_WAR"))
-			var role := "gaoshun" if collaborator == "M03_WAR" else "chengong"
+			var collaborator := str(g.collaborator)
+			var role := str(g.collaborator_role)
 			var proxy: RefCounted
 			for child in battle.enemies:
 				if child.dead or child.targetable or child.parent_id!=owner or child.definition_id!=collaborator: continue
 				if proxy==null or child.age<proxy.age or (is_equal_approx(child.age,proxy.age) and child.id>proxy.id): proxy=child
 			if entries.size() >= MAX_ENTRIES: _remove(str(entries.keys()[0]))
-			var windup := float(g.get("total",1.4))
-			var lifetime := windup + float(source.current_action.get("recovery",1.5))
-			var last_marker := clock + windup + .9
+			var windup := float(g.total)
+			var lifetime := float(g.collaboration_lifetime)
+			var last_marker := clock + windup + float(g.impact_delay)
 			for extra: Dictionary in g.get("extra_markers",[]): last_marker=maxf(last_marker,clock+float(extra.get("total",windup)))
 			entries[key] = {"owner_id":owner,"form_index":form,"action_serial":serial,"collaborator":collaborator,"role":role,"source_position":source.position,"stage_point":_chen_stage_point(source,proxy,Vector2(g.direction),battle.position) if role=="chengong" else Vector2.ZERO,"source":weakref(source),"proxy":weakref(proxy) if proxy!=null else null,"proxy_id":proxy.id if proxy!=null else 0,
 				"markers":_markers(g),"start":clock,"windup":windup,"lifetime":lifetime,"geometry":g.duplicate(true),"release_time":-1.0,"impact_time":-1.0,"last_impact":-1.0,"last_marker":last_marker,"pulses":[],"phase":"order","source_frame":0,"proxy_frame":0,"proxy_alpha":0.0,"missing_clip":false}
@@ -187,7 +187,7 @@ func _pose_frame(entry: Dictionary, clip: Dictionary, boss: bool) -> int:
 		var fraction: float=clampf((clock-entry.start-reveal)/maxf(.001,entry.windup-reveal),0,1)
 		return mini(maxi(0,release-1),int(floor(fraction*release)))
 	if not boss and entry.role=="chengong" and entry.impact_time<0:
-		var fraction: float=clampf((clock-entry.release_time)/.9,0,1)
+		var fraction: float=clampf((clock-entry.release_time)/maxf(.001, float(entry.geometry.impact_delay)),0,1)
 		return mini(maxi(release,contact-1),release+int(floor(fraction*maxi(1,contact-release))))
 	if not boss and entry.role=="chengong" and entry.last_impact>=0 and clock-entry.last_impact<.14: return contact
 	var start: float=entry.release_time if boss or entry.role=="gaoshun" else entry.impact_time

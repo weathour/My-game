@@ -10,7 +10,7 @@ const LOCATIONS := {
 	"益州":Vector2(104.0,29.7), "荆州":Vector2(111.8,29.7), "扬州":Vector2(118.1,29.5),
 	"交州":Vector2(108.5,22.7)
 }
-var selected := "徐州"
+var selected := ""
 var land: Array = []
 var provinces: Array = []
 

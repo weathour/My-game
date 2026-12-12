@@ -45,7 +45,7 @@ func run() -> void:
 		var sprite := actor.get_node("AnimatedSprite2D") as AnimatedSprite2D
 		expect(sprite.sprite_frames != null, id + " SpriteFrames loaded")
 		expect(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, id + " nearest-neighbor rendering")
-		ART.fit_actor(actor, id, false)
+		ART.fit_actor(actor, id)
 		var expected_scale := 72.0 / float(manifest.get("body_height_px", 224.0))
 		expect(is_equal_approx(actor.scale.x, expected_scale) and is_zero_approx(actor.position.y), id + " fits manifest body height to 72 with foot at origin")
 		var idle_size: Array = manifest.clips.idle.frame_size

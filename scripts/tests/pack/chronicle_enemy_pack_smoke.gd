@@ -27,6 +27,18 @@ func _run() -> void:
 	_check(DirAccess.open("res://scripts/tests") == null, "test tree excluded")
 	_check(DirAccess.open("res://scripts/tests/fixtures") == null, "test fixtures excluded")
 	_check(not FileAccess.file_exists("res://assets/enemies/baimen/E01/actor.aseprite"), "editable actor excluded")
+	for folder in ["effects", "assets/enemies/skullmage", "assets/players/gun", "assets/players/sword",
+			"assets/players/wizard", "assets/ui/legacy_facility"]:
+		_check(DirAccess.open("res://" + folder) == null, folder + " retired prototype excluded")
+	var sheets := {"named":"M07", "common":"N01", "companions":"N17"}
+	for sheet in sheets:
+		var prefix := "res://assets/ui/chronicle/cards/" + str(sheet)
+		var source := prefix + ".png"
+		_check(not ResourceLoader.exists(source) and not FileAccess.file_exists(source)
+			and not FileAccess.file_exists(source + ".import"), sheet + " original sheet excluded")
+		var card := PORTRAITS.texture(sheets[sheet]) as AtlasTexture
+		_check(card != null and card.atlas != null and card.atlas.resource_path == prefix + "-transparent.png",
+			sheet + " card resolves its packed transparent atlas")
 	_check(CATALOG.DEFINITIONS.size() == 43, "all enemy definitions packed")
 	var ids: Dictionary = {}
 	for definition in CATALOG.DEFINITIONS.values():

@@ -164,7 +164,7 @@ func refresh() -> void:
 		var actor: RefCounted = battle.characters[id]
 		var active: bool = i == battle.active
 		entry.portrait.set_role_scene(id, ART.portrait(id, jia_appearance))
-		entry.portrait.modulate = Color("777777") if actor.dead else ART.tint(id)
+		entry.portrait.modulate = Color("777777") if actor.dead else Color.WHITE
 		entry.portrait.set_state(battle.switch_cooldown / .5, active)
 		var key := "Q/E" if alive.size() == 2 else "E" if posmod(i - battle.active, battle.members.size()) == 1 else "Q"
 		var member_text: String = "阵亡" if actor.dead else "当前" if active else key + " · " + definitions[id].name

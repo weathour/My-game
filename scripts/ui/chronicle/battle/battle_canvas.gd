@@ -35,7 +35,6 @@ var actor_frame_assets: Dictionary = {}
 var world_scale := 1.0
 var origin := Vector2.ZERO
 var moving := false
-var actor_moving := false
 var actors: Node2D
 var enemy_views: Dictionary = {}
 var vfx := VFX.new()
@@ -131,9 +130,15 @@ func refresh(is_moving: bool) -> void:
 	actors.process_mode = Node.PROCESS_MODE_DISABLED if battle.paused else Node.PROCESS_MODE_INHERIT
 	var id: String = battle.current().id
 	var appearance := jia_appearance if id == "JIA" else JIA_APPEARANCE.COMMON
-	if id != actor_kind or appearance != actor_appearance:
+	if actor_visual == null or id != actor_kind or appearance != actor_appearance:
 		if is_instance_valid(actor_anchor): actors.remove_child(actor_anchor); actor_anchor.queue_free()
-		actor_visual = ART.actor(id, appearance).instantiate()
+		var scene := ART.actor(id, appearance)
+		if scene == null:
+			actor_anchor = null
+			actor_visual = null
+			actor_kind = ""
+			return
+		actor_visual = scene.instantiate()
 		actor_anchor = Node2D.new()
 		actors.add_child(actor_anchor)
 		actor_anchor.add_child(actor_visual)
@@ -144,15 +149,13 @@ func refresh(is_moving: bool) -> void:
 			if not actor_frame_assets.has(id) and actor_frame_assets.size() >= 3:
 				actor_frame_assets.erase(actor_frame_assets.keys()[0])
 			actor_frame_assets[id] = actor_sprite.sprite_frames
-		actor_moving = false
 	actor_anchor.position = battle.position
 	if not battle.paused:
-		actor_moving = moving
 		if actor_visual.has_method("set_weapon"): actor_visual.set_weapon(battle.equipment.get("weapon", ""))
-		actor_visual.set_moving(actor_moving, battle.facing)
+		actor_visual.set_moving(moving, battle.facing)
 		_present_casts()
-	ART.fit_actor(actor_visual, id, actor_moving)
-	actor_visual.modulate = (Color("a8dfeb") if combat_feedback.player_guarded else Color("ffb1a1")) if combat_feedback.player_flash > 0 and not combat_feedback.reduced_flash and combat_feedback.player_id == id else ART.tint(id)
+	ART.fit_actor(actor_visual, id)
+	actor_visual.modulate = (Color("a8dfeb") if combat_feedback.player_guarded else Color("ffb1a1")) if combat_feedback.player_flash > 0 and not combat_feedback.reduced_flash and combat_feedback.player_id == id else Color.WHITE
 	var live: Dictionary = {}
 	var newly_bound_boss := false
 	zhang_liao_summons.sync(battle)

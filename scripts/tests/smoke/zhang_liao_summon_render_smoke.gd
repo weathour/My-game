@@ -77,6 +77,7 @@ func render_case(form: int,collaborator: int,dimensions: Vector2i,comfort: bool,
 	view.canvas.zhang_liao_summons.trace_draws=true
 	var locked_direction: Vector2=(b.position+Vector2(0,-36)-boss.position).normalized()
 	var marker_points := seal_sites(form, b.position + Vector2(0, -36), locked_direction)
+	var release_at := -1.0
 	var frame_count := sequence_frames(form)
 	var phases := {};var captured_phases := {};var source_frames := {};var proxy_frames := {};var drawn_frames := 0
 	var poses_fit := true;var frame_trace: Array=[]
@@ -105,6 +106,12 @@ func render_case(form: int,collaborator: int,dimensions: Vector2i,comfort: bool,
 		for event: Dictionary in batch:
 			if int(event.get("id",0))!=boss.id or str(event.get("geometry",{}).get("action_id",""))!="collaboration":continue
 			if event.kind not in ["enemy_release","enemy_hazard_release"]:continue
+			if event.kind == "enemy_release":
+				release_at = b.director.elapsed
+			else:
+				var delay := .9 + int(event.geometry.marker_index) * (.22 if form == 0 else .185)
+				expect(release_at >= 0 and absf(b.director.elapsed - release_at - delay) <= STEP * 1.1,
+					"rendered seal contact matches the authored delay")
 			var contacts: Array=[]
 			for effect: Dictionary in snapshot.last_drawn_effects:
 				if event.kind=="enemy_release" or int(effect.marker)==int(event.geometry.get("marker_index",0)):contacts.append(effect)

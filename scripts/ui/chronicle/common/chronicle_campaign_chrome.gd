@@ -3,13 +3,13 @@ const JIA_APPEARANCE := preload("res://scripts/content/jia_appearance.gd")
 ## Campaign presentation regions. All values are projections of the existing save.
 const T := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
 const PORTRAITS := preload("res://scripts/ui/chronicle/common/chronicle_portraits.gd")
-const SEGMENTS := ["城外来客", "夺寨聚众", "官印易主", "吕家风波", "协力守城", "白门终战"]
 const PAPER_INK := Color("29271e")
 const PAPER_MUTED := Color("514a37")
 const PAPER := Color("ddd0ad")
 const BASE := Vector2(1280, 720)
 
 class StageSeal extends Control:
+	var segments: Array = []
 	var phase := 0
 	var finished := false
 
@@ -23,12 +23,14 @@ class StageSeal extends Control:
 		var heading := T.FONT.get_heading_font()
 		draw_string(heading, Vector2(0, 26 * k), "阶段", HORIZONTAL_ALIGNMENT_CENTER, size.x, int(18 * k), T.LIGHT)
 		draw_string(heading, Vector2(0, 85 * k), str(phase + 1), HORIZONTAL_ALIGNMENT_CENTER, size.x, int(52 * k), T.LIGHT)
-		draw_string(T.FONT.get_reading_font(), Vector2(0, 126 * k), "战役告捷" if finished else SEGMENTS[phase], HORIZONTAL_ALIGNMENT_CENTER, size.x, maxi(12, int(14 * k)), T.GOLD)
-		for i in 6:
-			var at := Vector2((22 + i * 20) * k, 145 * k)
+		draw_string(T.FONT.get_reading_font(), Vector2(0, 126 * k), "战役告捷" if finished else segments[phase], HORIZONTAL_ALIGNMENT_CENTER, size.x, maxi(12, int(14 * k)), T.GOLD)
+		var stride := minf(20.0, 100.0 / maxi(1, segments.size() - 1))
+		var dot_scale := minf(1.0, stride / 14.0)
+		for i in segments.size():
+			var at := Vector2((72.0 + (i - .5 * (segments.size() - 1)) * stride) * k, 145 * k)
 			var color := Color("bda66a") if i <= phase else Color("26332a")
-			draw_circle(at, 5.0 * k, color)
-			draw_arc(at, 6.0 * k, 0, TAU, 20, T.GOLD if i == phase else T.BORDER, 1.0, true)
+			draw_circle(at, 5.0 * k * dot_scale, color)
+			draw_arc(at, 6.0 * k * dot_scale, 0, TAU, 20, T.GOLD if i == phase else T.BORDER, 1.0, true)
 
 static func build(shell: Control, parent: Control, mode: String) -> Dictionary:
 	var root := Control.new()
@@ -55,10 +57,11 @@ static func build(shell: Control, parent: Control, mode: String) -> Dictionary:
 	var current: Dictionary = shell.session.nodes.get(shell.session.data.current, {})
 	var seal := StageSeal.new()
 	seal.name = "campaign_stage_seal"
-	seal.phase = clampi(int(current.get("segment", 0)), 0, 5)
+	seal.segments = shell.session.campaign.segments
+	seal.phase = clampi(int(current.get("segment", 0)), 0, seal.segments.size() - 1)
 	seal.finished = bool(shell.session.data.finished)
 	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	seal.tooltip_text = SEGMENTS[seal.phase]
+	seal.tooltip_text = seal.segments[seal.phase]
 	root.add_child(seal)
 	place(seal, Rect2(12, 8, 144, 152), viewport)
 	_build_presenter(shell, root, viewport, mode)

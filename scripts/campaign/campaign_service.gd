@@ -2,7 +2,10 @@ extends RefCounted
 ## Formal campaign boundary. Only validated victories mutate progression.
 ## Campaign storage validates its own schema before loading progress.
 const STORY_STATE := preload("res://scripts/campaign/campaign_story_state.gd")
-const STORIES := preload("res://scripts/content/story_catalog.gd")
+const CATALOG := preload("res://scripts/content/campaigns/campaign_catalog.gd")
+const GEAR := preload("res://scripts/content/equipment_catalog.gd")
+const PROGRESS := preload("res://scripts/campaign/campaign_progress.gd")
+const SAVES := preload("res://scripts/campaign/campaign_save.gd")
 const STORY_CONDITIONS := preload("res://scripts/content/story_conditions.gd")
 const CONTENT := preload("res://scripts/content/combat_catalog.gd")
 const STORE := preload("res://scripts/campaign/campaign_store.gd")
@@ -15,18 +18,21 @@ signal battle_requested(request: Dictionary)
 const DIRECTORY := "user://chronicle_campaign_v1"
 const SCHEMA := 1
 const INITIAL_POOL := CONTENT.INITIAL_POOL
-const SEGMENTS := ["城外来客", "夺寨聚众", "官印易主", "吕家风波", "协力守城", "白门终战"]
-const UNLOCKS := {
-	"S02":["F11"], "S03":["F03", "N18", "F04"], "S04":["F07", "M07", "F08"],
-	"B06":["N14", "F05"], "S05":["F09"], "S06":["M08", "F02", "F06", "F10", "N02", "N05", "N08"],
-	"B15":["M06", "N09", "N11", "N15"], "B16":["M05", "N12"],
-	"B17":["M02", "M03", "M04", "N03", "N06", "N10"], "S14":["M01", "F01"]
-}
-const POST_BATTLE_STORIES := ["B06", "B15", "B16", "B17"]
-const EQUIPMENT := CONTENT.EQUIPMENT
+# Compatibility for callers inspecting the original chapter's constants.
+const SEGMENTS := CATALOG.WHITE_GATE.SEGMENTS
+const UNLOCKS := CATALOG.WHITE_GATE.UNLOCKS
+const POST_BATTLE_STORIES := CATALOG.WHITE_GATE.POST_BATTLE_STORIES
+static var EQUIPMENT: Array = CONTENT.EQUIPMENT
 
 var characters: Dictionary = {}
-var nodes: Dictionary = {}
+var _catalog: RefCounted
+var _saves: RefCounted
+var campaign: Dictionary:
+	get: return campaign_for(data)
+var nodes: Dictionary:
+	get: return campaign.nodes
+var stories: Script:
+	get: return campaign.stories
 var data: Dictionary = {}
 var entry_snapshot: Dictionary = {}
 var in_battle := false
@@ -34,24 +40,40 @@ var directory := DIRECTORY
 var active_attempt := ""
 var reward_rng := RandomNumberGenerator.new()
 
-func _init() -> void:
+func _init(catalog: RefCounted = null) -> void:
+	_catalog = catalog if catalog != null else CATALOG.new()
 	for character in JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chronicle/characters.json")):
 		characters[character.id] = character
-	for node in JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/chronicle/route.json")):
-		nodes[node.id] = node
+	_saves = SAVES.new(_catalog, characters, SCHEMA)
 	_refresh_descriptions()
 	reset(false)
 
+func campaign_for(snapshot: Dictionary) -> Dictionary:
+	var id: Variant = snapshot.get("campaign_id", CATALOG.DEFAULT_ID)
+	return _catalog.find(id) if id is String else {}
+
+func campaign_ids() -> Array:
+	return _catalog.ids()
+
+func switch_campaign(id: String) -> bool:
+	if in_battle: return false
+	var target: Dictionary = _catalog.find(id)
+	if target.is_empty() or not valid(data): return false
+	if id == data.campaign_id: return true
+	# Park even an unclaimed draft or a post-battle scene exactly as it stands.
+	# A switch and its two sets of checkpoints commit in the same atomic write.
+	var previous := data
+	data = previous.duplicate(true)
+	PROGRESS.activate(data, target)
+	return commit(previous)
+
 func reset(persist: bool = true) -> bool:
+	if in_battle: return false
 	var previous := data.duplicate(true)
-	data = {"schema":SCHEMA, "scope":"campaign", "current":"S01", "completed":[],
-		"available":["S01"], "pool":INITIAL_POOL.duplicate(), "owned":{"JIA":new_character("JIA")},
-		"party":["", ""], "equipped":{"weapon":"plain_blade", "armor":"cloth_armor", "accessory":"ember_seal"},
-		"inventory":["plain_blade", "cloth_armor", "ember_seal"], "pending":{}, "deferred_reward":{}, "story_checkpoint":{},
-		"optional_story_read":[], "optional_story_checkpoints":{}, "story_contexts":{}, "battle_story_contexts":{},
-		"log":[], "finished":false, "started":false, "reward_seed":int(randi() & 0x7fffffff), "reward_index":0, "last_result":""}
+	data = {"schema":SCHEMA, "scope":"campaign", "campaign_id":CATALOG.DEFAULT_ID, "inactive_campaigns":{},
+		"owned":{"JIA":new_character("JIA")}, "equipped":GEAR.initial_loadout(), "inventory":GEAR.initial_ids()}
+	data.merge(PROGRESS.fresh(campaign))
 	entry_snapshot.clear()
-	in_battle = false
 	active_attempt = ""
 	return commit(previous) if persist else true
 
@@ -107,12 +129,11 @@ func reposition_party(id: String, target_slot: int, source_slot: int = -1) -> bo
 
 func equip(id: String) -> bool:
 	if in_battle or not data.pending.is_empty() or id not in data.inventory: return false
-	for item in EQUIPMENT:
-		if item.id == id:
-			var previous := data.duplicate(true)
-			data.equipped[item.slot] = id
-			return commit(previous)
-	return false
+	var slot := GEAR.slot_of(id)
+	if slot.is_empty(): return false
+	var previous := data.duplicate(true)
+	data.equipped[slot] = id
+	return commit(previous)
 
 func choose_node(id: String) -> bool:
 	if in_battle or not data.pending.is_empty() or id not in data.available: return false
@@ -124,14 +145,14 @@ func choose_node(id: String) -> bool:
 
 func start_battle() -> Dictionary:
 	if in_battle or not data.pending.is_empty() or not data.deferred_reward.is_empty() or data.current not in data.available: return {}
-	var stage := CONTENT.stage(data.current)
+	var stage: Dictionary = campaign.stages.get(data.current, {}).duplicate(true)
 	if stage.is_empty():
 		problem.emit("这一段关卡尚在制作，当前行军进度已保留。")
 		return {}
 	entry_snapshot = data.duplicate(true)
 	active_attempt = "%s-%s-%s" % [data.current, Time.get_ticks_usec(), randi()]
 	in_battle = true
-	var request := {"attempt_id":active_attempt, "node":nodes[data.current].duplicate(true), "members":roster(),
+	var request := {"campaign_id":campaign.id, "attempt_id":active_attempt, "node":nodes[data.current].duplicate(true), "members":roster(),
 		"characters":data.owned.duplicate(true), "equipment":data.equipped.duplicate(true), "stage":stage, "seed":stage.seed}
 	battle_requested.emit(request)
 	return request
@@ -149,11 +170,11 @@ func complete_battle(result: Dictionary) -> bool:
 	if data.last_result == active_attempt or not result.get("characters") is Dictionary: return false
 	var updated_roster: Dictionary = data.owned.duplicate(true)
 	for member in roster():
-		if not _valid_record_shape(member, result.characters.get(member)): return false
+		if not SAVES.record_shape(member, result.characters.get(member)): return false
 		updated_roster[member] = result.characters[member]
 	var bonuses := CONTENT.owned_bonuses(updated_roster)
 	for member in roster():
-		if not _valid_record(member, result.characters[member], bonuses, data.equipped): return false
+		if not SAVES.valid_record(member, result.characters[member], bonuses, data.equipped): return false
 	if result.characters.JIA.dead or result.characters.JIA.hp <= 0: return false
 	var previous := entry_snapshot.duplicate(true)
 	var id: String = data.current
@@ -168,16 +189,16 @@ func complete_battle(result: Dictionary) -> bool:
 		var member: String = data.party[index]
 		if member != "" and data.owned[member].dead: data.party[index] = ""
 	if result.get("equipment_elite", false):
-		for item in ["long_spear", "iron_armor", "frost_jade"]:
+		for item in GEAR.reward_ids():
 			if item not in data.inventory: data.inventory.append(item); break
 	var extra: bool = result.get("card_elite", false)
 	data.last_result = active_attempt
 	data.log.append("%s · 击破%d · %.1f秒%s" % [nodes[id].name, result.get("kills", 0), result.get("elapsed", 0), " · 速胜经验" if result.get("fast_clear", false) else ""])
 	in_battle = false
-	if id == "B18":
+	if id == campaign.final_stage and not campaign.epilogue.is_empty():
 		data.deferred_reward = {"id":id, "extra":extra}
 		advance(id)
-	elif id in POST_BATTLE_STORIES:
+	elif id in campaign.post_battle_stories:
 		# A won battle waits for its authored scene before unlocking the pool and
 		# generating a concrete reward. The victory cannot be replayed meanwhile.
 		data.deferred_reward = {"id":id, "extra":extra}
@@ -200,7 +221,7 @@ func save_story_checkpoint(event_id: String, line_id: String) -> bool:
 	var previous := data.duplicate(true)
 	STORY_STATE.defaults(data)
 	if not data.story_contexts.has(event_id): data.story_contexts[event_id] = _initial_story_context(event_id)
-	if not STORIES.has_line(story_event(event_id), line_id): data = previous; return false
+	if not stories.has_line(story_event(event_id), line_id): data = previous; return false
 	data.story_checkpoint = {"event":event_id, "line":line_id}
 	return commit(previous)
 
@@ -208,18 +229,18 @@ func _initial_story_context(id: String) -> Dictionary:
 	# A pre-feature in-progress save has already entered its base scene.
 	# Never invent a historical reaction from its later/current inventory.
 	if data.get("story_checkpoint", {}).get("event") == id: return {"reactions":[]}
-	return STORIES.select_context(id, data)
+	return stories.select_context(id, data)
 
 func story_event(id: String, replay: bool = false) -> Dictionary:
-	var event: Dictionary = STORIES.optional_events().get(id, {})
-	if event.is_empty() and nodes.has(id): event = STORIES.for_node(nodes[id])
+	var event: Dictionary = stories.optional_events().get(id, {})
+	if event.is_empty() and nodes.has(id): event = stories.for_node(nodes[id])
 	var contexts: Dictionary = data.get("story_contexts", {})
 	# Completed old scenes without historical context deliberately contain base lines only.
 	var context: Dictionary = contexts.get(id, {}) if replay or contexts.has(id) else _initial_story_context(id)
-	return STORIES.resolved(event, context)
+	return stories.resolved(event, context)
 
 func optional_story_available(id: String) -> bool:
-	var catalog := STORIES.optional_events()
+	var catalog: Dictionary = stories.optional_events()
 	if not catalog.has(id) or id in data.get("optional_story_read", []): return false
 	if data.get("optional_story_checkpoints", {}).has(id): return true
 	return STORY_CONDITIONS.matches(catalog[id].get("conditions", {}), data)
@@ -229,7 +250,7 @@ func can_read_optional_story() -> bool:
 
 func available_optional_stories() -> Array[String]:
 	var result: Array[String] = []
-	for id in STORIES.optional_events():
+	for id in stories.optional_events():
 		if optional_story_available(id): result.append(id)
 	return result
 
@@ -241,7 +262,7 @@ func save_optional_story_checkpoint(event_id: String, line_id: String) -> bool:
 	var previous := data.duplicate(true)
 	STORY_STATE.defaults(data)
 	if not data.story_contexts.has(event_id): data.story_contexts[event_id] = _initial_story_context(event_id)
-	if not STORIES.has_line(story_event(event_id), line_id): data = previous; return false
+	if not stories.has_line(story_event(event_id), line_id): data = previous; return false
 	data.optional_story_checkpoints[event_id] = line_id
 	return commit(previous)
 
@@ -256,7 +277,7 @@ func complete_optional_story(id: String) -> bool:
 
 func available_story_lore() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for entry in STORIES.lore().values():
+	for entry in stories.lore().values():
 		if STORY_CONDITIONS.matches(entry.get("conditions", {}), data): result.append(entry.duplicate(true))
 	return result
 
@@ -274,10 +295,11 @@ func resolve_event() -> bool:
 		data.story_checkpoint = {}
 		if not make_reward(id, won.extra): data = previous; return false
 		return commit(previous)
-	if id == "S02" and not data.owned.has("F11"):
-		data.owned["F11"] = new_character("F11")
-		data.log.append("艾玛随行 · 剧情加入，不占本关选卡名额。")
-	if nodes[id].kind == "spring" or id == "S14":
+	var recruit: String = campaign.recruits.get(id, "")
+	if not recruit.is_empty() and not data.owned.has(recruit):
+		data.owned[recruit] = new_character(recruit)
+		if campaign.recruit_log.has(id): data.log.append(campaign.recruit_log[id])
+	if nodes[id].kind == "spring" or id == campaign.epilogue:
 		for member in data.owned:
 			data.owned[member].hp = resource_max(member, "hp")
 			data.owned[member].mp = resource_max(member, "mp")
@@ -291,21 +313,17 @@ func resolve_event() -> bool:
 	return commit(previous)
 
 func awaiting_battle_story() -> bool:
-	return _awaiting_battle_story(data)
-
-func _awaiting_battle_story(snapshot: Dictionary) -> bool:
-	var id: String = str(snapshot.get("deferred_reward", {}).get("id", ""))
-	return id in POST_BATTLE_STORIES and id == snapshot.get("current") and id in snapshot.get("available", []) and id not in snapshot.get("completed", [])
+	return SAVES.awaiting_battle_story(data, campaign)
 
 func event_available(id: String) -> bool:
 	if in_battle or not data.pending.is_empty() or id not in data.available or id not in nodes: return false
 	return nodes[id].kind in ["event", "spring"] or (id == data.current and awaiting_battle_story())
 
 func is_story_node(id: String) -> bool:
-	return nodes.has(id) and (nodes[id].kind in ["event", "spring"] or id in POST_BATTLE_STORIES)
+	return nodes.has(id) and (nodes[id].kind in ["event", "spring"] or id in campaign.post_battle_stories)
 
 func unlock(id: String) -> void:
-	for card in UNLOCKS.get(id, []):
+	for card in campaign.unlocks.get(id, []):
 		if card not in data.pool: data.pool.append(card)
 
 func advance(id: String) -> void:
@@ -319,21 +337,14 @@ func advance(id: String) -> void:
 		data.current = data.available[0]
 
 func make_reward(id: String, extra: bool) -> bool:
-	var draft := _draft_reward(data, id, extra)
+	if in_battle or not data.pending.is_empty() or not data.deferred_reward.is_empty() or id not in campaign.battle_order: return false
+	var draft := REWARDS.for_progress(data, campaign, characters, id, extra, reward_rng)
 	if draft.is_empty():
 		problem.emit("已解锁卡池不足以生成本关奖励，进度保留。")
 		return false
 	data.pending = draft
 	data.reward_index += 1
 	return true
-
-func _draft_reward(snapshot: Dictionary, id: String, extra: bool) -> Dictionary:
-	reward_rng.seed = int(snapshot.reward_seed) + int(snapshot.reward_index) * 104729
-	var pool: Array = snapshot.pool.duplicate()
-	# The first draft precedes Emma's event, including when recovering a legacy save.
-	if id == "B01" and "S02" not in snapshot.completed and not snapshot.owned.has("F11"):
-		pool.erase("F11")
-	return REWARDS.draft(id, pool, characters, extra, reward_rng)
 
 func select_card(id: String) -> bool:
 	if data.pending.is_empty() or id not in data.pending.candidates: return false
@@ -367,31 +378,7 @@ func save_slot(slot: String) -> bool:
 	return STORE.write(directory, slot, snapshot, valid)
 
 func read_slot(slot: String) -> Dictionary:
-	var value := STORE.read(directory, slot, valid)
-	if value.is_empty(): return value
-	# JSON has one numeric representation; normalize domain integers at the boundary.
-	for key in ["schema", "reward_seed", "reward_index"]: value[key] = int(value[key])
-	for id in value.owned:
-		value.owned[id].level = int(value.owned[id].level)
-		value.owned[id].xp = roundf(float(value.owned[id].xp) * 6.0) / 6.0
-	if not value.pending.is_empty(): value.pending.picks = int(value.pending.picks)
-	if not value.has("story_checkpoint"): value.story_checkpoint = {}
-	STORY_STATE.defaults(value)
-	# Schema 1 previously deferred B01 until S02. Recover its reward before the
-	# event, retaining concrete candidates/selections if already generated.
-	if value.deferred_reward.get("id", "") == "B01" and value.current == "S02" and not value.owned.has("F11"):
-		if value.pending.is_empty():
-			var draft := _draft_reward(value, "B01", value.deferred_reward.extra)
-			if draft.is_empty(): return {}
-			value.pending = draft
-			value.reward_index += 1
-		value.deferred_reward.clear()
-		value.story_checkpoint.clear()
-	# Additive content: completed gates gain new pool entries without rerolling a draft.
-	for node in value.completed:
-		for id in UNLOCKS.get(node, []):
-			if id not in value.pool: value.pool.append(id)
-	return value
+	return STORE.read(directory, slot, valid, _saves.normalize)
 
 func load_slot(slot: String) -> bool:
 	if in_battle: return false
@@ -406,82 +393,7 @@ func load_slot(slot: String) -> bool:
 	return commit(previous)
 
 func valid(value: Variant) -> bool:
-	if not value is Dictionary or value.get("schema") != SCHEMA or value.get("scope") != "campaign": return false
-	for key in ["owned", "equipped", "pending", "deferred_reward"]:
-		if not value.get(key) is Dictionary: return false
-	for key in ["available", "completed", "pool", "party", "inventory", "log"]:
-		if not value.get(key) is Array: return false
-	if value.get("current", "") not in nodes or value.party.size() != 2 or not value.owned.has("JIA"): return false
-	for id in value.owned:
-		if not _valid_record_shape(id, value.owned[id]): return false
-	var bonuses := CONTENT.owned_bonuses(value.owned)
-	for id in value.owned:
-		if not _valid_record(id, value.owned[id], bonuses, value.equipped): return false
-	if value.owned.JIA.dead: return false
-	for key in ["reward_seed", "reward_index"]:
-		if typeof(value.get(key)) not in [TYPE_INT, TYPE_FLOAT] or value[key] < 0: return false
-	if not value.get("last_result") is String: return false
-	for id in value.party:
-		if id != "" and (id == "JIA" or id not in value.owned or value.owned[id].dead): return false
-	if value.party[0] != "" and value.party[0] == value.party[1]: return false
-	for id in value.pool:
-		if id not in CONTENT.IDS or id == "JIA": return false
-	for id in value.available + value.completed:
-		if id not in nodes: return false
-	if value.has("story_checkpoint"):
-		if not value.story_checkpoint is Dictionary: return false
-		var checkpoint: Dictionary = value.story_checkpoint
-		if not checkpoint.is_empty():
-			if checkpoint.size() != 2 or not checkpoint.get("event") is String or not checkpoint.get("line") is String: return false
-			if checkpoint.line.is_empty() or checkpoint.event != value.current or checkpoint.event not in value.available: return false
-			if not value.pending.is_empty(): return false
-			if nodes[checkpoint.event].kind not in ["event", "spring"] and not _awaiting_battle_story(value): return false
-	if not STORY_STATE.valid(value, characters, nodes): return false
-	for slot in ["weapon", "armor", "accessory"]:
-		var found := false
-		for item in EQUIPMENT:
-			if item.id == value.equipped.get(slot) and item.slot == slot and item.id in value.inventory: found = true
-		if not found: return false
-	if not value.pending.is_empty():
-		var pending: Dictionary = value.pending
-		if not pending.get("candidates") is Array or not pending.get("selected") is Array: return false
-		if pending.get("node", "") not in nodes or typeof(pending.get("picks")) not in [TYPE_INT, TYPE_FLOAT]: return false
-		if pending.candidates.size() != (7 if pending.node == "B18" else 5): return false
-		if typeof(pending.get("extra")) != TYPE_BOOL: return false
-		if pending.picks != (3 if pending.node == "B18" else 2) + (1 if pending.extra else 0): return false
-		if pending.picks < 2 or pending.picks > 4 or pending.selected.size() > pending.picks: return false
-		var unique := {}
-		for id in pending.candidates:
-			if id not in value.pool or unique.has(id): return false
-			unique[id] = true
-		unique.clear()
-		for id in pending.selected:
-			if id not in pending.candidates or unique.has(id): return false
-			unique[id] = true
-	if not value.deferred_reward.is_empty():
-		if value.deferred_reward.get("id") not in ["B01", "B18"] + POST_BATTLE_STORIES or typeof(value.deferred_reward.get("extra")) != TYPE_BOOL: return false
-		if value.deferred_reward.id in POST_BATTLE_STORIES and (not _awaiting_battle_story(value) or not value.pending.is_empty()): return false
-	for key in ["started", "finished"]:
-		if typeof(value.get(key)) != TYPE_BOOL: return false
-	return true
-
-func _valid_record_shape(id: String, value: Variant) -> bool:
-	if id not in CONTENT.IDS or not value is Dictionary: return false
-	for key in ["level", "xp", "hp", "mp"]:
-		if typeof(value.get(key)) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(value[key])): return false
-	if value.level < 1 or value.level > 9999 or value.level != int(value.level) or value.xp < 0 or value.hp < 0 or value.mp < 0: return false
-	if value.xp >= CONTENT.xp_required(int(value.level)): return false
-	if typeof(value.get("dead")) != TYPE_BOOL or not value.get("cooldowns") is Dictionary: return false
-	if value.dead != (value.hp <= 0): return false
-	for key in value.cooldowns:
-		if typeof(key) not in [TYPE_STRING, TYPE_STRING_NAME] or typeof(value.cooldowns[key]) not in [TYPE_INT, TYPE_FLOAT]: return false
-		if not is_finite(float(value.cooldowns[key])) or value.cooldowns[key] < 0: return false
-	return true
-
-func _valid_record(id: String, value: Variant, bonuses: Dictionary = {}, equipment: Dictionary = {}) -> bool:
-	if not _valid_record_shape(id, value): return false
-	var limits := CONTENT.attributes(id, int(value.level), bonuses, equipment)
-	return value.hp <= limits.hp + 0.001 and value.mp <= limits.mp + 0.001
+	return _saves.valid(value)
 
 func resource_max(id: String, stat: String) -> float:
 	if id not in CONTENT.IDS: return 100.0
@@ -502,7 +414,7 @@ func party_summary() -> Dictionary:
 	return SUMMARY.build(data, characters)
 
 func battle_available(id: String) -> bool:
-	return not CONTENT.stage(id).is_empty()
+	return id in campaign.battle_order and not campaign.stages[id].is_empty()
 
 func _refresh_descriptions() -> void:
 	for id in characters:

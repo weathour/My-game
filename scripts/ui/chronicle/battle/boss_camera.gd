@@ -205,7 +205,7 @@ func update(battle: RefCounted, dimensions: Vector2, delta: float, reduced_motio
 	escape_valid = false
 	escape_needed = false
 	if not relevant.is_empty():
-		var speed: float = float(battle.current().stats.move) * (1 - battle.enemy_slow) * (1.25 if battle.current().haste > 0 else 1.0)
+		var speed: float = battle.current().movement_speed(battle.enemy_slow)
 		var route := _cached_escape(player, relevant, active, speed, boss.position if boss != null else player - Vector2(0, 100))
 		escape_valid = route.valid
 		escape_needed = route.needed

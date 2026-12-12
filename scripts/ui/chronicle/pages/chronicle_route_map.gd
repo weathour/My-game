@@ -4,8 +4,6 @@ signal node_selected(id: String)
 signal offset_changed(value: float)
 
 const STYLE := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
-const TERRAIN := preload("res://assets/ui/chronicle/baimen-terrain.png")
-const SEGMENTS := ["城外来客", "夺寨聚众", "官印易主", "吕家风波", "协力守城", "白门终战"]
 const ICONS := {
 	"battle":preload("res://assets/ui/chronicle/route-icons/battle.svg"),
 	"elite":preload("res://assets/ui/chronicle/route-icons/elite.svg"),
@@ -16,9 +14,9 @@ const ICONS := {
 const COLUMN := 184.0
 const LEFT := 98.0
 const MARKER_SIZE := 52.0
-const LANES := {"B04":-1, "B05":1, "B06":-1, "B08":-1, "B09":1,
-	"B10":-1, "B12":-1, "B13":-1, "B14":1, "B17":-1}
 
+var terrain: Texture2D
+var _lanes: Dictionary = {}
 var session: RefCounted
 var selected: String = ""
 var scroll_offset: float = -1.0
@@ -95,8 +93,8 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(220, 310)
 	resized.connect(_layout)
 	if session == null: return
-	for id in session.nodes:
-		_order.append(str(id))
+	_order.assign(session.campaign.route_order)
+	for id in _order:
 		var marker := RouteMarker.new()
 		marker.route = self
 		marker.node_id = str(id)
@@ -130,26 +128,30 @@ func _ready() -> void:
 	call_deferred("_layout")
 
 func _build_topology() -> void:
+	# Campaign registration checks topological order. One forward pass finds
+	# the longest predecessor chain, including shortcuts around optional nodes.
 	var columns := {}
-	for id in _order: columns[id] = 0
-	# Relax every edge, independently of dictionary order. The content graph is a DAG.
-	for iteration in _order.size():
-		var changed := false
-		for id in _order:
-			for successor in session.nodes[id].next:
-				if columns.has(successor) and int(columns[successor]) < int(columns[id]) + 1:
-					columns[successor] = int(columns[id]) + 1
-					changed = true
-		if not changed: break
+	var groups := {}
 	_segments.clear()
-	for index in SEGMENTS.size(): _segments.append(Vector2(INF, -INF))
+	for index in session.campaign.segments.size(): _segments.append(Vector2(INF, -INF))
 	for id in _order:
-		var x := LEFT + float(columns[id]) * COLUMN
+		var column: int = columns.get(id, 0)
+		for successor in session.nodes[id].next:
+			columns[successor] = maxi(columns.get(successor, 0), column + 1)
+		if not groups.has(column): groups[column] = []
+		groups[column].append(id)
+		var x := LEFT + float(column) * COLUMN
 		positions[id] = Vector2(x, 0)
-		var segment: int = int(session.nodes[id].segment)
+		var segment := int(session.nodes[id].segment)
 		_segments[segment].x = minf(_segments[segment].x, x)
 		_segments[segment].y = maxf(_segments[segment].y, x)
 		_canvas_width = maxf(_canvas_width, x + LEFT)
+	# Chapters can provide an art-directed lane or use evenly spaced siblings.
+	for siblings: Array in groups.values():
+		for index in siblings.size():
+			var id: String = siblings[index]
+			var lane := 0.0 if siblings.size() == 1 else lerpf(-1, 1, float(index) / (siblings.size() - 1))
+			_lanes[id] = session.campaign.map_lanes.get(id, lane)
 
 func _layout() -> void:
 	if not is_inside_tree(): return
@@ -166,7 +168,7 @@ func _layout() -> void:
 	var center := (68.0 + size.y - _footer_height() - 70.0) * 0.5
 	var spread := clampf((size.y - 170.0) * 0.31, 55.0, 105.0)
 	for id in positions:
-		positions[id].y = center + float(LANES.get(id, 0)) * spread
+		positions[id].y = center + float(_lanes[id]) * spread
 	if scroll_offset < 0:
 		# Containers first assign their minimum width, then distribute the final
 		# viewport. Keep the auto-location request until that layout has settled.
@@ -224,7 +226,7 @@ func focus_node(id: String) -> void:
 	if markers.has(id): markers[id].grab_focus()
 
 func focus_segment(index: int) -> void:
-	if index < 0 or index >= _segments.size(): return
+	if index < 0 or index >= _segments.size() or not is_finite(_segments[index].x): return
 	_set_offset(_segments[index].x - 80.0)
 
 func _ensure_visible(id: String) -> void:
@@ -357,11 +359,12 @@ func _draw() -> void:
 	if size.x <= 0 or size.y <= 0: return
 	draw_rect(Rect2(Vector2.ZERO, size), STYLE.DARK)
 	# Pan the relief slowly under the route, retaining geographic context.
-	var tile_width := size.y * float(TERRAIN.get_width()) / float(TERRAIN.get_height())
-	var x := -fmod(maxf(0, scroll_offset) * .22, tile_width)
-	while x < size.x:
-		draw_texture_rect(TERRAIN, Rect2(x, 0, tile_width, size.y), false, Color(.75, .80, .70, .56))
-		x += tile_width
+	if terrain != null:
+		var tile_width := size.y * float(terrain.get_width()) / float(terrain.get_height())
+		var x := -fmod(maxf(0, scroll_offset) * .22, tile_width)
+		while x < size.x:
+			draw_texture_rect(terrain, Rect2(x, 0, tile_width, size.y), false, Color(.75, .80, .70, .56))
+			x += tile_width
 	draw_rect(Rect2(Vector2.ZERO, size), Color("10231a94"))
 	if session == null: return
 	_draw_segments()
@@ -378,12 +381,13 @@ func _draw_segments() -> void:
 	var compact := size.y < 390
 	var font: Font = STYLE.FONT.get_heading_font()
 	for index in _segments.size():
+		if not is_finite(_segments[index].x): continue
 		var start := _segments[index].x - 66.0 - scroll_offset
 		var end := _segments[index].y + 76.0 - scroll_offset
 		if end < 0 or start > size.x: continue
 		draw_line(Vector2(start, 18), Vector2(start, size.y - _footer_height() - 7), Color("b1a27836"), 1.0)
 		draw_line(Vector2(start + 14, 36 if compact else 50), Vector2(end - 10, 36 if compact else 50), Color("aa926c70"), 1.0)
-		draw_string(font, Vector2(start + 14, 28 if compact else 39), SEGMENTS[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 20 if compact else 23, STYLE.GOLD)
+		draw_string(font, Vector2(start + 14, 28 if compact else 39), session.campaign.segments[index], HORIZONTAL_ALIGNMENT_LEFT, -1, 20 if compact else 23, STYLE.GOLD)
 
 func _draw_edge(from: String, to: String) -> void:
 	var a: Vector2 = positions[from] - Vector2(scroll_offset, 0)

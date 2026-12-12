@@ -5,51 +5,53 @@ signal quit_confirmed
 const HOME := preload("res://scripts/ui/chronicle/pages/chronicle_home_page.gd")
 const MENU_NAV := preload("res://scripts/ui/chronicle/common/chronicle_menu_navigation.gd")
 const MENU_TEXT := preload("res://scripts/ui/chronicle/common/chronicle_menu_text.gd")
-const UTILITY_PAGES := ["saves", "settings", "help", "about", "music"]
+const NAVIGATION := preload("res://scripts/ui/chronicle/common/chronicle_navigation.gd")
+const PAGE_FRAME := preload("res://scripts/ui/chronicle/common/chronicle_page_frame.gd")
+const STORY_PAGES := preload("res://scripts/ui/chronicle/pages/chronicle_story_pages.gd")
+const UTILITY_PAGES := NAVIGATION.UTILITY_PAGES
 const STYLE := preload("res://scripts/ui/chronicle/common/chronicle_theme.gd")
 const SESSION := preload("res://scripts/campaign/campaign_service.gd")
-const CHROME := preload("res://scripts/ui/chronicle/common/chronicle_campaign_chrome.gd")
 const WORLD_PAGE := preload("res://scripts/ui/chronicle/pages/chronicle_world_page.gd")
 const ROUTE_PAGE := preload("res://scripts/ui/chronicle/pages/chronicle_route_page.gd")
 const PAGES := preload("res://scripts/ui/chronicle/pages/chronicle_pages.gd")
 const BATTLE := preload("res://scripts/ui/chronicle/battle/battle_view.gd")
-const TERRAIN := preload("res://assets/ui/chronicle/baimen-terrain.png")
 const EMMA := preload("res://assets/ui/chronicle/emma.png")
 const MUSIC_PREVIEW := preload("res://scripts/ui/chronicle/common/music_room_preview.gd")
 const BGM := preload("res://scripts/audio/music_player.gd")
 const MUSIC_CONTEXT := preload("res://scripts/audio/chronicle_music.gd")
 const MUSIC := preload("res://scripts/audio/music_catalog.gd")
-const STORIES := preload("res://scripts/content/story_catalog.gd")
 const CODEX := preload("res://scripts/ui/chronicle/pages/enemy_codex.gd")
-const STORY_VIEW := preload("res://scripts/ui/chronicle/story/chronicle_story_view.gd")
+const CONFIRMATION := preload("res://scripts/ui/chronicle/common/chronicle_confirmation.gd")
 const CHARACTER_SHEET := preload("res://scripts/ui/chronicle/pages/chronicle_character_sheet.gd")
 
 var session: RefCounted = SESSION.new()
 var battle_script: Script = BATTLE
 var page := "home"
-var navigation_contexts: Dictionary = {}
+var navigation := NAVIGATION.new()
+var page_frame := PAGE_FRAME.new()
+var reader := STORY_PAGES.new(self)
+var navigation_contexts: Dictionary:
+	get: return navigation.contexts
 var quit_callback: Callable
-var _returning_from_utility := false
-var _modal_close: Callable
-var previous_page := "world"
-var selected_province := "徐州"
+var previous_page: String:
+	get: return navigation.previous_page
+var selected_province := ""
 var world_tasks_open := false
-var selected_node := "S01"
+var selected_node := ""
 var selected_character := "JIA"
 var roster_filter := "owned"
 var reward_focus := ""
-var party_return := "route"
-var party_preparation := false
+var party_return: String:
+	get: return navigation.party_return
 var enemy_codex: Control
 var character_sheet: Control
 var character_sheet_opener: WeakRef
 var character_sheet_opener_name := ""
 var character_sheet_origin := ""
-var menu_return := "route"
 var search_text := ""
 var body: Control
 var frame: Control
-var modal: Control
+var modal: CONFIRMATION
 var status: Label
 var battle_view: Control
 var _battle_victory_saved := false
@@ -59,21 +61,16 @@ var story_view: Control
 var route_map: Control
 var route_scroll := -1.0
 var route_view_size := Vector2.ZERO
-var optional_event := ""
-var lore_entry := ""
-var replay_event := ""
-var replay_line := ""
-var replay_return := "route"
+var replay_event: String:
+	get: return reader.replay_event
+var replay_line: String:
+	get: return reader.replay_line
 var bgm: AudioStreamPlayer
 var music_preview: MUSIC_PREVIEW
 var music_index := 0
-var scroll_memory := {}
-var focus_memory := {}
-var rendered_page := ""
 var _render_queued := false
 var music_tracks: Array[String] = []
 var _preview_snapshot := {}
-var _replay_snapshot := {}
 var _return_music_snapshot := {}
 var _last_story_music_line := ""
 var _battle_music_outcome := ""
@@ -97,22 +94,18 @@ func queue_render() -> void:
 	render.call_deferred()
 
 func open_page(value: String) -> void:
+	_change_page(value, false)
+
+func _change_page(value: String, returning: bool) -> void:
 	if page == "battle": return
-	if value in UTILITY_PAGES and value != page and not _returning_from_utility: _capture_navigation(value)
-	if value == "home": navigation_contexts.clear()
+	if value in UTILITY_PAGES and value != page and not returning: _capture_navigation(value)
 	PAGES.PARTY.cancel_interaction(self)
 	if is_instance_valid(character_sheet): close_character_sheet(false)
 	if page == "music" and value != "music": close_music()
 	if page == "replay" and value != "replay":
-		if value == replay_return: _return_music_snapshot = _replay_snapshot
-		_clear_story_replay()
-	if value in ["roster", "preparation"] and page not in ["roster", "preparation"]:
-		party_return = "route" if value == "preparation" else page
-		party_preparation = value == "preparation"
-	if value == "preparation": party_preparation = true
-	if value in ["event", "preparation"]: previous_page = "route"
-	if value in ["roster", "saves", "settings", "journal"] and page in ["world", "route", "home", "reward", "preparation", "event", "menu"]:
-		previous_page = page
+		if value == reader.replay_return: _return_music_snapshot = reader.replay_snapshot
+		reader.clear()
+	navigation.enter(page, value)
 	page = value
 	_sync_page_music()
 	render()
@@ -122,258 +115,59 @@ func resume() -> void:
 	resume_view(true)
 
 func resume_view(enter_event: bool = false) -> void:
-	navigation_contexts.clear()
 	PAGES.PARTY.cancel_interaction(self)
 	if is_instance_valid(character_sheet): close_character_sheet(false)
-	_clear_story_replay()
+	reader.clear()
 	route_scroll = -1.0
 	selected_node = session.data.current
-	page = "reward" if not session.data.pending.is_empty() else "route" if session.data.started and not session.data.finished else "world"
-	var checkpoint: Dictionary = session.data.get("story_checkpoint", {})
-	var battle_story: bool = session.awaiting_battle_story()
-	if page == "route" and (battle_story or (session.nodes[selected_node].kind in ["event", "spring"] and (enter_event or checkpoint.get("event") == selected_node))):
-		page = "event"
+	page = navigation.resume_destination(session, enter_event)
 	_sync_page_music()
 	render()
 
 func render() -> void:
 	_render_queued = false
 	if not is_inside_tree() or page == "battle": return
-	var reading_state: Dictionary = {}
-	if page == rendered_page and page in ["event", "optional", "replay"] and is_instance_valid(story_view) and story_view.is_inside_tree():
-		reading_state = story_view.reading_state()
-	var focus_name := ""
-	var focus := get_viewport().gui_get_focus_owner()
-	if is_instance_valid(focus) and is_instance_valid(frame) and frame.is_ancestor_of(focus):
-		focus_name = str(focus.name)
-		focus_memory[rendered_page] = focus_name
-	if page != rendered_page: focus_name = focus_memory.get(page, "")
-	if is_instance_valid(frame):
-		var scrolls := {}
-		for scroll in frame.find_children("*", "ScrollContainer", true, false): scrolls[str(scroll.name)] = scroll.scroll_vertical
-		scroll_memory[rendered_page] = scrolls
-		remove_child(frame)
-		frame.queue_free()
-	story_view = null
-	if is_instance_valid(route_map): route_view_size = route_map.size
-	route_map = null
-	frame = Control.new()
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(frame)
-	var background := TextureRect.new()
-	background.texture = TERRAIN
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	background.modulate = Color("899383")
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_child(background)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var layout := VBoxContainer.new()
-	frame.add_child(layout)
-	layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layout.add_theme_constant_override("separation", 0)
-	body = Control.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	layout.add_child(body)
+	if page_frame.bind_campaign(session.campaign):
+		selected_province = session.campaign.province
+		selected_node = session.data.current
+		route_scroll = -1.0
+		route_view_size = Vector2.ZERO
+		world_tasks_open = false
+	page_frame.rebuild(self, _build_page)
+
+func _build_page() -> void:
 	match page:
-		"home": build_home()
-		"world": build_world()
-		"route": build_route()
+		"home": HOME.build(self)
+		"world": WORLD_PAGE.build(self)
+		"route": ROUTE_PAGE.build(self)
 		_: PAGES.build(self, page)
-	if not reading_state.is_empty() and is_instance_valid(story_view):
-		story_view.restore_reading_state(reading_state)
-	for scroll in frame.find_children("*", "ScrollContainer", true, false):
-		if scroll_memory.get(page, {}).has(str(scroll.name)):
-			scroll.set_deferred("scroll_vertical", scroll_memory[page][str(scroll.name)])
-	rendered_page = page
-	if page in ["event", "optional", "replay"]:
-		pass # The story reader owns its input and initial focus.
-	elif is_instance_valid(enemy_codex) or is_instance_valid(character_sheet):
-		pass # Read-only overlays retain keyboard ownership through page reflow.
-	elif not focus_name.is_empty():
-		var replacement := frame.find_child(focus_name, true, false)
-		if replacement is Control and replacement.focus_mode != Control.FOCUS_NONE:
-			_focus_control.call_deferred(weakref(replacement))
-	else:
-		for button in body.find_children("*", "Button", true, false):
-			if not button.disabled:
-				_focus_control.call_deferred(weakref(button))
-				break
-	if is_instance_valid(enemy_codex): move_child(enemy_codex, -1)
-	if is_instance_valid(character_sheet): move_child(character_sheet, -1)
-	if is_instance_valid(modal): move_child(modal, -1)
-
-func story_content(id: String, replay: bool = false) -> Dictionary:
-	var event: Dictionary = session.story_event(id, replay)
-	# UI-only context; never enters saved story_contexts or global progress.
-	event.jia_appearance = JIA_APPEARANCE.for_story(event)
-	return event
-
-func build_story() -> void:
-	var id: String = session.data.current
-	if not session.data.pending.is_empty() or id not in session.data.available or not session.event_available(id):
-		page = "reward" if not session.data.pending.is_empty() else "route"
-		queue_render()
-		return
-	var event: Dictionary = story_content(id)
-	if id == "S02" and not session.data.owned.has("F11"):
-		event.completion_hint = "剧情结束后，艾玛加入队伍并进入卡池。"
-	elif session.UNLOCKS.has(id):
-		var names: Array[String] = []
-		for person in session.UNLOCKS[id]: names.append(session.characters[person].name)
-		event.completion_hint = "剧情结束后加入卡池：" + "、".join(names)
-	if session.nodes[id].kind == "spring": event.finish_label = "饮泉休整"
-	var checkpoint: Dictionary = session.data.get("story_checkpoint", {})
-	var line := STORIES.line_id(event, checkpoint)
-	if checkpoint != {"event":id, "line":line} or not session.data.get("story_contexts", {}).has(id):
-		if not session.save_story_checkpoint(id, line):
-			build_story_save_error("route")
-			return
-	story_view = STORY_VIEW.new()
-	story_view.name = "CampaignStory"
-	story_view.setup(event, line)
-	story_view.line_presented.connect(_on_story_music_line.bind(event, false))
-	story_view.advance_requested.connect(_advance_story)
-	story_view.leave_requested.connect(func(): open_page("route"))
-	body.add_child(story_view)
-	_apply_music("story:" + id, MUSIC_CONTEXT.story_cue(event, line))
-
-func _advance_story(line: String) -> void:
-	if page != "event" or not is_instance_valid(story_view): return
-	story_view.set_busy(true)
-	if line.is_empty():
-		if session.resolve_event(): resume_view()
-		else: story_view.show_error("未能保存本次结果，请重试。")
-		return
-	var event: Dictionary = story_content(session.data.current)
-	if not STORIES.has_line(event, line):
-		story_view.show_error("未找到这段对白，请返回路线后重试。")
-		return
-	if session.save_story_checkpoint(session.data.current, line):
-		story_view.show_line(line)
-	else:
-		story_view.show_error("未能保存阅读位置，请重试。")
 
 func open_optional_story(id: String) -> bool:
-	if page == "battle" or not session.can_read_optional_story() or not session.optional_story_available(id): return false
-	optional_event = id
-	open_page("optional")
-	return true
-
-func build_optional_story() -> void:
-	if not session.can_read_optional_story() or not session.optional_story_available(optional_event):
-		open_page("journal")
-		return
-	var event: Dictionary = story_content(optional_event)
-	event.return_label = "返回见闻"
-	event.finish_label = "读完"
-	var saved_line: String = session.data.get("optional_story_checkpoints", {}).get(optional_event, "")
-	var checkpoint: Dictionary = {} if saved_line.is_empty() else {"event":optional_event, "line":saved_line}
-	var line := STORIES.line_id(event, checkpoint)
-	if checkpoint != {"event":optional_event, "line":line} or not session.data.get("story_contexts", {}).has(optional_event):
-		if not session.save_optional_story_checkpoint(optional_event, line):
-			build_story_save_error("journal")
-			return
-	story_view = STORY_VIEW.new()
-	story_view.name = "OptionalStory"
-	story_view.setup(event, line)
-	story_view.line_presented.connect(_on_story_music_line.bind(event, false))
-	story_view.advance_requested.connect(_advance_optional_story)
-	story_view.leave_requested.connect(func(): open_page("journal"))
-	body.add_child(story_view)
-	_apply_music("story:" + optional_event, MUSIC_CONTEXT.story_cue(event, line))
-
-func build_story_save_error(return_page: String) -> void:
-	var column := STYLE.column(STYLE.panel(page_margin(), false, 22))
-	column.add_child(STYLE.paragraph("未能保存阅读位置，请重试。", STYLE.INK, 18))
-	action(column, "重试", render, "story_entry_retry", true)
-	quiet_action(column, "返回见闻" if return_page == "journal" else "返回路线", func(): open_page(return_page), "story_entry_back")
-
-func _advance_optional_story(line: String) -> void:
-	if page != "optional" or not is_instance_valid(story_view): return
-	story_view.set_busy(true)
-	if line.is_empty():
-		if session.complete_optional_story(optional_event): open_page("journal")
-		else: story_view.show_error("未能保存本次结果，请重试。")
-		return
-	if not STORIES.has_line(story_content(optional_event), line):
-		story_view.show_error("未找到这段对白，请返回见闻后重试。")
-		return
-	if session.save_optional_story_checkpoint(optional_event, line): story_view.show_line(line)
-	else: story_view.show_error("未能保存阅读位置，请重试。")
+	return reader.open_optional(id)
 
 func open_story_lore(id: String) -> bool:
-	if page == "battle" or session.in_battle: return false
-	for entry in session.available_story_lore():
-		if entry.id == id:
-			lore_entry = id
-			open_page("lore")
-			return true
-	return false
+	return reader.open_lore(id)
 
 func can_replay_story(id: String) -> bool:
-	if page == "battle" or session.in_battle: return false
-	if id in session.read_optional_stories(): return STORIES.optional_events().has(id)
-	if id not in session.data.completed or not session.nodes.has(id) or not STORIES.has_event(id): return false
-	return session.is_story_node(id)
+	return reader.can_replay(id)
 
 func replayable_stories() -> Array[String]:
-	var result: Array[String] = []
-	for id in session.data.completed:
-		if can_replay_story(id) and id not in result: result.append(id)
-	return result
+	return reader.replayable_stories()
 
 func open_story_replay(id: String, return_page: String = "route") -> bool:
-	if not can_replay_story(id): return false
-	_replay_snapshot = _music_snapshot(return_page)
-	_last_story_music_line = ""
-	replay_event = id
-	replay_line = STORIES.line_id(story_content(id, true))
-	replay_return = "journal" if return_page == "journal" else "route"
-	open_page("replay")
-	return true
-
-func build_story_replay() -> void:
-	if not can_replay_story(replay_event):
-		close_story_replay()
-		return
-	var event: Dictionary = story_content(replay_event, true)
-	event.replay = true
-	event.return_label = "返回见闻" if replay_return == "journal" else "返回路线"
-	story_view = STORY_VIEW.new()
-	story_view.name = "CampaignStoryReplay"
-	story_view.setup(event, replay_line)
-	# A separate callback owns replay. It has no campaign commit/resolve call.
-	story_view.line_presented.connect(_on_story_music_line.bind(event, true))
-	story_view.advance_requested.connect(_advance_story_replay)
-	story_view.leave_requested.connect(close_story_replay)
-	body.add_child(story_view)
-	_apply_music("replay:" + replay_event, MUSIC_CONTEXT.story_cue(event, replay_line))
-
-func _advance_story_replay(line: String) -> void:
-	if page != "replay" or not is_instance_valid(story_view): return
-	if not can_replay_story(replay_event) or line.is_empty():
-		close_story_replay()
-		return
-	var event: Dictionary = story_content(replay_event, true)
-	if not STORIES.has_line(event, line):
-		story_view.show_error("未找到这段对白，请结束回顾后重试。")
-		return
-	replay_line = line
-	story_view.show_line(line)
+	return reader.open_replay(id, return_page)
 
 func close_story_replay() -> void:
-	if page != "replay": return
-	var target := replay_return
-	open_page(target)
+	reader.close_replay()
 
-func _clear_story_replay() -> void:
-	_replay_snapshot = {}
-	_last_story_music_line = ""
-	replay_event = ""
-	replay_line = ""
-	replay_return = "route"
+func _advance_story(line: String) -> void:
+	reader.advance_scene(line, false)
+
+func _advance_optional_story(line: String) -> void:
+	reader.advance_scene(line, true)
+
+func _advance_story_replay(line: String) -> void:
+	reader.advance_replay(line)
 
 func _on_session_problem(message: String) -> void:
 	if page == "battle" and is_instance_valid(battle_view) and battle_view.battle.outcome == "victory":
@@ -422,9 +216,9 @@ func close_character_sheet(restore_focus: bool = true) -> void:
 	character_sheet_opener = null
 	character_sheet_opener_name = ""
 	character_sheet_origin = ""
-	if restore_focus: _restore_character_focus.call_deferred(opener, opener_name, origin)
+	if restore_focus: _restore_overlay_focus.call_deferred(opener, opener_name, origin)
 
-func _restore_character_focus(reference: WeakRef, opener_name: String, origin: String) -> void:
+func _restore_overlay_focus(reference: WeakRef, opener_name: String, origin: String) -> void:
 	if page != origin or is_instance_valid(character_sheet) or is_instance_valid(enemy_codex) or not is_instance_valid(frame): return
 	var target: Variant = reference.get_ref() if reference != null else null
 	if not is_instance_valid(target) or not target.is_inside_tree() or not frame.is_ancestor_of(target):
@@ -437,7 +231,7 @@ func open_enemy_codex(stage_id: String = "") -> void:
 	var opener: WeakRef = weakref(focused) if is_instance_valid(focused) else null
 	var opener_name := str(focused.name) if is_instance_valid(focused) and frame.is_ancestor_of(focused) else ""
 	var opener_page := page
-	enemy_codex = CODEX.new()
+	enemy_codex = CODEX.new(session.campaign.stages)
 	enemy_codex.stage_id = stage_id
 	enemy_codex.z_index = 30
 	enemy_codex.theme = STYLE.make_theme()
@@ -447,17 +241,10 @@ func open_enemy_codex(stage_id: String = "") -> void:
 		if is_instance_valid(enemy_codex):
 			enemy_codex.queue_free()
 			enemy_codex = null
-		_restore_codex_focus.call_deferred(opener, opener_name, opener_page))
-
-func _restore_codex_focus(reference: WeakRef, opener_name: String, opener_page: String) -> void:
-	if page != opener_page or is_instance_valid(enemy_codex) or not is_instance_valid(frame): return
-	var target: Variant = reference.get_ref() if reference != null else null
-	if not is_instance_valid(target) or not target.is_inside_tree() or not frame.is_ancestor_of(target):
-		target = frame.find_child(opener_name, true, false) if not opener_name.is_empty() else null
-	if is_instance_valid(target) and target is Control: _focus_control(weakref(target))
+		_restore_overlay_focus.call_deferred(opener, opener_name, opener_page))
 
 func open_menu() -> void:
-	menu_return = page
+	navigation.menu_return = page
 	open_page("menu")
 
 func action(parent: Node, title: String, callback: Callable, id: String, primary: bool = false) -> Button:
@@ -489,9 +276,6 @@ func portrait(parent: Control, width: float, bottom: float = 0.0) -> TextureRect
 	art.offset_bottom = bottom
 	return art
 
-func build_home() -> void:
-	HOME.build(self)
-
 func new_campaign() -> void:
 	confirm("重新开始行军？", "自动续档将回到贾苇索独自启程。另存的手动档保留。", func():
 		if session.reset() and session.begin_campaign(): resume_view())
@@ -505,25 +289,19 @@ func readable_save_slots() -> Array[String]:
 func _capture_navigation(destination: String) -> void:
 	var focus := get_viewport().gui_get_focus_owner()
 	var opener := str(focus.name) if is_instance_valid(focus) and is_instance_valid(frame) and frame.is_ancestor_of(focus) else ""
-	var read_only: bool = page == "home" or not session.data.started
-	if page in UTILITY_PAGES and navigation_contexts.has(page): read_only = read_only or bool(navigation_contexts[page].get("read_only", false))
-	navigation_contexts[destination] = {"return_page":page,"opener_name":opener,"read_only":read_only}
+	navigation.capture(page, destination, session.data.started, opener)
 
 func saves_read_only() -> bool:
-	return not session.data.started or bool(navigation_contexts.get("saves", {}).get("read_only", page == "home"))
+	return navigation.saves_read_only(page, session.data.started)
 
 func return_from_utility() -> void:
-	var context: Dictionary = navigation_contexts.get(page, {})
+	var context := navigation.pop_utility(page)
 	if context.is_empty():
 		open_page(previous_page)
 		return
-	navigation_contexts.erase(page)
-	var origin: String = str(context.get("return_page", "home"))
-	_returning_from_utility = true
-	open_page(origin)
-	_returning_from_utility = false
-	var opener_name: String = str(context.get("opener_name", ""))
-	var opener := frame.find_child(opener_name, true, false) if not opener_name.is_empty() else null
+	_change_page(context.return_page, true)
+	if context.opener_name.is_empty(): return
+	var opener := frame.find_child(context.opener_name, true, false)
 	if opener is Control: _focus_control.call_deferred(weakref(opener))
 
 func request_quit() -> void:
@@ -537,16 +315,8 @@ func _perform_quit() -> void:
 	else: get_tree().quit()
 
 func close_modal() -> void:
-	var close := _modal_close
-	_modal_close = Callable()
-	if close.is_valid(): close.call()
-	elif is_instance_valid(modal): modal.queue_free(); modal = null
-
-func build_world() -> void:
-	WORLD_PAGE.build(self)
-
-func build_route() -> void:
-	ROUTE_PAGE.build(self)
+	if is_instance_valid(modal): modal.dismiss()
+	modal = null
 
 func start_battle() -> void:
 	PAGES.PARTY.cancel_interaction(self)
@@ -604,45 +374,9 @@ func show_notice(message: String) -> void:
 
 func confirm(title: String, message: String, callback: Callable, cancellable: bool = true, default_cancel: bool = false, confirm_label: String = "", cancel_label: String = "") -> void:
 	if is_instance_valid(modal): close_modal()
-	var opener := get_viewport().gui_get_focus_owner()
-	modal = ColorRect.new()
-	modal.color = Color(0.08, .1, .08, .78)
-	modal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	modal = CONFIRMATION.new()
 	add_child(modal)
-	var center := CenterContainer.new()
-	modal.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := STYLE.panel(center)
-	panel.custom_minimum_size.x = 470
-	var column := STYLE.column(panel)
-	column.add_child(STYLE.label(title, 26, STYLE.INK, true))
-	var scroll := ScrollContainer.new()
-	scroll.name = "modal_content"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var content_height := maxf(64, (ceilf(message.length() / 25.0) + message.count("\n")) * 25)
-	scroll.custom_minimum_size.y = minf(content_height, size.y - 220)
-	if content_height > scroll.custom_minimum_size.y: scroll.focus_mode = Control.FOCUS_ALL
-	column.add_child(scroll)
-	var words := STYLE.paragraph(message)
-	words.custom_minimum_size.x = 420
-	scroll.add_child(words)
-	var buttons := STYLE.row(column)
-	var close := func():
-		if is_instance_valid(modal):
-			modal.queue_free()
-			modal = null
-		if is_instance_valid(opener) and opener.is_inside_tree(): opener.grab_focus()
-	_modal_close = close
-	var yes := action(buttons, confirm_label if not confirm_label.is_empty() else "确认" if cancellable else "知道了", func(): close_modal(); if callback.is_valid(): callback.call(), "modal_confirm", true)
-	var no: Button
-	if cancellable: no = action(buttons, cancel_label if not cancel_label.is_empty() else "取消", close_modal, "modal_cancel")
-	var targets: Array = [yes, no] if cancellable else [yes]
-	if scroll.focus_mode == Control.FOCUS_ALL: targets.append(scroll)
-	for i in targets.size():
-		targets[i].focus_next = targets[(i + 1) % targets.size()].get_path()
-		targets[i].focus_previous = targets[(i + targets.size() - 1) % targets.size()].get_path()
-	_focus_control.call_deferred(weakref(no if default_cancel and cancellable else yes))
+	modal.setup(self, title, message, callback, cancellable, default_cancel, confirm_label, cancel_label)
 
 func _focus_control(reference: WeakRef) -> void:
 	var control: Variant = reference.get_ref()
@@ -655,7 +389,7 @@ func open_music() -> void:
 	music_tracks = MUSIC.chapter_cues()
 	if music_tracks.is_empty(): return
 	_capture_navigation("music")
-	previous_page = page
+	navigation.enter(page, "music")
 	_preview_snapshot = _music_snapshot(page)
 	bgm.cancel_stinger()
 	bgm.pause_music()
@@ -691,15 +425,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			close_modal()
 		elif page != "battle":
 			if page == "home": request_quit()
-			elif page == "roster": open_page(party_return)
 			elif page in UTILITY_PAGES: return_from_utility()
-			elif page == "journal": open_page(previous_page)
 			elif page == "reward": show_notice("请完成本关选卡；也可以保存行军档，稍后继续同一组候选。")
 			elif page == "replay": close_story_replay()
-			elif page in ["optional", "lore"]: open_page("journal")
-			elif page in ["event", "preparation", "failure"]: open_page("route")
-			elif page == "menu": open_page(menu_return)
-			else: open_page("home")
+			else: open_page(navigation.back_destination(page))
 		get_viewport().set_input_as_handled()
 
 func _session_music_key() -> String:
@@ -718,7 +447,7 @@ func _sync_page_music() -> void:
 		bgm.resume_music()
 	if page in ["music", "replay", "event", "optional", "battle"]: return
 	_last_story_music_line = ""
-	var cue := MUSIC_CONTEXT.page_cue(page, str(session.data.current), "preparation" if party_preparation else previous_page)
+	var cue := MUSIC_CONTEXT.page_cue(page, str(session.data.current), "preparation" if navigation.party_preparation else previous_page)
 	if cue.is_empty(): return
 	_apply_music("page:" + page, cue)
 

@@ -64,17 +64,7 @@ static func build(data: Dictionary, characters: Dictionary, id: String) -> Dicti
 	return model
 
 static func precise_owned_text(id: String) -> String:
-	var definition := C.definition(id)
-	var text := str(definition.get("owned_text", ""))
-	for key in definition.get("owned", {}):
-		var is_ratio: bool = key in ["supply_hp", "supply_mp"]
-		var value := float(definition.owned[key]) * (100.0 if is_ratio else 1.0)
-		var prefix := str(C.STAT_LABELS.get(key, key)) + "＋"
-		var suffix := "%" if is_ratio else ""
-		# The catalog's short two-decimal text is retained for other surfaces;
-		# detailed contribution displays must preserve rates such as .012.
-		text = text.replace(prefix + C._number(value) + suffix, prefix + String.num(value, 6) + suffix)
-	return text
+	return C.TEXT.owned_description(C.definition(id).get("owned", {}), true)
 
 static func owned_rows(data: Dictionary, id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

@@ -72,6 +72,8 @@ func run() -> void:
 	viewport=SubViewport.new();viewport.size=Vector2i(1280,720);root.add_child(viewport)
 	for form in [0,1]:
 		for collaborator in [0,1]:await check_case(form,collaborator)
+	# A changed first seal timer must also retime Chen Gong's charging pose.
+	await check_case(0, 1, .51)
 	await check_qualification_and_cleanup()
 	viewport.queue_free();await process_frame;await process_frame
 	# Audio/render servers release stopped attempt resources asynchronously.
@@ -79,14 +81,17 @@ func run() -> void:
 	print("ZHANG_LIAO_SUMMON_SMOKE ","PASS" if failures==0 else "FAIL"," checks=",checks," failures=",failures)
 	quit(0 if failures==0 else 1)
 
-func check_case(form: int,collaborator: int) -> void:
+func check_case(form: int, collaborator: int, first_delay := .9) -> void:
 	view=VIEW.new();view.setup(request(),definitions);viewport.add_child(view);view.set_physics_process(false)
 	await process_frame;await process_frame
 	view.canvas.performance_trace_enabled=true
 	var b: RefCounted=view.battle
 	var control: RefCounted=BATTLE.new(request())
 	var boss: RefCounted=prepare(b,form,collaborator)
-	prepare(control,form,collaborator)
+	var control_boss: RefCounted = prepare(control, form, collaborator)
+	if first_delay != .9:
+		boss.actions[boss.attack_index].impact_delay = first_delay
+		control_boss.actions[control_boss.attack_index].impact_delay = first_delay
 	var presenter: RefCounted=view.canvas.zhang_liao_summons
 	var expected: String=("M03" if collaborator==0 else "M04")+("_human" if form==0 else "_WAR")
 	var batch: Array=advance(b,control)
@@ -114,6 +119,8 @@ func check_case(form: int,collaborator: int) -> void:
 	expect(source_node.sprite.flip_h==(direction.x<0) and proxy_node.sprite.flip_h==(direction.x<0),"authored bodies face the real cooperation direction in both orientations")
 	var expected_shape := "marker" if collaborator == 1 else "line" if form == 0 else "union"
 	expect(geometry.shape == expected_shape and is_equal_approx(geometry.total, 1.4), "form-specific shape and 1.4-second windup")
+	expect(is_equal_approx(geometry.impact_delay, first_delay if collaborator == 1 else 0.0)
+		and is_equal_approx(entry.total_duration, geometry.collaboration_lifetime), "committed marker timing and proxy lifetime")
 	expect(geometry.collaborator == entry.collaborator, "selected collaborator survives the change to a multi-row formation")
 	expect(is_equal_approx(geometry.damage,boss.damage*(1.0 if form==0 else 1.15)),"unchanged human/war damage scale")
 	if collaborator == 0:
@@ -150,6 +157,10 @@ func check_case(form: int,collaborator: int) -> void:
 			entry=state.entries[0];phases[entry.phase]=true;source_frames[entry.source_frame]=true;proxy_frames[entry.proxy_frame]=true
 			expect(state.active_count<=4 and state.seen_count<=256 and entry.pulse_count<=4,"effect and dedup budgets remain bounded")
 			expect(source_node.sprite.texture.get_instance_id()==source_texture and proxy_node.sprite.texture.get_instance_id()==stable_texture and state.resource_count==initial.resource_count,"warm actor refresh reuses the strip resources")
+			if collaborator == 1 and entry.release_time >= 0 and entry.impact_time < 0:
+				var fraction := (float(state.clock) - float(entry.release_time)) / first_delay
+				if fraction > .55 and fraction < .75:
+					expect(entry.proxy_frame == 6, "Chen Gong reaches the penultimate pose at the committed pace")
 			for effect: Dictionary in entry.effect_frames:
 				if entry.release_time<0:expect(effect.frame<=3,"FX remains in its authored pre-impact0–3 poses during windup")
 				elif collaborator==1 and effect.impact_time<0:expect(effect.frame==4,"unfired Chen marker holds its charging frame4")
@@ -165,6 +176,9 @@ func check_case(form: int,collaborator: int) -> void:
 			if event.kind=="enemy_hazard_release":
 				expect(batch.any(func(e): return e.kind == "boss_impact" and e.id == boss.id and e.geometry.origin == event.geometry.origin),
 					"each Chen seal emits impact only at its delayed contact")
+				var expected_delay := first_delay + impacts * (.22 if form == 0 else .185)
+				expect(event.geometry.marker_index == impacts and absf(b.director.elapsed - first_release - expected_delay) <= STEP * 1.1,
+					"each seal lands at the prescribed offset from the release")
 				impacts+=1
 				if first_impact<0:first_impact=b.director.elapsed
 				expect(entry.proxy_frame==7,"actual delayed marker impact selects Chen contact7 without restarting")
@@ -178,7 +192,7 @@ func check_case(form: int,collaborator: int) -> void:
 				expect(presenter.snapshot()==paused and proxy_node.sprite.frame==body_frame,"pause freezes sim-clock phases and native sprite pose")
 			b.set_paused(false);control.set_paused(false)
 	expect(first_release>0 and absf(first_release-float(initial.entries[0].start)-1.4)<=STEP*1.1,"release remains within one simulation tick of its authored windup")
-	if collaborator==1:expect(impacts==(3 if form == 0 else 5) and absf(first_impact-first_release-.9)<=STEP*1.1,"all Chen seals fire with the first impact delayed 0.9 seconds")
+	if collaborator==1:expect(impacts==(3 if form == 0 else 5) and absf(first_impact-first_release-first_delay)<=STEP*1.1,"all Chen seals fire after the prescribed delay")
 	else:expect(impacts==0,"Gaoshun creates no additional delayed damage markers")
 	for phase in (["manifest","advance","impact","recover","vanish"] if collaborator==0 else ["manifest","unfurl","array_tell","impact","recover","vanish"]):expect(phases.has(phase),"real sim clock traverses distinct phase "+phase)
 	expect(source_frames.size()==6 and proxy_frames.size()==(8 if collaborator==0 else 10),"all independent source and collaborator poses are reached")

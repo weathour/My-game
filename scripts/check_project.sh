@@ -86,6 +86,14 @@ if [[ -n "$GODOT_BIN" ]]; then
     "$GODOT_BIN" --headless --path . res://scenes/chronicle/chronicle_shell.tscn --quit --verbose
   echo "CHRONICLE_ENTRY_SCENE_SMOKE_OK"
 
+  needs_display() {
+    case "$1" in
+      *_render_smoke|chronicle_vs3_*|chronicle_vfx_art_smoke|chronicle_music_smoke|chronicle_music_playback_smoke|\
+      chronicle_skill_audio_smoke|chronicle_combat_feedback_smoke|chronicle_party_drag_smoke) return 0 ;;
+      *) return 1 ;;
+    esac
+  }
+
   run_smoke() {
     local script="$1"
     local name
@@ -110,7 +118,7 @@ if [[ -n "$GODOT_BIN" ]]; then
     fi
     # Pixel assertions and actual music playback need a real display; CI
     # supplies Xvfb. Dummy still decodes/mixes audio without a hardware device.
-    if [[ "$name" == *_render_smoke || "$name" == chronicle_vs3_* || "$name" == "chronicle_vfx_art_smoke" || "$name" == "chronicle_music_smoke" || "$name" == "chronicle_music_playback_smoke" || "$name" == "chronicle_skill_audio_smoke" || "$name" == "chronicle_combat_feedback_smoke" || "$name" == "chronicle_party_drag_smoke" ]]; then
+    if needs_display "$name"; then
       display_args=(--rendering-method gl_compatibility --audio-driver Dummy)
       if command -v xvfb-run >/dev/null 2>&1; then
         runner=(xvfb-run --auto-servernum)
@@ -192,9 +200,68 @@ if [[ -n "$GODOT_BIN" ]]; then
   # shared export, with no source project available to satisfy res:// loads.
   run_pack_smokes
 
-  for smoke in scripts/tests/smoke/*_smoke.gd; do
-    run_smoke "$smoke"
-  done
+  # One display at a time. Opt-in workers use the same per-case XDG roots,
+  # timeouts, exit checks and strict log validator as sequential runs.
+  run_lane() {
+    local script name
+    for script in "$@"; do
+      name="$(basename "${script%.gd}")"
+      (run_smoke "$script") >"$CHECK_DATA_DIR/$name.stdout" 2>&1 || return 1
+      touch "$CHECK_DATA_DIR/$name.passed" || return 1
+    done
+  }
+
+  run_parallel_smokes() {
+    local workers="$1" script name index lane pid failed=0
+    local -a heavy=() headless=() display=() work=() batch=() pids=()
+    shift
+    for script in "$@"; do
+      name="$(basename "${script%.gd}")"
+      if needs_display "$name"; then
+        display+=("$script")
+      elif [[ "$name" == chronicle_enemy_campaign_smoke || "$name" == chronicle_enemy_sessions_smoke ]]; then
+        heavy+=("$script")
+      else
+        headless+=("$script")
+      fi
+    done
+
+    # Long simulations begin in separate lanes. The last lane owns GL and audio.
+    work=("${heavy[@]}" "${headless[@]}")
+    for ((lane=0; lane<workers-1; lane++)); do
+      batch=()
+      for ((index=lane; index<${#work[@]}; index+=workers-1)); do batch+=("${work[index]}"); done
+      run_lane "${batch[@]}" &
+      pids+=("$!")
+    done
+    run_lane "${display[@]}" || failed=1
+    for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+
+    # Replay complete stdout blocks in discovery order, independent of scheduling.
+    # Never print a new Godot heading after an unvalidated process.
+    for script in "$@"; do
+      name="$(basename "${script%.gd}")"
+      if [[ -f "$CHECK_DATA_DIR/$name.passed" ]]; then
+        cat "$CHECK_DATA_DIR/$name.stdout"
+      else
+        failed=1
+        echo "PROJECT_CHECK_FAILED: $name did not complete" >&2
+        if [[ -f "$CHECK_DATA_DIR/$name.stdout" ]]; then tail -n 30 "$CHECK_DATA_DIR/$name.stdout" >&2; fi
+        return 1
+      fi
+    done
+    return "$failed"
+  }
+
+  jobs="${PROJECT_CHECK_JOBS:-1}"
+  if [[ ! "$jobs" =~ ^[1-8]$ ]]; then
+    echo "PROJECT_CHECK_FAILED: PROJECT_CHECK_JOBS must be between 1 and 8" >&2
+    exit 1
+  elif [[ "$jobs" == 1 ]]; then
+    for smoke in scripts/tests/smoke/*_smoke.gd; do run_smoke "$smoke"; done
+  else
+    run_parallel_smokes "$jobs" scripts/tests/smoke/*_smoke.gd
+  fi
 
 fi
 

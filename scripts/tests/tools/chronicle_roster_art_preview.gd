@@ -135,9 +135,8 @@ func make_page(page: int, direction: Vector2) -> Array:
 		for col in 4:
 			var actor: Node2D = ART.actor(id).instantiate()
 			stage.add_child(actor)
-			ART.fit_actor(actor,id,ACTIONS[col] == "move")
+			ART.fit_actor(actor, id)
 			actor.position = Vector2(223+col*194,ground)
-			actor.modulate = ART.tint(id)
 			if not records.has(id): inspect_frames(actor,id)
 			var details := apply_action(actor,id,ACTIONS[col],direction)
 			actor.set_process(false)
